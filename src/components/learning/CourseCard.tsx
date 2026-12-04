@@ -21,7 +21,7 @@ export function CourseCard({ course, onPress }: CourseCardProps) {
         </View>
         <View style={styles.body}>
           <View style={styles.tags}>
-            {course.tier && <Badge label={course.tier} tone="info" />}
+            {course.tier && <Badge label={course.tier.name} tone="info" />}
             {course.isLive && <Badge label="LIVE" tone="danger" />}
           </View>
           <Text variant="h3" style={styles.title}>{course.title}</Text>

@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     height: 150,
   },
   upcomingImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   registeredBadge: {
     position: 'absolute',

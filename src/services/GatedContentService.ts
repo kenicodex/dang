@@ -1,12 +1,15 @@
-import type { FounderPost, FounderContentAccess, SubscriptionTier } from '@/types/founder'
+import type { FounderPost, FounderContentAccess } from '@/types/founder'
+import type { SubscriptionTier } from '@/types/subscriptions'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
-export interface ShareAttemptResult {
-  allowed: false
-  reason: 'tier-gated' | 'share-protected' | 'not-found'
-  requiredTier?: SubscriptionTier
-} | { allowed: true }
+export type ShareAttemptResult =
+  | {
+      allowed: false
+      reason: 'tier-gated' | 'share-protected' | 'not-found'
+      requiredTier?: SubscriptionTier
+    }
+  | { allowed: true }
 
 export interface GatedContentServiceInterface {
   listPosts(auth: AuthContext, params?: PaginationParams): Promise<Paginated<FounderPost>>

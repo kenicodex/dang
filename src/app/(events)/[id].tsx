@@ -41,7 +41,7 @@ export default function EventDetailScreen() {
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+          <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <SafeAreaView edges={['top']} style={styles.heroTopBar}>
             <Pressable style={styles.backButton} onPress={() => router.back()}>
               <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />

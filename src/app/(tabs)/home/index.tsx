@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -9,7 +9,9 @@ import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
 import { PostCard } from '@/components/community'
 import { StreakModal } from '@/components/home'
-import { FOR_YOU_POSTS, FOLLOWING_POSTS } from '@/components/community/mockData'
+import { toLegacyPost } from '@/components/community/postAdapters'
+import { useFeed } from '@/api/hooks/posts.hooks'
+import { useFollowing } from '@/api/hooks/users.hooks'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -20,13 +22,22 @@ type HomeTab = 'forYou' | 'following'
 
 export default function HomeScreen() {
   const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
+  const firstName = user?.displayName?.split(' ')[0] ?? ''
   const openDrawer = useUIStore(s => s.openDrawer)
   const [tab, setTab] = useState<HomeTab>('forYou')
   const [streakVisible, setStreakVisible] = useState(false)
   const insets = useSafeAreaInsets()
 
-  const posts = tab === 'forYou' ? FOR_YOU_POSTS : FOLLOWING_POSTS
+  const { data: feedPage, isLoading: feedLoading } = useFeed({ sort: 'NEW' })
+  const { data: following = [] } = useFollowing(user?.id ?? '')
+
+  const forYouPosts = useMemo(() => (feedPage?.items ?? []).map(post => toLegacyPost(post)), [feedPage])
+  const followingPosts = useMemo(() => {
+    const followingIds = new Set(following.map(member => member.id))
+    return forYouPosts.filter(post => !!post.authorId && followingIds.has(post.authorId))
+  }, [forYouPosts, following])
+
+  const posts = tab === 'forYou' ? forYouPosts : followingPosts
 
   const handlePostPress = (post: Post) => {
     router.push(`/(community)/thread/${post.id}`)
@@ -57,6 +68,12 @@ export default function HomeScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {feedLoading && <Text style={styles.emptyText}>Loading posts…</Text>}
+        {!feedLoading && posts.length === 0 && (
+          <Text style={styles.emptyText}>
+            {tab === 'forYou' ? 'No posts yet.' : 'Follow members to see their posts here.'}
+          </Text>
+        )}
         {posts.map(post => (
           <PostCard
             key={post.id}
@@ -84,6 +101,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  emptyText: {
+    textAlign: 'center',
+    color: colors.light.textMuted,
+    marginTop: 32,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.light.bg,

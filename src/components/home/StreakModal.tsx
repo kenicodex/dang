@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.primary[50],
   },
   rayField: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

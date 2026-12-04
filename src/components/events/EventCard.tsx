@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     height: 170,
   },
   image: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   topRow: {
     flexDirection: 'row',

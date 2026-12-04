@@ -138,6 +138,21 @@ const ANDROID_ICON_MAP: Record<string, string> = {
   'video.slash.fill': 'videocam_off',
   'waveform': 'graphic_eq',
   'xmark': 'close',
+  'arrow.triangle.2.circlepath': 'sync',
+  'checkmark.shield.fill': 'verified_user',
+  'creditcard.fill': 'credit_card',
+  'doc.plaintext': 'article',
+  'eye.slash': 'visibility_off',
+  'flag.fill': 'flag',
+  'gobackward.15': 'replay_10',
+  'goforward.15': 'forward_10',
+  'hand.raised.fill': 'back_hand',
+  'info.circle': 'info',
+  'line.3.horizontal.decrease': 'filter_list',
+  'person.2.slash.fill': 'group_off',
+  'questionmark.circle.fill': 'help',
+  'trash.fill': 'delete',
+  'xmark.circle': 'cancel',
 }
 
 export type { SymbolViewProps }

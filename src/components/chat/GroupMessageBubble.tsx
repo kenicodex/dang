@@ -16,6 +16,7 @@ interface GroupMessageBubbleProps {
 }
 
 export function GroupMessageBubble({ message, onLongPress, onPressCall, onPressMore }: GroupMessageBubbleProps) {
+  const user = useAuthStore(s => s.user)
   if (message.kind === 'divider') {
     return (
       <View style={styles.dividerRow}>
@@ -26,7 +27,6 @@ export function GroupMessageBubble({ message, onLongPress, onPressCall, onPressM
     )
   }
 
-  const user = useAuthStore(s => s.user)
   const fromMe = message.fromMe
   const name = fromMe ? 'You' : message.senderName ?? ''
   const avatarUrl = fromMe ? user?.avatarUrl : message.senderAvatarUrl

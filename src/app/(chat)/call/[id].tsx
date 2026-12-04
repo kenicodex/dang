@@ -45,7 +45,7 @@ export default function ActiveCallScreen() {
 
   return (
     <View style={styles.root}>
-      <Image source={{ uri: avatarUrl }} style={StyleSheet.absoluteFillObject} contentFit="cover" blurRadius={40} />
+      <Image source={{ uri: avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
       <View style={styles.scrim} />
 
       <SafeAreaView style={styles.content} edges={['top', 'bottom']}>
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrim: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   content: {

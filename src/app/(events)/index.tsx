@@ -67,12 +67,12 @@ export default function EventsScreen() {
         {tab === 'discover' ? (
           <>
             <Pressable style={styles.featuredCard} onPress={() => router.push(`/(events)/${FEATURED.id}`)}>
-              <Image source={{ uri: FEATURED.coverUrl }} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+              <Image source={{ uri: FEATURED.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
               <LinearGradient
                 colors={['rgba(15,23,42,0.85)', 'rgba(15,23,42,0.25)', 'rgba(15,23,42,0)']}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 0.7, y: 0 }}
-                style={StyleSheet.absoluteFillObject}
+                style={StyleSheet.absoluteFill}
               />
               <Text style={styles.featuredEyebrow}>FEATURED</Text>
               <Text style={styles.featuredTitle}>{FEATURED.title}</Text>

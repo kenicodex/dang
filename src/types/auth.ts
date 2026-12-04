@@ -19,7 +19,15 @@ export interface AuthUser {
   isVerified: boolean
   has2FA: boolean
   subscriptionTierId?: string
-  createdAt: Date
+  createdAt?: Date
+  membershipTier: string
+  industry?: string
+  businessStage?: string
+  timezone?: string
+  faithTradition?: string
+  onboardingStep?: string
+  /** False until the member has finished onboarding; drives where a signed-in user lands. */
+  onboardingCompleted: boolean
 }
 
 export interface AuthContext {
@@ -143,11 +151,12 @@ export interface PasswordResetRequestInput {
 }
 
 export interface PasswordResetRequestResponse {
-  sent: boolean
+  accepted: boolean
 }
 
 export interface PasswordResetInput {
-  token: string
+  email: string
+  code: string
   newPassword: string
 }
 

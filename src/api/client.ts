@@ -1,7 +1,5 @@
 import axios, { AxiosInstance } from "axios";
 
-import { createMockApiClient } from "@/api/mock/mockApiClient";
-import { USE_MOCK_DATA } from "@/constants/env";
 import { authStorage } from "@/services/authStorage";
 
 export type RequestMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -40,6 +38,8 @@ export interface ApiClientConfig {
   baseUrl: string;
   defaultTimeoutMs?: number;
   getAuthToken?: () => Promise<string | undefined>;
+  /** Called on a 401 for an authed request; resolves to a fresh access token, or undefined if the session is gone. */
+  onUnauthorized?: () => Promise<string | undefined>;
   onAuthFailure?: () => void | Promise<void>;
   onRequest?: (url: string, options: RequestOptions) => void;
   onResponse?: (url: string, status: number, data: unknown) => void;
@@ -92,6 +92,7 @@ export function createApiClient(config: ApiClientConfig): ApiClientInterface {
     path: string,
     options: RequestOptions,
     attempt = 1,
+    afterRefresh = false,
   ): Promise<T> {
     const {
       query,
@@ -134,6 +135,10 @@ export function createApiClient(config: ApiClientConfig): ApiClientInterface {
       if (axios.isAxiosError(err)) {
         if (err.response) {
           const status = err.response.status;
+          if (status === 401 && auth && !afterRefresh && config.onUnauthorized) {
+            const freshToken = await config.onUnauthorized();
+            if (freshToken) return requestInternal<T>(path, options, 1, true);
+          }
           if (status === 401 && config.onAuthFailure) {
             await config.onAuthFailure();
           }
@@ -160,25 +165,29 @@ export function createApiClient(config: ApiClientConfig): ApiClientInterface {
   return {
     request: <T>(path: string, options: RequestOptions) =>
       requestInternal<T>(path, options),
-    get: <T>(path, query, opts) =>
+    get: <T>(path: string, query?: RequestOptions["query"], opts?: Partial<RequestOptions>) =>
       requestInternal<T>(path, { method: "GET", query, ...opts }),
-    post: <T>(path, body, opts) =>
+    post: <T>(path: string, body?: unknown, opts?: Partial<RequestOptions>) =>
       requestInternal<T>(path, { method: "POST", body, ...opts }),
-    put: <T>(path, body, opts) =>
+    put: <T>(path: string, body?: unknown, opts?: Partial<RequestOptions>) =>
       requestInternal<T>(path, { method: "PUT", body, ...opts }),
-    patch: <T>(path, body, opts) =>
+    patch: <T>(path: string, body?: unknown, opts?: Partial<RequestOptions>) =>
       requestInternal<T>(path, { method: "PATCH", body, ...opts }),
-    delete: <T>(path, opts) =>
+    delete: <T>(path: string, opts?: Partial<RequestOptions>) =>
       requestInternal<T>(path, { method: "DELETE", ...opts }),
   };
 }
 
-export const apiClient: ApiClientInterface = USE_MOCK_DATA
-  ? createMockApiClient()
-  : createApiClient({
-      baseUrl:
-        process.env.EXPO_PUBLIC_API_BASE_URL ??
-        "https://dang-y2k5.onrender.com/",
-      getAuthToken: () => authStorage.getAccessToken(),
-      onAuthFailure: () => authStorage.clearSession(),
-    });
+let unauthorizedHandler: (() => Promise<string | undefined>) | undefined;
+
+/** Registered once by the auth layer, so the client can refresh an expired access token without importing it. */
+export function setUnauthorizedHandler(handler: () => Promise<string | undefined>) {
+  unauthorizedHandler = handler;
+}
+
+export const apiClient: ApiClientInterface = createApiClient({
+  baseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "https://dang-g9kj.onrender.com/",
+  getAuthToken: () => authStorage.getAccessToken(),
+  onUnauthorized: () => unauthorizedHandler?.() ?? Promise.resolve(undefined),
+  onAuthFailure: () => authStorage.clearSession(),
+});

@@ -11,7 +11,6 @@ import { ApiError } from '@/api/client'
 import { useResendEmailVerificationMutation, useVerifyEmailMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
-import { USE_MOCK_DATA } from '@/constants/env'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30
@@ -104,7 +103,7 @@ export default function VerifyEmailCodeScreen() {
       </View>
 
       <View style={styles.fabRow}>
-        <NextFab onPress={handleVerify} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} loading={isPending} />
+        <NextFab onPress={handleVerify} disabled={code.length < CODE_LENGTH} loading={isPending} />
       </View>
     </FlowScreen>
   )

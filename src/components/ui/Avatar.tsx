@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, StyleSheet, Image, ImageSourcePropType } from 'react-native'
+import { View, StyleSheet, Image, ImageSourcePropType, StyleProp, ViewStyle } from 'react-native'
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
 
@@ -11,11 +11,12 @@ interface AvatarProps {
   uri?: string
   size?: Size
   ring?: boolean
+  style?: StyleProp<ViewStyle>
 }
 
-export function Avatar({ source, initials, uri, size = 'md', ring }: AvatarProps) {
+export function Avatar({ source, initials, uri, size = 'md', ring, style }: AvatarProps) {
   return (
-    <View style={[styles[size], ring && styles.ring]}>
+    <View style={[styles[size], ring && styles.ring, style]}>
       {source ? (
         <Image source={source} style={styles[size]} />
       ) : uri ? (

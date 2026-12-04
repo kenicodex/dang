@@ -240,10 +240,10 @@ const styles = StyleSheet.create({
     aspectRatio: 16 / 11,
   },
   tileImage: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   tileFallback: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

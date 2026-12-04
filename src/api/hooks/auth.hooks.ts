@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { ApiError } from '@/api/client'
+import { ApiError, setUnauthorizedHandler } from '@/api/client'
 import { authApi } from '@/api/services/auth.service'
+import { usersApi } from '@/api/services/users.service'
 import { authStorage } from '@/services/authStorage'
 import { mapAuthApiUser } from '@/services/mapAuthUser'
 import { useAuthStore } from '@/store/useAuthStore'
@@ -47,20 +48,58 @@ async function performLogout(allSessions?: boolean) {
   }))
 }
 
-/** Restores a session from a stored refresh token (e.g. on app boot). Not wired into the UI yet. */
+let refreshInFlight: Promise<string | undefined> | null = null
+
+/**
+ * Exchanges the stored refresh token for a new access token. Concurrent callers share one request,
+ * so several 401s at once don't rotate the refresh token more than once.
+ * Only a rejected refresh token (401/403) ends the session; network errors keep it so the user stays signed in.
+ */
+export function refreshAccessToken(): Promise<string | undefined> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const refreshToken = await authStorage.getRefreshToken()
+      if (!refreshToken) return undefined
+      try {
+        const response = await authApi.refreshToken({ refreshToken })
+        // Save the new tokens first. The session stays valid even if the refresh response has no user payload.
+        await authStorage.setSession(response.accessToken, response.refreshToken)
+        useAuthStore.setState(prev => ({ ...prev, accessToken: response.accessToken, isAuthenticated: true }))
+        return response.accessToken
+      } catch (err) {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          await authStorage.clearSession()
+          useAuthStore.setState(prev => ({ ...prev, user: null, isAuthenticated: false, accessToken: null }))
+        }
+        return undefined
+      } finally {
+        refreshInFlight = null
+      }
+    })()
+  }
+  return refreshInFlight
+}
+
+/** Restores the signed-in user from the stored refresh token on app launch. Always clears the store's loading state. */
 export async function restoreSession() {
-  const refreshToken = await authStorage.getRefreshToken()
-  if (!refreshToken) return null
   try {
-    const response = await authApi.refreshToken({ refreshToken })
-    return await completeSession(response)
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      await performLogout()
+    const token = await refreshAccessToken()
+    if (!token) return null
+    // Load the profile separately, so a missing or odd user payload can't drop the session.
+    try {
+      const user = mapAuthApiUser(await usersApi.getMe())
+      useAuthStore.setState(prev => ({ ...prev, user, isAuthenticated: true }))
+    } catch (err) {
+      console.warn('[auth] could not load /users/me on launch', err)
     }
-    return null
+    return useAuthStore.getState().user
+  } finally {
+    useAuthStore.getState().setLoading(false)
   }
 }
+
+// Let the API client refresh an expired access token and retry, instead of logging the user out.
+setUnauthorizedHandler(refreshAccessToken)
 
 export function useRegisterMutation() {
   return useMutation({

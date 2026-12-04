@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 type Listener<T> = (state: T, prevState: T) => void
 type Selector<T, U> = (state: T) => U
 type EqualityFn<U> = (a: U, b: U) => boolean
-type SetStateFn<T> = (next: T | ((prev: T) => T)) => void
+type SetStateFn<T> = (next: Partial<T> | ((prev: T) => Partial<T>)) => void
 type StoreApi<T> = {
   getState: () => T
   setState: SetStateFn<T>
@@ -17,7 +17,7 @@ export function create<T extends object>(createStateFn: CreateState<T>) {
 
   const setState: SetStateFn<T> = next => {
     const prev = state
-    const computed = typeof next === 'function' ? (next as (p: T) => T)(prev) : next
+    const computed = typeof next === 'function' ? (next as (p: T) => Partial<T>)(prev) : next
     if (Object.is(prev, computed)) return
     state = { ...prev, ...computed } as T
     listeners.forEach(l => l(state, prev))

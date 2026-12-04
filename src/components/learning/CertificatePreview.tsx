@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     color: colors.light.textSoft,
   },
   lockedOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(17,24,39,0.55)',
     borderRadius: 12,
     alignItems: 'center',

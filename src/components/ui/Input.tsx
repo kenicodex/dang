@@ -8,6 +8,7 @@ import {
   TextInputProps,
   View,
   ViewStyle,
+  StyleProp,
 } from "react-native";
 
 import { colors } from "@/theme/colors";
@@ -17,7 +18,7 @@ interface InputProps extends TextInputProps {
   required?: boolean;
   error?: string;
   helperText?: string;
-  containerStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
   leftIcon?: ReactNode;
   /** Renders an eye / eye-slash toggle inside the field; pairs with secureTextEntry. */
   showPasswordToggle?: boolean;

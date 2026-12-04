@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Avatar } from '@/components/ui/Avatar'
-import type { Invite } from '@/types/circles'
+import type { CircleInvite as Invite } from '@/types/circles'
 
 interface CircleInviteCardProps {
   invite: Invite
@@ -24,12 +24,12 @@ export function CircleInviteCard({ invite, onAccept, onDecline }: CircleInviteCa
         <View style={styles.info}>
           <Text variant="h3" style={styles.circleName}>{invite.circleName}</Text>
           <Text variant="caption">
-            Invited by {invite.invitedBy?.displayName} · {invite.sentAt}
+            Invited by {invite.invitedBy?.displayName} · {invite.sentAt.toLocaleDateString()}
           </Text>
         </View>
       </View>
       <View style={styles.actions}>
-        <Button title="Decline" variant="ghost" size="sm" onPress={onDecline} style={styles.declineBtn} />
+        <Button title="Decline" variant="ghost" size="sm" onPress={onDecline} textStyle={styles.declineBtn} />
         <Button title="Accept" variant="primary" size="sm" onPress={onAccept} />
       </View>
     </Card>

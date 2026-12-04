@@ -15,7 +15,7 @@ import { colors } from '@/theme/colors'
 
 export default function ResetPasswordScreen() {
   const router = useRouter()
-  const { token } = useLocalSearchParams<{ token?: string }>()
+  const { email = '', code = '' } = useLocalSearchParams<{ email?: string; code?: string }>()
   const { mutateAsync: resetPassword, isPending: isLoading } = useResetPasswordMutation()
   const showToast = useUIStore(s => s.showToast)
   const [newPassword, setNewPassword] = useState('')
@@ -26,16 +26,17 @@ export default function ResetPasswordScreen() {
     () => newPassword.length >= 8 && /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword) && /\d/.test(newPassword),
     [newPassword],
   )
-  const canSubmit = !!token && meetsPolicy && newPassword === confirmPassword
+  const hasParams = !!email && !!code
+  const canSubmit = hasParams && meetsPolicy && newPassword === confirmPassword
 
   const handleSubmit = async () => {
-    if (!token) return
+    if (!hasParams) return
     try {
-      const response = await resetPassword({ token, newPassword })
+      const response = await resetPassword({ email, code, newPassword })
       if (response.success) {
         setDone(true)
       } else {
-        showToast('That reset link is invalid or has expired.', 'error')
+        showToast('That reset code is invalid or has expired.', 'error')
       }
     } catch (err) {
       const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'
@@ -43,17 +44,17 @@ export default function ResetPasswordScreen() {
     }
   }
 
-  if (!token) {
+  if (!hasParams) {
     return (
       <FlowScreen>
         <StepHeader onBack={() => router.back()} />
         <View style={styles.confirmContainer}>
           <Text variant="h2" style={styles.headline}>
-            Invalid reset link
+            Invalid reset request
           </Text>
-          <Text style={styles.subtitle}>This password reset link is missing or invalid. Please request a new one.</Text>
+          <Text style={styles.subtitle}>This password reset request is missing details. Please start again.</Text>
           <Button
-            title="Request new link"
+            title="Start again"
             variant="outline"
             size="lg"
             style={styles.fullWidthButton}

@@ -1,11 +1,11 @@
 import React from 'react'
-import { View, StyleSheet, ViewStyle } from 'react-native'
+import { View, StyleSheet, ViewStyle, StyleProp, DimensionValue } from 'react-native'
 
 interface SkeletonProps {
-  width?: number | string
+  width?: DimensionValue
   height?: number
   borderRadius?: number
-  style?: ViewStyle
+  style?: StyleProp<ViewStyle>
 }
 
 export function Skeleton({

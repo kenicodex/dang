@@ -7,20 +7,20 @@ const VARIANT = (process.env.APP_VARIANT as Variant | undefined) ?? 'production'
 const VARIANT_CONFIG: Record<Variant, { name: string; iosBundleId: string; androidPackage: string; scheme: string }> = {
   development: {
     name: 'dang (Dev)',
-    iosBundleId: 'com.dang.dev',
-    androidPackage: 'com.dang.dev',
+    iosBundleId: 'com.danglifestyle.dev',
+    androidPackage: 'com.danglifestyle.dev',
     scheme: 'dang-dev',
   },
   preview: {
     name: 'dang (Preview)',
-    iosBundleId: 'com.dang.preview',
-    androidPackage: 'com.dang.preview',
+    iosBundleId: 'com.danglifestyle.preview',
+    androidPackage: 'com.danglifestyle.preview',
     scheme: 'dang-preview',
   },
   production: {
     name: 'dang',
-    iosBundleId: 'com.dang',
-    androidPackage: 'com.dang',
+    iosBundleId: 'com.danglifestyle.app',
+    androidPackage: 'com.danglifestyle.app',
     scheme: 'dang',
   },
 }
@@ -43,6 +43,10 @@ const config: ExpoConfig = {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
     usesAppleSignIn: true,
+    infoPlist: {
+      // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     adaptiveIcon: {
@@ -81,15 +85,9 @@ const config: ExpoConfig = {
         cameraPermission: 'Allow $(PRODUCT_NAME) to access your camera so you can take a profile picture.',
       },
     ],
+    // Reversed iOS OAuth client ID from Google Cloud Console, e.g. "com.googleusercontent.apps.1234567890-abcdef".
     ...(googleIosUrlScheme
-      ? [
-          [
-            '@react-native-google-signin/google-signin',
-            // Reversed iOS OAuth client ID from Google Cloud Console, e.g.
-            // "com.googleusercontent.apps.1234567890-abcdef".
-            { iosUrlScheme: googleIosUrlScheme },
-          ] as const,
-        ]
+      ? [['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }] as [string, Record<string, unknown>]]
       : []),
   ],
   experiments: {

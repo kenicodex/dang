@@ -36,7 +36,7 @@ const PLACEHOLDER_TEXT: Partial<Record<TextFormat, string>> = {
 export default function CreatePostScreen() {
   const { slug } = useLocalSearchParams<{ slug?: string }>()
   const showToast = useUIStore(s => s.showToast)
-  const { data: spacesPage } = useSpaces()
+  const { data: spacesPage, isLoading: spacesLoading, error: spacesError, refetch: refetchSpaces } = useSpaces()
   const spaces = spacesPage?.items ?? []
   const { mutateAsync: createPost, isPending: isPosting } = useCreatePostMutation()
 
@@ -162,6 +162,9 @@ export default function CreatePostScreen() {
         visible={audienceVisible}
         onClose={() => setAudienceVisible(false)}
         communities={spaces}
+        isLoading={spacesLoading}
+        errorMessage={spacesError ? (spacesError instanceof ApiError ? spacesError.message : 'Could not load your communities.') : undefined}
+        onRetry={() => refetchSpaces()}
         selectedId={communityId}
         onSelect={id => {
           setCommunityId(id)

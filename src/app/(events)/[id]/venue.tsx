@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     height: 260,
   },
   mapBg: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: '#E4E7EB',
     overflow: 'hidden',
   },

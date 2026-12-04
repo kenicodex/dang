@@ -15,9 +15,21 @@ interface AudienceSheetProps {
   communities: Space[]
   selectedId: string
   onSelect: (id: string) => void
+  isLoading?: boolean
+  errorMessage?: string
+  onRetry?: () => void
 }
 
-export function AudienceSheet({ visible, onClose, communities, selectedId, onSelect }: AudienceSheetProps) {
+export function AudienceSheet({
+  visible,
+  onClose,
+  communities,
+  selectedId,
+  onSelect,
+  isLoading,
+  errorMessage,
+  onRetry,
+}: AudienceSheetProps) {
   return (
     <Sheet visible={visible} onClose={onClose} title="Choose audience">
       <AudienceRow
@@ -32,6 +44,20 @@ export function AudienceSheet({ visible, onClose, communities, selectedId, onSel
       />
 
       <Text style={styles.sectionLabel}>My Communities</Text>
+      {isLoading && <Text variant="caption" style={styles.stateText}>Loading your communities…</Text>}
+      {!isLoading && errorMessage && (
+        <View style={styles.stateBlock}>
+          <Text variant="caption" style={styles.stateText}>{errorMessage}</Text>
+          {onRetry && (
+            <Pressable onPress={onRetry} hitSlop={8}>
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+      {!isLoading && !errorMessage && communities.length === 0 && (
+        <Text variant="caption" style={styles.stateText}>You haven&apos;t joined any communities yet.</Text>
+      )}
       <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
         {communities.map(community => (
           <AudienceRow
@@ -129,6 +155,18 @@ const styles = StyleSheet.create({
   },
   list: {
     maxHeight: 320,
+  },
+  stateBlock: {
+    gap: 6,
+    paddingVertical: 8,
+  },
+  stateText: {
+    paddingVertical: 8,
+    color: colors.light.textMuted,
+  },
+  retryText: {
+    color: colors.light.primary[500],
+    fontWeight: '700',
   },
   radio: {
     width: 22,

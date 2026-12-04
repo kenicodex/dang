@@ -9,7 +9,6 @@ import { StepHeader } from "@/components/flow/StepHeader";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { colors } from "@/theme/colors";
-import { USE_MOCK_DATA } from "@/constants/env";
 
 export default function EmailSignUpScreen() {
   const router = useRouter();
@@ -92,7 +91,7 @@ export default function EmailSignUpScreen() {
           Your data is encrypted and secure
         </FooterNote>
         <View style={styles.fabRow}>
-          <NextFab disabled={!USE_MOCK_DATA && !canSubmit} onPress={handleNext} />
+          <NextFab disabled={!canSubmit} onPress={handleNext} />
         </View>
       </View>
     </FlowScreen>

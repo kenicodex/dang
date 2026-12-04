@@ -36,7 +36,8 @@ const TONE_COLORS: Record<RowTone, { bg: string; icon: string; title: string }> 
   danger: { bg: colors.light.semantic.errorBg, icon: colors.light.semantic.error, title: colors.light.semantic.error },
 }
 
-function formatJoined(date: Date) {
+function formatJoined(date: Date | undefined) {
+  if (!date || Number.isNaN(date.getTime())) return 'recently'
   return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date)
 }
 

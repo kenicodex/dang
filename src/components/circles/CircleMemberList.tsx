@@ -13,10 +13,10 @@ interface CircleMemberItemProps {
 export function CircleMemberItem({ member, onPress }: CircleMemberItemProps) {
   return (
     <Pressable style={styles.item} onPress={onPress}>
-      <Avatar uri={member.avatarUrl} initials={member.displayName?.slice(0, 2)} size="md" />
+      <Avatar uri={member.profile?.avatarUrl} initials={member.profile?.displayName?.slice(0, 2)} size="md" />
       <View style={styles.info}>
-        <Text variant="h3" style={styles.name}>{member.displayName}</Text>
-        <Text variant="caption">{member.joinedAt}</Text>
+        <Text variant="h3" style={styles.name}>{member.profile?.displayName}</Text>
+        <Text variant="caption">{member.joinedAt.toLocaleDateString()}</Text>
       </View>
       {member.role === 'leader' && <Badge label="Leader" tone="success" />}
       {member.role === 'moderator' && <Badge label="Mod" tone="info" />}

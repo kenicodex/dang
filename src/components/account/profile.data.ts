@@ -33,6 +33,8 @@ export const MOCK_PROFILE: AuthUser = {
   isVerified: true,
   has2FA: false,
   createdAt: new Date('2026-07-01T00:00:00Z'),
+  membershipTier: 'GROWTH',
+  onboardingCompleted: true,
 }
 
 export const PROFILE_POSTS: Post[] = [

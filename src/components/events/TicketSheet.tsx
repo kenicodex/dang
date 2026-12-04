@@ -19,7 +19,7 @@ export function TicketSheet({ visible, onClose, event, attendeeName }: TicketShe
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card}>
           <Text style={styles.eyebrow}>Your Ticket</Text>
           <Text variant="h3" style={styles.title}>

@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# secrets: keep local, configure via EAS environment variables
+.env

@@ -231,7 +231,7 @@ function SearchResultCard({ event }: { event: Event }) {
   return (
     <Pressable style={styles.resultCard} onPress={() => router.push(`/(events)/${event.id}`)}>
       <View style={styles.resultImageWrap}>
-        <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+        <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
         <View style={styles.resultBookmark}>
           <Icon name="bookmark" size={12} tintColor={colors.light.neutral.white} />
         </View>

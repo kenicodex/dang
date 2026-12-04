@@ -32,7 +32,8 @@ function formatCount(n: number) {
   return String(n)
 }
 
-function formatJoined(date: Date) {
+function formatJoined(date: Date | undefined) {
+  if (!date || Number.isNaN(date.getTime())) return 'recently'
   return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date)
 }
 

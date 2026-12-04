@@ -1,6 +1,6 @@
 import React from 'react'
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { DimensionValue, Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
@@ -34,7 +34,7 @@ export function CourseListCard({ course, onPress }: CourseListCardProps) {
         {showProgress && (
           <View style={styles.progressRow}>
             <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${course.progress}%` }]} />
+              <View style={[styles.progressFill, { width: `${course.progress ?? 0}%` as DimensionValue }]} />
             </View>
             <Text style={styles.progressText}>{course.progress}%</Text>
           </View>

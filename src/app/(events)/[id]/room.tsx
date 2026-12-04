@@ -224,9 +224,9 @@ function ParticipantTile({ participant, big }: { participant: EventParticipant; 
   return (
     <View style={[styles.tile, big && styles.tileBig]}>
       {participant.avatarUrl ? (
-        <Image source={{ uri: participant.avatarUrl }} style={StyleSheet.absoluteFillObject} contentFit="cover" />
+        <Image source={{ uri: participant.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : (
-        <View style={[StyleSheet.absoluteFillObject, styles.tileFallback, { backgroundColor: participant.color }]}>
+        <View style={[StyleSheet.absoluteFill, styles.tileFallback, { backgroundColor: participant.color }]}>
           <Text style={styles.tileInitials}>{participant.initials}</Text>
         </View>
       )}

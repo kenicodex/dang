@@ -22,7 +22,7 @@ export function RejectionSheet({ visible, onClose, reason, onDelete, onEdit }: R
       <Text variant="h2" style={styles.title}>
         Not approved
       </Text>
-      <Text style={styles.subtitle}>Here's why this post didn't go through ...</Text>
+      <Text style={styles.subtitle}>Here&apos;s why this post didn&apos;t go through ...</Text>
       <View style={styles.divider} />
       <Text style={styles.reason}>{reason}</Text>
       <View style={styles.buttonRow}>
