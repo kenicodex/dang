@@ -52,7 +52,8 @@ export default function BecomeATesterScreen() {
         <View style={styles.iconButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.introCard}>
           <Text style={styles.introTitle}>Try it first.{'\n'}Tell us the truth. 🧪</Text>
           <Text style={styles.introText}>

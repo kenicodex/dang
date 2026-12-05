@@ -57,7 +57,8 @@ export default function CallsScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {entries.map(entry => {
           const member = findMember(entry.memberId)
           const { icon, color } = directionIcon(entry.direction, entry.missed)

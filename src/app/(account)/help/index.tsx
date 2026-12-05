@@ -33,7 +33,8 @@ export default function HelpSupportScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>Hi, how can we{'\n'}help you?</Text>

@@ -35,7 +35,8 @@ export default function RequestSubmittedScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.iconWrap}>
           <Icon name="checkmark" size={36} weight="bold" tintColor={colors.light.primary[500]} />
         </View>

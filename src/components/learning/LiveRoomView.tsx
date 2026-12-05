@@ -50,7 +50,8 @@ export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
 
       <Text style={styles.sessionTitle}>{session.title}</Text>
 
-      <ScrollView style={styles.grid} contentContainerStyle={styles.gridContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" style={styles.grid} contentContainerStyle={styles.gridContent} showsVerticalScrollIndicator={false}>
         <RoomVideoTile participant={host} size="main" />
         <View style={styles.gridRow}>
           <RoomVideoTile participant={self} selfLabel={self.name} />

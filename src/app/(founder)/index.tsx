@@ -90,7 +90,8 @@ export default function FounderContentScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
         {!isLoading && (spacesPage?.items.length ?? 0) === 0 && (
           <Text style={styles.empty}>No spaces yet. Create the first one.</Text>

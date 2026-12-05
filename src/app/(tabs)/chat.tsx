@@ -50,7 +50,8 @@ export default function MessagesScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {threads.length === 0 ? (
           <ChatEmptyState
             title="Start your message"

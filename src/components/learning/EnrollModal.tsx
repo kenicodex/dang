@@ -24,7 +24,8 @@ export function EnrollModal({ visible, course, onClose, onEnroll }: EnrollModalP
           <Icon name="xmark" size={16} tintColor={colors.light.text} />
         </Pressable>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text style={styles.eyebrow}>Enroll in this course</Text>
           <Text variant="h2" style={styles.courseTitle}>
             {course.title}

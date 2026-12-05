@@ -85,7 +85,8 @@ export default function CircleMembersScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {applications.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Pending applications</Text>

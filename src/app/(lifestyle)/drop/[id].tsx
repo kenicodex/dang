@@ -68,7 +68,8 @@ export default function DropDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <Image source={{ uri: drop.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <SafeAreaView edges={['top']} style={styles.heroBar}>

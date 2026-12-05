@@ -16,7 +16,8 @@ interface FilterChipsProps<T extends string> {
 
 export function FilterChips<T extends string>({ chips, value, onChange }: FilterChipsProps<T>) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
+    <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
       {chips.map(chip => {
         const active = chip.value === value
         return (

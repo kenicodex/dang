@@ -26,7 +26,8 @@ export function RemovePaymentSheet({ visible, onClose }: RemovePaymentSheetProps
 
   return (
     <Sheet visible={visible} onClose={onClose} snapPoint={520}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text variant="h2" style={styles.title}>
           Remove Payment Plan
         </Text>

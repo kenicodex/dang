@@ -72,7 +72,8 @@ export default function EventCalendarScreen() {
         <View style={styles.circleButton} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={styles.monthNav}>
           <Pressable style={styles.navButton} onPress={() => changeMonth(-1)}>
             <Icon name="chevron.left" size={16} tintColor={colors.light.text} />

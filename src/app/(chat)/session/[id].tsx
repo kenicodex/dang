@@ -25,7 +25,8 @@ export default function CircleSessionScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <LinearGradient colors={['#423BD9', '#231D95']} style={styles.banner}>
           <SafeAreaView edges={['top']} style={styles.bannerBar}>
             <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>

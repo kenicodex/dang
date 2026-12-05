@@ -66,7 +66,8 @@ export default function LearningHubScreen() {
       />
 
       {tab === 'discover' ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <FeaturedCourseCard course={FEATURED_COURSE} onPress={() => goToCourse(FEATURED_COURSE.id)} />
 
           <FilterChips
@@ -82,7 +83,8 @@ export default function LearningHubScreen() {
           </View>
         </ScrollView>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <FilterChips
             chips={MY_COURSES_FILTERS.map(c => ({ value: c, label: c }))}
             value={myCoursesFilter}

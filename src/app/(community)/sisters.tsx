@@ -66,9 +66,11 @@ export default function SistersNearYouScreen() {
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Section title="sisters nearby" onSeeAll={() => router.push('/(community)/sisters-nearby')} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll} contentContainerStyle={styles.hScrollContent}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll} contentContainerStyle={styles.hScrollContent}>
           {nearby.map(member => (
             <NearbyMemberCard
               key={member.id}

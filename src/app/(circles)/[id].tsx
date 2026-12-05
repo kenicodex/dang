@@ -64,7 +64,8 @@ export default function CircleDetailScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.emoji}>{space.emoji ?? '🔒'}</Text>
         <Text style={styles.description}>{space.description}</Text>
         <Text style={styles.memberCount}>{space.memberCount} members</Text>

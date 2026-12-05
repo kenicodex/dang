@@ -83,7 +83,8 @@ export default function SupportChatScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
-        <ScrollView contentContainerStyle={styles.messages} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.messages} showsVerticalScrollIndicator={false}>
           <Text style={styles.dateDivider}>{request.submittedAt.split(',')[0]}</Text>
 
           {request.messages.map(message => (

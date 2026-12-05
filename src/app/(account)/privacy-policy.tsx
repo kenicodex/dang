@@ -43,7 +43,8 @@ export default function PrivacyPolicyScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
             <Text style={styles.heading}>Data Security</Text>

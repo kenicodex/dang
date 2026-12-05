@@ -56,7 +56,8 @@ export default function ChatProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.topCard}>
           <Icon name="waveform" size={140} tintColor="rgba(0,0,0,0.03)" style={styles.watermark} />
 

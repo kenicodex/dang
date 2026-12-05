@@ -61,7 +61,8 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.coverWrap}>
           <Image source={{ uri: member.coverImageUrl }} style={styles.cover} contentFit="cover" />
           <LinearGradient

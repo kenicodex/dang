@@ -135,7 +135,8 @@ export function RoomPanel({ title, onClose, children, footer }: RoomPanelProps) 
         </Pressable>
       </View>
       <View style={styles.panelDivider} />
-      <ScrollView style={styles.panelBody} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" style={styles.panelBody} showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
       {footer}

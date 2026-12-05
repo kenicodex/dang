@@ -37,7 +37,8 @@ export default function CourseCertificateScreen() {
         <View style={styles.iconButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <CertificatePreview
           courseTitle={course.title}
           recipientName={user?.displayName ?? 'Amy Johnson'}

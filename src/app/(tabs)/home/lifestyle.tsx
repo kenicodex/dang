@@ -46,7 +46,8 @@ export default function LifestyleScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Pressable style={styles.perkBanner}>
           <Image source={{ uri: PERK_IMAGE_URL }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <LinearGradient

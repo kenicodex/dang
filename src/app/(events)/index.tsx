@@ -63,7 +63,8 @@ export default function EventsScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {tab === 'discover' ? (
           <>
             <Pressable style={styles.featuredCard} onPress={() => router.push(`/(events)/${FEATURED.id}`)}>
@@ -96,7 +97,8 @@ export default function EventsScreen() {
               </Pressable>
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
+            <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
               {HOME_CATEGORIES.map(c => (
                 <Pressable
                   key={c}

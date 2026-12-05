@@ -32,7 +32,8 @@ export default function SearchScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {query.trim().length === 0 && <Text style={styles.empty}>Search for posts by keyword.</Text>}
         {query.trim().length > 0 && isFetching && <Text style={styles.empty}>Searching…</Text>}
         {query.trim().length > 0 && !isFetching && posts.length === 0 && (

@@ -146,7 +146,8 @@ export default function SpaceDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <LinearGradient colors={style.gradient} style={styles.banner}>
           <SafeAreaView edges={['top']} style={styles.bannerBar}>
             <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>

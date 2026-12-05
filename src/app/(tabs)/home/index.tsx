@@ -87,7 +87,8 @@ export default function HomeScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {feedLoading && <Text style={styles.emptyText}>Loading posts…</Text>}
         {!feedLoading && posts.length === 0 && (
           <Text style={styles.emptyText}>

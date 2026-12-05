@@ -44,7 +44,8 @@ export default function CancelRSVPScreen() {
         <View style={styles.circleButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.warningBanner}>
           <Icon name="info.circle.fill" size={18} tintColor={colors.light.semantic.error} />
           <View style={styles.warningTextWrap}>

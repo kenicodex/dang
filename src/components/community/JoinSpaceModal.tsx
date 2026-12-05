@@ -39,7 +39,8 @@ export function JoinSpaceModal({ visible, space, onClose, onAgree }: JoinSpaceMo
           </Pressable>
         </GlassView>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text style={styles.eyebrow}>Review and agree to the rules for</Text>
           <Text variant="h2" style={styles.spaceName}>
             {space.name}

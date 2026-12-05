@@ -48,7 +48,8 @@ export default function DeleteAccountScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.warningBanner}>
           <View style={styles.warningTitleRow}>
             <Icon name="exclamationmark.circle.fill" size={16} tintColor={colors.light.semantic.error} />

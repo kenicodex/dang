@@ -26,7 +26,8 @@ export function CancelSubscriptionSheet({ visible, onClose, onPauseInstead }: Ca
 
   return (
     <Sheet visible={visible} onClose={onClose} snapPoint={560}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text variant="h2" style={styles.title}>
           Cancel Subscription?
         </Text>

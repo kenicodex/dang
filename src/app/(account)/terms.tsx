@@ -62,7 +62,8 @@ export default function TermsScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.titleCard}>
           <Text style={styles.titleCardHeading}>TERMS OF SERVICE</Text>
           <Text style={styles.titleCardSubtitle}>LAST UPDATE: AUGUST 2026</Text>

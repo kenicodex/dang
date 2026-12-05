@@ -181,7 +181,8 @@ export default function EventRSVPScreen() {
         })}
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.summaryCard}>
           <Image source={{ uri: event.coverUrl }} style={styles.summaryImage} contentFit="cover" />
           <View style={styles.summaryInfo}>

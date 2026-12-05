@@ -93,7 +93,8 @@ export default function EventSearchScreen() {
       </View>
 
       {filtersVisible ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <Text variant="label" style={styles.filterByLabel}>
             Filter by
           </Text>
@@ -192,7 +193,8 @@ export default function EventSearchScreen() {
         </ScrollView>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.quickFilterScroll}>
+          <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.quickFilterScroll}>
             {QUICK_FILTERS.map(f => (
               <Pressable
                 key={f}
@@ -209,7 +211,8 @@ export default function EventSearchScreen() {
             <Text style={styles.resultsCount}>{results.length} Found</Text>
           </View>
 
-          <ScrollView contentContainerStyle={styles.resultsContent} showsVerticalScrollIndicator={false}>
+          <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.resultsContent} showsVerticalScrollIndicator={false}>
             {results.length > 0 ? (
               results.map(event => <SearchResultCard key={event.id} event={event} />)
             ) : (

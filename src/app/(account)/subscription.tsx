@@ -34,7 +34,8 @@ export default function SubscriptionScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <LinearGradient
           colors={[colors.light.primary[900], colors.light.secondary[700], colors.light.primary[500]]}
           start={{ x: 0, y: 0 }}

@@ -352,7 +352,8 @@ export default function NotificationsScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {tab === 'all' && (
           <>
             <NotificationGroup label="Today" items={today} />

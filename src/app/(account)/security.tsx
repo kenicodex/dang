@@ -61,7 +61,8 @@ export default function ChangePasswordScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.infoBanner}>
           <Icon name="lock.shield.fill" size={20} tintColor={colors.light.primary[500]} />
           <Text style={styles.infoText}>

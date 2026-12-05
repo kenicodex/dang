@@ -73,7 +73,8 @@ export default function LeaderboardScreen() {
           </Text>
         </View>
 
-        <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
           {LEADERBOARD.map((entry, i) => (
             <LeaderboardRow key={entry.id} entry={entry} rank={i + 1} />
           ))}

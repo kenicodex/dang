@@ -24,7 +24,8 @@ export default function CirclesScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {isLoading && <Text style={styles.empty}>Loading circles…</Text>}
         {!isLoading && circles.length === 0 && (
           <Text style={styles.empty}>No private circles yet.</Text>

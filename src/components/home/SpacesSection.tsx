@@ -20,7 +20,8 @@ interface SpacesSectionProps {
 
 export function SpacesSection({ spaces }: SpacesSectionProps) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
+    <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
       {spaces.map(space => (
         <LinearGradient key={space.name} colors={space.gradient} style={styles.tile}>
           <View style={styles.iconBadge}>

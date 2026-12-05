@@ -31,7 +31,8 @@ export default function PaymentHistoryScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ReceiptsBanner />
 
         <View style={styles.list}>

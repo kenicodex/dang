@@ -57,7 +57,8 @@ export default function SearchSistersScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {query.trim() ? (
           results.length > 0 ? (
             results.map(member => (

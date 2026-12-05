@@ -59,7 +59,8 @@ export default function RequestDetailsScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.iconWrap}>
           <Icon name="doc.text" size={26} tintColor={colors.light.primary[500]} />
         </View>

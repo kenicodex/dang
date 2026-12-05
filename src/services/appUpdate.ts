@@ -55,3 +55,13 @@ export async function checkStoreUpdate(): Promise<StoreUpdateInfo | null> {
   if (compareVersions(listing.version, currentAppVersion()) <= 0) return null
   return { latestVersion: listing.version, storeUrl: listing.trackViewUrl }
 }
+
+/** What the update sheet should show. */
+export type UpdatePrompt = { kind: 'ota' } | { kind: 'store'; info: StoreUpdateInfo }
+
+/** Runs both checks and returns the first update found, or null when the app is current. */
+export async function findAppUpdate(): Promise<UpdatePrompt | null> {
+  if (await downloadOtaUpdate()) return { kind: 'ota' }
+  const storeUpdate = await checkStoreUpdate()
+  return storeUpdate ? { kind: 'store', info: storeUpdate } : null
+}

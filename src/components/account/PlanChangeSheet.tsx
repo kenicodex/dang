@@ -80,7 +80,8 @@ export function PlanChangeSheet({
 
   return (
     <Sheet visible={visible} onClose={handleClose} snapPoint={640}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {step === 'pay' ? (
           <View>
             <View style={styles.headerRow}>

@@ -71,7 +71,8 @@ export default function HistoryScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {posts.length === 0 ? (
           <EmptyState title={EMPTY_COPY[tab].title} description={EMPTY_COPY[tab].description} />
         ) : (

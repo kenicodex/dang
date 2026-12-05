@@ -23,6 +23,7 @@ import {
   useSessions,
 } from '@/api/hooks/auth.hooks'
 import { useBlockedAccounts } from '@/api/hooks/users.hooks'
+import { currentAppVersion } from '@/services/appUpdate'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -226,7 +227,8 @@ export default function SettingsScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <LinearGradient
           colors={[colors.light.primary[500], colors.light.primary[700]]}
           start={{ x: 0, y: 0 }}
@@ -315,6 +317,12 @@ export default function SettingsScreen() {
           <SettingsRow icon="flag.fill" title="Report a Problem" subtitle="Let us know what's wrong" onPress={() => router.push('/(account)/report-problem')} />
           <SettingsRow icon="doc.text" title="Privacy Policy" subtitle="GDPR (UK) & NDPR (Nigeria)" onPress={() => router.push('/(account)/privacy-policy')} />
           <SettingsRow icon="doc.plaintext" title="Terms of Service" subtitle="Community guidelines & terms" onPress={() => router.push('/(account)/terms')} />
+          <SettingsRow
+            icon="arrow.clockwise"
+            title="Check for Updates"
+            subtitle={`Version ${currentAppVersion()}`}
+            onPress={() => router.push('/(account)/updates')}
+          />
           <SettingsRow icon="questionmark.circle.fill" title="Help Centre" subtitle="FAQs, guides & support" onPress={() => {}} />
         </SettingsSection>
 

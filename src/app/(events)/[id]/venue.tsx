@@ -32,7 +32,8 @@ export default function EventVenueScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.mapCard}>
           <View style={styles.mapBg}>
             <View style={[styles.mapBlock, styles.mapBlockGreen, { top: 10, left: 20, width: 90, height: 60 }]} />
@@ -79,7 +80,8 @@ export default function EventVenueScreen() {
           </View>
 
           {!!event.venuePhotos?.length && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photoRow}>
+            <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.photoRow}>
               {event.venuePhotos.map((uri, i) => (
                 <Image key={i} source={{ uri }} style={styles.photo} contentFit="cover" />
               ))}

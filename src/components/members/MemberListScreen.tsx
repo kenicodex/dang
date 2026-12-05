@@ -33,7 +33,8 @@ export function MemberListScreen({ title, members, showLocation, emptyMessage }:
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {members.length > 0 ? (
           members.map(member => (
             <MemberListRow

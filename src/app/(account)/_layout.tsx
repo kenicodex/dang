@@ -28,6 +28,7 @@ export default function AccountLayout() {
       <Stack.Screen name="privacy-policy" />
       <Stack.Screen name="terms" />
       <Stack.Screen name="delete-account" />
+      <Stack.Screen name="updates" />
     </Stack>
   )
 }

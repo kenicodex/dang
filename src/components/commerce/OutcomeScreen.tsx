@@ -20,7 +20,8 @@ interface OutcomeScreenProps {
 export function OutcomeScreen({ topEmojis, icon, title, description, ctaLabel, onPressCta, children }: OutcomeScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {topEmojis && <Text style={styles.topEmojis}>{topEmojis}</Text>}
         <View style={styles.iconRing}>
           <Text style={styles.iconEmoji}>{icon}</Text>

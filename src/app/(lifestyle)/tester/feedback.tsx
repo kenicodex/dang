@@ -53,7 +53,8 @@ export default function TesterFeedbackScreen() {
         <View style={styles.iconButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.productRow}>
           <Image source={{ uri: RADIANCE_SET_PRODUCT.imageUrl }} style={styles.productThumb} contentFit="cover" />
           <View>

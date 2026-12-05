@@ -66,7 +66,8 @@ export default function ChatMediaScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {tab === 'gallery' && (
           <View style={styles.grid}>
             {galleryItems.map(item => (

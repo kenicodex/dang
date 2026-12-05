@@ -29,7 +29,8 @@ export default function ReportProblemScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.heading}>Report a Problem</Text>
         <Text style={styles.subheading}>Help us improve Dang. Tell us what went wrong.</Text>
 

@@ -63,7 +63,8 @@ export default function SpaceSearchScreen() {
         })}
       </ScrollView>
 
-      <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
         {results.map(space => (
           <SpaceCard key={space.id} space={space} onPress={() => router.push(`/(community)/channel/${space.id}`)} />
         ))}

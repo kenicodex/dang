@@ -102,7 +102,8 @@ export default function EditProfileScreen() {
 
   return (
     <View style={styles.root}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.coverWrap}>
           <Image source={{ uri: profile.coverImageUrl }} style={styles.cover} contentFit="cover" />
           <LinearGradient colors={['rgba(255,255,255,0)', colors.light.bgAlt]} style={styles.coverFade} />

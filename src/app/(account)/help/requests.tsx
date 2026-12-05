@@ -46,7 +46,8 @@ export default function MyRequestsScreen() {
         style={styles.tabs}
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {visibleRequests.length > 0 ? (
           visibleRequests.map(request => (
             <RequestCard

@@ -64,7 +64,8 @@ export default function LanguageScreen() {
           />
         </View>
 
-        <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+        <ScrollView
+        keyboardShouldPersistTaps="handled" style={styles.list} showsVerticalScrollIndicator={false}>
           {visibleLanguages.map(lang => (
             <Pressable
               key={lang.code}

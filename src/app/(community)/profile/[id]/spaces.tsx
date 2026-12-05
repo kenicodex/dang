@@ -32,7 +32,8 @@ export default function SpacesInCommonScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {commonSpaces.length > 0 ? (
           commonSpaces.map(space => (
             <SpaceCard

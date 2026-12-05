@@ -58,7 +58,8 @@ export function AudienceSheet({
       {!isLoading && !errorMessage && communities.length === 0 && (
         <Text variant="caption" style={styles.stateText}>You haven&apos;t joined any communities yet.</Text>
       )}
-      <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" style={styles.list} showsVerticalScrollIndicator={false}>
         {communities.map(community => (
           <AudienceRow
             key={community.id}

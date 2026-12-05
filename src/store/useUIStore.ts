@@ -1,4 +1,5 @@
 import { create } from './zustand'
+import type { UpdatePrompt } from '@/services/appUpdate'
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning'
 
@@ -20,6 +21,8 @@ export interface UIState {
   isOffline: boolean
   colorScheme: 'light' | 'dark' | 'system'
   isDrawerOpen: boolean
+  updatePrompt: UpdatePrompt | null
+  setUpdatePrompt: (prompt: UpdatePrompt | null) => void
   showToast: (message: string, type?: ToastType, duration?: number) => void
   dismissToast: (id: string) => void
   openSheet: (id: string) => void
@@ -36,6 +39,8 @@ export const useUIStore = create<UIState>((set, get) => ({
   isOffline: false,
   colorScheme: 'system',
   isDrawerOpen: false,
+  updatePrompt: null,
+  setUpdatePrompt: updatePrompt => set({ updatePrompt }),
   showToast: (message, type = 'info', duration = 3000) => {
     const id = Math.random().toString(36).slice(2)
     set({ toasts: [...get().toasts, { id, message, type, duration }] })

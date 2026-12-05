@@ -32,7 +32,8 @@ export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSh
 
   return (
     <Sheet visible={visible} onClose={handleClose} snapPoint={520}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {confirmed ? (
           <View style={styles.section}>
             <Text variant="h2" style={styles.title}>

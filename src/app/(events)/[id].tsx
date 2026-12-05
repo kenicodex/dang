@@ -39,7 +39,8 @@ export default function EventDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
           <SafeAreaView edges={['top']} style={styles.heroTopBar}>
@@ -120,7 +121,8 @@ export default function EventDetailScreen() {
             </View>
           )}
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
+          <ScrollView
+        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
             <Tabs
               tabs={[
                 { value: 'about', label: 'About' },
