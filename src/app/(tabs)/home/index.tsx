@@ -11,7 +11,7 @@ import { PostCard } from '@/components/community'
 import { StreakModal } from '@/components/home'
 import { toLegacyPost } from '@/components/community/postAdapters'
 import { useFeed } from '@/api/hooks/posts.hooks'
-import { useFollowing } from '@/api/hooks/users.hooks'
+import { useFollowing, useMemberProfilesByIds } from '@/api/hooks/users.hooks'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -31,7 +31,27 @@ export default function HomeScreen() {
   const { data: feedPage, isLoading: feedLoading } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
 
-  const forYouPosts = useMemo(() => (feedPage?.items ?? []).map(post => toLegacyPost(post)), [feedPage])
+  const authorIds = useMemo(
+    () => (feedPage?.items ?? []).filter(post => !post.isAnonymous && post.authorId).map(post => post.authorId!),
+    [feedPage],
+  )
+  const authors = useMemberProfilesByIds(authorIds)
+
+  // Anonymous posts never get author details, so their identity stays hidden.
+  const forYouPosts = useMemo(
+    () =>
+      (feedPage?.items ?? []).map(post => {
+        const legacy = toLegacyPost(post)
+        const author = !post.isAnonymous && post.authorId ? authors.get(post.authorId) : undefined
+        return author
+          ? {
+              ...legacy,
+              author: { id: author.id, displayName: author.displayName, handle: author.handle, avatarUrl: author.avatarUrl },
+            }
+          : legacy
+      }),
+    [feedPage, authors],
+  )
   const followingPosts = useMemo(() => {
     const followingIds = new Set(following.map(member => member.id))
     return forYouPosts.filter(post => !!post.authorId && followingIds.has(post.authorId))

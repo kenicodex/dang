@@ -11,8 +11,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GlassView } from "@/components/ui/GlassView";
 import { Icon } from "@/components/ui/Icon";
-import { SideDrawer } from "@/components/home";
-import { useAuthStore, useUIStore } from "@/store";
 import { colors } from "@/theme/colors";
 import { radii } from "@/theme/radii";
 import { shadows } from "@/theme/shadows";
@@ -58,10 +56,6 @@ const TABS: TabConfig[] = [
 
 export default function AppTabs() {
   const insets = useSafeAreaInsets();
-  const user = useAuthStore((s) => s.user);
-  const isDrawerOpen = useUIStore((s) => s.isDrawerOpen);
-  const closeDrawer = useUIStore((s) => s.closeDrawer);
-  const firstName = user?.displayName?.split(" ")[0] ?? "Amy";
 
   return (
     <Tabs style={styles.root}>
@@ -88,13 +82,6 @@ export default function AppTabs() {
         </GlassView>
       </TabList>
 
-      <SideDrawer
-        visible={isDrawerOpen}
-        onClose={closeDrawer}
-        name={user?.displayName ?? "Amy Johnson"}
-        avatarUri={user?.avatarUrl}
-        avatarInitials={firstName.slice(0, 2).toUpperCase()}
-      />
     </Tabs>
   );
 }

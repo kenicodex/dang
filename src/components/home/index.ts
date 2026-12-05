@@ -5,4 +5,5 @@ export { DailyPrayerCard, PrayerActions, PrayerBackground, type PrayerContent } 
 export { PrayerStoryView } from './PrayerStoryView'
 export { SpacesSection, type Space } from './SpacesSection'
 export { SideDrawer } from './SideDrawer'
+export { AppSideDrawer } from './AppSideDrawer'
 export { StreakModal } from './StreakModal'

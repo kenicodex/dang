@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { usersApi } from '@/api/services/users.service'
 import type {
@@ -210,6 +210,23 @@ export function useUnblockMemberMutation() {
       )
     },
   })
+}
+
+/** Loads the public profile for each id (e.g. post authors) so feed items can show real names and photos. */
+export function useMemberProfilesByIds(ids: string[]) {
+  const uniqueIds = Array.from(new Set(ids.filter(Boolean)))
+  const results = useQueries({
+    queries: uniqueIds.map(id => ({
+      queryKey: usersKeys.profile(id),
+      queryFn: () => usersApi.getMemberProfile(id),
+      staleTime: 5 * 60 * 1000,
+    })),
+  })
+  const byId = new Map<string, MemberProfile>()
+  results.forEach((result, index) => {
+    if (result.data) byId.set(uniqueIds[index], result.data)
+  })
+  return byId
 }
 
 export function useMemberProfile(id: string, enabled = true) {

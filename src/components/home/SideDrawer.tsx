@@ -64,10 +64,16 @@ export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }
               { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 },
             ]}
           >
-            <View style={styles.profileRow}>
+            <Pressable
+              style={styles.profileRow}
+              onPress={() => {
+                onClose()
+                router.push('/(account)/profile')
+              }}
+            >
               <Avatar uri={avatarUri} initials={avatarInitials} size="lg" />
               <Text style={styles.name}>{name}</Text>
-            </View>
+            </Pressable>
 
             <View style={styles.menu}>
               {MENU_ITEMS.map(item => (

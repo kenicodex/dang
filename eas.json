@@ -27,7 +27,8 @@
       "channel": "production",
       "env": {
         "APP_VARIANT": "production"
-      }
+      },
+      "image": "latest"
     }
   },
   "submit": {

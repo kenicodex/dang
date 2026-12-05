@@ -11,6 +11,7 @@ import { ApiError } from '@/api/client'
 import { useResendEmailVerificationMutation, useVerifyEmailMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { USE_MOCK_DATA } from '@/constants/env'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30
@@ -91,7 +92,7 @@ export default function VerifyEmailCodeScreen() {
               Didn&rsquo;t get a code? Resend in 0:{secondsLeft.toString().padStart(2, '0')}
             </Text>
           ) : (
-            <Pressable onPress={() => sendCode(true)} disabled={isResending}>
+            <Pressable onPress={() => sendCode(true)} disabled={!USE_MOCK_DATA && isResending}>
               <Text style={styles.resendLink}>Resend code</Text>
             </Pressable>
           )}
@@ -103,7 +104,7 @@ export default function VerifyEmailCodeScreen() {
       </View>
 
       <View style={styles.fabRow}>
-        <NextFab onPress={handleVerify} disabled={code.length < CODE_LENGTH} loading={isPending} />
+        <NextFab onPress={handleVerify} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} loading={isPending} />
       </View>
     </FlowScreen>
   )
