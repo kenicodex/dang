@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { Sheet } from '@/components/ui/Sheet'
@@ -18,14 +18,7 @@ export default function LocationStepScreen() {
   const router = useRouter()
   const params = useLocalSearchParams<{ email?: string; password?: string; phone?: string; name?: string }>()
   const [state, setState] = useState('')
-  const [query, setQuery] = useState('')
   const [sheetVisible, setSheetVisible] = useState(false)
-
-  const results = useMemo(() => {
-    const trimmed = query.trim().toLowerCase()
-    if (!trimmed) return NIGERIA_STATES
-    return NIGERIA_STATES.filter(s => s.toLowerCase().includes(trimmed))
-  }, [query])
 
   const canSubmit = !!state
 
@@ -60,25 +53,13 @@ export default function LocationStepScreen() {
       </View>
 
       <Sheet visible={sheetVisible} onClose={() => setSheetVisible(false)} title="Choose your state">
-        <View style={styles.searchField}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search states"
-            placeholderTextColor={colors.light.textSoft}
-            style={styles.searchInput}
-            autoFocus
-          />
-        </View>
         <ScrollView style={styles.stateList} keyboardShouldPersistTaps="handled">
-          {results.map(s => (
+          {NIGERIA_STATES.map(s => (
             <Pressable
               key={s}
               style={styles.stateRow}
               onPress={() => {
                 setState(s)
-                setQuery('')
                 setSheetVisible(false)
               }}
             >
@@ -86,7 +67,6 @@ export default function LocationStepScreen() {
               {state === s && <Icon name="checkmark" size={16} weight="bold" tintColor={colors.light.primary[500]} />}
             </Pressable>
           ))}
-          {results.length === 0 && <Text style={styles.empty}>No states found.</Text>}
         </ScrollView>
       </Sheet>
     </FlowScreen>
@@ -128,21 +108,6 @@ const styles = StyleSheet.create({
   selectorPlaceholder: {
     color: colors.light.textSoft,
   },
-  searchField: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: colors.light.surfaceAlt,
-    marginBottom: 12,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: colors.light.text,
-  },
   stateList: {
     maxHeight: 360,
   },
@@ -157,11 +122,6 @@ const styles = StyleSheet.create({
   stateRowText: {
     fontSize: 15,
     color: colors.light.text,
-  },
-  empty: {
-    textAlign: 'center',
-    color: colors.light.textMuted,
-    paddingVertical: 24,
   },
   footer: {
     paddingHorizontal: 24,

@@ -12,6 +12,7 @@ import { useRequestPasswordResetMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { USE_MOCK_DATA } from '@/constants/env'
+import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30
@@ -52,6 +53,7 @@ export default function ResetCodeScreen() {
 
   return (
     <FlowScreen>
+      <DismissKeyboardView>
       <StepHeader onBack={() => router.back()} />
 
       <View style={styles.container}>
@@ -84,6 +86,7 @@ export default function ResetCodeScreen() {
       <View style={styles.fabRow}>
         <NextFab onPress={handleNext} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} />
       </View>
+          </DismissKeyboardView>
     </FlowScreen>
   )
 }

@@ -12,6 +12,7 @@ import { useResendEmailVerificationMutation, useVerifyEmailMutation } from '@/ap
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { USE_MOCK_DATA } from '@/constants/env'
+import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30
@@ -72,6 +73,7 @@ export default function VerifyEmailCodeScreen() {
 
   return (
     <FlowScreen>
+      <DismissKeyboardView>
       <View style={styles.container}>
         <View style={styles.iconRing}>
           <Text style={styles.emoji}>📧</Text>
@@ -106,6 +108,7 @@ export default function VerifyEmailCodeScreen() {
       <View style={styles.fabRow}>
         <NextFab onPress={handleVerify} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} loading={isPending} />
       </View>
+          </DismissKeyboardView>
     </FlowScreen>
   )
 }
