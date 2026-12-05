@@ -10,6 +10,7 @@ import { queryClient } from '@/api/queryClient';
 import { restoreSession } from '@/api/hooks/auth.hooks';
 import { AppSideDrawer } from '@/components/home/AppSideDrawer';
 import { AppUpdatePrompt } from '@/components/home/AppUpdatePrompt';
+import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -25,7 +26,8 @@ export default function RootLayout() {
         <ToastHost />
         <AppSideDrawer />
         <AppUpdatePrompt />
-        <Stack screenOptions={{ headerShown: false }}>
+        <DismissKeyboardView>
+          <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(onboarding)" />
@@ -39,6 +41,7 @@ export default function RootLayout() {
           <Stack.Screen name="(learning)" />
           <Stack.Screen name="(lifestyle)" />
         </Stack>
+        </DismissKeyboardView>
       </ThemeProvider>
     </QueryClientProvider>
   );

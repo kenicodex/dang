@@ -8,8 +8,8 @@ import { NextFab } from "@/components/flow/NextFab";
 import { StepHeader } from "@/components/flow/StepHeader";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
+import { USE_MOCK_DATA } from '@/constants/env';
 import { colors } from "@/theme/colors";
-import { USE_MOCK_DATA } from '@/constants/env'
 
 export default function EmailSignUpScreen() {
   const router = useRouter();
@@ -42,7 +42,7 @@ export default function EmailSignUpScreen() {
 
       <View style={styles.container}>
         <Text style={styles.emoji}>📧</Text>
-        <Text variant="h2">What&rsquo;s your email?</Text>
+        <Text variant="h2">What&rsquo;s your email ?</Text>
         <Text style={styles.subtitle}>
           We&rsquo;ll send you a verification code by email to confirm
           it&rsquo;s you.

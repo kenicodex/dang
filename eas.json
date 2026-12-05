@@ -28,7 +28,9 @@
       "env": {
         "APP_VARIANT": "production"
       },
-      "image": "latest"
+      "ios": {
+        "image": "latest"
+      }
     }
   },
   "submit": {
