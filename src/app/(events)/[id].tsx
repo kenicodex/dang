@@ -395,6 +395,7 @@ const styles = StyleSheet.create({
     color: colors.light.primary[600],
   },
   tabsScroll: {
+    flexGrow: 0,
     marginBottom: 16,
   },
   tabContent: {

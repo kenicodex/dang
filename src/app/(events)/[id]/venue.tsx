@@ -273,6 +273,7 @@ const styles = StyleSheet.create({
     color: colors.light.text,
   },
   photoRow: {
+    flexGrow: 0,
     marginBottom: 16,
   },
   photo: {

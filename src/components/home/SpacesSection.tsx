@@ -41,6 +41,7 @@ export function SpacesSection({ spaces }: SpacesSectionProps) {
 
 const styles = StyleSheet.create({
   scroll: {
+    flexGrow: 0,
     marginHorizontal: -20,
   },
   tile: {

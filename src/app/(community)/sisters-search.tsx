@@ -110,6 +110,7 @@ export default function SearchSistersScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              style={{ flexGrow: 0 }}
               contentContainerStyle={styles.suggestedContent}
             >
               {suggested.map(member => (

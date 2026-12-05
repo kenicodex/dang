@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     color: colors.light.text,
   },
   categoryScroll: {
+    flexGrow: 0,
     marginTop: 14,
   },
   categoryContent: {

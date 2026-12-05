@@ -402,6 +402,8 @@ const styles = StyleSheet.create({
     color: colors.light.textAlt,
   },
   quickFilterScroll: {
+    flexGrow: 0,
+    flexShrink: 0,
     paddingHorizontal: 20,
     marginBottom: 8,
   },

@@ -238,6 +238,7 @@ const styles = StyleSheet.create({
     color: colors.light.primary[500],
   },
   categoryScroll: {
+    flexGrow: 0,
     marginBottom: 16,
   },
   categoryChip: {

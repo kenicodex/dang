@@ -180,6 +180,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   hScroll: {
+    flexGrow: 0,
     marginHorizontal: -20,
   },
   hScrollContent: {
