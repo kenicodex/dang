@@ -9,6 +9,7 @@ import { ToastHost } from '@/components/ui/Toast';
 import { queryClient } from '@/api/queryClient';
 import { restoreSession } from '@/api/hooks/auth.hooks';
 import { AppSideDrawer } from '@/components/home/AppSideDrawer';
+import { AppUpdatePrompt } from '@/components/home/AppUpdatePrompt';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -23,6 +24,7 @@ export default function RootLayout() {
         <AnimatedSplashOverlay />
         <ToastHost />
         <AppSideDrawer />
+        <AppUpdatePrompt />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="(tabs)" />
