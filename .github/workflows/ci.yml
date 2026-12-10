@@ -17,8 +17,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      # --legacy-peer-deps: jest-expo and react-native's optional jest preset pin different patch versions.
-      - run: npm ci --legacy-peer-deps
+      - run: npm ci
 
       - name: Type check
         run: npx tsc --noEmit
