@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -40,24 +41,30 @@ const SESSION_FILTERS: { value: SessionFilter; label: string }[] = [
 ]
 
 export default function CourseDetailScreen() {
-  const { id, justCompleted } = useLocalSearchParams<{ id: string; justCompleted?: string }>()
+  const { id, justCompleted } = useLocalSearchParams<{
+    id: string
+    justCompleted?: string
+  }>()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
 
-  const enrolledCourseIds = useLearningStore(s => s.enrolledCourseIds)
-  const completedLessonIds = useLearningStore(s => s.completedLessonIds)
-  const enroll = useLearningStore(s => s.enroll)
+  const enrolledCourseIds = useLearningStore((s) => s.enrolledCourseIds)
+  const completedLessonIds = useLearningStore((s) => s.completedLessonIds)
+  const enroll = useLearningStore((s) => s.enroll)
 
   const course = useMemo(() => getCourseDetail(id), [id])
   const isEnrolled = !!course && enrolledCourseIds.includes(course.id)
 
-  const [unenrolledTab, setUnenrolledTab] = useState<UnenrolledTab>('information')
+  const [unenrolledTab, setUnenrolledTab] =
+    useState<UnenrolledTab>('information')
   const [enrolledTab, setEnrolledTab] = useState<EnrolledTab>('content')
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
   const [enrollModalVisible, setEnrollModalVisible] = useState(false)
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all')
-  const [completeSheetVisible, setCompleteSheetVisible] = useState(justCompleted === '1')
+  const [completeSheetVisible, setCompleteSheetVisible] = useState(
+    justCompleted === '1',
+  )
 
   if (!course) {
     return (
@@ -69,31 +76,44 @@ export default function CourseDetailScreen() {
 
   const totalLessons = countCourseLessons(course)
   const completedCount = course.modules
-    .flatMap(m => m.lessons)
-    .filter(l => completedLessonIds.includes(l.id)).length
-  const percentComplete = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
+    .flatMap((m) => m.lessons)
+    .filter((l) => completedLessonIds.includes(l.id)).length
+  const percentComplete =
+    totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
   const courseCompleted = totalLessons > 0 && completedCount === totalLessons
 
-  const allResources: CourseResource[] = course.modules.flatMap(m => m.lessons.flatMap(l => l.resources ?? []))
+  const allResources: CourseResource[] = course.modules.flatMap((m) =>
+    m.lessons.flatMap((l) => l.resources ?? []),
+  )
   const filteredSessions = (COURSE_LIVE_SESSIONS[course.id] ?? []).filter(
-    session => sessionFilter === 'all' || session.status === sessionFilter,
+    (session) => sessionFilter === 'all' || session.status === sessionFilter,
   )
 
   const goToLesson = (lesson: CourseLesson) => {
     router.push(`/(learning)/lesson/${lesson.id}?courseId=${course.id}` as any)
   }
 
-  const nextLesson = course.modules.flatMap(m => m.lessons).find(l => !completedLessonIds.includes(l.id))
+  const nextLesson = course.modules
+    .flatMap((m) => m.lessons)
+    .find((l) => !completedLessonIds.includes(l.id))
 
   const informationContent = (
     <View style={styles.tabContent}>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>About the course</Text>
-        <Text style={styles.description} numberOfLines={descriptionExpanded ? undefined : 4}>
+        <Text
+          style={styles.description}
+          numberOfLines={descriptionExpanded ? undefined : 4}
+        >
           {course.description}
         </Text>
-        <Pressable style={styles.showMoreRow} onPress={() => setDescriptionExpanded(v => !v)}>
-          <Text style={styles.showMoreText}>{descriptionExpanded ? 'Show less' : 'Show more'}</Text>
+        <Pressable
+          style={styles.showMoreRow}
+          onPress={() => setDescriptionExpanded((v) => !v)}
+        >
+          <Text style={styles.showMoreText}>
+            {descriptionExpanded ? 'Show less' : 'Show more'}
+          </Text>
           <Icon
             name={descriptionExpanded ? 'chevron.up' : 'chevron.down'}
             size={12}
@@ -104,10 +124,15 @@ export default function CourseDetailScreen() {
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>What you&rsquo;ll learn</Text>
-        {course.whatYouLearn.map(item => (
+        {course.whatYouLearn.map((item) => (
           <View key={item} style={styles.checkRow}>
             <View style={styles.checkBubble}>
-              <Icon name="checkmark" size={11} tintColor={colors.light.primary[600]} weight="bold" />
+              <Icon
+                name="checkmark"
+                size={11}
+                tintColor={colors.light.primary[600]}
+                weight="bold"
+              />
             </View>
             <Text style={styles.checkText}>{item}</Text>
           </View>
@@ -129,22 +154,38 @@ export default function CourseDetailScreen() {
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Your Instructor</Text>
         <View style={styles.instructorRow}>
-          <Avatar uri={course.instructorAvatarUrl} initials={course.instructor.slice(0, 2)} size="md" />
+          <Avatar
+            uri={course.instructorAvatarUrl}
+            initials={course.instructor.slice(0, 2)}
+            size="md"
+          />
           <Text style={styles.instructorName}>{course.instructor}</Text>
         </View>
       </View>
 
       {course.hasCertificate && (
         <View>
-          <Text style={styles.certificateHeading}>Earn a certificate of completion</Text>
+          <Text style={styles.certificateHeading}>
+            Earn a certificate of completion
+          </Text>
           <Pressable
             disabled={!courseCompleted}
-            onPress={() => router.push(`/(learning)/certificate/${course.id}` as any)}
+            onPress={() =>
+              router.push(`/(learning)/certificate/${course.id}` as any)
+            }
           >
             <CertificatePreview
               courseTitle={course.title}
               recipientName={user?.displayName ?? 'Your Name'}
-              completedOn={courseCompleted ? new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : undefined}
+              completedOn={
+                courseCompleted
+                  ? new Date().toLocaleDateString('en-US', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })
+                  : undefined
+              }
               locked={!courseCompleted}
             />
           </Pressable>
@@ -172,13 +213,25 @@ export default function CourseDetailScreen() {
         <Pressable style={styles.iconButton} onPress={() => router.back()}>
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
-        <Pressable style={styles.iconButton}>
-          <Icon name="square.and.arrow.up" size={16} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel="Share course"
+          onPress={() => comingSoon('Sharing courses')}
+        >
+          <Icon
+            name="square.and.arrow.up"
+            size={16}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + 100 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.category}>{course.category}</Text>
@@ -186,7 +239,11 @@ export default function CourseDetailScreen() {
           {course.title}
         </Text>
 
-        <Image source={{ uri: course.coverUrl }} style={styles.hero} contentFit="cover" />
+        <Image
+          source={{ uri: course.coverUrl }}
+          style={styles.hero}
+          contentFit="cover"
+        />
 
         {isEnrolled ? (
           <View style={styles.card}>
@@ -196,7 +253,12 @@ export default function CourseDetailScreen() {
             </Text>
             <View style={styles.progressRow}>
               <View style={styles.progressTrack}>
-                <View style={[styles.progressFill, { width: `${percentComplete}%` }]} />
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${percentComplete}%` },
+                  ]}
+                />
               </View>
               <Text style={styles.progressPercent}>{percentComplete}%</Text>
             </View>
@@ -224,14 +286,22 @@ export default function CourseDetailScreen() {
             {enrolledTab === 'information' && informationContent}
             {enrolledTab === 'live' && (
               <View style={styles.tabContent}>
-                <FilterChips chips={SESSION_FILTERS} value={sessionFilter} onChange={setSessionFilter} />
+                <FilterChips
+                  chips={SESSION_FILTERS}
+                  value={sessionFilter}
+                  onChange={setSessionFilter}
+                />
                 {filteredSessions.length > 0 ? (
                   <View style={styles.tabContent}>
-                    {filteredSessions.map(session => (
+                    {filteredSessions.map((session) => (
                       <SessionListCard
                         key={session.id}
                         session={session}
-                        onPress={() => router.push(`/(learning)/session/${session.id}` as any)}
+                        onPress={() =>
+                          router.push(
+                            `/(learning)/session/${session.id}` as any,
+                          )
+                        }
                       />
                     ))}
                   </View>
@@ -246,15 +316,26 @@ export default function CourseDetailScreen() {
             {enrolledTab === 'resources' && (
               <View style={styles.tabContent}>
                 {allResources.length > 0 ? (
-                  allResources.map(resource => (
+                  allResources.map((resource) => (
                     <View key={resource.id} style={styles.resourceRow}>
-                      <Icon name="doc.text" size={16} tintColor={colors.light.primary[500]} />
+                      <Icon
+                        name="doc.text"
+                        size={16}
+                        tintColor={colors.light.primary[500]}
+                      />
                       <Text style={styles.resourceLabel}>{resource.label}</Text>
-                      <Icon name="arrow.down.circle" size={18} tintColor={colors.light.textSoft} />
+                      <Icon
+                        name="arrow.down.circle"
+                        size={18}
+                        tintColor={colors.light.textSoft}
+                      />
                     </View>
                   ))
                 ) : (
-                  <EmptyState title="No resources available" description="This course doesn't include any downloadable resources yet." />
+                  <EmptyState
+                    title="No resources available"
+                    description="This course doesn't include any downloadable resources yet."
+                  />
                 )}
               </View>
             )}
@@ -270,7 +351,9 @@ export default function CourseDetailScreen() {
               onChange={setUnenrolledTab}
               style={styles.tabRow}
             />
-            {unenrolledTab === 'information' ? informationContent : contentContent}
+            {unenrolledTab === 'information'
+              ? informationContent
+              : contentContent}
           </>
         )}
       </ScrollView>
@@ -278,9 +361,15 @@ export default function CourseDetailScreen() {
       <View style={[styles.floatingButtonWrap, { bottom: insets.bottom + 20 }]}>
         <Pressable
           style={styles.floatingButton}
-          onPress={() => (isEnrolled ? nextLesson && goToLesson(nextLesson) : setEnrollModalVisible(true))}
+          onPress={() =>
+            isEnrolled
+              ? nextLesson && goToLesson(nextLesson)
+              : setEnrollModalVisible(true)
+          }
         >
-          <Text style={styles.floatingButtonText}>{isEnrolled ? 'Continue Learning' : 'Enroll into course'}</Text>
+          <Text style={styles.floatingButtonText}>
+            {isEnrolled ? 'Continue Learning' : 'Enroll into course'}
+          </Text>
         </Pressable>
       </View>
 

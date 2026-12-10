@@ -1,38 +1,37 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRouter } from 'expo-router'
+import { useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 
-import { ApiError } from "@/api/client";
-import { useLoginMutation } from "@/api/hooks/auth.hooks";
-import { FlowScreen } from "@/components/flow/FlowScreen";
-import { StepHeader } from "@/components/flow/StepHeader";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Text } from "@/components/ui/Text";
-import { useUIStore } from "@/store/useUIStore";
-import { colors } from "@/theme/colors";
+import { ApiError } from '@/api/client'
+import { useLoginMutation } from '@/api/hooks/auth.hooks'
+import { FlowScreen } from '@/components/flow/FlowScreen'
+import { StepHeader } from '@/components/flow/StepHeader'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Text } from '@/components/ui/Text'
+import { useUIStore } from '@/store/useUIStore'
+import { colors } from '@/theme/colors'
 import { USE_MOCK_DATA } from '@/constants/env'
 
 export default function SignInScreen() {
-  const router = useRouter();
-  const { mutateAsync: login, isPending: isLoading } = useLoginMutation();
-  const showToast = useUIStore((s) => s.showToast);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const router = useRouter()
+  const { mutateAsync: login, isPending: isLoading } = useLoginMutation()
+  const showToast = useUIStore((s) => s.showToast)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   const handleSignIn = async () => {
     try {
-      await login({ email: email.trim(), password });
-      router.replace("/home");
+      await login({ email: email.trim(), password })
+      router.replace('/home')
     } catch (err) {
-      console.log({ err });
       const message =
         err instanceof ApiError
           ? err.message
-          : "Something went wrong. Please try again.";
-      showToast(message, "error");
+          : 'Something went wrong. Please try again.'
+      showToast(message, 'error')
     }
-  };
+  }
 
   return (
     <FlowScreen>
@@ -61,7 +60,7 @@ export default function SignInScreen() {
               </Text>
               <Text
                 style={styles.forgotLink}
-                onPress={() => router.push("/(auth)/forgot-password")}
+                onPress={() => router.push('/(auth)/forgot-password')}
               >
                 forgot password?
               </Text>
@@ -88,17 +87,17 @@ export default function SignInScreen() {
         />
 
         <Text style={styles.signUpRow}>
-          new here?{" "}
+          new here?{' '}
           <Text
             style={styles.signUpLink}
-            onPress={() => router.push("/(auth)/sign-up")}
+            onPress={() => router.push('/(auth)/sign-up')}
           >
             create account
           </Text>
         </Text>
       </View>
     </FlowScreen>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -116,14 +115,14 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   passwordLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 8,
   },
   passwordLabel: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.light.textAlt,
   },
   required: {
@@ -131,19 +130,19 @@ const styles = StyleSheet.create({
   },
   forgotLink: {
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.light.primary[500],
   },
   submit: {
     marginTop: 32,
   },
   signUpRow: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.light.textMuted,
     marginTop: 20,
   },
   signUpLink: {
     color: colors.light.primary[500],
-    fontWeight: "700",
+    fontWeight: '700',
   },
-});
+})

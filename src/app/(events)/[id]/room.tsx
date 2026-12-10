@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -16,7 +17,13 @@ import type { EventParticipant } from '@/types/events'
 type RoomState = 'waiting' | 'live' | 'ended'
 
 const DEFAULT_PARTICIPANTS: EventParticipant[] = [
-  { id: 'p-host', name: 'Host', initials: 'HO', color: '#6EA88B', isHost: true },
+  {
+    id: 'p-host',
+    name: 'Host',
+    initials: 'HO',
+    color: '#6EA88B',
+    isHost: true,
+  },
   { id: 'p-you', name: 'You', initials: 'ME', color: '#8B7FD6' },
 ]
 
@@ -37,8 +44,8 @@ export default function EventRoomScreen() {
   }
 
   const participants = event.participants ?? DEFAULT_PARTICIPANTS
-  const host = participants.find(p => p.isHost) ?? participants[0]
-  const others = participants.filter(p => p.id !== host.id)
+  const host = participants.find((p) => p.isHost) ?? participants[0]
+  const others = participants.filter((p) => p.id !== host.id)
   const joinedCount = participants.length
 
   if (state === 'live') {
@@ -49,11 +56,19 @@ export default function EventRoomScreen() {
             style={styles.circleButtonDark}
             onPress={() => setState('ended')}
           >
-            <Icon name="xmark" size={16} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="xmark"
+              size={16}
+              tintColor={colors.light.neutral.white}
+            />
           </Pressable>
           <View style={styles.liveTopRight}>
             <View style={styles.countPill}>
-              <Icon name="person.2.fill" size={11} tintColor={colors.light.neutral.white} />
+              <Icon
+                name="person.2.fill"
+                size={11}
+                tintColor={colors.light.neutral.white}
+              />
               <Text style={styles.countPillText}>{joinedCount}</Text>
             </View>
             <View style={styles.livePill}>
@@ -67,7 +82,7 @@ export default function EventRoomScreen() {
 
         <View style={styles.grid}>
           <ParticipantTile participant={host} big />
-          {others.map(p => (
+          {others.map((p) => (
             <ParticipantTile key={p.id} participant={p} />
           ))}
         </View>
@@ -77,23 +92,28 @@ export default function EventRoomScreen() {
             icon={muted ? 'mic.slash.fill' : 'mic.fill'}
             label={muted ? 'Unmute' : 'Mute'}
             active={muted}
-            onPress={() => setMuted(v => !v)}
+            onPress={() => setMuted((v) => !v)}
           />
           <ToolbarButton
             icon={cameraOn ? 'video.fill' : 'video.slash.fill'}
             label="Camera"
             active={!cameraOn}
-            onPress={() => setCameraOn(v => !v)}
+            onPress={() => setCameraOn((v) => !v)}
           />
           <ToolbarButton
             icon="hand.raised.fill"
             label="Hand"
             active={handRaised}
-            onPress={() => setHandRaised(v => !v)}
+            onPress={() => setHandRaised((v) => !v)}
           />
           <ToolbarButton icon="bubble.left.fill" label="Chat" />
           <ToolbarButton icon="person.2.fill" label="People" />
-          <ToolbarButton icon="phone.down.fill" label="Leave" danger onPress={() => setState('ended')} />
+          <ToolbarButton
+            icon="phone.down.fill"
+            label="Leave"
+            danger
+            onPress={() => setState('ended')}
+          />
         </View>
       </SafeAreaView>
     )
@@ -103,14 +123,25 @@ export default function EventRoomScreen() {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <View style={styles.topBarSimple}>
-          <Pressable style={styles.circleButtonDark} onPress={() => router.back()}>
-            <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+          <Pressable
+            style={styles.circleButtonDark}
+            onPress={() => router.back()}
+          >
+            <Icon
+              name="chevron.left"
+              size={18}
+              tintColor={colors.light.neutral.white}
+            />
           </Pressable>
         </View>
 
         <View style={styles.centerBody}>
           <View style={styles.iconCircle}>
-            <Icon name="video.fill" size={30} tintColor={colors.light.primary[300]} />
+            <Icon
+              name="video.fill"
+              size={30}
+              tintColor={colors.light.primary[300]}
+            />
           </View>
           <Text variant="h2" style={styles.whiteTitle}>
             Session Ended
@@ -137,15 +168,27 @@ export default function EventRoomScreen() {
           <View style={styles.infoCard}>
             <View style={styles.participantsHeaderRow}>
               <Text style={styles.infoCardLabel}>Participants</Text>
-              <Text style={styles.infoCardValue}>{joinedCount + 12} attended</Text>
+              <Text style={styles.infoCardValue}>
+                {joinedCount + 12} attended
+              </Text>
             </View>
             <ParticipantAvatarRow participants={participants} />
           </View>
         </View>
 
         <View style={styles.endedFooter}>
-          <Button title="Watch Recording" variant="outline" style={styles.leaveButton} textStyle={styles.whiteText} />
-          <Button title="View Discussion" style={styles.joinButton} />
+          <Button
+            title="Watch Recording"
+            variant="outline"
+            style={styles.leaveButton}
+            textStyle={styles.whiteText}
+            onPress={() => comingSoon('Recordings')}
+          />
+          <Button
+            title="View Discussion"
+            style={styles.joinButton}
+            onPress={() => comingSoon('Discussions')}
+          />
         </View>
       </SafeAreaView>
     )
@@ -154,20 +197,33 @@ export default function EventRoomScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.topBarSimple}>
-        <Pressable style={styles.circleButtonDark} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+        <Pressable
+          style={styles.circleButtonDark}
+          onPress={() => router.back()}
+        >
+          <Icon
+            name="chevron.left"
+            size={18}
+            tintColor={colors.light.neutral.white}
+          />
         </Pressable>
       </View>
 
       <View style={styles.centerBody}>
         <View style={styles.iconCircle}>
-          <Icon name="video.fill" size={30} tintColor={colors.light.primary[300]} />
+          <Icon
+            name="video.fill"
+            size={30}
+            tintColor={colors.light.primary[300]}
+          />
         </View>
         <Text variant="h2" style={styles.whiteTitle}>
           Waiting Room
         </Text>
         <Text style={styles.mutedTitle}>{event.title}</Text>
-        <Text style={styles.mutedSubtitle}>The host will let you in shortly</Text>
+        <Text style={styles.mutedSubtitle}>
+          The host will let you in shortly
+        </Text>
 
         <View style={styles.infoCard}>
           <Text style={styles.infoCardLabel}>Host</Text>
@@ -193,7 +249,11 @@ export default function EventRoomScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Button title="Leave" style={styles.leaveButton} onPress={() => router.back()} />
+        <Button
+          title="Leave"
+          style={styles.leaveButton}
+          onPress={() => router.back()}
+        />
         <Button
           title="▷ Join Now"
           style={styles.joinButton}
@@ -204,29 +264,58 @@ export default function EventRoomScreen() {
   )
 }
 
-function ParticipantAvatarRow({ participants }: { participants: EventParticipant[] }) {
+function ParticipantAvatarRow({
+  participants,
+}: {
+  participants: EventParticipant[]
+}) {
   const visible = participants.slice(0, 4)
   return (
     <View style={styles.avatarRow}>
       {visible.map((p, i) => (
-        <View key={p.id} style={[styles.avatarWrap, i > 0 && styles.avatarOverlap, { backgroundColor: p.color }]}>
+        <View
+          key={p.id}
+          style={[
+            styles.avatarWrap,
+            i > 0 && styles.avatarOverlap,
+            { backgroundColor: p.color },
+          ]}
+        >
           <Text style={styles.avatarInitials}>{p.initials}</Text>
         </View>
       ))}
-      <View style={[styles.avatarWrap, styles.avatarOverlap, styles.avatarOverflow]}>
+      <View
+        style={[styles.avatarWrap, styles.avatarOverlap, styles.avatarOverflow]}
+      >
         <Text style={styles.avatarOverflowText}>+12</Text>
       </View>
     </View>
   )
 }
 
-function ParticipantTile({ participant, big }: { participant: EventParticipant; big?: boolean }) {
+function ParticipantTile({
+  participant,
+  big,
+}: {
+  participant: EventParticipant
+  big?: boolean
+}) {
   return (
     <View style={[styles.tile, big && styles.tileBig]}>
       {participant.avatarUrl ? (
-        <Image source={{ uri: participant.avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image
+          source={{ uri: participant.avatarUrl }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
       ) : (
-        <View style={[StyleSheet.absoluteFill, styles.tileFallback, { backgroundColor: participant.color }]}>
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.tileFallback,
+            { backgroundColor: participant.color },
+          ]}
+        >
           <Text style={styles.tileInitials}>{participant.initials}</Text>
         </View>
       )}
@@ -237,7 +326,11 @@ function ParticipantTile({ participant, big }: { participant: EventParticipant; 
         </Text>
       </View>
       <View style={styles.tileMicBadge}>
-        <Icon name="mic.slash.fill" size={11} tintColor={colors.light.semantic.error} />
+        <Icon
+          name="mic.slash.fill"
+          size={11}
+          tintColor={colors.light.semantic.error}
+        />
       </View>
     </View>
   )
@@ -258,7 +351,13 @@ function ToolbarButton({
 }) {
   return (
     <Pressable style={styles.toolbarButton} onPress={onPress}>
-      <View style={[styles.toolbarIconWrap, danger && styles.toolbarIconDanger, active && !danger && styles.toolbarIconActive]}>
+      <View
+        style={[
+          styles.toolbarIconWrap,
+          danger && styles.toolbarIconDanger,
+          active && !danger && styles.toolbarIconActive,
+        ]}
+      >
         <Icon name={icon} size={17} tintColor={colors.light.neutral.white} />
       </View>
     </Pressable>

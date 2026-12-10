@@ -1,3 +1,4 @@
+import { BackButton } from '@/components/ui/BackButton'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -7,7 +8,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { FEATURED_DROP, RADIANCE_SET_PRODUCT, formatNaira } from '@/components/commerce'
+import {
+  FEATURED_DROP,
+  RADIANCE_SET_PRODUCT,
+  formatNaira,
+} from '@/components/commerce'
 import { useCountdown } from '@/hooks/use-countdown'
 import { useAuthStore, useLifestyleStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -30,67 +35,116 @@ function formatCountdown(hours: number, minutes: number, seconds: number) {
 
 export default function LifestyleScreen() {
   const router = useRouter()
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
-  const openDrawer = useUIStore(s => s.openDrawer)
-  const testerStatus = useLifestyleStore(s => s.testerStatus[FEATURED_DROP.id] ?? 'none')
+  const openDrawer = useUIStore((s) => s.openDrawer)
+  const testerStatus = useLifestyleStore(
+    (s) => s.testerStatus[FEATURED_DROP.id] ?? 'none',
+  )
   const { hours, minutes, seconds } = useCountdown(FEATURED_DROP.publicStartsAt)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
+        <BackButton />
         <Pressable onPress={openDrawer} hitSlop={8}>
-          <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="md" />
+          <Avatar
+            uri={user?.avatarUrl}
+            initials={firstName.slice(0, 2).toUpperCase()}
+            size="md"
+          />
         </Pressable>
         <Text style={styles.headerTitle}>Dang Lifestyle</Text>
         <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Pressable style={styles.perkBanner}>
-          <Image source={{ uri: PERK_IMAGE_URL }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Pressable
+          style={styles.perkBanner}
+          accessibilityRole="button"
+          onPress={() => router.push(`/(lifestyle)/drop/${FEATURED_DROP.id}`)}
+        >
+          <Image
+            source={{ uri: PERK_IMAGE_URL }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
           <LinearGradient
-            colors={['rgba(15,23,42,0.8)', 'rgba(15,23,42,0.35)', 'rgba(15,23,42,0)']}
+            colors={[
+              'rgba(15,23,42,0.8)',
+              'rgba(15,23,42,0.35)',
+              'rgba(15,23,42,0)',
+            ]}
             start={{ x: 0, y: 1 }}
             end={{ x: 0.9, y: 0 }}
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.perkBadge}>
-            <Icon name="checkmark.seal.fill" size={12} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="checkmark.seal.fill"
+              size={12}
+              tintColor={colors.light.neutral.white}
+            />
             <Text style={styles.perkBadgeText}>Member perk</Text>
           </View>
           <Text style={styles.perkTitle}>10% off,{'\n'}always on</Text>
-          <Text style={styles.perkSubtitle}>Your discount is applied automatically at checkout.</Text>
+          <Text style={styles.perkSubtitle}>
+            Your discount is applied automatically at checkout.
+          </Text>
         </Pressable>
 
         <Text variant="label" style={styles.sectionLabel}>
           Happening now
         </Text>
 
-        <Pressable style={styles.dropCard} onPress={() => router.push(`/(lifestyle)/drop/${FEATURED_DROP.id}`)}>
+        <Pressable
+          style={styles.dropCard}
+          onPress={() => router.push(`/(lifestyle)/drop/${FEATURED_DROP.id}`)}
+        >
           <View style={styles.dropImageWrap}>
-            <Image source={{ uri: FEATURED_DROP.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Image
+              source={{ uri: FEATURED_DROP.coverUrl }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
             <View style={styles.membersOnlyBadge}>
-              <Icon name="lock.fill" size={10} tintColor={colors.light.neutral.white} />
+              <Icon
+                name="lock.fill"
+                size={10}
+                tintColor={colors.light.neutral.white}
+              />
               <Text style={styles.membersOnlyText}>members only</Text>
             </View>
             <View style={styles.countdownPill}>
-              <Text style={styles.countdownText}>{formatCountdown(hours, minutes, seconds)} left</Text>
+              <Text style={styles.countdownText}>
+                {formatCountdown(hours, minutes, seconds)} left
+              </Text>
             </View>
           </View>
 
           <View style={styles.dropBody}>
             <Text style={styles.dropName}>{RADIANCE_SET_PRODUCT.name}</Text>
             <View style={styles.dropPriceRow}>
-              <Text style={styles.dropPrice}>{formatNaira(RADIANCE_SET_PRODUCT.price)}</Text>
+              <Text style={styles.dropPrice}>
+                {formatNaira(RADIANCE_SET_PRODUCT.price)}
+              </Text>
               {!!RADIANCE_SET_PRODUCT.compareAtPrice && (
-                <Text style={styles.dropPriceStrike}>{formatNaira(RADIANCE_SET_PRODUCT.compareAtPrice)}</Text>
+                <Text style={styles.dropPriceStrike}>
+                  {formatNaira(RADIANCE_SET_PRODUCT.compareAtPrice)}
+                </Text>
               )}
             </View>
             <View style={styles.dropLinkRow}>
               <Text style={styles.dropLinkText}>Early access drop</Text>
-              <Icon name="arrow.right" size={12} tintColor={colors.light.primary[500]} />
+              <Icon
+                name="arrow.right"
+                size={12}
+                tintColor={colors.light.primary[500]}
+              />
             </View>
           </View>
         </Pressable>
@@ -110,8 +164,14 @@ export default function LifestyleScreen() {
             <View>
               <Text style={styles.moreCardTitle}>Shop now</Text>
               <View style={styles.moreCardFooterRow}>
-                <Text style={styles.moreCardSubtitlePurple}>Discount already on</Text>
-                <Icon name="arrow.right" size={11} tintColor={colors.light.primary[600]} />
+                <Text style={styles.moreCardSubtitlePurple}>
+                  Discount already on
+                </Text>
+                <Icon
+                  name="arrow.right"
+                  size={11}
+                  tintColor={colors.light.primary[600]}
+                />
               </View>
             </View>
           </Pressable>
@@ -125,7 +185,11 @@ export default function LifestyleScreen() {
             </View>
             <View style={styles.moreCardTitleRow}>
               <Text style={styles.moreCardTitle}>Become{'\n'}a tester</Text>
-              <Icon name="arrow.right" size={14} tintColor={colors.light.tertiary[600]} />
+              <Icon
+                name="arrow.right"
+                size={14}
+                tintColor={colors.light.tertiary[600]}
+              />
             </View>
           </Pressable>
         </View>

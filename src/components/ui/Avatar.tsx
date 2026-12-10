@@ -1,5 +1,12 @@
 import React from 'react'
-import { View, StyleSheet, Image, ImageSourcePropType, StyleProp, ViewStyle } from 'react-native'
+import {
+  View,
+  StyleSheet,
+  ImageSourcePropType,
+  StyleProp,
+  ViewStyle,
+} from 'react-native'
+import { Image } from 'expo-image'
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
 
@@ -14,13 +21,33 @@ interface AvatarProps {
   style?: StyleProp<ViewStyle>
 }
 
-export function Avatar({ source, initials, uri, size = 'md', ring, style }: AvatarProps) {
+export function Avatar({
+  source,
+  initials,
+  uri,
+  size = 'md',
+  ring,
+  style,
+}: AvatarProps) {
   return (
     <View style={[styles[size], ring && styles.ring, style]}>
       {source ? (
-        <Image source={source} style={styles[size]} />
+        <Image
+          source={source}
+          style={styles[size]}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+        />
       ) : uri ? (
-        <Image source={{ uri }} style={styles[size]} />
+        <Image
+          source={{ uri }}
+          style={styles[size]}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
+          recyclingKey={uri}
+        />
       ) : (
         <View style={[styles[size], styles.fallback]}>
           <Text style={styles[`initials_${size}`]}>{initials}</Text>

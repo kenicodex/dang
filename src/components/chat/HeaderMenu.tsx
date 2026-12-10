@@ -1,6 +1,6 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
+import { Modal, Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
@@ -20,9 +20,19 @@ interface HeaderMenuProps {
   topOffset: number
 }
 
-export function HeaderMenu({ visible, onClose, items, topOffset }: HeaderMenuProps) {
+export function HeaderMenu({
+  visible,
+  onClose,
+  items,
+  topOffset,
+}: HeaderMenuProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <Pressable style={styles.overlay} onPress={onClose}>
         <View style={[styles.menu, { top: topOffset }]}>
           {items.map((item, i) => (
@@ -37,10 +47,19 @@ export function HeaderMenu({ visible, onClose, items, topOffset }: HeaderMenuPro
               <Icon
                 name={item.icon}
                 size={16}
-                tintColor={item.destructive ? colors.light.semantic.error : colors.light.textAlt}
+                tintColor={
+                  item.destructive
+                    ? colors.light.semantic.error
+                    : colors.light.textAlt
+                }
               />
-              <Text style={[styles.itemLabel, item.destructive && styles.itemLabelDestructive]}>
-                {item.label}
+              <Text
+                style={[
+                  styles.itemLabel,
+                  item.destructive && styles.itemLabelDestructive,
+                ]}
+              >
+                {item.label}uu
               </Text>
             </Pressable>
           ))}

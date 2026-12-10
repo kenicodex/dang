@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -11,22 +12,36 @@ interface ThreadRowProps {
   onPress?: () => void
 }
 
-export function ThreadRow({ thread, onPress }: ThreadRowProps) {
+function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
   if (thread.circle) {
     return <CircleThreadRow thread={thread} onPress={onPress} />
   }
 
   return (
-    <Pressable style={styles.row} onPress={onPress}>
+    <Pressable
+      style={styles.row}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open chat with ${thread.title}`}
+    >
       <View style={styles.avatarWrap}>
         {thread.memberAvatars ? (
           <View style={styles.stack}>
             {thread.memberAvatars.slice(0, 3).map((uri, i) => (
-              <Avatar key={uri + i} uri={uri} size="sm" style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]} />
+              <Avatar
+                key={uri + i}
+                uri={uri}
+                size="sm"
+                style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+              />
             ))}
           </View>
         ) : (
-          <Avatar uri={thread.avatarUrl} initials={thread.title.slice(0, 2)} size="lg" />
+          <Avatar
+            uri={thread.avatarUrl}
+            initials={thread.title.slice(0, 2)}
+            size="lg"
+          />
         )}
         {thread.isOnline && <View style={styles.onlineDot} />}
       </View>
@@ -54,15 +69,29 @@ export function ThreadRow({ thread, onPress }: ThreadRowProps) {
 
 function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
   return (
-    <Pressable style={styles.circleCard} onPress={onPress}>
+    <Pressable
+      style={styles.circleCard}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${thread.title}`}
+    >
       {thread.memberAvatars ? (
         <View style={[styles.stack, styles.circleStack]}>
           {thread.memberAvatars.slice(0, 3).map((uri, i) => (
-            <Avatar key={uri + i} uri={uri} size="md" style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]} />
+            <Avatar
+              key={uri + i}
+              uri={uri}
+              size="md"
+              style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+            />
           ))}
         </View>
       ) : (
-        <Avatar uri={thread.avatarUrl} initials={thread.title.slice(0, 2)} size="lg" />
+        <Avatar
+          uri={thread.avatarUrl}
+          initials={thread.title.slice(0, 2)}
+          size="lg"
+        />
       )}
 
       <View style={styles.circleInfo}>
@@ -70,7 +99,11 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
           <Text style={styles.name}>{thread.title}</Text>
           {thread.circle?.isPrivate && (
             <View style={styles.privatePill}>
-              <Icon name="lock.fill" size={10} tintColor={colors.light.primary[600]} />
+              <Icon
+                name="lock.fill"
+                size={10}
+                tintColor={colors.light.primary[600]}
+              />
               <Text style={styles.privatePillText}>Private</Text>
             </View>
           )}
@@ -201,3 +234,5 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
 })
+
+export const ThreadRow = memo(ThreadRowBase)

@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -23,7 +24,11 @@ import {
   useSpace,
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
-import { useAddReactionMutation, useRemoveReactionMutation, useSpacePosts } from '@/api/hooks/posts.hooks'
+import {
+  useAddReactionMutation,
+  useRemoveReactionMutation,
+  useSpacePosts,
+} from '@/api/hooks/posts.hooks'
 import type { SpaceMember } from '@/api/services/spaces.service'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -51,10 +56,19 @@ function MemberRow({ member }: { member: SpaceMember }) {
             <Text style={styles.memberName}>{displayName}</Text>
             {!!handle && <Text style={styles.memberHandle}>{handle}</Text>}
           </View>
-          <Button title="Follow" size="sm" style={styles.followButton} />
+          <Button
+            title="Follow"
+            size="sm"
+            style={styles.followButton}
+            onPress={() => comingSoon('Following members')}
+          />
         </View>
         <Text style={styles.memberBio} numberOfLines={1}>
-          {member.role === 'LEADER' ? 'Leader' : member.role === 'MODERATOR' ? 'Moderator' : 'Member'}
+          {member.role === 'LEADER'
+            ? 'Leader'
+            : member.role === 'MODERATOR'
+              ? 'Moderator'
+              : 'Member'}
         </Text>
       </View>
     </View>
@@ -64,18 +78,27 @@ function MemberRow({ member }: { member: SpaceMember }) {
 export default function SpaceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
-  const currentUserId = useAuthStore(s => s.user?.id)
+  const showToast = useUIStore((s) => s.showToast)
+  const currentUserId = useAuthStore((s) => s.user?.id)
 
   const { data: space, isLoading: isSpaceLoading } = useSpace(id ?? '')
   const { data: members = [] } = useSpaceMembers(id ?? '')
-  const { mutateAsync: joinSpace, isPending: isJoining } = useJoinSpaceMutation()
-  const { mutateAsync: applyToSpace, isPending: isApplying } = useApplyToSpaceMutation()
+  const { mutateAsync: joinSpace, isPending: isJoining } =
+    useJoinSpaceMutation()
+  const { mutateAsync: applyToSpace, isPending: isApplying } =
+    useApplyToSpaceMutation()
   const { mutateAsync: leaveSpace } = useLeaveSpaceMutation()
 
-  const isJoined = !!currentUserId && members.some(member => member.memberId === currentUserId)
-  const moderator = members.find(member => member.role === 'LEADER' || member.role === 'MODERATOR')
-  const otherMembers = members.filter(member => member !== moderator)
+  const isJoined =
+    !!currentUserId &&
+    members.some((member) => member.memberId === currentUserId)
+  const moderator = members.find(
+    (member) => member.role === 'LEADER' || member.role === 'MODERATOR',
+  )
+  const otherMembers = useMemo(
+    () => members.filter((member) => member !== moderator),
+    [members, moderator],
+  )
 
   const [tab, setTab] = useState<DetailTab>('trending')
   const [rulesVisible, setRulesVisible] = useState(false)
@@ -83,18 +106,24 @@ export default function SpaceDetailScreen() {
   const [showAllMembers, setShowAllMembers] = useState(false)
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
 
-  const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', { sort: 'NEW' })
+  const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', {
+    sort: 'NEW',
+  })
   const { mutate: addReaction } = useAddReactionMutation()
   const { mutate: removeReaction } = useRemoveReactionMutation()
 
   const posts = useMemo(
-    () => (spacePostsPage?.items ?? []).map(post => toLegacyPost(post, likedIds)),
+    () =>
+      (spacePostsPage?.items ?? []).map((post) => toLegacyPost(post, likedIds)),
     [spacePostsPage, likedIds],
   )
-  const mediaPosts = posts.filter(post => post.attachments?.length)
+  const mediaPosts = useMemo(
+    () => posts.filter((post) => post.attachments?.length),
+    [posts],
+  )
 
   const toggleLike = (postId: string) => {
-    setLikedIds(prev => {
+    setLikedIds((prev) => {
       const next = new Set(prev)
       if (next.has(postId)) {
         next.delete(postId)
@@ -110,7 +139,7 @@ export default function SpaceDetailScreen() {
     () =>
       (space?.guidelines ?? '')
         .split('.')
-        .map(rule => rule.trim())
+        .map((rule) => rule.trim())
         .filter(Boolean),
     [space?.guidelines],
   )
@@ -132,7 +161,10 @@ export default function SpaceDetailScreen() {
   }
 
   const style = CATEGORY_STYLE[space.category ?? ''] ?? {
-    gradient: [colors.light.primary[300], colors.light.primary[700]] as [string, string],
+    gradient: [colors.light.primary[300], colors.light.primary[700]] as [
+      string,
+      string,
+    ],
     emoji: space.emoji ?? '💬',
   }
 
@@ -147,17 +179,43 @@ export default function SpaceDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <LinearGradient colors={style.gradient} style={styles.banner}>
           <SafeAreaView edges={['top']} style={styles.bannerBar}>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.back()}>
-                <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.push('/(community)/search')}>
-                <Icon name="magnifyingglass" size={16} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.push('/(community)/search')}
+              >
+                <Icon
+                  name="magnifyingglass"
+                  size={16}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
           </SafeAreaView>
@@ -170,25 +228,37 @@ export default function SpaceDetailScreen() {
           </Text>
 
           <View style={styles.categoryRow}>
-            <View style={[styles.dot, { backgroundColor: style.gradient[1] }]} />
+            <View
+              style={[styles.dot, { backgroundColor: style.gradient[1] }]}
+            />
             <Text style={styles.categoryText}>{space.category}</Text>
           </View>
 
           <View style={styles.memberRow}>
             <View style={styles.avatarRow}>
               {(space.memberAvatars ?? []).slice(0, 3).map((initials, i) => (
-                <View key={initials + i} style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}>
+                <View
+                  key={initials + i}
+                  style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}
+                >
                   <Avatar initials={initials} size="xs" />
                 </View>
               ))}
             </View>
-            <Text style={styles.memberCount}>{formatMemberCount(space.memberCount)} Members</Text>
+            <Text style={styles.memberCount}>
+              {formatMemberCount(space.memberCount)} Members
+            </Text>
           </View>
 
           <Text style={styles.tagline}>{space.tagline}</Text>
 
           <View style={styles.actionsRow}>
-            <Button title="Share" variant="outline" style={styles.actionButton} />
+            <Button
+              title="Share"
+              variant="outline"
+              style={styles.actionButton}
+              onPress={() => comingSoon('Sharing spaces')}
+            />
             {isJoined ? (
               <Button
                 title="Joined"
@@ -220,17 +290,23 @@ export default function SpaceDetailScreen() {
           <View style={styles.tabContent}>
             {(tab === 'trending' || tab === 'media') &&
               ((tab === 'trending' ? posts : mediaPosts).length > 0 ? (
-                (tab === 'trending' ? posts : mediaPosts).map(post => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  onPress={() => router.push(`/(community)/thread/${post.id}`)}
-                  onLike={() => toggleLike(post.id)}
-                  onReply={() => router.push(`/(community)/thread/${post.id}`)}
-                />
-              ))
+                (tab === 'trending' ? posts : mediaPosts).map((post) => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    onPress={() =>
+                      router.push(`/(community)/thread/${post.id}`)
+                    }
+                    onLike={() => toggleLike(post.id)}
+                    onReply={() =>
+                      router.push(`/(community)/thread/${post.id}`)
+                    }
+                  />
+                ))
               ) : (
-                <Text style={styles.empty}>No posts yet. Be the first to share something.</Text>
+                <Text style={styles.empty}>
+                  No posts yet. Be the first to share something.
+                </Text>
               ))}
 
             {tab === 'about' && (
@@ -262,22 +338,35 @@ export default function SpaceDetailScreen() {
                   <>
                     <View style={styles.aboutDivider} />
                     <Text style={styles.aboutHeading}>Members</Text>
-                    {(showAllMembers ? otherMembers : otherMembers.slice(0, 2)).map(member => (
+                    {(showAllMembers
+                      ? otherMembers
+                      : otherMembers.slice(0, 2)
+                    ).map((member) => (
                       <MemberRow key={member.memberId} member={member} />
                     ))}
                     {otherMembers.length > 2 && (
-                      <Pressable onPress={() => setShowAllMembers(v => !v)}>
-                        <Text style={styles.seeMore}>{showAllMembers ? 'see less' : 'see more'}</Text>
+                      <Pressable onPress={() => setShowAllMembers((v) => !v)}>
+                        <Text style={styles.seeMore}>
+                          {showAllMembers ? 'see less' : 'see more'}
+                        </Text>
                       </Pressable>
                     )}
-                    <Pressable onPress={() => router.push(`/(circles)/${space.id}/members`)}>
+                    <Pressable
+                      onPress={() =>
+                        router.push(`/(circles)/${space.id}/members`)
+                      }
+                    >
                       <Text style={styles.seeMore}>Manage members</Text>
                     </Pressable>
                   </>
                 )}
 
-                <Pressable onPress={() => router.push(`/(circles)/${space.id}/invite`)}>
-                  <Text style={styles.seeMore}>Invite someone to this space</Text>
+                <Pressable
+                  onPress={() => router.push(`/(circles)/${space.id}/invite`)}
+                >
+                  <Text style={styles.seeMore}>
+                    Invite someone to this space
+                  </Text>
                 </Pressable>
               </View>
             )}
@@ -286,7 +375,12 @@ export default function SpaceDetailScreen() {
       </ScrollView>
 
       <Pressable style={styles.fab} onPress={onComposePress}>
-        <Icon name="plus" size={22} tintColor={colors.light.neutral.white} weight="bold" />
+        <Icon
+          name="plus"
+          size={22}
+          tintColor={colors.light.neutral.white}
+          weight="bold"
+        />
       </Pressable>
 
       <JoinSpaceModal
@@ -302,7 +396,10 @@ export default function SpaceDetailScreen() {
               await joinSpace(space.id)
             }
           } catch (err) {
-            const message = err instanceof ApiError ? err.message : 'Could not join this space. Please try again.'
+            const message =
+              err instanceof ApiError
+                ? err.message
+                : 'Could not join this space. Please try again.'
             showToast(message, 'error')
           } finally {
             setRulesVisible(false)
@@ -318,7 +415,10 @@ export default function SpaceDetailScreen() {
           try {
             await leaveSpace(space.id)
           } catch (err) {
-            const message = err instanceof ApiError ? err.message : 'Could not leave this space. Please try again.'
+            const message =
+              err instanceof ApiError
+                ? err.message
+                : 'Could not leave this space. Please try again.'
             showToast(message, 'error')
           }
         }}

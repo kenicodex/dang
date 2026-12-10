@@ -1,12 +1,23 @@
 import { useEffect, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { AudienceSheet, ALL_SISTERS, RichTextToolbar, type TextFormat } from '@/components/community'
+import {
+  AudienceSheet,
+  ALL_SISTERS,
+  RichTextToolbar,
+  type TextFormat,
+} from '@/components/community'
 import { ApiError } from '@/api/client'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { useCreatePostMutation } from '@/api/hooks/posts.hooks'
@@ -35,25 +46,36 @@ const PLACEHOLDER_TEXT: Partial<Record<TextFormat, string>> = {
 
 export default function CreatePostScreen() {
   const { slug } = useLocalSearchParams<{ slug?: string }>()
-  const showToast = useUIStore(s => s.showToast)
-  const { data: spacesPage, isLoading: spacesLoading, error: spacesError, refetch: refetchSpaces } = useSpaces()
+  const showToast = useUIStore((s) => s.showToast)
+  const {
+    data: spacesPage,
+    isLoading: spacesLoading,
+    error: spacesError,
+    refetch: refetchSpaces,
+  } = useSpaces()
   const spaces = spacesPage?.items ?? []
-  const { mutateAsync: createPost, isPending: isPosting } = useCreatePostMutation()
+  const { mutateAsync: createPost, isPending: isPosting } =
+    useCreatePostMutation()
 
   const [content, setContent] = useState('')
   const [selection, setSelection] = useState({ start: 0, end: 0 })
-  const [communityId, setCommunityId] = useState<string>(ALL_SISTERS)
+  const [selectedCommunityId, setCommunityId] = useState<string>(ALL_SISTERS)
   const [audienceVisible, setAudienceVisible] = useState(false)
   const [isAnonymous, setIsAnonymous] = useState(false)
 
-  useEffect(() => {
-    if (communityId !== ALL_SISTERS || spaces.length === 0) return
-    const match = spaces.find(s => s.id === slug || s.slug === slug) ?? spaces[0]
-    if (match) setCommunityId(match.id)
-  }, [spaces, slug, communityId])
+  // Derive the default space during render rather than syncing it into state in an effect.
+  const defaultSpace =
+    spaces.find((s) => s.id === slug || s.slug === slug) ?? spaces[0]
+  const communityId =
+    selectedCommunityId !== ALL_SISTERS
+      ? selectedCommunityId
+      : (defaultSpace?.id ?? ALL_SISTERS)
 
-  const community = spaces.find(c => c.id === communityId)
-  const audienceLabel = communityId === ALL_SISTERS ? 'Choose a space' : community?.name ?? 'Choose a space'
+  const community = spaces.find((c) => c.id === communityId)
+  const audienceLabel =
+    communityId === ALL_SISTERS
+      ? 'Choose a space'
+      : (community?.name ?? 'Choose a space')
   const canPost = content.trim().length > 0 && communityId !== ALL_SISTERS
 
   const handlePost = async () => {
@@ -67,7 +89,10 @@ export default function CreatePostScreen() {
       })
       router.back()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not create this post. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not create this post. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -78,7 +103,8 @@ export default function CreatePostScreen() {
     if (format === 'bullet' || format === 'numbered') {
       const lineStart = content.lastIndexOf('\n', start - 1) + 1
       const marker = format === 'bullet' ? '- ' : '1. '
-      const next = content.slice(0, lineStart) + marker + content.slice(lineStart)
+      const next =
+        content.slice(0, lineStart) + marker + content.slice(lineStart)
       setContent(next)
       const cursor = start + marker.length
       setSelection({ start: cursor, end: cursor })
@@ -87,9 +113,13 @@ export default function CreatePostScreen() {
 
     const [open, close] = FORMAT_MARKERS[format]
     const selected = content.slice(start, end) || PLACEHOLDER_TEXT[format] || ''
-    const next = content.slice(0, start) + open + selected + close + content.slice(end)
+    const next =
+      content.slice(0, start) + open + selected + close + content.slice(end)
     setContent(next)
-    setSelection({ start: start + open.length, end: start + open.length + selected.length })
+    setSelection({
+      start: start + open.length,
+      end: start + open.length + selected.length,
+    })
   }
 
   return (
@@ -100,27 +130,47 @@ export default function CreatePostScreen() {
         </Pressable>
         <Text variant="h3">Create Post</Text>
         <Pressable
-          style={[styles.postButton, (!canPost || isPosting) && styles.postButtonDisabled]}
+          style={[
+            styles.postButton,
+            (!canPost || isPosting) && styles.postButtonDisabled,
+          ]}
           disabled={!canPost || isPosting}
           onPress={handlePost}
         >
-          <Text style={styles.postButtonText}>{isPosting ? 'Posting…' : 'Post'}</Text>
+          <Text style={styles.postButtonText}>
+            {isPosting ? 'Posting…' : 'Post'}
+          </Text>
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Pressable style={styles.audienceRow} onPress={() => setAudienceVisible(true)}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Pressable
+          style={styles.audienceRow}
+          onPress={() => setAudienceVisible(true)}
+        >
           <Text style={styles.audienceLabel}>Posting in:</Text>
           <Text style={styles.audienceValue}>{audienceLabel}</Text>
-          <Icon name="chevron.down" size={12} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="chevron.down"
+            size={12}
+            tintColor={colors.light.primary[500]}
+          />
         </Pressable>
 
         <View style={styles.approvalBanner}>
-          <Icon name="info.circle" size={20} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="info.circle"
+            size={20}
+            tintColor={colors.light.primary[500]}
+          />
           <View style={styles.approvalText}>
             <Text style={styles.approvalTitle}>Posts require approval</Text>
             <Text style={styles.approvalBody}>
-              Your post will be reviewed by a moderator before it becomes visible to members.
+              Your post will be reviewed by a moderator before it becomes
+              visible to members.
             </Text>
           </View>
         </View>
@@ -130,7 +180,7 @@ export default function CreatePostScreen() {
             style={styles.textInput}
             value={content}
             onChangeText={setContent}
-            onSelectionChange={e => setSelection(e.nativeEvent.selection)}
+            onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
             placeholder="What's on your mind, sister?"
             placeholderTextColor={colors.light.textSoft}
             multiline
@@ -138,23 +188,35 @@ export default function CreatePostScreen() {
           />
         </View>
 
-        <Pressable style={styles.anonymousRow} onPress={() => setIsAnonymous(v => !v)}>
+        <Pressable
+          style={styles.anonymousRow}
+          onPress={() => setIsAnonymous((v) => !v)}
+        >
           <View style={styles.anonymousText}>
             <Text style={styles.anonymousTitle}>Post Anonymously</Text>
-            <Text variant="caption">Your identity will remain hidden from other sisters.</Text>
+            <Text variant="caption">
+              Your identity will remain hidden from other sisters.
+            </Text>
           </View>
           <Toggle value={isAnonymous} onChange={setIsAnonymous} />
         </Pressable>
       </ScrollView>
 
       <View style={styles.footer}>
-        <RichTextToolbar length={content.length} maxLength={MAX_LENGTH} onFormat={applyFormat} />
+        <RichTextToolbar
+          length={content.length}
+          maxLength={MAX_LENGTH}
+          onFormat={applyFormat}
+        />
 
         <View style={styles.iconRow}>
           <RowIconButton icon="photo" />
           <RowIconButton icon="camera" />
-          <RowIconButton icon="at" onPress={() => setContent(c => `${c}@`)} />
-          <RowIconButton icon="number" onPress={() => setContent(c => `${c}#`)} />
+          <RowIconButton icon="at" onPress={() => setContent((c) => `${c}@`)} />
+          <RowIconButton
+            icon="number"
+            onPress={() => setContent((c) => `${c}#`)}
+          />
         </View>
       </View>
 
@@ -163,10 +225,16 @@ export default function CreatePostScreen() {
         onClose={() => setAudienceVisible(false)}
         communities={spaces}
         isLoading={spacesLoading}
-        errorMessage={spacesError ? (spacesError instanceof ApiError ? spacesError.message : 'Could not load your communities.') : undefined}
+        errorMessage={
+          spacesError
+            ? spacesError instanceof ApiError
+              ? spacesError.message
+              : 'Could not load your communities.'
+            : undefined
+        }
         onRetry={() => refetchSpaces()}
         selectedId={communityId}
-        onSelect={id => {
+        onSelect={(id) => {
           setCommunityId(id)
           setAudienceVisible(false)
         }}
@@ -175,7 +243,13 @@ export default function CreatePostScreen() {
   )
 }
 
-function RowIconButton({ icon, onPress }: { icon: SymbolViewProps['name']; onPress?: () => void }) {
+function RowIconButton({
+  icon,
+  onPress,
+}: {
+  icon: SymbolViewProps['name']
+  onPress?: () => void
+}) {
   return (
     <Pressable style={styles.rowIconButton} onPress={onPress}>
       <Icon name={icon} size={18} tintColor={colors.light.textAlt} />
@@ -183,7 +257,13 @@ function RowIconButton({ icon, onPress }: { icon: SymbolViewProps['name']; onPre
   )
 }
 
-function Toggle({ value, onChange }: { value: boolean; onChange: (value: boolean) => void }) {
+function Toggle({
+  value,
+  onChange,
+}: {
+  value: boolean
+  onChange: (value: boolean) => void
+}) {
   return (
     <Pressable
       style={[styles.toggleTrack, value && styles.toggleTrackActive]}

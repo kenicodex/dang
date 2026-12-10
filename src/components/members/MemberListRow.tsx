@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -15,10 +16,20 @@ interface MemberListRowProps {
   onToggleFollow?: () => void
 }
 
-export function MemberListRow({ member, showLocation, isFollowing, onPress, onToggleFollow }: MemberListRowProps) {
+function MemberListRowBase({
+  member,
+  showLocation,
+  isFollowing,
+  onPress,
+  onToggleFollow,
+}: MemberListRowProps) {
   return (
     <Pressable style={styles.row} onPress={onPress}>
-      <Avatar uri={member.avatarUrl} initials={member.displayName.slice(0, 2)} size="lg" />
+      <Avatar
+        uri={member.avatarUrl}
+        initials={member.displayName.slice(0, 2)}
+        size="lg"
+      />
 
       <View style={styles.info}>
         <View style={styles.nameRow}>
@@ -29,10 +40,16 @@ export function MemberListRow({ member, showLocation, isFollowing, onPress, onTo
             {member.handle}
           </Text>
         </View>
-        {!!member.occupation && <Text style={styles.occupation}>{member.occupation}</Text>}
+        {!!member.occupation && (
+          <Text style={styles.occupation}>{member.occupation}</Text>
+        )}
         {showLocation && !!member.location && (
           <View style={styles.locationRow}>
-            <Icon name="mappin" size={11} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="mappin"
+              size={11}
+              tintColor={colors.light.primary[500]}
+            />
             <Text style={styles.locationText}>{member.location}</Text>
           </View>
         )}
@@ -40,10 +57,17 @@ export function MemberListRow({ member, showLocation, isFollowing, onPress, onTo
           <View style={styles.mutualRow}>
             <View style={styles.mutualAvatars}>
               {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
-                <Avatar key={uri + i} uri={uri} size="xs" style={styles.mutualAvatar} />
+                <Avatar
+                  key={uri + i}
+                  uri={uri}
+                  size="xs"
+                  style={styles.mutualAvatar}
+                />
               ))}
             </View>
-            <Text style={styles.mutualText}>{member.mutualFriendCount} mutual friends</Text>
+            <Text style={styles.mutualText}>
+              {member.mutualFriendCount} mutual friends
+            </Text>
           </View>
         )}
       </View>
@@ -122,3 +146,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
 })
+
+export const MemberListRow = memo(MemberListRowBase)

@@ -18,8 +18,17 @@ export function StepHeader({ onBack, progress, rightSlot }: StepHeaderProps) {
       <View style={styles.row}>
         <View style={styles.side}>
           {onBack && (
-            <Pressable hitSlop={12} onPress={onBack}>
-              <Icon name="chevron.left" size={20} tintColor={colors.light.text} />
+            <Pressable
+              hitSlop={12}
+              onPress={onBack}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <Icon
+                name="chevron.left"
+                size={20}
+                tintColor={colors.light.text}
+              />
             </Pressable>
           )}
         </View>
@@ -35,7 +44,12 @@ export function StepHeader({ onBack, progress, rightSlot }: StepHeaderProps) {
 
       {progress != null && (
         <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+          <View
+            style={[
+              styles.progressFill,
+              { width: `${Math.round(progress * 100)}%` },
+            ]}
+          />
         </View>
       )}
     </View>

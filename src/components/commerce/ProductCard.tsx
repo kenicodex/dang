@@ -1,5 +1,6 @@
 import React from 'react'
-import { View, Pressable, StyleSheet, Image } from 'react-native'
+import { View, Pressable, StyleSheet } from 'react-native'
+import { Image } from 'expo-image'
 import { Card } from '@/components/ui/Card'
 import { Text } from '@/components/ui/Text'
 import { Badge } from '@/components/ui/Badge'
@@ -11,32 +12,49 @@ interface ProductCardProps {
   memberDiscount?: number
 }
 
-export function ProductCard({ product, onPress, memberDiscount = 0 }: ProductCardProps) {
-  const finalPrice = memberDiscount ? product.price * (1 - memberDiscount / 100) : product.price
+export function ProductCard({
+  product,
+  onPress,
+  memberDiscount = 0,
+}: ProductCardProps) {
+  const finalPrice = memberDiscount
+    ? product.price * (1 - memberDiscount / 100)
+    : product.price
   return (
     <Pressable onPress={onPress}>
       <Card style={styles.card}>
         <View style={styles.imageWrap}>
           {product.imageUrl ? (
-            <Image source={{ uri: product.imageUrl }} style={styles.image} />
+            <Image
+              source={{ uri: product.imageUrl }}
+              style={styles.image}
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={150}
+              recyclingKey={product.imageUrl}
+            />
           ) : (
             <View style={styles.imageFallback}>
               <Text style={styles.fallbackEmoji}>{product.emoji || '🛍️'}</Text>
             </View>
           )}
-          {product.tags?.map(tag => (
+          {product.tags?.map((tag) => (
             <View key={tag} style={styles.tagWrap}>
               <Badge label={tag} tone="danger" />
             </View>
           ))}
         </View>
         <View style={styles.body}>
-          <Text variant="h3" style={styles.name} numberOfLines={2}>{product.name}</Text>
+          <Text variant="h3" style={styles.name} numberOfLines={2}>
+            {product.name}
+          </Text>
           <View style={styles.priceRow}>
             {memberDiscount > 0 ? (
               <>
                 <Text style={styles.price}>₦{finalPrice.toFixed(0)}</Text>
-                <Text style={styles.priceStrike}>₦{product.price.toFixed(0)}</Text>
+                <Text style={styles.priceStrike}>
+                  ₦{product.price.toFixed(0)}
+                </Text>
                 <Badge label={`-${memberDiscount}%`} tone="success" />
               </>
             ) : (

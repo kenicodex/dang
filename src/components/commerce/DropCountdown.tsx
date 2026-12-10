@@ -20,8 +20,12 @@ function formatDuration(ms: number) {
   return { days, hours, mins, secs }
 }
 
-export function DropCountdown({ phase, targetDate, onPhaseChange }: DropCountdownProps) {
-  const [now, setNow] = useState(Date.now())
+export function DropCountdown({
+  phase,
+  targetDate,
+  onPhaseChange,
+}: DropCountdownProps) {
+  const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000)
@@ -31,10 +35,18 @@ export function DropCountdown({ phase, targetDate, onPhaseChange }: DropCountdow
   const diff = targetDate.getTime() - now
   const t = formatDuration(diff)
 
-  const tone = phase === 'member-only' ? 'success' : phase === 'public' ? 'info' : 'default'
+  const tone =
+    phase === 'member-only'
+      ? 'success'
+      : phase === 'public'
+        ? 'info'
+        : 'default'
   const phaseLabel =
-    phase === 'member-only' ? '🌟 Members-Only Window' :
-    phase === 'public' ? '🌐 Now Public' : '✅ Drop Ended'
+    phase === 'member-only'
+      ? '🌟 Members-Only Window'
+      : phase === 'public'
+        ? '🌐 Now Public'
+        : '✅ Drop Ended'
 
   return (
     <View style={styles.container}>
@@ -42,7 +54,11 @@ export function DropCountdown({ phase, targetDate, onPhaseChange }: DropCountdow
         <Badge label={phaseLabel} tone={tone as any} />
       </View>
       <Text variant="h3" style={styles.title}>
-        {phase === 'member-only' ? 'Members Exclusive' : phase === 'public' ? 'Public Access' : 'Drop Complete'}
+        {phase === 'member-only'
+          ? 'Members Exclusive'
+          : phase === 'public'
+            ? 'Public Access'
+            : 'Drop Complete'}
       </Text>
       {phase !== 'ended' && (
         <View style={styles.grid}>
@@ -60,7 +76,9 @@ function TimeBox({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.box}>
       <Text style={styles.boxNum}>{value}</Text>
-      <Text variant="label" style={styles.boxLabel}>{label}</Text>
+      <Text variant="label" style={styles.boxLabel}>
+        {label}
+      </Text>
     </View>
   )
 }

@@ -1,16 +1,28 @@
+import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { NearbyMemberCard, SuggestedMemberCard, CATEGORIES, NEARBY_MEMBERS, SUGGESTED_MEMBERS } from '@/components/members'
-import { useAuthStore, useMembersStore } from '@/store'
+import {
+  NearbyMemberCard,
+  SuggestedMemberCard,
+  CATEGORIES,
+  NEARBY_MEMBERS,
+  SUGGESTED_MEMBERS,
+} from '@/components/members'
+import { useMembersStore } from '@/store'
 import { colors } from '@/theme/colors'
 
-function Section({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
+function Section({
+  title,
+  onSeeAll,
+}: {
+  title: string
+  onSeeAll?: () => void
+}) {
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -25,10 +37,8 @@ function Section({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) 
 
 export default function SistersNearYouScreen() {
   const router = useRouter()
-  const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
-  const followingIds = useMembersStore(s => s.followingIds)
-  const toggleFollow = useMembersStore(s => s.toggleFollow)
+  const followingIds = useMembersStore((s) => s.followingIds)
+  const toggleFollow = useMembersStore((s) => s.toggleFollow)
 
   const [category, setCategory] = useState('All')
   const [nearby, setNearby] = useState(NEARBY_MEMBERS)
@@ -37,12 +47,19 @@ export default function SistersNearYouScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Avatar initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <BackButton />
         <Text variant="h3" style={styles.title}>
           Sisters near you
         </Text>
-        <Pressable style={styles.searchButton} onPress={() => router.push('/(community)/sisters-search')}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.searchButton}
+          onPress={() => router.push('/(community)/sisters-search')}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
@@ -52,32 +69,58 @@ export default function SistersNearYouScreen() {
         style={styles.categoryScroll}
         contentContainerStyle={styles.categoryContent}
       >
-        {CATEGORIES.map(c => {
+        {CATEGORIES.map((c) => {
           const isSelected = category === c
           return (
             <Pressable
               key={c}
               onPress={() => setCategory(c)}
-              style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
+              style={[
+                styles.categoryPill,
+                isSelected && styles.categoryPillSelected,
+              ]}
             >
-              <Text style={[styles.categoryLabel, isSelected && styles.categoryLabelSelected]}>{c}</Text>
+              <Text
+                style={[
+                  styles.categoryLabel,
+                  isSelected && styles.categoryLabelSelected,
+                ]}
+              >
+                {c}
+              </Text>
             </Pressable>
           )
         })}
       </ScrollView>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Section title="sisters nearby" onSeeAll={() => router.push('/(community)/sisters-nearby')} />
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Section
+          title="sisters nearby"
+          onSeeAll={() => router.push('/(community)/sisters-nearby')}
+        />
         <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll} contentContainerStyle={styles.hScrollContent}>
-          {nearby.map(member => (
+          keyboardShouldPersistTaps="handled"
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.hScroll}
+          contentContainerStyle={styles.hScrollContent}
+        >
+          {nearby.map((member) => (
             <NearbyMemberCard
               key={member.id}
-              member={{ ...member, isFollowing: followingIds.includes(member.id) }}
+              member={{
+                ...member,
+                isFollowing: followingIds.includes(member.id),
+              }}
               onPress={() => router.push(`/(community)/profile/${member.id}`)}
               onToggleFollow={() => toggleFollow(member.id)}
-              onDismiss={() => setNearby(prev => prev.filter(m => m.id !== member.id))}
+              onDismiss={() =>
+                setNearby((prev) => prev.filter((m) => m.id !== member.id))
+              }
             />
           ))}
           {nearby.length === 0 && (
@@ -85,15 +128,23 @@ export default function SistersNearYouScreen() {
           )}
         </ScrollView>
 
-        <Section title="people you may know" onSeeAll={() => router.push('/(community)/sisters-suggestions')} />
+        <Section
+          title="people you may know"
+          onSeeAll={() => router.push('/(community)/sisters-suggestions')}
+        />
         <View style={styles.grid}>
-          {suggested.map(member => (
+          {suggested.map((member) => (
             <SuggestedMemberCard
               key={member.id}
-              member={{ ...member, isFollowing: followingIds.includes(member.id) }}
+              member={{
+                ...member,
+                isFollowing: followingIds.includes(member.id),
+              }}
               onPress={() => router.push(`/(community)/profile/${member.id}`)}
               onToggleFollow={() => toggleFollow(member.id)}
-              onDismiss={() => setSuggested(prev => prev.filter(m => m.id !== member.id))}
+              onDismiss={() =>
+                setSuggested((prev) => prev.filter((m) => m.id !== member.id))
+              }
             />
           ))}
           {suggested.length === 0 && (

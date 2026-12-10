@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -7,15 +8,23 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { PAYMENT_HISTORY, ReceiptsBanner, formatMoney, formatPlanDate, type PaymentHistoryItem } from '@/components/account'
+import {
+  PAYMENT_HISTORY,
+  ReceiptsBanner,
+  formatMoney,
+  formatPlanDate,
+  type PaymentHistoryItem,
+} from '@/components/account'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function PaymentHistoryScreen() {
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
-  const [expandedId, setExpandedId] = useState<string | null>(PAYMENT_HISTORY[0]?.id ?? null)
+  const showToast = useUIStore((s) => s.showToast)
+  const [expandedId, setExpandedId] = useState<string | null>(
+    PAYMENT_HISTORY[0]?.id ?? null,
+  )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -26,22 +35,36 @@ export default function PaymentHistoryScreen() {
         <Text variant="h3" style={styles.headerTitle}>
           Payment History
         </Text>
-        <Pressable style={styles.iconButton}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel="Search payments"
+          onPress={() => comingSoon('Search')}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <ReceiptsBanner />
 
         <View style={styles.list}>
-          {PAYMENT_HISTORY.map(item => (
+          {PAYMENT_HISTORY.map((item) => (
             <HistoryCard
               key={item.id}
               item={item}
               expanded={expandedId === item.id}
-              onToggle={() => setExpandedId(prev => (prev === item.id ? null : item.id))}
+              onToggle={() =>
+                setExpandedId((prev) => (prev === item.id ? null : item.id))
+              }
               onDownload={() => showToast('Receipt downloaded.', 'success')}
             />
           ))}
@@ -72,8 +95,13 @@ function HistoryCard({
           </Text>
         </View>
         <View style={styles.cardAmountWrap}>
-          <Text style={styles.cardAmount}>{formatMoney(item.amount, item.currency)}</Text>
-          <Badge label={item.status === 'paid' ? 'Paid' : 'Refunded'} tone={item.status === 'paid' ? 'success' : 'warning'} />
+          <Text style={styles.cardAmount}>
+            {formatMoney(item.amount, item.currency)}
+          </Text>
+          <Badge
+            label={item.status === 'paid' ? 'Paid' : 'Refunded'}
+            tone={item.status === 'paid' ? 'success' : 'warning'}
+          />
         </View>
       </View>
 
@@ -83,8 +111,14 @@ function HistoryCard({
           <DetailRow label="Transaction ID" value={item.transactionId} />
           <DetailRow label="Payment Method" value={item.paymentMethodLabel} />
           <DetailRow label="Processor" value={item.processor} />
-          <DetailRow label="Amount" value={formatMoney(item.amount, item.currency)} />
-          <DetailRow label="Status" value={item.status === 'paid' ? 'Paid' : 'Refunded'} />
+          <DetailRow
+            label="Amount"
+            value={formatMoney(item.amount, item.currency)}
+          />
+          <DetailRow
+            label="Status"
+            value={item.status === 'paid' ? 'Paid' : 'Refunded'}
+          />
 
           <Button
             title="Download Receipt"

@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useMemo, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
@@ -12,7 +13,12 @@ import { Tabs } from '@/components/ui/Tabs'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
 import { findMember } from '@/components/members/members.data'
-import { getProfileMedia, getProfilePosts, getProfileReplies, getProfileReposts } from '@/components/members/profileContent'
+import {
+  getProfileMedia,
+  getProfilePosts,
+  getProfileReplies,
+  getProfileReposts,
+} from '@/components/members/profileContent'
 import { SPACES } from '@/components/community/spaces.data'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { useMembersStore } from '@/store/useMembersStore'
@@ -29,28 +35,41 @@ export default function ProfileScreen() {
   const member = findMember(id ?? '')
   const [tab, setTab] = useState<ProfileTab>('posts')
 
-  const followingIds = useMembersStore(s => s.followingIds)
-  const toggleFollow = useMembersStore(s => s.toggleFollow)
-  const joinedSpaceIds = useCommunityStore(s => s.joinedSpaceIds)
+  const followingIds = useMembersStore((s) => s.followingIds)
+  const toggleFollow = useMembersStore((s) => s.toggleFollow)
+  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
 
   const isFollowing = member ? followingIds.includes(member.id) : false
 
   const commonSpaceCount = useMemo(() => {
     if (!member) return 0
-    return SPACES.filter(space => joinedSpaceIds.includes(space.id) && !!member.joinedSpaceIds?.includes(space.id))
-      .length
+    return SPACES.filter(
+      (space) =>
+        joinedSpaceIds.includes(space.id) &&
+        !!member.joinedSpaceIds?.includes(space.id),
+    ).length
   }, [member, joinedSpaceIds])
 
   const posts = useMemo(() => (member ? getProfilePosts(member) : []), [member])
-  const replies = useMemo(() => (member ? getProfileReplies(member) : []), [member])
-  const reposts = useMemo(() => (member ? getProfileReposts(member) : []), [member])
+  const replies = useMemo(
+    () => (member ? getProfileReplies(member) : []),
+    [member],
+  )
+  const reposts = useMemo(
+    () => (member ? getProfileReposts(member) : []),
+    [member],
+  )
   const media = useMemo(() => (member ? getProfileMedia(member) : []), [member])
 
   if (!member) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.headerButtons}>
-          <Pressable style={styles.iconButton} onPress={() => router.back()} hitSlop={8}>
+          <Pressable
+            style={styles.iconButton}
+            onPress={() => router.back()}
+            hitSlop={8}
+          >
             <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
           </Pressable>
         </View>
@@ -62,28 +81,59 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.coverWrap}>
-          <Image source={{ uri: member.coverImageUrl }} style={styles.cover} contentFit="cover" />
+          <Image
+            source={{ uri: member.coverImageUrl }}
+            style={styles.cover}
+            contentFit="cover"
+          />
           <LinearGradient
             colors={['rgba(255,255,255,0)', colors.light.bg]}
             style={styles.coverFade}
           />
           <View style={styles.coverHeader}>
-            <Pressable style={styles.iconButton} onPress={() => router.back()} hitSlop={8}>
-              <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => router.back()}
+              hitSlop={8}
+            >
+              <Icon
+                name="chevron.left"
+                size={18}
+                tintColor={colors.light.text}
+              />
             </Pressable>
             <View style={styles.coverHeaderRight}>
-              <Pressable style={styles.iconButton} onPress={() => router.push('/(community)/sisters-search')}>
-                <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+              <Pressable
+                style={styles.iconButton}
+                onPress={() => router.push('/(community)/sisters-search')}
+              >
+                <Icon
+                  name="magnifyingglass"
+                  size={16}
+                  tintColor={colors.light.text}
+                />
               </Pressable>
-              <Pressable style={styles.iconButton}>
+              <Pressable
+                style={styles.iconButton}
+                accessibilityRole="button"
+                accessibilityLabel="More options"
+                onPress={() => comingSoon('More options')}
+              >
                 <Icon name="ellipsis" size={16} tintColor={colors.light.text} />
               </Pressable>
             </View>
           </View>
           <View style={styles.avatarWrap}>
-            <Avatar uri={member.avatarUrl} initials={member.displayName.slice(0, 2)} size="xl" ring />
+            <Avatar
+              uri={member.avatarUrl}
+              initials={member.displayName.slice(0, 2)}
+              size="xl"
+              ring
+            />
           </View>
         </View>
 
@@ -91,17 +141,31 @@ export default function ProfileScreen() {
           <View style={styles.nameRow}>
             <Text style={styles.name}>{member.displayName}</Text>
             {member.isVerified && (
-              <Icon name="checkmark.seal.fill" size={16} tintColor={colors.light.primary[500]} />
+              <Icon
+                name="checkmark.seal.fill"
+                size={16}
+                tintColor={colors.light.primary[500]}
+              />
             )}
           </View>
           <Text style={styles.handle}>{member.handle}</Text>
 
           <View style={styles.statsRow}>
-            <Pressable style={styles.statItem} onPress={() => router.push(`/(community)/profile/${member.id}/following`)}>
+            <Pressable
+              style={styles.statItem}
+              onPress={() =>
+                router.push(`/(community)/profile/${member.id}/following`)
+              }
+            >
               <Text style={styles.statCount}>{member.followingCount ?? 0}</Text>
               <Text style={styles.statLabel}>Following</Text>
             </Pressable>
-            <Pressable style={styles.statItem} onPress={() => router.push(`/(community)/profile/${member.id}/followers`)}>
+            <Pressable
+              style={styles.statItem}
+              onPress={() =>
+                router.push(`/(community)/profile/${member.id}/followers`)
+              }
+            >
               <Text style={styles.statCount}>{member.followerCount ?? 0}</Text>
               <Text style={styles.statLabel}>Followers</Text>
             </Pressable>
@@ -112,13 +176,23 @@ export default function ProfileScreen() {
           <View style={styles.metaRow}>
             {!!member.location && (
               <View style={styles.metaItem}>
-                <Icon name="mappin" size={12} tintColor={colors.light.textSoft} />
+                <Icon
+                  name="mappin"
+                  size={12}
+                  tintColor={colors.light.textSoft}
+                />
                 <Text style={styles.metaText}>{member.location}</Text>
               </View>
             )}
             <View style={styles.metaItem}>
-              <Icon name="calendar" size={12} tintColor={colors.light.textSoft} />
-              <Text style={styles.metaText}>{formatJoined(member.joinedAt)}</Text>
+              <Icon
+                name="calendar"
+                size={12}
+                tintColor={colors.light.textSoft}
+              />
+              <Text style={styles.metaText}>
+                {formatJoined(member.joinedAt)}
+              </Text>
             </View>
           </View>
 
@@ -127,16 +201,38 @@ export default function ProfileScreen() {
               <View style={styles.mutualItem}>
                 <View style={styles.mutualAvatars}>
                   {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
-                    <Avatar key={uri + i} uri={uri} size="xs" style={styles.mutualAvatar} />
+                    <Avatar
+                      key={uri + i}
+                      uri={uri}
+                      size="xs"
+                      style={styles.mutualAvatar}
+                    />
                   ))}
                 </View>
-                <Text style={styles.commonText}>{member.mutualFriendCount} Mutual friends</Text>
+                <Text style={styles.commonText}>
+                  {member.mutualFriendCount} Mutual friends
+                </Text>
               </View>
             )}
-            <Pressable style={styles.spacesItem} onPress={() => router.push(`/(community)/profile/${member.id}/spaces`)}>
-              <Icon name="person.2" size={13} tintColor={colors.light.textSoft} />
-              <Text style={styles.commonText}>{commonSpaceCount} spaces in common</Text>
-              <Icon name="chevron.right" size={13} tintColor={colors.light.textSoft} />
+            <Pressable
+              style={styles.spacesItem}
+              onPress={() =>
+                router.push(`/(community)/profile/${member.id}/spaces`)
+              }
+            >
+              <Icon
+                name="person.2"
+                size={13}
+                tintColor={colors.light.textSoft}
+              />
+              <Text style={styles.commonText}>
+                {commonSpaceCount} spaces in common
+              </Text>
+              <Icon
+                name="chevron.right"
+                size={13}
+                tintColor={colors.light.textSoft}
+              />
             </Pressable>
           </View>
 
@@ -148,10 +244,18 @@ export default function ProfileScreen() {
                 onPress={() => toggleFollow(member.id)}
                 style={styles.actionButton}
               />
-              <Button title="Message" onPress={() => {}} style={styles.actionButton} />
+              <Button
+                title="Message"
+                onPress={() => router.push('/(chat)/new')}
+                style={styles.actionButton}
+              />
             </View>
           ) : (
-            <Button title="Follow" onPress={() => toggleFollow(member.id)} style={styles.followButton} />
+            <Button
+              title="Follow"
+              onPress={() => toggleFollow(member.id)}
+              style={styles.followButton}
+            />
           )}
 
           <Tabs
@@ -168,30 +272,71 @@ export default function ProfileScreen() {
 
           <View style={styles.tabContent}>
             {tab === 'posts' &&
-              posts.map(post => <PostCard key={post.id} post={post} onLike={() => {}} onReply={() => {}} onRepost={() => {}} onBookmark={() => {}} onShare={() => {}} />)}
+              posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onLike={() => {}}
+                  onReply={() => {}}
+                  onRepost={() => {}}
+                  onBookmark={() => {}}
+                  onShare={() => {}}
+                />
+              ))}
 
             {tab === 'replies' &&
-              replies.map(post => <PostCard key={post.id} post={post} onLike={() => {}} onReply={() => {}} onRepost={() => {}} onBookmark={() => {}} onShare={() => {}} />)}
+              replies.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onLike={() => {}}
+                  onReply={() => {}}
+                  onRepost={() => {}}
+                  onBookmark={() => {}}
+                  onShare={() => {}}
+                />
+              ))}
 
             {tab === 'reposts' &&
-              reposts.map(post => (
+              reposts.map((post) => (
                 <View key={post.id} style={styles.repostWrap}>
                   <View style={styles.repostLabel}>
-                    <Icon name="arrow.2.squarepath" size={12} tintColor={colors.light.textSoft} />
-                    <Text style={styles.repostLabelText}>Reposted by {member.displayName}</Text>
+                    <Icon
+                      name="arrow.2.squarepath"
+                      size={12}
+                      tintColor={colors.light.textSoft}
+                    />
+                    <Text style={styles.repostLabelText}>
+                      Reposted by {member.displayName}
+                    </Text>
                   </View>
-                  <PostCard post={post} onLike={() => {}} onReply={() => {}} onRepost={() => {}} onBookmark={() => {}} onShare={() => {}} />
+                  <PostCard
+                    post={post}
+                    onLike={() => {}}
+                    onReply={() => {}}
+                    onRepost={() => {}}
+                    onBookmark={() => {}}
+                    onShare={() => {}}
+                  />
                 </View>
               ))}
 
             {tab === 'media' && (
               <View style={styles.mediaGrid}>
-                {media.map(item => (
+                {media.map((item) => (
                   <View key={item.id} style={styles.mediaTile}>
-                    <Image source={{ uri: item.url }} style={styles.mediaImage} contentFit="cover" />
+                    <Image
+                      source={{ uri: item.url }}
+                      style={styles.mediaImage}
+                      contentFit="cover"
+                    />
                     {item.isVideo && (
                       <View style={styles.playButton}>
-                        <Icon name="play.fill" size={14} tintColor={colors.light.neutral.white} />
+                        <Icon
+                          name="play.fill"
+                          size={14}
+                          tintColor={colors.light.neutral.white}
+                        />
                       </View>
                     )}
                   </View>

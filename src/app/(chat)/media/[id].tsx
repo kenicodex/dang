@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -31,26 +32,49 @@ const FILE_ICONS: Record<string, SymbolViewProps['name']> = {
 }
 
 export default function ChatMediaScreen() {
-  const { id, tab: initialTab } = useLocalSearchParams<{ id: string; tab?: string }>()
-  const [tab, setTab] = useState<MediaTab>((initialTab as MediaTab) ?? 'gallery')
+  const { id, tab: initialTab } = useLocalSearchParams<{
+    id: string
+    tab?: string
+  }>()
+  const [tab, setTab] = useState<MediaTab>(
+    (initialTab as MediaTab) ?? 'gallery',
+  )
   const session = findCircleSession(id)
   const items = MEDIA_ITEMS[id] ?? []
 
-  const galleryItems = items.filter(i => i.kind === 'image' || i.kind === 'video')
-  const docsItems = groupByDate(items.filter(i => i.kind === 'doc'))
-  const linksItems = groupByDate(items.filter(i => i.kind === 'link' || i.kind === 'doc'))
+  const galleryItems = items.filter(
+    (i) => i.kind === 'image' || i.kind === 'video',
+  )
+  const docsItems = groupByDate(items.filter((i) => i.kind === 'doc'))
+  const linksItems = groupByDate(
+    items.filter((i) => i.kind === 'link' || i.kind === 'doc'),
+  )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
           Media
         </Text>
-        <Pressable style={styles.iconButton} hitSlop={8}>
-          <Icon name="magnifyingglass" size={17} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.iconButton}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Search media"
+          onPress={() => comingSoon('Search')}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={17}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
@@ -67,15 +91,26 @@ export default function ChatMediaScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {tab === 'gallery' && (
           <View style={styles.grid}>
-            {galleryItems.map(item => (
+            {galleryItems.map((item) => (
               <View key={item.id} style={styles.gridTile}>
-                <Image source={{ uri: item.imageUrl }} style={styles.gridImage} contentFit="cover" />
+                <Image
+                  source={{ uri: item.imageUrl }}
+                  style={styles.gridImage}
+                  contentFit="cover"
+                />
                 {item.kind === 'video' && (
                   <View style={styles.playOverlay}>
-                    <Icon name="play.fill" size={20} tintColor={colors.light.neutral.white} />
+                    <Icon
+                      name="play.fill"
+                      size={20}
+                      tintColor={colors.light.neutral.white}
+                    />
                   </View>
                 )}
               </View>
@@ -89,7 +124,7 @@ export default function ChatMediaScreen() {
               <Text variant="label" style={styles.groupLabel}>
                 {group}
               </Text>
-              {groupItems.map(item => (
+              {groupItems.map((item) => (
                 <FileRow key={item.id} item={item} />
               ))}
             </View>
@@ -101,7 +136,7 @@ export default function ChatMediaScreen() {
               <Text variant="label" style={styles.groupLabel}>
                 {group}
               </Text>
-              {groupItems.map(item =>
+              {groupItems.map((item) =>
                 item.kind === 'link' && item.imageUrl ? (
                   <LinkPreviewCard key={item.id} item={item} />
                 ) : (
@@ -119,22 +154,51 @@ export default function ChatMediaScreen() {
                   Upcoming
                 </Text>
                 <View style={styles.upcomingCard}>
-                  <Avatar uri={session.upcomingEvent.hostAvatarUrl} initials="EV" size="md" />
+                  <Avatar
+                    uri={session.upcomingEvent.hostAvatarUrl}
+                    initials="EV"
+                    size="md"
+                  />
                   <View style={styles.upcomingInfo}>
-                    <Text style={styles.upcomingTitle}>{session.upcomingEvent.title}</Text>
+                    <Text style={styles.upcomingTitle}>
+                      {session.upcomingEvent.title}
+                    </Text>
                     <View style={styles.upcomingDateRow}>
-                      <Icon name="calendar" size={11} tintColor={colors.light.textSoft} />
-                      <Text style={styles.upcomingDate}>{session.upcomingEvent.date}</Text>
+                      <Icon
+                        name="calendar"
+                        size={11}
+                        tintColor={colors.light.textSoft}
+                      />
+                      <Text style={styles.upcomingDate}>
+                        {session.upcomingEvent.date}
+                      </Text>
                     </View>
                   </View>
                   <Button
                     title="Going"
                     size="sm"
-                    icon={<Icon name="paperplane.fill" size={11} tintColor={colors.light.neutral.white} />}
+                    onPress={() => comingSoon('RSVP')}
+                    icon={
+                      <Icon
+                        name="paperplane.fill"
+                        size={11}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    }
                     style={styles.upcomingGoingButton}
                   />
-                  <Pressable style={styles.upcomingCancelButton} hitSlop={6}>
-                    <Icon name="xmark" size={13} tintColor={colors.light.semantic.error} />
+                  <Pressable
+                    style={styles.upcomingCancelButton}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel="Cancel RSVP"
+                    onPress={() => comingSoon('Cancelling RSVPs')}
+                  >
+                    <Icon
+                      name="xmark"
+                      size={13}
+                      tintColor={colors.light.semantic.error}
+                    />
                   </Pressable>
                 </View>
               </>
@@ -146,26 +210,48 @@ export default function ChatMediaScreen() {
                   <Text variant="label" style={styles.groupLabelNoMargin}>
                     Past
                   </Text>
-                  <Icon name="chevron.right" size={13} tintColor={colors.light.textSoft} />
+                  <Icon
+                    name="chevron.right"
+                    size={13}
+                    tintColor={colors.light.textSoft}
+                  />
                 </View>
-                {session.pastRecordings.map(rec => (
+                {session.pastRecordings.map((rec) => (
                   <View key={rec.id} style={styles.recordingCard}>
                     <Text style={styles.recordingBadge}>Session Ended</Text>
                     <View style={styles.recordingHeaderRow}>
-                      <Avatar uri={rec.hostAvatarUrl} initials={rec.hostName.slice(0, 2)} size="md" />
+                      <Avatar
+                        uri={rec.hostAvatarUrl}
+                        initials={rec.hostName.slice(0, 2)}
+                        size="md"
+                      />
                       <View style={styles.recordingInfo}>
                         <Text style={styles.recordingTitle}>{rec.title}</Text>
                         <View style={styles.upcomingDateRow}>
-                          <Icon name="calendar" size={11} tintColor={colors.light.textSoft} />
+                          <Icon
+                            name="calendar"
+                            size={11}
+                            tintColor={colors.light.textSoft}
+                          />
                           <Text style={styles.upcomingDate}>{rec.date}</Text>
                         </View>
                         <Text style={styles.recordingHost}>
-                          Hosted by <Text style={styles.recordingHostBold}>{rec.hostName}</Text>
+                          Hosted by{' '}
+                          <Text style={styles.recordingHostBold}>
+                            {rec.hostName}
+                          </Text>
                         </Text>
-                        <Text style={styles.recordingAttendees}>{rec.attendeeCount} members attended</Text>
+                        <Text style={styles.recordingAttendees}>
+                          {rec.attendeeCount} members attended
+                        </Text>
                       </View>
                     </View>
-                    <Button title="Watch Recording" variant="secondary" style={styles.watchButton} />
+                    <Button
+                      title="Watch Recording"
+                      variant="secondary"
+                      style={styles.watchButton}
+                      onPress={() => comingSoon('Recordings')}
+                    />
                   </View>
                 ))}
               </>
@@ -184,11 +270,21 @@ function FileRow({ item }: { item: MediaItem }) {
         <Icon
           name={FILE_ICONS[item.kind] ?? 'doc.text.fill'}
           size={18}
-          tintColor={item.fromMe ? colors.light.primary[500] : colors.light.neutral.white}
+          tintColor={
+            item.fromMe ? colors.light.primary[500] : colors.light.neutral.white
+          }
         />
         <View style={styles.fileInfo}>
-          <Text style={item.fromMe ? styles.fileTitle : styles.fileTitleInverse}>{item.title}</Text>
-          <Text style={item.fromMe ? styles.fileSubtitle : styles.fileSubtitleInverse}>
+          <Text
+            style={item.fromMe ? styles.fileTitle : styles.fileTitleInverse}
+          >
+            {item.title}
+          </Text>
+          <Text
+            style={
+              item.fromMe ? styles.fileSubtitle : styles.fileSubtitleInverse
+            }
+          >
             {item.subtitle ?? item.sizeLabel}
           </Text>
         </View>
@@ -196,21 +292,32 @@ function FileRow({ item }: { item: MediaItem }) {
           <Icon
             name="arrow.down.circle"
             size={16}
-            tintColor={item.fromMe ? colors.light.textMuted : 'rgba(255,255,255,0.8)'}
+            tintColor={
+              item.fromMe ? colors.light.textMuted : 'rgba(255,255,255,0.8)'
+            }
           />
         )}
       </View>
       {!!item.url && item.kind === 'link' && (
-        <Text style={item.fromMe ? styles.fileUrl : styles.fileUrlInverse} numberOfLines={1}>
+        <Text
+          style={item.fromMe ? styles.fileUrl : styles.fileUrlInverse}
+          numberOfLines={1}
+        >
           {item.url}
         </Text>
       )}
       <View style={styles.fileFooterRow}>
-        <Text style={item.fromMe ? styles.fileSender : styles.fileSenderInverse}>{item.senderName}</Text>
+        <Text
+          style={item.fromMe ? styles.fileSender : styles.fileSenderInverse}
+        >
+          {item.senderName}
+        </Text>
         <Icon
           name="checkmark"
           size={11}
-          tintColor={item.fromMe ? colors.light.textSoft : 'rgba(255,255,255,0.7)'}
+          tintColor={
+            item.fromMe ? colors.light.textSoft : 'rgba(255,255,255,0.7)'
+          }
         />
       </View>
     </View>
@@ -220,7 +327,11 @@ function FileRow({ item }: { item: MediaItem }) {
 function LinkPreviewCard({ item }: { item: MediaItem }) {
   return (
     <View style={styles.linkPreviewCard}>
-      <Image source={{ uri: item.imageUrl }} style={styles.linkPreviewImage} contentFit="cover" />
+      <Image
+        source={{ uri: item.imageUrl }}
+        style={styles.linkPreviewImage}
+        contentFit="cover"
+      />
       <Text style={styles.fileTitle}>{item.title}</Text>
       <Text style={styles.fileUrl}>{item.url}</Text>
     </View>

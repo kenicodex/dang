@@ -1,3 +1,5 @@
+import { FlashList, type FlashListRef } from '@shopify/flash-list'
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
@@ -5,7 +7,6 @@ import {
   NativeSyntheticEvent,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   TextInput,
   View,
@@ -33,7 +34,8 @@ import type { ChatMessage } from '@/types/chat'
 
 function messagePreview(message: ChatMessage): string {
   if (message.content) return message.content
-  if (message.call) return `${message.call.kind === 'video' ? 'Video' : 'Audio'} call`
+  if (message.call)
+    return `${message.call.kind === 'video' ? 'Video' : 'Audio'} call`
   if (message.voice) return 'Voice message'
   if (message.link) return message.link.title
   return ''
@@ -44,34 +46,41 @@ export default function ChatThreadScreen() {
   const thread = findThread(id)
   const session = findCircleSession(id)
   const insets = useSafeAreaInsets()
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
   const isGroup = thread?.kind === 'group'
 
-  const messages = useChatStore(s => s.getMessages(id))
-  const sendMessage = useChatStore(s => s.sendMessage)
-  const deleteMessage = useChatStore(s => s.deleteMessage)
-  const togglePinMessage = useChatStore(s => s.togglePinMessage)
+  const messages = useChatStore((s) => s.getMessages(id))
+  const sendMessage = useChatStore((s) => s.sendMessage)
+  const deleteMessage = useChatStore((s) => s.deleteMessage)
+  const togglePinMessage = useChatStore((s) => s.togglePinMessage)
 
   const [draft, setDraft] = useState('')
   const [replyTarget, setReplyTarget] = useState<ChatMessage | null>(null)
   const [menuVisible, setMenuVisible] = useState(false)
-  const [actionSheetMessage, setActionSheetMessage] = useState<ChatMessage | null>(null)
+  const [actionSheetMessage, setActionSheetMessage] =
+    useState<ChatMessage | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ChatMessage | null>(null)
   const [bannerExpanded, setBannerExpanded] = useState(true)
   const [bannerDismissed, setBannerDismissed] = useState(false)
-  const scrollRef = useRef<ScrollView>(null)
+  const scrollRef = useRef<FlashListRef<ChatMessage>>(null)
 
   if (!thread) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>This conversation is no longer available.</Text>
+        <Text style={styles.emptyRoute}>
+          This conversation is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
 
   const handleSend = () => {
     if (!draft.trim()) return
-    sendMessage(thread.id, draft.trim(), replyTarget ? messagePreview(replyTarget) : undefined)
+    sendMessage(
+      thread.id,
+      draft.trim(),
+      replyTarget ? messagePreview(replyTarget) : undefined,
+    )
     setDraft('')
     setReplyTarget(null)
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
@@ -92,28 +101,54 @@ export default function ChatThreadScreen() {
             if (text) Clipboard.setStringAsync(text)
           },
         },
-        { label: 'Pin Message', onPress: () => togglePinMessage(thread.id, actionSheetMessage.id) },
-        { label: 'Delete Message', destructive: true, onPress: () => setDeleteTarget(actionSheetMessage) },
+        {
+          label: 'Pin Message',
+          onPress: () => togglePinMessage(thread.id, actionSheetMessage.id),
+        },
+        {
+          label: 'Delete Message',
+          destructive: true,
+          onPress: () => setDeleteTarget(actionSheetMessage),
+        },
       ]
     : []
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
 
-        <Pressable style={styles.headerIdentity} onPress={() => router.push(`/(chat)/profile/${thread.id}`)}>
+        <Pressable
+          style={styles.headerIdentity}
+          onPress={() => router.push(`/(chat)/profile/${thread.id}`)}
+        >
           {isGroup && thread.memberAvatars ? (
             <View style={styles.headerAvatarStack}>
               {thread.memberAvatars.slice(0, 2).map((uri, i) => (
-                <Avatar key={uri + i} uri={uri} size="xs" style={[styles.headerStackAvatar, i > 0 && styles.headerStackAvatarOverlap]} />
+                <Avatar
+                  key={uri + i}
+                  uri={uri}
+                  size="xs"
+                  style={[
+                    styles.headerStackAvatar,
+                    i > 0 && styles.headerStackAvatarOverlap,
+                  ]}
+                />
               ))}
               {thread.isOnline && <View style={styles.headerOnlineDot} />}
             </View>
           ) : (
-            <Avatar uri={thread.avatarUrl} initials={thread.title.slice(0, 2)} size="sm" />
+            <Avatar
+              uri={thread.avatarUrl}
+              initials={thread.title.slice(0, 2)}
+              size="sm"
+            />
           )}
           <View>
             <View style={styles.headerNameRow}>
@@ -126,25 +161,44 @@ export default function ChatThreadScreen() {
             </View>
             {isGroup ? (
               <Text style={styles.headerHandle}>
-                {thread.memberCount} People · <Text style={styles.headerHandleActive}>{thread.activeCount} Active</Text>
+                {thread.memberCount} People ·{' '}
+                <Text style={styles.headerHandleActive}>
+                  {thread.activeCount} Active
+                </Text>
               </Text>
             ) : (
-              !!thread.handle && <Text style={styles.headerHandle}>{thread.handle}</Text>
+              !!thread.handle && (
+                <Text style={styles.headerHandle}>{thread.handle}</Text>
+              )
             )}
           </View>
         </Pressable>
 
         {isGroup ? (
           <View style={styles.headerCallButtons}>
-            <Pressable style={styles.headerCallButton} onPress={() => router.push(`/(chat)/call/${thread.id}?kind=video`)}>
+            <Pressable
+              style={styles.headerCallButton}
+              onPress={() =>
+                router.push(`/(chat)/call/${thread.id}?kind=video`)
+              }
+            >
               <Icon name="video.fill" size={15} tintColor={colors.light.text} />
             </Pressable>
-            <Pressable style={styles.headerCallButton} onPress={() => router.push(`/(chat)/call/${thread.id}?kind=audio`)}>
+            <Pressable
+              style={styles.headerCallButton}
+              onPress={() =>
+                router.push(`/(chat)/call/${thread.id}?kind=audio`)
+              }
+            >
               <Icon name="phone.fill" size={15} tintColor={colors.light.text} />
             </Pressable>
           </View>
         ) : (
-          <Pressable style={styles.iconButton} onPress={() => setMenuVisible(true)} hitSlop={8}>
+          <Pressable
+            style={styles.iconButton}
+            onPress={() => setMenuVisible(true)}
+            hitSlop={8}
+          >
             <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
           </Pressable>
         )}
@@ -172,36 +226,44 @@ export default function ChatThreadScreen() {
             <Text style={styles.emptyWave}>👋</Text>
             <Text style={styles.emptyName}>{thread.title}</Text>
             <Text style={styles.emptyCaption}>
-              Say Hai, to start your conversation with {thread.title.split(' ')[0]}.
+              Say Hai, to start your conversation with{' '}
+              {thread.title.split(' ')[0]}.
             </Text>
           </View>
         ) : (
-          <ScrollView
+          <FlashList
             ref={scrollRef}
-            contentContainerStyle={styles.messagesContent}
-            showsVerticalScrollIndicator={false}
-            onScroll={isGroup ? handleScroll : undefined}
-            scrollEventThrottle={16}
-            onContentSizeChange={isGroup ? undefined : () => scrollRef.current?.scrollToEnd({ animated: false })}
-          >
-            {messages.map(message =>
+            data={messages}
+            keyExtractor={(message) => message.id}
+            renderItem={({ item: message }) =>
               isGroup ? (
                 <GroupMessageBubble
-                  key={message.id}
                   message={message}
                   onLongPress={() => setActionSheetMessage(message)}
-                  onPressCall={() => router.push(`/(chat)/call/${thread.id}?kind=${message.call?.kind ?? 'audio'}`)}
+                  onPressCall={() =>
+                    router.push(
+                      `/(chat)/call/${thread.id}?kind=${message.call?.kind ?? 'audio'}`,
+                    )
+                  }
                   onPressMore={() => setActionSheetMessage(message)}
                 />
               ) : (
                 <MessageBubble
-                  key={message.id}
                   message={message}
                   onLongPress={() => setActionSheetMessage(message)}
                 />
-              ),
-            )}
-          </ScrollView>
+              )
+            }
+            contentContainerStyle={styles.messagesContent}
+            showsVerticalScrollIndicator={false}
+            onScroll={isGroup ? handleScroll : undefined}
+            scrollEventThrottle={16}
+            onContentSizeChange={
+              isGroup
+                ? undefined
+                : () => scrollRef.current?.scrollToEnd({ animated: false })
+            }
+          />
         )}
 
         {!!replyTarget && (
@@ -217,22 +279,38 @@ export default function ChatThreadScreen() {
         )}
 
         <View style={styles.composer}>
-          <Pressable style={styles.attachButton} hitSlop={6}>
+          <Pressable
+            style={styles.attachButton}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Attach file"
+            onPress={() => comingSoon('Attachments')}
+          >
             <Icon name="plus" size={18} tintColor={colors.light.text} />
           </Pressable>
           <View style={styles.inputField}>
             <TextInput
               value={draft}
               onChangeText={setDraft}
-              placeholder={messages.length === 0 ? 'Hello' : 'Write message here'}
+              placeholder={
+                messages.length === 0 ? 'Hello' : 'Write message here'
+              }
               placeholderTextColor={colors.light.textSoft}
               style={styles.input}
               multiline
             />
-            <Icon name="face.smiling" size={18} tintColor={colors.light.textSoft} />
+            <Icon
+              name="face.smiling"
+              size={18}
+              tintColor={colors.light.textSoft}
+            />
           </View>
           <Pressable style={styles.sendButton} onPress={handleSend}>
-            <Icon name="paperplane.fill" size={16} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="paperplane.fill"
+              size={16}
+              tintColor={colors.light.neutral.white}
+            />
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -243,10 +321,29 @@ export default function ChatThreadScreen() {
           onClose={() => setMenuVisible(false)}
           topOffset={insets.top + 56}
           items={[
-            { icon: 'eye', label: 'View info', onPress: () => router.push(`/(chat)/profile/${thread.id}`) },
-            { icon: 'video', label: 'Video call', onPress: () => router.push(`/(chat)/call/${thread.id}?kind=video`) },
-            { icon: 'phone', label: 'Audio call', onPress: () => router.push(`/(chat)/call/${thread.id}?kind=audio`) },
-            { icon: 'trash', label: 'Delete chat', destructive: true, onPress: () => router.replace('/chat') },
+            {
+              icon: 'eye',
+              label: 'View info',
+              onPress: () => router.push(`/(chat)/profile/${thread.id}`),
+            },
+            {
+              icon: 'video',
+              label: 'Video call',
+              onPress: () =>
+                router.push(`/(chat)/call/${thread.id}?kind=video`),
+            },
+            {
+              icon: 'phone',
+              label: 'Audio call',
+              onPress: () =>
+                router.push(`/(chat)/call/${thread.id}?kind=audio`),
+            },
+            {
+              icon: 'trash',
+              label: 'Delete chat',
+              destructive: true,
+              onPress: () => router.replace('/chat'),
+            },
           ]}
         />
       )}
@@ -265,8 +362,16 @@ export default function ChatThreadScreen() {
             deleteMessage(thread.id, deleteTarget.id)
             setDeleteTarget(null)
           }}
-          authorName={deleteTarget.fromMe ? user?.displayName ?? 'You' : deleteTarget.senderName ?? thread.title}
-          authorAvatarUrl={deleteTarget.fromMe ? user?.avatarUrl : deleteTarget.senderAvatarUrl ?? thread.avatarUrl}
+          authorName={
+            deleteTarget.fromMe
+              ? (user?.displayName ?? 'You')
+              : (deleteTarget.senderName ?? thread.title)
+          }
+          authorAvatarUrl={
+            deleteTarget.fromMe
+              ? user?.avatarUrl
+              : (deleteTarget.senderAvatarUrl ?? thread.avatarUrl)
+          }
           timeLabel={deleteTarget.time ?? ''}
           preview={messagePreview(deleteTarget)}
         />

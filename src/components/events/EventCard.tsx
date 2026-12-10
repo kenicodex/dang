@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -17,13 +18,28 @@ interface EventCardProps {
   onRSVP?: () => void
 }
 
-export function EventCard({ event, saved, onPress, onToggleSave, onRSVP }: EventCardProps) {
+function EventCardBase({
+  event,
+  saved,
+  onPress,
+  onToggleSave,
+  onRSVP,
+}: EventCardProps) {
   const urgent = seatsUrgent(event)
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open event ${event.title}`}
+    >
       <View style={styles.imageWrap}>
-        <Image source={{ uri: event.coverUrl }} style={styles.image} contentFit="cover" />
+        <Image
+          source={{ uri: event.coverUrl }}
+          style={styles.image}
+          contentFit="cover"
+        />
 
         <View style={styles.topRow}>
           <View style={styles.badgeRow}>
@@ -34,12 +50,22 @@ export function EventCard({ event, saved, onPress, onToggleSave, onRSVP }: Event
             )}
             {event.isVirtual && (
               <View style={styles.virtualBadge}>
-                <Icon name="video.fill" size={11} tintColor={colors.light.neutral.white} />
+                <Icon
+                  name="video.fill"
+                  size={11}
+                  tintColor={colors.light.neutral.white}
+                />
                 <Text style={styles.virtualBadgeText}>Virtual</Text>
               </View>
             )}
           </View>
-          <Pressable style={styles.saveButton} onPress={onToggleSave} hitSlop={8}>
+          <Pressable
+            style={styles.saveButton}
+            onPress={onToggleSave}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={saved ? 'Remove from saved' : 'Save event'}
+          >
             <Icon
               name={saved ? 'bookmark.fill' : 'bookmark'}
               size={14}
@@ -50,8 +76,15 @@ export function EventCard({ event, saved, onPress, onToggleSave, onRSVP }: Event
 
         {event.seatsRemaining != null && (
           <View style={styles.seatsRow}>
-            <View style={[styles.seatsDot, { backgroundColor: urgent ? '#F87171' : '#34D399' }]} />
-            <Text style={styles.seatsText}>{event.seatsRemaining} seats left</Text>
+            <View
+              style={[
+                styles.seatsDot,
+                { backgroundColor: urgent ? '#F87171' : '#34D399' },
+              ]}
+            />
+            <Text style={styles.seatsText}>
+              {event.seatsRemaining} seats left
+            </Text>
           </View>
         )}
       </View>
@@ -62,27 +95,47 @@ export function EventCard({ event, saved, onPress, onToggleSave, onRSVP }: Event
         </Text>
 
         <View style={styles.metaRow}>
-          <Icon name="calendar" size={13} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="calendar"
+            size={13}
+            tintColor={colors.light.primary[500]}
+          />
           <Text style={styles.metaText}>
             {event.date} · {event.time}
           </Text>
         </View>
         <View style={styles.metaRow}>
           <Icon name="mappin" size={13} tintColor={colors.light.primary[500]} />
-          <Text style={styles.metaText}>{event.isVirtual ? 'Virtual' : event.venue}</Text>
+          <Text style={styles.metaText}>
+            {event.isVirtual ? 'Virtual' : event.venue}
+          </Text>
         </View>
         {event.host && (
           <View style={styles.metaRow}>
-            <Icon name="person.2" size={13} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="person.2"
+              size={13}
+              tintColor={colors.light.primary[500]}
+            />
             <Text style={styles.metaText}>{event.host}</Text>
           </View>
         )}
 
         <View style={styles.footer}>
-          <Text style={[styles.price, event.priceLabel === 'Free' && styles.priceFree]}>
+          <Text
+            style={[
+              styles.price,
+              event.priceLabel === 'Free' && styles.priceFree,
+            ]}
+          >
             {event.priceLabel ?? 'Free'}
           </Text>
-          <Button title="RSVP" size="sm" onPress={onRSVP} style={styles.rsvpButton} />
+          <Button
+            title="RSVP"
+            size="sm"
+            onPress={onRSVP}
+            style={styles.rsvpButton}
+          />
         </View>
       </View>
     </Pressable>
@@ -202,3 +255,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
 })
+
+export const EventCard = memo(EventCardBase)

@@ -1,4 +1,9 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { usersApi } from '@/api/services/users.service'
 import type {
@@ -19,7 +24,8 @@ import type { PaginationParams } from '@/types/common'
 
 export const usersKeys = {
   me: ['users', 'me'] as const,
-  handleAvailability: (handle: string) => ['users', 'handle-availability', handle] as const,
+  handleAvailability: (handle: string) =>
+    ['users', 'handle-availability', handle] as const,
   directory: (filters?: MemberDirectoryFilters & PaginationParams) =>
     ['users', 'directory', filters ?? {}] as const,
   recommendations: ['users', 'recommendations'] as const,
@@ -36,7 +42,7 @@ export const usersKeys = {
 
 function syncUser(apiUser: AuthApiUser) {
   const user = mapAuthApiUser(apiUser)
-  useAuthStore.setState(prev => ({ ...prev, user, isAuthenticated: true }))
+  useAuthStore.setState((prev) => ({ ...prev, user, isAuthenticated: true }))
   return apiUser
 }
 
@@ -45,6 +51,8 @@ export function useMe(enabled = true) {
     queryKey: usersKeys.me,
     queryFn: async () => syncUser(await usersApi.getMe()),
     enabled,
+    // The session restore already loads /users/me on launch; avoid refetching it on every profile visit.
+    staleTime: 5 * 60_000,
   })
 }
 
@@ -52,7 +60,7 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => usersApi.updateProfile(input),
-    onSuccess: apiUser => {
+    onSuccess: (apiUser) => {
       syncUser(apiUser)
       queryClient.setQueryData(usersKeys.me, apiUser)
     },
@@ -70,11 +78,14 @@ export function useHandleAvailability(handle: string) {
 
 export function useRegisterPushTokenMutation() {
   return useMutation({
-    mutationFn: (input: RegisterPushTokenInput) => usersApi.registerPushToken(input),
+    mutationFn: (input: RegisterPushTokenInput) =>
+      usersApi.registerPushToken(input),
   })
 }
 
-export function useMemberDirectory(filters?: MemberDirectoryFilters & PaginationParams) {
+export function useMemberDirectory(
+  filters?: MemberDirectoryFilters & PaginationParams,
+) {
   return useQuery({
     queryKey: usersKeys.directory(filters),
     queryFn: () => usersApi.listDirectory(filters),
@@ -120,8 +131,9 @@ export function useRemoveRecentSearchMutation() {
   return useMutation({
     mutationFn: (id: string) => usersApi.removeRecentSearch(id),
     onSuccess: (_data, id) => {
-      queryClient.setQueryData<MemberProfile[]>(usersKeys.recentSearches, prev =>
-        prev?.filter(member => member.id !== id),
+      queryClient.setQueryData<MemberProfile[]>(
+        usersKeys.recentSearches,
+        (prev) => prev?.filter((member) => member.id !== id),
       )
     },
   })
@@ -143,10 +155,13 @@ export function useConnections() {
 export function useRespondToConnectionMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: RespondToConnectionInput) => usersApi.respondToConnection(input),
+    mutationFn: (input: RespondToConnectionInput) =>
+      usersApi.respondToConnection(input),
     onSuccess: (_data, { id, status }) => {
-      queryClient.setQueryData<Connection[]>(usersKeys.connections, prev =>
-        prev?.map(connection => (connection.id === id ? { ...connection, status } : connection)),
+      queryClient.setQueryData<Connection[]>(usersKeys.connections, (prev) =>
+        prev?.map((connection) =>
+          connection.id === id ? { ...connection, status } : connection,
+        ),
       )
     },
   })
@@ -164,7 +179,7 @@ export function useAdvanceOnboardingMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => usersApi.advanceOnboarding(),
-    onSuccess: progress => {
+    onSuccess: (progress) => {
       queryClient.setQueryData(usersKeys.onboarding, progress)
     },
   })
@@ -186,7 +201,7 @@ export function useReportProblemMutation() {
 
 export function useExportMyDataMutation() {
   return useMutation<DataExport, Error, string[] | undefined>({
-    mutationFn: categories => usersApi.exportMyData(categories),
+    mutationFn: (categories) => usersApi.exportMyData(categories),
   })
 }
 
@@ -205,8 +220,8 @@ export function useUnblockMemberMutation() {
   return useMutation({
     mutationFn: (id: string) => usersApi.unblockMember(id),
     onSuccess: (_data, id) => {
-      queryClient.setQueryData<MemberProfile[]>(usersKeys.blocked, prev =>
-        prev?.filter(member => member.id !== id),
+      queryClient.setQueryData<MemberProfile[]>(usersKeys.blocked, (prev) =>
+        prev?.filter((member) => member.id !== id),
       )
     },
   })
@@ -216,7 +231,7 @@ export function useUnblockMemberMutation() {
 export function useMemberProfilesByIds(ids: string[]) {
   const uniqueIds = Array.from(new Set(ids.filter(Boolean)))
   const results = useQueries({
-    queries: uniqueIds.map(id => ({
+    queries: uniqueIds.map((id) => ({
       queryKey: usersKeys.profile(id),
       queryFn: () => usersApi.getMemberProfile(id),
       staleTime: 5 * 60 * 1000,
@@ -261,14 +276,20 @@ export function useGroupsInCommon(id: string) {
   })
 }
 
-function patchMemberProfile(queryClient: ReturnType<typeof useQueryClient>, id: string, isFollowing: boolean) {
-  queryClient.setQueryData<MemberProfile>(usersKeys.profile(id), prev =>
+function patchMemberProfile(
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string,
+  isFollowing: boolean,
+) {
+  queryClient.setQueryData<MemberProfile>(usersKeys.profile(id), (prev) =>
     prev
       ? {
           ...prev,
           isFollowing,
           followerCount:
-            prev.followerCount != null ? Math.max(prev.followerCount + (isFollowing ? 1 : -1), 0) : prev.followerCount,
+            prev.followerCount != null
+              ? Math.max(prev.followerCount + (isFollowing ? 1 : -1), 0)
+              : prev.followerCount,
         }
       : prev,
   )
@@ -302,7 +323,7 @@ export function useDeleteAccountMutation() {
     mutationFn: () => usersApi.deleteMe(),
     onSuccess: async () => {
       await authStorage.clearSession()
-      useAuthStore.setState(prev => ({
+      useAuthStore.setState((prev) => ({
         ...prev,
         user: null,
         isAuthenticated: false,

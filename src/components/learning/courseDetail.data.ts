@@ -65,7 +65,10 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
       'Build ethical business systems',
       'Create a purpose-driven brand',
     ],
-    requirements: ['Basic understanding of entrepreneurship', 'Desire to build with integrity'],
+    requirements: [
+      'Basic understanding of entrepreneurship',
+      'Desire to build with integrity',
+    ],
     hasCertificate: true,
     modules: [
       {
@@ -75,12 +78,22 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
         lessons: [
           {
             id: 'lesson-purpose',
-            title: "Finding Your God-Given Purpose",
+            title: 'Finding Your God-Given Purpose',
             duration: '9m',
             coverUrl: 'https://picsum.photos/seed/lesson-purpose/900/600',
             content: [
-              { type: 'paragraph', text: 'Every business starts with a why. Before you build anything, take time to understand the purpose behind it.' },
-              { type: 'list', items: ['What problem are you called to solve?', 'Who is it for?', 'Why does it matter to you personally?'] },
+              {
+                type: 'paragraph',
+                text: 'Every business starts with a why. Before you build anything, take time to understand the purpose behind it.',
+              },
+              {
+                type: 'list',
+                items: [
+                  'What problem are you called to solve?',
+                  'Who is it for?',
+                  'Why does it matter to you personally?',
+                ],
+              },
             ],
           },
           {
@@ -97,7 +110,12 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             title: 'Setting Vision-Aligned Goals',
             duration: '8m',
             coverUrl: 'https://picsum.photos/seed/lesson-vision-goals/900/600',
-            content: [{ type: 'paragraph', text: 'Goals only matter when they point back to your vision. In this lesson we build a simple goal-setting framework you can revisit every quarter.' }],
+            content: [
+              {
+                type: 'paragraph',
+                text: 'Goals only matter when they point back to your vision. In this lesson we build a simple goal-setting framework you can revisit every quarter.',
+              },
+            ],
           },
         ],
       },
@@ -110,14 +128,22 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             id: 'lesson-systems-integrity',
             title: 'Designing Systems With Integrity',
             duration: '10m',
-            coverUrl: 'https://picsum.photos/seed/lesson-systems-integrity/900/600',
-            content: [{ type: 'paragraph', text: 'Integrity is easy to talk about and hard to build into daily operations. This lesson shows you where to start.' }],
+            coverUrl:
+              'https://picsum.photos/seed/lesson-systems-integrity/900/600',
+            content: [
+              {
+                type: 'paragraph',
+                text: 'Integrity is easy to talk about and hard to build into daily operations. This lesson shows you where to start.',
+              },
+            ],
           },
           {
             id: 'lesson-operations-values',
             title: 'Operations That Reflect Your Values',
             duration: '12m',
-            resources: [{ id: 'res-3', label: 'Values-to-operations checklist' }],
+            resources: [
+              { id: 'res-3', label: 'Values-to-operations checklist' },
+            ],
           },
           {
             id: 'lesson-conflicts',
@@ -135,7 +161,8 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             id: 'lesson-personal-brand',
             title: 'Building a Strong Personal Brand',
             duration: '14m',
-            coverUrl: 'https://picsum.photos/seed/lesson-personal-brand/900/600',
+            coverUrl:
+              'https://picsum.photos/seed/lesson-personal-brand/900/600',
             content: [
               {
                 type: 'paragraph',
@@ -157,7 +184,10 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
                 ],
               },
               { type: 'heading', text: '1. Define Your Position' },
-              { type: 'paragraph', text: 'Start by asking yourself three questions:' },
+              {
+                type: 'paragraph',
+                text: 'Start by asking yourself three questions:',
+              },
               { type: 'bold', text: 'What am I good at?' },
               {
                 type: 'paragraph',
@@ -188,10 +218,20 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
                 type: 'paragraph',
                 text: 'Your personal brand is built through consistency, clarity, and the value you provide over time. Before moving to the next lesson, take a few minutes to write down:',
               },
-              { type: 'list', items: ['What am I good at?', 'Who do I want to help?', 'What do I want to be known for?'] },
+              {
+                type: 'list',
+                items: [
+                  'What am I good at?',
+                  'Who do I want to help?',
+                  'What do I want to be known for?',
+                ],
+              },
             ],
             resources: [
-              { id: 'res-brand-1', label: 'Personal brand positioning template' },
+              {
+                id: 'res-brand-1',
+                label: 'Personal brand positioning template',
+              },
               { id: 'res-brand-2', label: 'Brand voice worksheet' },
               { id: 'res-brand-3', label: '30-day consistency tracker' },
             ],
@@ -205,8 +245,14 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             id: 'lesson-brand-consistency',
             title: 'Staying Consistent Across Platforms',
             duration: '8m',
-            coverUrl: 'https://picsum.photos/seed/lesson-brand-consistency/900/600',
-            content: [{ type: 'paragraph', text: 'A short walkthrough of keeping your voice, visuals, and message aligned everywhere you show up.' }],
+            coverUrl:
+              'https://picsum.photos/seed/lesson-brand-consistency/900/600',
+            content: [
+              {
+                type: 'paragraph',
+                text: 'A short walkthrough of keeping your voice, visuals, and message aligned everywhere you show up.',
+              },
+            ],
           },
         ],
       },
@@ -219,8 +265,14 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             id: 'lesson-marketing-mission',
             title: 'Marketing Without Losing Your Mission',
             duration: '10m',
-            coverUrl: 'https://picsum.photos/seed/lesson-marketing-mission/900/600',
-            content: [{ type: 'paragraph', text: 'Growth and mission are not opposites. Here is how to market with conviction, not compromise.' }],
+            coverUrl:
+              'https://picsum.photos/seed/lesson-marketing-mission/900/600',
+            content: [
+              {
+                type: 'paragraph',
+                text: 'Growth and mission are not opposites. Here is how to market with conviction, not compromise.',
+              },
+            ],
           },
           {
             id: 'lesson-storytelling',
@@ -245,13 +297,20 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             title: 'Automating the Repetitive',
             duration: '13m',
             coverUrl: 'https://picsum.photos/seed/lesson-automation/900/600',
-            content: [{ type: 'paragraph', text: 'Free up your time by automating the parts of your business that do not need your personal touch.' }],
+            content: [
+              {
+                type: 'paragraph',
+                text: 'Free up your time by automating the parts of your business that do not need your personal touch.',
+              },
+            ],
           },
           {
             id: 'lesson-delegation',
             title: 'Delegation and Team Culture',
             duration: '12m',
-            resources: [{ id: 'res-5', label: 'Delegation readiness checklist' }],
+            resources: [
+              { id: 'res-5', label: 'Delegation readiness checklist' },
+            ],
           },
           {
             id: 'lesson-metrics',
@@ -269,8 +328,14 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             id: 'lesson-loyal-community',
             title: 'Building a Loyal Community',
             duration: '11m',
-            coverUrl: 'https://picsum.photos/seed/lesson-loyal-community/900/600',
-            content: [{ type: 'paragraph', text: 'Community is the compounding asset of a purpose-driven business. Here is how to nurture one.' }],
+            coverUrl:
+              'https://picsum.photos/seed/lesson-loyal-community/900/600',
+            content: [
+              {
+                type: 'paragraph',
+                text: 'Community is the compounding asset of a purpose-driven business. Here is how to nurture one.',
+              },
+            ],
           },
           {
             id: 'lesson-advocates',
@@ -282,7 +347,12 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
             title: 'Sustaining Growth Without Burnout',
             duration: '10m',
             coverUrl: 'https://picsum.photos/seed/lesson-burnout/900/600',
-            content: [{ type: 'paragraph', text: 'A closing lesson on pacing yourself so the business you built with purpose does not cost you your wellbeing.' }],
+            content: [
+              {
+                type: 'paragraph',
+                text: 'A closing lesson on pacing yourself so the business you built with purpose does not cost you your wellbeing.',
+              },
+            ],
           },
         ],
       },
@@ -291,7 +361,8 @@ export const COURSE_DETAILS: Record<string, CourseDetail> = {
 }
 
 export function getCourseDetail(id?: string) {
-  if (!id) return undefined
+  // hasOwn stops inherited keys such as 'constructor' from matching.
+  if (!id || !Object.hasOwn(COURSE_DETAILS, id)) return undefined
   return COURSE_DETAILS[id]
 }
 
@@ -305,12 +376,17 @@ export interface LessonContext {
   nextLesson?: CourseLesson
 }
 
-export function getLessonContext(courseId?: string, lessonId?: string): LessonContext | undefined {
+export function getLessonContext(
+  courseId?: string,
+  lessonId?: string,
+): LessonContext | undefined {
   const course = getCourseDetail(courseId)
   if (!course || !lessonId) return undefined
 
-  const flat = course.modules.flatMap(module => module.lessons.map(lesson => ({ module, lesson })))
-  const index = flat.findIndex(entry => entry.lesson.id === lessonId)
+  const flat = course.modules.flatMap((module) =>
+    module.lessons.map((lesson) => ({ module, lesson })),
+  )
+  const index = flat.findIndex((entry) => entry.lesson.id === lessonId)
   if (index === -1) return undefined
 
   return {

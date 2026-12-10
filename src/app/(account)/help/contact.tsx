@@ -1,6 +1,13 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -19,7 +26,7 @@ export default function ContactSupportScreen() {
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [categorySheetVisible, setCategorySheetVisible] = useState(false)
-  const submitRequest = useSupportStore(s => s.submitRequest)
+  const submitRequest = useSupportStore((s) => s.submitRequest)
 
   const canSubmit = !!category
 
@@ -32,7 +39,11 @@ export default function ContactSupportScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -42,19 +53,38 @@ export default function ContactSupportScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.iconWrap}>
-          <Icon name="headphones" size={30} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="headphones"
+            size={30}
+            tintColor={colors.light.primary[500]}
+          />
         </View>
         <Text style={styles.heading}>We’re Here To Help!</Text>
-        <Text style={styles.subheading}>Tell us what is going on and we will get back to you as soon as possible.</Text>
+        <Text style={styles.subheading}>
+          Tell us what is going on and we will get back to you as soon as
+          possible.
+        </Text>
 
         <Text style={styles.fieldLabel}>Category</Text>
-        <Pressable style={styles.selectField} onPress={() => setCategorySheetVisible(true)}>
-          <Text style={[styles.selectValue, !category && styles.selectPlaceholder]}>
+        <Pressable
+          style={styles.selectField}
+          onPress={() => setCategorySheetVisible(true)}
+        >
+          <Text
+            style={[styles.selectValue, !category && styles.selectPlaceholder]}
+          >
             {category || 'Select a category'}
           </Text>
-          <Icon name="chevron.down" size={16} tintColor={colors.light.textSoft} />
+          <Icon
+            name="chevron.down"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
         </Pressable>
 
         <Input
@@ -77,9 +107,16 @@ export default function ContactSupportScreen() {
         />
 
         <Text style={styles.fieldLabel}>Attachments (Optional)</Text>
-        <Pressable style={styles.selectField}>
+        <Pressable
+          style={styles.selectField}
+          accessibilityRole="button"
+          accessibilityLabel="Add attachment"
+          onPress={() => comingSoon('Attachments')}
+        >
           <Icon name="paperclip" size={16} tintColor={colors.light.textSoft} />
-          <Text style={styles.attachmentPlaceholder}>Upload a screenshot or file</Text>
+          <Text style={styles.attachmentPlaceholder}>
+            Upload a screenshot or file
+          </Text>
         </Pressable>
 
         <Button
@@ -95,7 +132,10 @@ export default function ContactSupportScreen() {
       <ActionSheet
         visible={categorySheetVisible}
         onClose={() => setCategorySheetVisible(false)}
-        actions={SUPPORT_CATEGORIES.map(c => ({ label: c, onPress: () => setCategory(c) }))}
+        actions={SUPPORT_CATEGORIES.map((c) => ({
+          label: c,
+          onPress: () => setCategory(c),
+        }))}
       />
     </SafeAreaView>
   )

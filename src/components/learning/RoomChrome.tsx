@@ -1,6 +1,13 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import React, { ReactNode } from 'react'
 import { Image } from 'expo-image'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -26,15 +33,28 @@ interface RoomVideoTileProps {
   selfLabel?: string
 }
 
-export function RoomVideoTile({ participant, size = 'grid', selfLabel }: RoomVideoTileProps) {
+export function RoomVideoTile({
+  participant,
+  size = 'grid',
+  selfLabel,
+}: RoomVideoTileProps) {
   const label = selfLabel ?? participant.name
 
   return (
     <View style={[styles.tile, size === 'main' && styles.tileMain]}>
       {participant.cameraOn && participant.avatarUrl ? (
-        <Image source={{ uri: participant.avatarUrl }} style={styles.tileImage} contentFit="cover" />
+        <Image
+          source={{ uri: participant.avatarUrl }}
+          style={styles.tileImage}
+          contentFit="cover"
+        />
       ) : (
-        <View style={[styles.tileFallback, { backgroundColor: participant.tileColor }]}>
+        <View
+          style={[
+            styles.tileFallback,
+            { backgroundColor: participant.tileColor },
+          ]}
+        >
           <Text style={styles.tileInitials}>{participant.initials}</Text>
         </View>
       )}
@@ -51,7 +71,9 @@ export function RoomVideoTile({ participant, size = 'grid', selfLabel }: RoomVid
           <Icon
             name={participant.micOn ? 'mic.fill' : 'mic.slash.fill'}
             size={11}
-            tintColor={participant.micOn ? roomColors.text : colors.light.semantic.error}
+            tintColor={
+              participant.micOn ? roomColors.text : colors.light.semantic.error
+            }
           />
         </View>
       </View>
@@ -68,11 +90,28 @@ interface ControlButtonProps {
   onPress?: () => void
 }
 
-export function RoomControlButton({ icon, label, active, danger, badge, onPress }: ControlButtonProps) {
+export function RoomControlButton({
+  icon,
+  label,
+  active,
+  danger,
+  badge,
+  onPress,
+}: ControlButtonProps) {
   return (
     <Pressable style={styles.controlButton} onPress={onPress}>
-      <View style={[styles.controlCircle, active && styles.controlCircleActive, danger && styles.controlCircleDanger]}>
-        <Icon name={icon} size={18} tintColor={danger ? '#FFFFFF' : roomColors.textMuted} />
+      <View
+        style={[
+          styles.controlCircle,
+          active && styles.controlCircleActive,
+          danger && styles.controlCircleDanger,
+        ]}
+      >
+        <Icon
+          name={icon}
+          size={18}
+          tintColor={danger ? '#FFFFFF' : roomColors.textMuted}
+        />
         {badge && <View style={styles.controlBadge} />}
       </View>
       <Text style={styles.controlLabel}>{label}</Text>
@@ -107,12 +146,41 @@ export function RoomControlBar({
 }: RoomControlBarProps) {
   return (
     <View style={styles.controlBar}>
-      <RoomControlButton icon={micOn ? 'mic.fill' : 'mic.slash.fill'} label={micOn ? 'Mute' : 'Unmute'} active={micOn} onPress={onToggleMic} />
-      <RoomControlButton icon={cameraOn ? 'video.fill' : 'video.slash.fill'} label="Camera" active={cameraOn} onPress={onToggleCamera} />
-      <RoomControlButton icon="hand.raised.fill" label="Hand" active={handRaised} onPress={onToggleHand} />
-      <RoomControlButton icon="bubble.left.fill" label="Chat" badge={hasUnreadChat} onPress={onOpenChat} />
-      <RoomControlButton icon="person.2.fill" label="People" onPress={onOpenPeople} />
-      <RoomControlButton icon="phone.down.fill" label="Leave" danger onPress={onLeave} />
+      <RoomControlButton
+        icon={micOn ? 'mic.fill' : 'mic.slash.fill'}
+        label={micOn ? 'Mute' : 'Unmute'}
+        active={micOn}
+        onPress={onToggleMic}
+      />
+      <RoomControlButton
+        icon={cameraOn ? 'video.fill' : 'video.slash.fill'}
+        label="Camera"
+        active={cameraOn}
+        onPress={onToggleCamera}
+      />
+      <RoomControlButton
+        icon="hand.raised.fill"
+        label="Hand"
+        active={handRaised}
+        onPress={onToggleHand}
+      />
+      <RoomControlButton
+        icon="bubble.left.fill"
+        label="Chat"
+        badge={hasUnreadChat}
+        onPress={onOpenChat}
+      />
+      <RoomControlButton
+        icon="person.2.fill"
+        label="People"
+        onPress={onOpenPeople}
+      />
+      <RoomControlButton
+        icon="phone.down.fill"
+        label="Leave"
+        danger
+        onPress={onLeave}
+      />
     </View>
   )
 }
@@ -124,7 +192,12 @@ interface RoomPanelProps {
   footer?: ReactNode
 }
 
-export function RoomPanel({ title, onClose, children, footer }: RoomPanelProps) {
+export function RoomPanel({
+  title,
+  onClose,
+  children,
+  footer,
+}: RoomPanelProps) {
   return (
     <SafeAreaView edges={['bottom']} style={styles.panel}>
       <View style={styles.panelHandle} />
@@ -136,7 +209,10 @@ export function RoomPanel({ title, onClose, children, footer }: RoomPanelProps) 
       </View>
       <View style={styles.panelDivider} />
       <ScrollView
-        keyboardShouldPersistTaps="handled" style={styles.panelBody} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        style={styles.panelBody}
+        showsVerticalScrollIndicator={false}
+      >
         {children}
       </ScrollView>
       {footer}
@@ -161,17 +237,30 @@ export function RoomChatPanel({ messages, onClose }: RoomChatPanelProps) {
             placeholder="Message everyone..."
             placeholderTextColor={roomColors.textSoft}
           />
-          <Pressable style={styles.chatSendButton} hitSlop={8}>
-            <Icon name="paperplane.fill" size={16} tintColor={roomColors.text} />
+          <Pressable
+            style={styles.chatSendButton}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Send message"
+            onPress={() => comingSoon('Live chat')}
+          >
+            <Icon
+              name="paperplane.fill"
+              size={16}
+              tintColor={roomColors.text}
+            />
           </Pressable>
         </View>
       }
     >
       <View style={styles.chatList}>
-        {messages.map(message => (
+        {messages.map((message) => (
           <View key={message.id} style={styles.chatRow}>
             {message.avatarUrl ? (
-              <Image source={{ uri: message.avatarUrl }} style={styles.chatAvatar} />
+              <Image
+                source={{ uri: message.avatarUrl }}
+                style={styles.chatAvatar}
+              />
             ) : (
               <View style={[styles.chatAvatar, styles.chatAvatarFallback]} />
             )}
@@ -194,14 +283,20 @@ interface RoomPeoplePanelProps {
   onClose: () => void
 }
 
-export function RoomPeoplePanel({ participants, onClose }: RoomPeoplePanelProps) {
+export function RoomPeoplePanel({
+  participants,
+  onClose,
+}: RoomPeoplePanelProps) {
   return (
     <RoomPanel title="Participants" onClose={onClose}>
       <View style={styles.peopleList}>
-        {participants.map(person => (
+        {participants.map((person) => (
           <View key={person.id} style={styles.peopleRow}>
             {person.avatarUrl ? (
-              <Image source={{ uri: person.avatarUrl }} style={styles.peopleAvatar} />
+              <Image
+                source={{ uri: person.avatarUrl }}
+                style={styles.peopleAvatar}
+              />
             ) : (
               <View style={[styles.peopleAvatar, styles.chatAvatarFallback]}>
                 <Text style={styles.tileInitials}>{person.initials}</Text>
@@ -214,12 +309,18 @@ export function RoomPeoplePanel({ participants, onClose }: RoomPeoplePanelProps)
             <Icon
               name={person.micOn ? 'mic.fill' : 'mic.slash.fill'}
               size={16}
-              tintColor={person.micOn ? colors.light.semantic.success : colors.light.semantic.error}
+              tintColor={
+                person.micOn
+                  ? colors.light.semantic.success
+                  : colors.light.semantic.error
+              }
             />
             <Icon
               name={person.cameraOn ? 'video.fill' : 'video.slash.fill'}
               size={16}
-              tintColor={person.cameraOn ? roomColors.textMuted : roomColors.textSoft}
+              tintColor={
+                person.cameraOn ? roomColors.textMuted : roomColors.textSoft
+              }
             />
           </View>
         ))}

@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -18,7 +19,9 @@ export default function CircleSessionScreen() {
   if (!session) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>This session is no longer available.</Text>
+        <Text style={styles.emptyRoute}>
+          This session is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
@@ -26,12 +29,27 @@ export default function CircleSessionScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         <LinearGradient colors={['#423BD9', '#231D95']} style={styles.banner}>
           <SafeAreaView edges={['top']} style={styles.bannerBar}>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.back()}>
-                <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
           </SafeAreaView>
@@ -45,7 +63,11 @@ export default function CircleSessionScreen() {
         <View style={styles.body}>
           {!!session.privateTag && (
             <View style={styles.privateTag}>
-              <Icon name="lock.fill" size={11} tintColor={colors.light.primary[600]} />
+              <Icon
+                name="lock.fill"
+                size={11}
+                tintColor={colors.light.primary[600]}
+              />
               <Text style={styles.privateTagText}>{session.privateTag}</Text>
             </View>
           )}
@@ -54,14 +76,22 @@ export default function CircleSessionScreen() {
             <View style={styles.infoCard}>
               <Text style={styles.infoLabel}>Date</Text>
               <View style={styles.infoValueRow}>
-                <Icon name="calendar" size={13} tintColor={colors.light.primary[500]} />
+                <Icon
+                  name="calendar"
+                  size={13}
+                  tintColor={colors.light.primary[500]}
+                />
                 <Text style={styles.infoValue}>{session.date}</Text>
               </View>
             </View>
             <View style={styles.infoCard}>
               <Text style={styles.infoLabel}>Time</Text>
               <View style={styles.infoValueRow}>
-                <Icon name="clock" size={13} tintColor={colors.light.primary[500]} />
+                <Icon
+                  name="clock"
+                  size={13}
+                  tintColor={colors.light.primary[500]}
+                />
                 <Text style={styles.infoValue}>{session.time}</Text>
               </View>
             </View>
@@ -70,10 +100,16 @@ export default function CircleSessionScreen() {
           <View style={styles.divider} />
           <Text style={styles.sectionHeading}>Hosted by</Text>
           <View style={styles.hostRow}>
-            <Avatar uri={session.host.avatarUrl} initials={session.host.name.slice(0, 2)} size="md" />
+            <Avatar
+              uri={session.host.avatarUrl}
+              initials={session.host.name.slice(0, 2)}
+              size="md"
+            />
             <View>
               <Text style={styles.hostName}>{session.host.name}</Text>
-              {!!session.host.title && <Text style={styles.hostTitle}>{session.host.title}</Text>}
+              {!!session.host.title && (
+                <Text style={styles.hostTitle}>{session.host.title}</Text>
+              )}
             </View>
           </View>
 
@@ -86,15 +122,30 @@ export default function CircleSessionScreen() {
           )}
 
           <View style={styles.divider} />
-          <Text style={styles.sectionHeading}>{session.attendeeCount} Going</Text>
+          <Text style={styles.sectionHeading}>
+            {session.attendeeCount} Going
+          </Text>
           <View style={styles.avatarStack}>
             {session.attendeeAvatars?.slice(0, 3).map((uri, i) => (
-              <Avatar key={uri + i} uri={uri} size="sm" style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]} />
+              <Avatar
+                key={uri + i}
+                uri={uri}
+                size="sm"
+                style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+              />
             ))}
             {session.attendeeCount > (session.attendeeAvatars?.length ?? 0) && (
-              <View style={[styles.stackAvatar, styles.stackAvatarOverlap, styles.overflowBadge]}>
+              <View
+                style={[
+                  styles.stackAvatar,
+                  styles.stackAvatarOverlap,
+                  styles.overflowBadge,
+                ]}
+              >
                 <Text style={styles.overflowBadgeText}>
-                  +{session.attendeeCount - (session.attendeeAvatars?.length ?? 0)}
+                  +
+                  {session.attendeeCount -
+                    (session.attendeeAvatars?.length ?? 0)}
                 </Text>
               </View>
             )}
@@ -104,12 +155,26 @@ export default function CircleSessionScreen() {
             <>
               <View style={styles.divider} />
               <Text style={styles.sectionHeading}>Reminder</Text>
-              <Pressable style={styles.reminderRow}>
+              <Pressable
+                style={styles.reminderRow}
+                accessibilityRole="button"
+                onPress={() => comingSoon('Reminders')}
+              >
                 <View style={styles.reminderLeft}>
-                  <Icon name="alarm" size={15} tintColor={colors.light.textMuted} />
-                  <Text style={styles.reminderText}>{session.reminderLabel}</Text>
+                  <Icon
+                    name="alarm"
+                    size={15}
+                    tintColor={colors.light.textMuted}
+                  />
+                  <Text style={styles.reminderText}>
+                    {session.reminderLabel}
+                  </Text>
                 </View>
-                <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+                <Icon
+                  name="chevron.right"
+                  size={14}
+                  tintColor={colors.light.textSoft}
+                />
               </Pressable>
             </>
           )}
@@ -119,13 +184,27 @@ export default function CircleSessionScreen() {
       <View style={styles.footer}>
         <Button
           title={session.isGoing ? 'Going' : 'RSVP'}
-          icon={<Icon name="hand.thumbsup.fill" size={15} tintColor={colors.light.neutral.white} />}
+          onPress={() => comingSoon('RSVP')}
+          icon={
+            <Icon
+              name="hand.thumbsup.fill"
+              size={15}
+              tintColor={colors.light.neutral.white}
+            />
+          }
           style={styles.goingButton}
         />
         <Button
           title="Add to calendar"
+          onPress={() => comingSoon('Calendar export')}
           variant="secondary"
-          icon={<Icon name="calendar.badge.plus" size={15} tintColor={colors.light.primary[500]} />}
+          icon={
+            <Icon
+              name="calendar.badge.plus"
+              size={15}
+              tintColor={colors.light.primary[500]}
+            />
+          }
           style={styles.calendarButton}
         />
       </View>

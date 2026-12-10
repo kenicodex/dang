@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { Image } from 'expo-image'
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -33,14 +34,38 @@ export default function EventVenueScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.mapCard}>
           <View style={styles.mapBg}>
-            <View style={[styles.mapBlock, styles.mapBlockGreen, { top: 10, left: 20, width: 90, height: 60 }]} />
-            <View style={[styles.mapBlock, styles.mapBlockTan, { top: 90, right: 30, width: 70, height: 90 }]} />
-            <View style={[styles.mapBlock, styles.mapBlockBlue, { bottom: 20, left: 40, width: 110, height: 50 }]} />
+            <View
+              style={[
+                styles.mapBlock,
+                styles.mapBlockGreen,
+                { top: 10, left: 20, width: 90, height: 60 },
+              ]}
+            />
+            <View
+              style={[
+                styles.mapBlock,
+                styles.mapBlockTan,
+                { top: 90, right: 30, width: 70, height: 90 },
+              ]}
+            />
+            <View
+              style={[
+                styles.mapBlock,
+                styles.mapBlockBlue,
+                { bottom: 20, left: 40, width: 110, height: 50 },
+              ]}
+            />
             <View style={styles.mapPin}>
-              <Icon name="mappin" size={26} tintColor={colors.light.primary[600]} />
+              <Icon
+                name="mappin"
+                size={26}
+                tintColor={colors.light.primary[600]}
+              />
             </View>
           </View>
 
@@ -49,8 +74,14 @@ export default function EventVenueScreen() {
           </Pressable>
 
           <View style={styles.mapPill}>
-            <Icon name="mappin" size={12} tintColor={colors.light.primary[600]} />
-            <Text style={styles.mapPillText}>{event.venue ?? 'Lagos, Nigeria'}</Text>
+            <Icon
+              name="mappin"
+              size={12}
+              tintColor={colors.light.primary[600]}
+            />
+            <Text style={styles.mapPillText}>
+              {event.venue ?? 'Lagos, Nigeria'}
+            </Text>
           </View>
 
           <Pressable style={styles.openMapsButton} onPress={openInMaps}>
@@ -60,10 +91,22 @@ export default function EventVenueScreen() {
 
         <View style={styles.body}>
           <View style={styles.detailGrid}>
-            <DetailPill icon="mappin" label="Location" value={event.venue ?? '—'} />
-            <DetailPill icon="car" label="Parking" value={event.parkingLabel ?? '—'} />
+            <DetailPill
+              icon="mappin"
+              label="Location"
+              value={event.venue ?? '—'}
+            />
+            <DetailPill
+              icon="car"
+              label="Parking"
+              value={event.parkingLabel ?? '—'}
+            />
             <DetailPill icon="clock" label="Time" value={event.startTime} />
-            <DetailPill icon="location" label="Transit" value={event.transitLabel ?? '—'} />
+            <DetailPill
+              icon="location"
+              label="Transit"
+              value={event.transitLabel ?? '—'}
+            />
           </View>
 
           <View style={styles.qrCard}>
@@ -81,18 +124,35 @@ export default function EventVenueScreen() {
 
           {!!event.venuePhotos?.length && (
             <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.photoRow}>
+              keyboardShouldPersistTaps="handled"
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.photoRow}
+            >
               {event.venuePhotos.map((uri, i) => (
-                <Image key={i} source={{ uri }} style={styles.photo} contentFit="cover" />
+                <Image
+                  key={i}
+                  source={{ uri }}
+                  style={styles.photo}
+                  contentFit="cover"
+                />
               ))}
             </ScrollView>
           )}
 
           {event.organizerName && (
-            <ContactRow label="Organizer" name={event.organizerName} phone={event.organizerPhone} />
+            <ContactRow
+              label="Organizer"
+              name={event.organizerName}
+              phone={event.organizerPhone}
+            />
           )}
           {event.emergencyContactName && (
-            <ContactRow label="Emergency" name={event.emergencyContactName} phone={event.emergencyContactPhone} />
+            <ContactRow
+              label="Emergency"
+              name={event.emergencyContactName}
+              phone={event.emergencyContactPhone}
+            />
           )}
         </View>
       </ScrollView>
@@ -100,7 +160,15 @@ export default function EventVenueScreen() {
   )
 }
 
-function DetailPill({ icon, label, value }: { icon: SymbolViewProps['name']; label: string; value: string }) {
+function DetailPill({
+  icon,
+  label,
+  value,
+}: {
+  icon: SymbolViewProps['name']
+  label: string
+  value: string
+}) {
   return (
     <View style={styles.detailPill}>
       <Icon name={icon} size={14} tintColor={colors.light.primary[500]} />
@@ -112,7 +180,15 @@ function DetailPill({ icon, label, value }: { icon: SymbolViewProps['name']; lab
   )
 }
 
-function ContactRow({ label, name, phone }: { label: string; name: string; phone?: string }) {
+function ContactRow({
+  label,
+  name,
+  phone,
+}: {
+  label: string
+  name: string
+  phone?: string
+}) {
   return (
     <View style={styles.contactRow}>
       <View>
@@ -120,8 +196,17 @@ function ContactRow({ label, name, phone }: { label: string; name: string; phone
         <Text style={styles.contactName}>{name}</Text>
         {phone && <Text style={styles.contactPhone}>{phone}</Text>}
       </View>
-      <Pressable style={styles.chatButton}>
-        <Icon name="bubble.left.fill" size={15} tintColor={colors.light.primary[500]} />
+      <Pressable
+        style={styles.chatButton}
+        accessibilityRole="button"
+        accessibilityLabel="Message organizer"
+        onPress={() => comingSoon('Messaging the organizer')}
+      >
+        <Icon
+          name="bubble.left.fill"
+          size={15}
+          tintColor={colors.light.primary[500]}
+        />
       </Pressable>
     </View>
   )

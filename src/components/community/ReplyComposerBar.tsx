@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import React, { useRef, useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -43,7 +44,8 @@ export function ReplyComposerBar({
       {expanded && replyingToName && (
         <View style={styles.replyingRow}>
           <Text variant="caption">
-            Replying to <Text style={styles.replyingName}>{replyingToName}</Text>
+            Replying to{' '}
+            <Text style={styles.replyingName}>{replyingToName}</Text>
           </Text>
           <Pressable hitSlop={8} onPress={onCancelReplyTo}>
             <Icon name="xmark" size={12} tintColor={colors.light.textSoft} />
@@ -75,7 +77,11 @@ export function ReplyComposerBar({
         </GlassView>
         {!expanded && (
           <Pressable hitSlop={8} onPress={() => inputRef.current?.focus()}>
-            <Icon name="paperplane" size={20} tintColor={colors.light.textSoft} />
+            <Icon
+              name="paperplane"
+              size={20}
+              tintColor={colors.light.textSoft}
+            />
           </Pressable>
         )}
       </View>
@@ -83,18 +89,31 @@ export function ReplyComposerBar({
       {expanded && (
         <View style={styles.toolRow}>
           <View style={styles.toolIcons}>
-            <Pressable hitSlop={6}>
+            <Pressable
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Add photo"
+              onPress={() => comingSoon('Photo uploads')}
+            >
               <Icon name="photo" size={18} tintColor={colors.light.textAlt} />
             </Pressable>
-            <Pressable hitSlop={6}>
+            <Pressable
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Take photo"
+              onPress={() => comingSoon('Camera')}
+            >
               <Icon name="camera" size={18} tintColor={colors.light.textAlt} />
             </Pressable>
-            <Pressable hitSlop={6} onPress={() => setContent(c => `${c}@`)}>
+            <Pressable hitSlop={6} onPress={() => setContent((c) => `${c}@`)}>
               <Icon name="at" size={18} tintColor={colors.light.textAlt} />
             </Pressable>
           </View>
           <Pressable
-            style={[styles.replyButton, !canSubmit && styles.replyButtonDisabled]}
+            style={[
+              styles.replyButton,
+              !canSubmit && styles.replyButtonDisabled,
+            ]}
             disabled={!canSubmit}
             onPress={submit}
           >

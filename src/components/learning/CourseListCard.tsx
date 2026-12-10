@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { memo } from 'react'
 import { Image } from 'expo-image'
 import { DimensionValue, Pressable, StyleSheet, View } from 'react-native'
 
@@ -12,12 +12,16 @@ interface CourseListCardProps {
   onPress?: () => void
 }
 
-export function CourseListCard({ course, onPress }: CourseListCardProps) {
+function CourseListCardBase({ course, onPress }: CourseListCardProps) {
   const showProgress = typeof course.progress === 'number'
 
   return (
     <Pressable style={styles.card} onPress={onPress}>
-      <Image source={{ uri: course.coverUrl }} style={styles.thumb} contentFit="cover" />
+      <Image
+        source={{ uri: course.coverUrl }}
+        style={styles.thumb}
+        contentFit="cover"
+      />
       <View style={styles.info}>
         <Text variant="h3" style={styles.title} numberOfLines={2}>
           {course.title}
@@ -34,7 +38,12 @@ export function CourseListCard({ course, onPress }: CourseListCardProps) {
         {showProgress && (
           <View style={styles.progressRow}>
             <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${course.progress ?? 0}%` as DimensionValue }]} />
+              <View
+                style={[
+                  styles.progressFill,
+                  { width: `${course.progress ?? 0}%` as DimensionValue },
+                ]}
+              />
             </View>
             <Text style={styles.progressText}>{course.progress}%</Text>
           </View>
@@ -112,3 +121,5 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
 })
+
+export const CourseListCard = memo(CourseListCardBase)

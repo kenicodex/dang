@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 
@@ -6,7 +7,13 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
 import { Badge } from '@/components/ui/Badge'
-import { CURRENT_PLAN, WALLET_PAYMENT_METHODS, formatNaira, formatPlanDate, type PlanTier } from './billing.data'
+import {
+  CURRENT_PLAN,
+  WALLET_PAYMENT_METHODS,
+  formatNaira,
+  formatPlanDate,
+  type PlanTier,
+} from './billing.data'
 import { colors } from '@/theme/colors'
 
 interface AddedCard {
@@ -57,7 +64,7 @@ export function PlanChangeSheet({
 
   const handleAddCard = () => {
     const id = `card-${cards.length + 1}`
-    setCards(prev => [...prev, { id, bankName: 'UBA' }])
+    setCards((prev) => [...prev, { id, bankName: 'UBA' }])
     setSelectedId(id)
     setStep('pay')
     setCardholderName('')
@@ -67,8 +74,8 @@ export function PlanChangeSheet({
   }
 
   const selectedLabel =
-    cards.find(c => c.id === selectedId)?.bankName ??
-    WALLET_PAYMENT_METHODS.find(m => m.id === selectedId)?.label ??
+    cards.find((c) => c.id === selectedId)?.bankName ??
+    WALLET_PAYMENT_METHODS.find((m) => m.id === selectedId)?.label ??
     'Apple Pay'
 
   const handleConfirm = () => {
@@ -81,7 +88,9 @@ export function PlanChangeSheet({
   return (
     <Sheet visible={visible} onClose={handleClose} snapPoint={640}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {step === 'pay' ? (
           <View>
             <View style={styles.headerRow}>
@@ -96,8 +105,10 @@ export function PlanChangeSheet({
               </Pressable>
             </View>
             <Text style={styles.subtitle}>
-              {cycle === 'yearly' ? formatNaira(amount) + '/yr' : formatNaira(amount) + '/mo'} • Next cycle:{' '}
-              {formatPlanDate(CURRENT_PLAN.renewalDate)}
+              {cycle === 'yearly'
+                ? formatNaira(amount) + '/yr'
+                : formatNaira(amount) + '/mo'}{' '}
+              • Next cycle: {formatPlanDate(CURRENT_PLAN.renewalDate)}
             </Text>
 
             <Text style={styles.sectionLabel}>Pay with</Text>
@@ -106,7 +117,7 @@ export function PlanChangeSheet({
               <>
                 <Text style={styles.groupLabel}>Card</Text>
                 <View style={styles.methodGroup}>
-                  {cards.map(card => (
+                  {cards.map((card) => (
                     <MethodRow
                       key={card.id}
                       label={card.bankName}
@@ -120,7 +131,7 @@ export function PlanChangeSheet({
             )}
 
             <View style={styles.methodGroup}>
-              {WALLET_PAYMENT_METHODS.map(method => (
+              {WALLET_PAYMENT_METHODS.map((method) => (
                 <MethodRow
                   key={method.id}
                   label={method.label}
@@ -133,7 +144,9 @@ export function PlanChangeSheet({
 
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total due today</Text>
-              <Text style={styles.totalAmount}>{formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'}</Text>
+              <Text style={styles.totalAmount}>
+                {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'}
+              </Text>
             </View>
 
             <Button
@@ -149,8 +162,8 @@ export function PlanChangeSheet({
           <View>
             <Text variant="h3">Add New Card</Text>
             <Text style={styles.subtitle}>
-              {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'} • Next cycle:{' '}
-              {formatPlanDate(CURRENT_PLAN.renewalDate)}
+              {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'} • Next
+              cycle: {formatPlanDate(CURRENT_PLAN.renewalDate)}
             </Text>
 
             <Input
@@ -187,11 +200,17 @@ export function PlanChangeSheet({
               />
             </View>
 
-            <Pressable style={styles.saveRow} onPress={() => setSaveCard(v => !v)}>
+            <Pressable
+              style={styles.saveRow}
+              onPress={() => setSaveCard((v) => !v)}
+            >
               <Switch
                 value={saveCard}
                 onValueChange={setSaveCard}
-                trackColor={{ true: colors.light.primary[500], false: colors.light.border }}
+                trackColor={{
+                  true: colors.light.primary[500],
+                  false: colors.light.border,
+                }}
               />
               <Text style={styles.saveLabel}>Save My Card</Text>
             </Pressable>
@@ -200,6 +219,7 @@ export function PlanChangeSheet({
               <Button
                 title="Scan Card"
                 variant="outline"
+                onPress={() => comingSoon('Card scanning')}
                 style={[styles.confirmButton, styles.rowField]}
               />
               <Button
@@ -231,7 +251,10 @@ function MethodRow({
   onPress: () => void
 }) {
   return (
-    <Pressable style={[styles.methodRow, selected && styles.methodRowSelected]} onPress={onPress}>
+    <Pressable
+      style={[styles.methodRow, selected && styles.methodRowSelected]}
+      onPress={onPress}
+    >
       <View style={[styles.radio, selected && styles.radioSelected]}>
         {selected && <View style={styles.radioDot} />}
       </View>

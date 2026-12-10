@@ -11,7 +11,8 @@ import { colors } from '@/theme/colors'
 
 export default function SignInChooserScreen() {
   const router = useRouter()
-  const { handleAppleSignIn, handleGoogleSignIn, isLoading } = useOAuthSignIn()
+  const { appleAvailable, handleAppleSignIn, handleGoogleSignIn, isLoading } =
+    useOAuthSignIn()
 
   return (
     <FlowScreen>
@@ -25,7 +26,9 @@ export default function SignInChooserScreen() {
         </View>
 
         <View style={styles.hero}>
-          <Text variant="h2" style={styles.headline}>Welcome back</Text>
+          <Text variant="h2" style={styles.headline}>
+            Welcome back
+          </Text>
           <Text style={styles.heroSubtitle}>We&rsquo;ve missed you.</Text>
         </View>
 
@@ -34,14 +37,22 @@ export default function SignInChooserScreen() {
             title="Continue with email"
             variant="primary"
             size="lg"
-            icon={<Icon name="envelope.fill" size={18} tintColor={colors.light.neutral.white} />}
+            icon={
+              <Icon
+                name="envelope.fill"
+                size={18}
+                tintColor={colors.light.neutral.white}
+              />
+            }
             onPress={() => router.push('/(auth)/sign-in')}
           />
           <Button
             title="Continue with phone"
             variant="outline"
             size="lg"
-            icon={<Icon name="phone.fill" size={18} tintColor={colors.light.text} />}
+            icon={
+              <Icon name="phone.fill" size={18} tintColor={colors.light.text} />
+            }
             onPress={() => router.push('/(auth)/phone')}
           />
 
@@ -51,14 +62,22 @@ export default function SignInChooserScreen() {
             <View style={styles.dividerLine} />
           </View>
 
-          <Button
-            title="Continue with Apple"
-            variant="outline"
-            size="lg"
-            loading={isLoading}
-            icon={<Icon name="apple.logo" size={18} tintColor={colors.light.text} />}
-            onPress={handleAppleSignIn}
-          />
+          {appleAvailable && (
+            <Button
+              title="Continue with Apple"
+              variant="outline"
+              size="lg"
+              loading={isLoading}
+              icon={
+                <Icon
+                  name="apple.logo"
+                  size={18}
+                  tintColor={colors.light.text}
+                />
+              }
+              onPress={handleAppleSignIn}
+            />
+          )}
           <Button
             title="Continue with Google"
             variant="outline"
@@ -76,12 +95,16 @@ export default function SignInChooserScreen() {
         </View>
 
         <Text style={styles.legal}>
-          By continuing, you agree to DANG&rsquo;s Terms of Service and Privacy Policy
+          By continuing, you agree to DANG&rsquo;s Terms of Service and Privacy
+          Policy
         </Text>
 
         <Text style={styles.signInRow}>
           new here?{' '}
-          <Text style={styles.signInLink} onPress={() => router.push('/(auth)/sign-up')}>
+          <Text
+            style={styles.signInLink}
+            onPress={() => router.push('/(auth)/sign-up')}
+          >
             create account
           </Text>
         </Text>

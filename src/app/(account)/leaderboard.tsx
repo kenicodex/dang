@@ -1,11 +1,16 @@
+import { BackButton } from '@/components/ui/BackButton'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { LeaderboardRow, LEADERBOARD, YOUR_MEMBER_ID, TOTAL_MEMBERS } from '@/components/leaderboard'
+import {
+  LeaderboardRow,
+  LEADERBOARD,
+  YOUR_MEMBER_ID,
+  TOTAL_MEMBERS,
+} from '@/components/leaderboard'
 import { colors } from '@/theme/colors'
-import { useAuthStore } from '@/store/useAuthStore'
 
 const PODIUM_ORDER = [
   { rank: 3, ringColor: '#F9D6DE' },
@@ -14,15 +19,14 @@ const PODIUM_ORDER = [
 ]
 
 export default function LeaderboardScreen() {
-  const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
   const podium = LEADERBOARD.slice(0, 3)
-  const yourRank = LEADERBOARD.findIndex(entry => entry.id === YOUR_MEMBER_ID) + 1
+  const yourRank =
+    LEADERBOARD.findIndex((entry) => entry.id === YOUR_MEMBER_ID) + 1
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
-        <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <BackButton />
         <Text variant="h3" style={styles.title}>
           Leaderboard
         </Text>
@@ -36,8 +40,17 @@ export default function LeaderboardScreen() {
             if (!entry) return <View key={rank} style={styles.podiumSlot} />
             return (
               <View key={entry.id} style={styles.podiumSlot}>
-                <View style={[styles.podiumAvatarRing, { backgroundColor: ringColor }]}>
-                  <Avatar uri={entry.avatarUrl} initials={entry.displayName.slice(0, 2)} size="lg" />
+                <View
+                  style={[
+                    styles.podiumAvatarRing,
+                    { backgroundColor: ringColor },
+                  ]}
+                >
+                  <Avatar
+                    uri={entry.avatarUrl}
+                    initials={entry.displayName.slice(0, 2)}
+                    size="lg"
+                  />
                 </View>
                 <Text style={styles.podiumName} numberOfLines={1}>
                   {entry.displayName.split(' ')[0]}
@@ -74,7 +87,11 @@ export default function LeaderboardScreen() {
         </View>
 
         <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+          style={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+        >
           {LEADERBOARD.map((entry, i) => (
             <LeaderboardRow key={entry.id} entry={entry} rank={i + 1} />
           ))}
@@ -181,12 +198,18 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     marginTop: -16,
     paddingTop: 24,
-    alignItems: 'center',
+    width: '100%',
   },
   sheetTitle: {
     fontSize: 20,
+    alignSelf: 'center',
+  },
+  scroll: {
+    flex: 1,
+    width: '100%',
   },
   positionPill: {
+    alignSelf: 'center',
     marginTop: 10,
     backgroundColor: colors.light.surface,
     borderWidth: 1,
@@ -201,7 +224,6 @@ const styles = StyleSheet.create({
     color: colors.light.textAlt,
   },
   list: {
-    width: '100%',
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 40,

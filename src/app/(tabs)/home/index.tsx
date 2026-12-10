@@ -1,5 +1,6 @@
+import { FlashList } from '@shopify/flash-list'
 import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -21,18 +22,27 @@ import type { Post } from '@/types/community'
 type HomeTab = 'forYou' | 'following'
 
 export default function HomeScreen() {
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
-  const openDrawer = useUIStore(s => s.openDrawer)
+  const openDrawer = useUIStore((s) => s.openDrawer)
   const [tab, setTab] = useState<HomeTab>('forYou')
   const [streakVisible, setStreakVisible] = useState(false)
   const insets = useSafeAreaInsets()
 
-  const { data: feedPage, isLoading: feedLoading } = useFeed({ sort: 'NEW' })
+  const {
+    data: feedPage,
+    isLoading: feedLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
 
   const authorIds = useMemo(
-    () => (feedPage?.items ?? []).filter(post => !post.isAnonymous && post.authorId).map(post => post.authorId!),
+    () =>
+      (feedPage?.items ?? [])
+        .filter((post) => !post.isAnonymous && post.authorId)
+        .map((post) => post.authorId!),
     [feedPage],
   )
   const authors = useMemberProfilesByIds(authorIds)
@@ -40,21 +50,31 @@ export default function HomeScreen() {
   // Anonymous posts never get author details, so their identity stays hidden.
   const forYouPosts = useMemo(
     () =>
-      (feedPage?.items ?? []).map(post => {
+      (feedPage?.items ?? []).map((post) => {
         const legacy = toLegacyPost(post)
-        const author = !post.isAnonymous && post.authorId ? authors.get(post.authorId) : undefined
+        const author =
+          !post.isAnonymous && post.authorId
+            ? authors.get(post.authorId)
+            : undefined
         return author
           ? {
               ...legacy,
-              author: { id: author.id, displayName: author.displayName, handle: author.handle, avatarUrl: author.avatarUrl },
+              author: {
+                id: author.id,
+                displayName: author.displayName,
+                handle: author.handle,
+                avatarUrl: author.avatarUrl,
+              },
             }
           : legacy
       }),
     [feedPage, authors],
   )
   const followingPosts = useMemo(() => {
-    const followingIds = new Set(following.map(member => member.id))
-    return forYouPosts.filter(post => !!post.authorId && followingIds.has(post.authorId))
+    const followingIds = new Set(following.map((member) => member.id))
+    return forYouPosts.filter(
+      (post) => !!post.authorId && followingIds.has(post.authorId),
+    )
   }, [forYouPosts, following])
 
   const posts = tab === 'forYou' ? forYouPosts : followingPosts
@@ -67,12 +87,19 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
         <Pressable onPress={openDrawer} hitSlop={8}>
-          <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+          <Avatar
+            uri={user?.avatarUrl}
+            initials={firstName.slice(0, 2).toUpperCase()}
+            size="sm"
+          />
         </Pressable>
         <Pressable onPress={() => setStreakVisible(true)} hitSlop={8}>
           <Text style={styles.streakEmoji}>🔥</Text>
         </Pressable>
-        <Pressable style={styles.bellButton} onPress={() => router.push('/home/notifications')}>
+        <Pressable
+          style={styles.bellButton}
+          onPress={() => router.push('/home/notifications')}
+        >
           <Icon name="bell" size={18} tintColor={colors.light.text} />
         </Pressable>
       </View>
@@ -87,17 +114,11 @@ export default function HomeScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {feedLoading && <Text style={styles.emptyText}>Loading posts…</Text>}
-        {!feedLoading && posts.length === 0 && (
-          <Text style={styles.emptyText}>
-            {tab === 'forYou' ? 'No posts yet.' : 'Follow members to see their posts here.'}
-          </Text>
-        )}
-        {posts.map(post => (
+      <FlashList
+        data={posts}
+        keyExtractor={(post) => post.id}
+        renderItem={({ item: post }) => (
           <PostCard
-            key={post.id}
             post={post}
             onPress={() => handlePostPress(post)}
             onLike={() => {}}
@@ -106,17 +127,48 @@ export default function HomeScreen() {
             onBookmark={() => {}}
             onShare={() => {}}
           />
-        ))}
-      </ScrollView>
+        )}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onEndReached={() => {
+          if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+        }}
+        onEndReachedThreshold={0.6}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <Text style={styles.emptyText}>Loading more…</Text>
+          ) : null
+        }
+        ListEmptyComponent={
+          feedLoading ? (
+            <Text style={styles.emptyText}>Loading posts…</Text>
+          ) : (
+            <Text style={styles.emptyText}>
+              {tab === 'forYou'
+                ? 'No posts yet.'
+                : 'Follow members to see their posts here.'}
+            </Text>
+          )
+        }
+      />
 
       <Pressable
         style={[styles.fab, { bottom: insets.bottom + 96 }]}
         onPress={() => router.push('/(community)/create-post')}
       >
-        <Icon name="plus" size={22} tintColor={colors.light.neutral.white} weight="bold" />
+        <Icon
+          name="plus"
+          size={22}
+          tintColor={colors.light.neutral.white}
+          weight="bold"
+        />
       </Pressable>
 
-      <StreakModal visible={streakVisible} onClose={() => setStreakVisible(false)} />
+      <StreakModal
+        visible={streakVisible}
+        onClose={() => setStreakVisible(false)}
+      />
     </SafeAreaView>
   )
 }

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -11,9 +12,11 @@ interface MessageBubbleProps {
   onLongPress?: () => void
 }
 
-const WAVEFORM_HEIGHTS = [6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14]
+const WAVEFORM_HEIGHTS = [
+  6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14,
+]
 
-export function MessageBubble({ message, onLongPress }: MessageBubbleProps) {
+function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
   if (message.kind === 'divider') {
     return (
       <View style={styles.dividerRow}>
@@ -30,15 +33,27 @@ export function MessageBubble({ message, onLongPress }: MessageBubbleProps) {
         <Text style={styles.dateLabel}>{message.dateLabel}</Text>
       )}
 
-      <View style={[styles.row, message.fromMe ? styles.rowMe : styles.rowThem]}>
+      <View
+        style={[styles.row, message.fromMe ? styles.rowMe : styles.rowThem]}
+      >
         {message.kind === 'call' && !message.fromMe && (
           <CallBubbleGutter kind="menu-right" />
         )}
 
-        <Pressable onLongPress={onLongPress} delayLongPress={350} style={styles.pressableWrap}>
+        <Pressable
+          onLongPress={onLongPress}
+          delayLongPress={350}
+          style={styles.pressableWrap}
+        >
           {message.isPinned && (
-            <View style={message.fromMe ? styles.pinBadgeMe : styles.pinBadgeThem}>
-              <Icon name="pin.fill" size={9} tintColor={colors.light.neutral.white} />
+            <View
+              style={message.fromMe ? styles.pinBadgeMe : styles.pinBadgeThem}
+            >
+              <Icon
+                name="pin.fill"
+                size={9}
+                tintColor={colors.light.neutral.white}
+              />
             </View>
           )}
           {message.kind === 'text' && <TextBubble message={message} />}
@@ -69,14 +84,23 @@ function ReadTicks({ status }: { status?: ChatMessage['status'] }) {
     <Icon
       name={status === 'sent' ? 'checkmark' : 'checkmark'}
       size={12}
-      tintColor={status === 'read' ? colors.light.semantic.success : 'rgba(255,255,255,0.8)'}
+      tintColor={
+        status === 'read'
+          ? colors.light.semantic.success
+          : 'rgba(255,255,255,0.8)'
+      }
     />
   )
 }
 
 function TextBubble({ message }: { message: ChatMessage }) {
   return (
-    <View style={[styles.bubble, message.fromMe ? styles.bubbleMe : styles.bubbleThem]}>
+    <View
+      style={[
+        styles.bubble,
+        message.fromMe ? styles.bubbleMe : styles.bubbleThem,
+      ]}
+    >
       {!!message.quoted && (
         <View style={styles.quoteBlock}>
           <View style={styles.quoteBar} />
@@ -85,9 +109,15 @@ function TextBubble({ message }: { message: ChatMessage }) {
           </Text>
         </View>
       )}
-      <Text style={message.fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}>{message.content}</Text>
+      <Text
+        style={message.fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}
+      >
+        {message.content}
+      </Text>
       <View style={styles.bubbleFooter}>
-        <Text style={message.fromMe ? styles.timeTextMe : styles.timeTextThem}>{message.time}</Text>
+        <Text style={message.fromMe ? styles.timeTextMe : styles.timeTextThem}>
+          {message.time}
+        </Text>
         {message.fromMe && <ReadTicks status={message.status} />}
       </View>
     </View>
@@ -122,7 +152,11 @@ function CallBubble({ message }: { message: ChatMessage }) {
   return (
     <View style={styles.callBubbleFilled}>
       <View style={styles.callIconCircleLight}>
-        <Icon name={call.kind === 'video' ? 'video.fill' : 'phone.fill'} size={16} tintColor={colors.light.semantic.success} />
+        <Icon
+          name={call.kind === 'video' ? 'video.fill' : 'phone.fill'}
+          size={16}
+          tintColor={colors.light.semantic.success}
+        />
       </View>
       <View>
         <Text style={styles.callTitleLight}>{title}</Text>
@@ -137,7 +171,11 @@ function VoiceBubble({ message }: { message: ChatMessage }) {
     <View style={[styles.bubble, styles.bubbleMe, styles.voiceBubble]}>
       <View style={styles.voiceRow}>
         <View style={styles.playButton}>
-          <Icon name="play.fill" size={14} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="play.fill"
+            size={14}
+            tintColor={colors.light.primary[500]}
+          />
         </View>
         <View style={styles.waveform}>
           {WAVEFORM_HEIGHTS.map((h, i) => (
@@ -158,7 +196,13 @@ function LinkBubble({ message }: { message: ChatMessage }) {
   const link = message.link!
   return (
     <View style={[styles.bubble, styles.bubbleMe, styles.linkBubble]}>
-      {!!link.imageUrl && <Image source={{ uri: link.imageUrl }} style={styles.linkImage} contentFit="cover" />}
+      {!!link.imageUrl && (
+        <Image
+          source={{ uri: link.imageUrl }}
+          style={styles.linkImage}
+          contentFit="cover"
+        />
+      )}
       <Text style={styles.bubbleTextMe}>{link.title}</Text>
       <View style={styles.bubbleFooter}>
         <Text style={styles.linkUrl} numberOfLines={1}>
@@ -168,7 +212,9 @@ function LinkBubble({ message }: { message: ChatMessage }) {
       <View style={styles.linkFooterRow}>
         <Text style={styles.timeTextMe}>{message.time}</Text>
         <ReadTicks status={message.status} />
-        {message.status === 'sent' && <Text style={styles.sentLabel}>Sent</Text>}
+        {message.status === 'sent' && (
+          <Text style={styles.sentLabel}>Sent</Text>
+        )}
       </View>
     </View>
   )
@@ -418,3 +464,5 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
 })
+
+export const MessageBubble = memo(MessageBubbleBase)

@@ -21,10 +21,10 @@ import { colors } from '@/theme/colors'
 
 export default function SupportChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const request = useSupportStore(s => s.requests.find(r => r.id === id))
-  const sendMessage = useSupportStore(s => s.sendMessage)
-  const resolveRequest = useSupportStore(s => s.resolveRequest)
-  const reopenRequest = useSupportStore(s => s.reopenRequest)
+  const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
+  const sendMessage = useSupportStore((s) => s.sendMessage)
+  const resolveRequest = useSupportStore((s) => s.resolveRequest)
+  const reopenRequest = useSupportStore((s) => s.reopenRequest)
   const insets = useSafeAreaInsets()
 
   const [draft, setDraft] = useState('')
@@ -33,7 +33,9 @@ export default function SupportChatScreen() {
   if (!request) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.empty}>This conversation is no longer available.</Text>
+        <Text style={styles.empty}>
+          This conversation is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
@@ -50,11 +52,19 @@ export default function SupportChatScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <View style={styles.headerAvatar}>
-          <Icon name="headphones" size={16} tintColor={colors.light.primary[600]} />
+          <Icon
+            name="headphones"
+            size={16}
+            tintColor={colors.light.primary[600]}
+          />
         </View>
         <View style={styles.headerText}>
           <Text style={styles.headerName}>Support Team</Text>
@@ -63,7 +73,11 @@ export default function SupportChatScreen() {
             <Text style={styles.onlineText}>Online</Text>
           </View>
         </View>
-        <Pressable style={styles.moreButton} onPress={() => setMenuVisible(true)} hitSlop={8}>
+        <Pressable
+          style={styles.moreButton}
+          onPress={() => setMenuVisible(true)}
+          hitSlop={8}
+        >
           <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
         </Pressable>
       </View>
@@ -84,24 +98,55 @@ export default function SupportChatScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
         <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.messages} showsVerticalScrollIndicator={false}>
-          <Text style={styles.dateDivider}>{request.submittedAt.split(',')[0]}</Text>
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.messages}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.dateDivider}>
+            {request.submittedAt.split(',')[0]}
+          </Text>
 
-          {request.messages.map(message => (
+          {request.messages.map((message) => (
             <View
               key={message.id}
-              style={[styles.bubbleRow, message.fromSupport ? styles.bubbleRowLeft : styles.bubbleRowRight]}
+              style={[
+                styles.bubbleRow,
+                message.fromSupport
+                  ? styles.bubbleRowLeft
+                  : styles.bubbleRowRight,
+              ]}
             >
-              <View style={[styles.bubble, message.fromSupport ? styles.bubbleSupport : styles.bubbleUser]}>
-                <Text style={message.fromSupport ? styles.bubbleTextSupport : styles.bubbleTextUser}>
+              <View
+                style={[
+                  styles.bubble,
+                  message.fromSupport
+                    ? styles.bubbleSupport
+                    : styles.bubbleUser,
+                ]}
+              >
+                <Text
+                  style={
+                    message.fromSupport
+                      ? styles.bubbleTextSupport
+                      : styles.bubbleTextUser
+                  }
+                >
                   {message.content}
                 </Text>
               </View>
-              <View style={message.fromSupport ? styles.metaRowLeft : styles.metaRowRight}>
+              <View
+                style={
+                  message.fromSupport ? styles.metaRowLeft : styles.metaRowRight
+                }
+              >
                 <Text style={styles.metaTime}>{message.time}</Text>
                 {!message.fromSupport && (
                   <>
-                    <Icon name="checkmark" size={10} tintColor={colors.light.primary[400]} />
+                    <Icon
+                      name="checkmark"
+                      size={10}
+                      tintColor={colors.light.primary[400]}
+                    />
                     <Text style={styles.metaSent}>Sent</Text>
                   </>
                 )}
@@ -112,22 +157,58 @@ export default function SupportChatScreen() {
           {isResolved && (
             <View style={styles.feedbackCard}>
               <Text style={styles.feedbackTitle}>Was Your Issue Resolved?</Text>
-              <Text style={styles.feedbackSubtitle}>Your feedback helps us improve</Text>
+              <Text style={styles.feedbackSubtitle}>
+                Your feedback helps us improve
+              </Text>
               <View style={styles.feedbackRow}>
-                <Pressable style={[styles.feedbackButton, styles.feedbackButtonYes]}>
-                  <Icon name="hand.thumbsup" size={16} tintColor={colors.light.semantic.success} />
-                  <Text style={[styles.feedbackButtonText, { color: colors.light.semantic.success }]}>Yes</Text>
+                <Pressable
+                  style={[styles.feedbackButton, styles.feedbackButtonYes]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Yes, the issue is resolved"
+                  onPress={() => resolveRequest(request.id, true)}
+                >
+                  <Icon
+                    name="hand.thumbsup"
+                    size={16}
+                    tintColor={colors.light.semantic.success}
+                  />
+                  <Text
+                    style={[
+                      styles.feedbackButtonText,
+                      { color: colors.light.semantic.success },
+                    ]}
+                  >
+                    Yes
+                  </Text>
                 </Pressable>
                 <Pressable
                   style={[styles.feedbackButton, styles.feedbackButtonNo]}
                   onPress={() => resolveRequest(request.id, false)}
                 >
-                  <Icon name="hand.thumbsdown" size={16} tintColor={colors.light.semantic.error} />
-                  <Text style={[styles.feedbackButtonText, { color: colors.light.semantic.error }]}>No</Text>
+                  <Icon
+                    name="hand.thumbsdown"
+                    size={16}
+                    tintColor={colors.light.semantic.error}
+                  />
+                  <Text
+                    style={[
+                      styles.feedbackButtonText,
+                      { color: colors.light.semantic.error },
+                    ]}
+                  >
+                    No
+                  </Text>
                 </Pressable>
               </View>
-              <Pressable style={styles.reopenRow} onPress={() => reopenRequest(request.id)}>
-                <Icon name="arrow.clockwise" size={13} tintColor={colors.light.primary[600]} />
+              <Pressable
+                style={styles.reopenRow}
+                onPress={() => reopenRequest(request.id)}
+              >
+                <Icon
+                  name="arrow.clockwise"
+                  size={13}
+                  tintColor={colors.light.primary[600]}
+                />
                 <Text style={styles.reopenText}>Reopen Issue</Text>
               </Pressable>
             </View>
@@ -135,7 +216,9 @@ export default function SupportChatScreen() {
         </ScrollView>
 
         {!isResolved && (
-          <View style={[styles.composer, { paddingBottom: insets.bottom + 10 }]}>
+          <View
+            style={[styles.composer, { paddingBottom: insets.bottom + 10 }]}
+          >
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -145,11 +228,18 @@ export default function SupportChatScreen() {
               multiline
             />
             <Pressable
-              style={[styles.sendButton, !draft.trim() && styles.sendButtonDisabled]}
+              style={[
+                styles.sendButton,
+                !draft.trim() && styles.sendButtonDisabled,
+              ]}
               disabled={!draft.trim()}
               onPress={handleSend}
             >
-              <Icon name="paperplane.fill" size={16} tintColor={colors.light.neutral.white} />
+              <Icon
+                name="paperplane.fill"
+                size={16}
+                tintColor={colors.light.neutral.white}
+              />
             </Pressable>
           </View>
         )}
@@ -159,7 +249,10 @@ export default function SupportChatScreen() {
         visible={menuVisible}
         onClose={() => setMenuVisible(false)}
         actions={[
-          { label: 'View request details', onPress: () => router.push(`/(account)/help/request/${request.id}`) },
+          {
+            label: 'View request details',
+            onPress: () => router.push(`/(account)/help/request/${request.id}`),
+          },
         ]}
       />
     </SafeAreaView>

@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -12,7 +13,10 @@ import { findThread, GROUP_MEMBERS } from '@/components/chat'
 import { colors } from '@/theme/colors'
 
 function formatJoined(date: Date) {
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date)
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
 }
 
 const QUICK_ACTIONS: { icon: SymbolViewProps['name']; label: string }[] = [
@@ -22,15 +26,45 @@ const QUICK_ACTIONS: { icon: SymbolViewProps['name']; label: string }[] = [
   { icon: 'clock.arrow.circlepath', label: 'Call history' },
 ]
 
-const PERSONAL_MEDIA_ROWS: { icon: SymbolViewProps['name']; label: string; description: string; tab: string }[] = [
-  { icon: 'photo.on.rectangle', label: 'Gallery', description: 'View Images', tab: 'gallery' },
-  { icon: 'doc.text', label: 'Docs', description: 'View images and videos', tab: 'docs' },
-  { icon: 'link', label: 'Links', description: 'View images and videos', tab: 'links' },
+const PERSONAL_MEDIA_ROWS: {
+  icon: SymbolViewProps['name']
+  label: string
+  description: string
+  tab: string
+}[] = [
+  {
+    icon: 'photo.on.rectangle',
+    label: 'Gallery',
+    description: 'View Images',
+    tab: 'gallery',
+  },
+  {
+    icon: 'doc.text',
+    label: 'Docs',
+    description: 'View images and videos',
+    tab: 'docs',
+  },
+  {
+    icon: 'link',
+    label: 'Links',
+    description: 'View images and videos',
+    tab: 'links',
+  },
 ]
 
-const GROUP_MEDIA_ROWS: { icon: SymbolViewProps['name']; label: string; description: string; tab: string }[] = [
+const GROUP_MEDIA_ROWS: {
+  icon: SymbolViewProps['name']
+  label: string
+  description: string
+  tab: string
+}[] = [
   ...PERSONAL_MEDIA_ROWS,
-  { icon: 'calendar', label: 'Events', description: 'Manage events and conferences online', tab: 'events' },
+  {
+    icon: 'calendar',
+    label: 'Events',
+    description: 'Manage events and conferences online',
+    tab: 'events',
+  },
 ]
 
 export default function ChatProfileScreen() {
@@ -38,15 +72,20 @@ export default function ChatProfileScreen() {
   const thread = findThread(id)
   const member = thread?.memberId ? findMember(thread.memberId) : undefined
   const isGroup = thread?.kind === 'group'
-  const roster = thread ? GROUP_MEMBERS[thread.id] ?? [] : []
+  const roster = thread ? (GROUP_MEMBERS[thread.id] ?? []) : []
   const [showAllMembers, setShowAllMembers] = useState(false)
   const visibleRoster = showAllMembers ? roster : roster.slice(0, 5)
-  const remainingCount = Math.max((thread?.memberCount ?? roster.length) - roster.length, 0)
+  const remainingCount = Math.max(
+    (thread?.memberCount ?? roster.length) - roster.length,
+    0,
+  )
 
   if (!thread) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>This conversation is no longer available.</Text>
+        <Text style={styles.emptyRoute}>
+          This conversation is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
@@ -57,23 +96,59 @@ export default function ChatProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         <View style={styles.topCard}>
-          <Icon name="waveform" size={140} tintColor="rgba(0,0,0,0.03)" style={styles.watermark} />
+          <Icon
+            name="waveform"
+            size={140}
+            tintColor="rgba(0,0,0,0.03)"
+            style={styles.watermark}
+          />
 
           <View style={styles.navRow}>
-            <Pressable style={styles.iconButton} onPress={() => router.back()} hitSlop={8}>
-              <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+            <Pressable
+              style={styles.iconButton}
+              onPress={() => router.back()}
+              hitSlop={8}
+            >
+              <Icon
+                name="chevron.left"
+                size={18}
+                tintColor={colors.light.text}
+              />
             </Pressable>
             <Text variant="h3" style={styles.navTitle}>
               {isGroup ? 'Group info' : 'Profile'}
             </Text>
             <View style={styles.callButtons}>
-              <Pressable style={styles.callButton} onPress={() => router.push(`/(chat)/call/${thread.id}?kind=video`)} hitSlop={6}>
-                <Icon name="video.fill" size={15} tintColor={colors.light.text} />
+              <Pressable
+                style={styles.callButton}
+                onPress={() =>
+                  router.push(`/(chat)/call/${thread.id}?kind=video`)
+                }
+                hitSlop={6}
+              >
+                <Icon
+                  name="video.fill"
+                  size={15}
+                  tintColor={colors.light.text}
+                />
               </Pressable>
-              <Pressable style={styles.callButton} onPress={() => router.push(`/(chat)/call/${thread.id}?kind=audio`)} hitSlop={6}>
-                <Icon name="phone.fill" size={15} tintColor={colors.light.text} />
+              <Pressable
+                style={styles.callButton}
+                onPress={() =>
+                  router.push(`/(chat)/call/${thread.id}?kind=audio`)
+                }
+                hitSlop={6}
+              >
+                <Icon
+                  name="phone.fill"
+                  size={15}
+                  tintColor={colors.light.text}
+                />
               </Pressable>
             </View>
           </View>
@@ -81,16 +156,27 @@ export default function ChatProfileScreen() {
           {isGroup && thread.memberAvatars ? (
             <View style={styles.groupAvatarStack}>
               {thread.memberAvatars.slice(0, 3).map((uri, i) => (
-                <View key={uri + i} style={[styles.groupAvatarWrap, i > 0 && styles.groupAvatarOverlap]}>
+                <View
+                  key={uri + i}
+                  style={[
+                    styles.groupAvatarWrap,
+                    i > 0 && styles.groupAvatarOverlap,
+                  ]}
+                >
                   <Avatar uri={uri} size="lg" />
-                  {i === thread.memberAvatars!.length - 1 && thread.isOnline && (
-                    <View style={styles.groupAvatarOnlineDot} />
-                  )}
+                  {i === thread.memberAvatars!.length - 1 &&
+                    thread.isOnline && (
+                      <View style={styles.groupAvatarOnlineDot} />
+                    )}
                 </View>
               ))}
             </View>
           ) : (
-            <Avatar uri={thread.avatarUrl} initials={thread.title.slice(0, 2)} size="xl" />
+            <Avatar
+              uri={thread.avatarUrl}
+              initials={thread.title.slice(0, 2)}
+              size="xl"
+            />
           )}
 
           <Text variant="h2" style={styles.name}>
@@ -115,13 +201,21 @@ export default function ChatProfileScreen() {
             </View>
           ) : (
             <View style={styles.actionsRow}>
-              {QUICK_ACTIONS.map(action => (
+              {QUICK_ACTIONS.map((action) => (
                 <Pressable
                   key={action.label}
                   style={styles.actionItem}
-                  onPress={action.label === 'Call history' ? () => router.push('/(chat)/calls') : undefined}
+                  onPress={
+                    action.label === 'Call history'
+                      ? () => router.push('/(chat)/calls')
+                      : undefined
+                  }
                 >
-                  <Icon name={action.icon} size={20} tintColor={colors.light.text} />
+                  <Icon
+                    name={action.icon}
+                    size={20}
+                    tintColor={colors.light.text}
+                  />
                   <Text style={styles.actionLabel}>{action.label}</Text>
                 </Pressable>
               ))}
@@ -138,44 +232,91 @@ export default function ChatProfileScreen() {
               <Pressable
                 key={row.label}
                 style={[styles.row, i > 0 && styles.rowDivider]}
-                onPress={() => router.push(`/(chat)/media/${thread.id}?tab=${row.tab}`)}
+                onPress={() =>
+                  router.push(`/(chat)/media/${thread.id}?tab=${row.tab}`)
+                }
               >
                 <View style={styles.rowIconWrap}>
-                  <Icon name={row.icon} size={16} tintColor={colors.light.primary[500]} />
+                  <Icon
+                    name={row.icon}
+                    size={16}
+                    tintColor={colors.light.primary[500]}
+                  />
                 </View>
                 <View style={styles.rowInfo}>
                   <Text style={styles.rowLabel}>{row.label}</Text>
                   <Text style={styles.rowDescription}>{row.description}</Text>
                 </View>
-                <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+                <Icon
+                  name="chevron.right"
+                  size={14}
+                  tintColor={colors.light.textSoft}
+                />
               </Pressable>
             ))}
           </View>
 
           {isGroup && roster.length > 0 && (
             <>
-              <Text variant="label" style={[styles.sectionLabel, styles.sectionLabelSpaced]}>
+              <Text
+                variant="label"
+                style={[styles.sectionLabel, styles.sectionLabelSpaced]}
+              >
                 Members
               </Text>
               <View style={styles.card}>
                 {visibleRoster.map((entry, i) => (
-                  <View key={entry.memberId} style={[styles.memberRow, i > 0 && styles.rowDivider]}>
-                    <Avatar uri={entry.avatarUrl} initials={entry.name.slice(0, 2)} size="md" />
+                  <View
+                    key={entry.memberId}
+                    style={[styles.memberRow, i > 0 && styles.rowDivider]}
+                  >
+                    <Avatar
+                      uri={entry.avatarUrl}
+                      initials={entry.name.slice(0, 2)}
+                      size="md"
+                    />
                     <View style={styles.rowInfo}>
                       <Text style={styles.rowLabel}>{entry.name}</Text>
-                      {!!entry.role && <Text style={styles.rowDescription}>{entry.role}</Text>}
+                      {!!entry.role && (
+                        <Text style={styles.rowDescription}>{entry.role}</Text>
+                      )}
                     </View>
-                    <Pressable hitSlop={6} style={styles.memberActionButton}>
-                      <Icon name="bubble.left" size={15} tintColor={colors.light.textMuted} />
+                    <Pressable
+                      hitSlop={6}
+                      style={styles.memberActionButton}
+                      accessibilityRole="button"
+                      accessibilityLabel="Message member"
+                      onPress={() => comingSoon('Messaging')}
+                    >
+                      <Icon
+                        name="bubble.left"
+                        size={15}
+                        tintColor={colors.light.textMuted}
+                      />
                     </Pressable>
-                    <Pressable hitSlop={6} style={styles.memberActionButton}>
-                      <Icon name="person.badge.plus" size={15} tintColor={colors.light.textMuted} />
+                    <Pressable
+                      hitSlop={6}
+                      style={styles.memberActionButton}
+                      accessibilityRole="button"
+                      accessibilityLabel="Add member"
+                      onPress={() => comingSoon('Adding members')}
+                    >
+                      <Icon
+                        name="person.badge.plus"
+                        size={15}
+                        tintColor={colors.light.textMuted}
+                      />
                     </Pressable>
                   </View>
                 ))}
                 {!showAllMembers && remainingCount > 0 && (
-                  <Pressable style={styles.viewAllRow} onPress={() => setShowAllMembers(true)}>
-                    <Text style={styles.viewAllText}>(View All) {remainingCount} Members</Text>
+                  <Pressable
+                    style={styles.viewAllRow}
+                    onPress={() => setShowAllMembers(true)}
+                  >
+                    <Text style={styles.viewAllText}>
+                      (View All) {remainingCount} Members
+                    </Text>
                   </Pressable>
                 )}
               </View>
@@ -184,19 +325,39 @@ export default function ChatProfileScreen() {
 
           {!isGroup && (
             <>
-              <Text variant="label" style={[styles.sectionLabel, styles.sectionLabelSpaced]}>
+              <Text
+                variant="label"
+                style={[styles.sectionLabel, styles.sectionLabelSpaced]}
+              >
                 Account Actions
               </Text>
               <View style={styles.card}>
-                <Pressable style={styles.row}>
+                <Pressable
+                  style={styles.row}
+                  accessibilityRole="button"
+                  onPress={() => comingSoon('Blocking')}
+                >
                   <View style={[styles.rowIconWrap, styles.rowIconWrapWarning]}>
-                    <Icon name="hand.raised.slash" size={16} tintColor={colors.light.semantic.warning} />
+                    <Icon
+                      name="hand.raised.slash"
+                      size={16}
+                      tintColor={colors.light.semantic.warning}
+                    />
                   </View>
-                  <Text style={styles.rowLabelWarning}>Block {thread.title.split(' ')[0]}</Text>
+                  <Text style={styles.rowLabelWarning}>
+                    Block {thread.title.split(' ')[0]}
+                  </Text>
                 </Pressable>
-                <Pressable style={[styles.row, styles.rowDivider]} onPress={() => router.replace('/chat')}>
+                <Pressable
+                  style={[styles.row, styles.rowDivider]}
+                  onPress={() => router.replace('/chat')}
+                >
                   <View style={[styles.rowIconWrap, styles.rowIconWrapDanger]}>
-                    <Icon name="trash" size={16} tintColor={colors.light.semantic.error} />
+                    <Icon
+                      name="trash"
+                      size={16}
+                      tintColor={colors.light.semantic.error}
+                    />
                   </View>
                   <Text style={styles.rowLabelDanger}>Delete Conversation</Text>
                 </Pressable>
@@ -205,7 +366,8 @@ export default function ChatProfileScreen() {
           )}
 
           <Text style={styles.footer}>
-            Member since {formatJoined(member?.joinedAt ?? new Date())} · Dang v1.0
+            Member since {formatJoined(member?.joinedAt ?? new Date())} · Dang
+            v1.0
           </Text>
         </View>
       </ScrollView>

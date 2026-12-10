@@ -1,3 +1,4 @@
+import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -8,7 +9,11 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
 import { ApiError } from '@/api/client'
-import { useCreateSpaceMutation, useSpaces, useUpdateSpaceMutation } from '@/api/hooks/spaces.hooks'
+import {
+  useCreateSpaceMutation,
+  useSpaces,
+  useUpdateSpaceMutation,
+} from '@/api/hooks/spaces.hooks'
 import type { Space } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -30,10 +35,12 @@ const EMPTY_FORM: SpaceFormState = {
 }
 
 export default function FounderContentScreen() {
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
   const { data: spacesPage, isLoading } = useSpaces()
-  const { mutateAsync: createSpace, isPending: isCreating } = useCreateSpaceMutation()
-  const { mutateAsync: updateSpace, isPending: isUpdating } = useUpdateSpaceMutation()
+  const { mutateAsync: createSpace, isPending: isCreating } =
+    useCreateSpaceMutation()
+  const { mutateAsync: updateSpace, isPending: isUpdating } =
+    useUpdateSpaceMutation()
 
   const [sheetVisible, setSheetVisible] = useState(false)
   const [editingSpace, setEditingSpace] = useState<Space | null>(null)
@@ -74,7 +81,10 @@ export default function FounderContentScreen() {
       }
       setSheetVisible(false)
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not save this space. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not save this space. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -82,66 +92,91 @@ export default function FounderContentScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
+        <BackButton />
         <Text variant="h3" style={styles.title}>
           Manage Spaces
         </Text>
-        <Pressable style={styles.addButton} onPress={openCreateSheet} hitSlop={8}>
+        <Pressable
+          style={styles.addButton}
+          onPress={openCreateSheet}
+          hitSlop={8}
+        >
           <Icon name="plus" size={18} tintColor={colors.light.neutral.white} />
         </Pressable>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
         {!isLoading && (spacesPage?.items.length ?? 0) === 0 && (
           <Text style={styles.empty}>No spaces yet. Create the first one.</Text>
         )}
-        {spacesPage?.items.map(space => (
-          <Pressable key={space.id} style={styles.row} onPress={() => openEditSheet(space)}>
+        {spacesPage?.items.map((space) => (
+          <Pressable
+            key={space.id}
+            style={styles.row}
+            onPress={() => openEditSheet(space)}
+          >
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>{space.name}</Text>
               <Text style={styles.rowSubtitle}>
-                {space.category ?? 'Uncategorized'} · {space.isPrivate ? 'Private' : 'Public'} · {space.memberCount}{' '}
+                {space.category ?? 'Uncategorized'} ·{' '}
+                {space.isPrivate ? 'Private' : 'Public'} · {space.memberCount}{' '}
                 members
               </Text>
             </View>
-            <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+            <Icon
+              name="chevron.right"
+              size={14}
+              tintColor={colors.light.textSoft}
+            />
           </Pressable>
         ))}
       </ScrollView>
 
-      <Sheet visible={sheetVisible} onClose={() => setSheetVisible(false)} title={editingSpace ? 'Edit Space' : 'Create Space'}>
+      <Sheet
+        visible={sheetVisible}
+        onClose={() => setSheetVisible(false)}
+        title={editingSpace ? 'Edit Space' : 'Create Space'}
+      >
         <Input
           label="Name"
           required
           value={form.name}
-          onChangeText={name => setForm(f => ({ ...f, name }))}
+          onChangeText={(name) => setForm((f) => ({ ...f, name }))}
           containerStyle={styles.field}
         />
         <Input
           label="Description"
           required
           value={form.description}
-          onChangeText={description => setForm(f => ({ ...f, description }))}
+          onChangeText={(description) =>
+            setForm((f) => ({ ...f, description }))
+          }
           containerStyle={styles.field}
         />
         <Input
           label="Category"
           value={form.category}
-          onChangeText={category => setForm(f => ({ ...f, category }))}
+          onChangeText={(category) => setForm((f) => ({ ...f, category }))}
           containerStyle={styles.field}
         />
         <Input
           label="Guidelines"
           value={form.guidelines}
-          onChangeText={guidelines => setForm(f => ({ ...f, guidelines }))}
+          onChangeText={(guidelines) => setForm((f) => ({ ...f, guidelines }))}
           containerStyle={styles.field}
         />
         <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>Private (requires application to join)</Text>
+          <Text style={styles.switchLabel}>
+            Private (requires application to join)
+          </Text>
           <Switch
             value={form.isPrivate}
-            onValueChange={isPrivate => setForm(f => ({ ...f, isPrivate }))}
+            onValueChange={(isPrivate) => setForm((f) => ({ ...f, isPrivate }))}
           />
         </View>
         <Button

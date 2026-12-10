@@ -1,5 +1,6 @@
+import { FlashList } from '@shopify/flash-list'
 import { useRouter } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import { StyleSheet, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from '@/components/ui/Icon'
 
@@ -7,20 +8,30 @@ import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
 import { usePostSearch } from '@/api/hooks/posts.hooks'
-import { useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { colors } from '@/theme/colors'
 
 export default function SearchScreen() {
   const router = useRouter()
   const [query, setQuery] = useState('')
-  const { data: results = [], isFetching } = usePostSearch({ q: query })
-  const posts = results.map(post => toLegacyPost(post))
+  // Deferred so typing stays responsive and the search runs once the input settles.
+  const deferredQuery = useDeferredValue(query)
+  const { data: results = [], isFetching } = usePostSearch({ q: deferredQuery })
+  const posts = useMemo(
+    () => results.map((post) => toLegacyPost(post)),
+    [results],
+  )
+  const hasQuery = query.trim().length > 0
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.searchField}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -32,16 +43,11 @@ export default function SearchScreen() {
         </View>
       </View>
 
-      <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {query.trim().length === 0 && <Text style={styles.empty}>Search for posts by keyword.</Text>}
-        {query.trim().length > 0 && isFetching && <Text style={styles.empty}>Searching…</Text>}
-        {query.trim().length > 0 && !isFetching && posts.length === 0 && (
-          <Text style={styles.empty}>No posts found.</Text>
-        )}
-        {posts.map(post => (
+      <FlashList
+        data={posts}
+        keyExtractor={(post) => post.id}
+        renderItem={({ item: post }) => (
           <PostCard
-            key={post.id}
             post={post}
             onPress={() => router.push(`/(community)/thread/${post.id}`)}
             onLike={() => {}}
@@ -50,8 +56,25 @@ export default function SearchScreen() {
             onBookmark={() => {}}
             onShare={() => {}}
           />
-        ))}
-      </ScrollView>
+        )}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          hasQuery && isFetching && posts.length > 0 ? (
+            <Text style={styles.empty}>Searching…</Text>
+          ) : null
+        }
+        ListEmptyComponent={
+          !hasQuery ? (
+            <Text style={styles.empty}>Search for posts by keyword.</Text>
+          ) : isFetching ? (
+            <Text style={styles.empty}>Searching…</Text>
+          ) : (
+            <Text style={styles.empty}>No posts found.</Text>
+          )
+        }
+      />
     </SafeAreaView>
   )
 }

@@ -3,11 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, setUnauthorizedHandler } from '@/api/client'
 import { authApi } from '@/api/services/auth.service'
 import { usersApi } from '@/api/services/users.service'
-import { authStorage } from '@/services/authStorage'
+import { authStorage, type CachedUser } from '@/services/authStorage'
 import { mapAuthApiUser } from '@/services/mapAuthUser'
 import { useAuthStore } from '@/store/useAuthStore'
 import type {
   AuthSessionInfo,
+  AuthUser,
   AuthTokenResponse,
   ChangePasswordInput,
   PasswordResetInput,
@@ -20,12 +21,13 @@ export const authKeys = {
 async function completeSession(response: AuthTokenResponse) {
   await authStorage.setSession(response.accessToken, response.refreshToken)
   const user = mapAuthApiUser(response.user)
-  useAuthStore.setState(prev => ({
+  useAuthStore.setState((prev) => ({
     ...prev,
     user,
     isAuthenticated: true,
     accessToken: response.accessToken,
   }))
+  await authStorage.setCachedUser(toCachedUser(user))
   return user
 }
 
@@ -39,7 +41,7 @@ async function performLogout(allSessions?: boolean) {
     }
   }
   await authStorage.clearSession()
-  useAuthStore.setState(prev => ({
+  useAuthStore.setState((prev) => ({
     ...prev,
     user: null,
     isAuthenticated: false,
@@ -63,13 +65,28 @@ export function refreshAccessToken(): Promise<string | undefined> {
       try {
         const response = await authApi.refreshToken({ refreshToken })
         // Save the new tokens first. The session stays valid even if the refresh response has no user payload.
-        await authStorage.setSession(response.accessToken, response.refreshToken)
-        useAuthStore.setState(prev => ({ ...prev, accessToken: response.accessToken, isAuthenticated: true }))
+        await authStorage.setSession(
+          response.accessToken,
+          response.refreshToken,
+        )
+        useAuthStore.setState((prev) => ({
+          ...prev,
+          accessToken: response.accessToken,
+          isAuthenticated: true,
+        }))
         return response.accessToken
       } catch (err) {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        if (
+          err instanceof ApiError &&
+          (err.status === 401 || err.status === 403)
+        ) {
           await authStorage.clearSession()
-          useAuthStore.setState(prev => ({ ...prev, user: null, isAuthenticated: false, accessToken: null }))
+          useAuthStore.setState((prev) => ({
+            ...prev,
+            user: null,
+            isAuthenticated: false,
+            accessToken: null,
+          }))
         }
         return undefined
       } finally {
@@ -80,15 +97,50 @@ export function refreshAccessToken(): Promise<string | undefined> {
   return refreshInFlight
 }
 
-/** Restores the signed-in user from the stored refresh token on app launch. Always clears the store's loading state. */
+/** Keeps only what launch routing and the header need, so it fits in secure storage. */
+function toCachedUser(user: import('@/types/auth').AuthUser): CachedUser {
+  return {
+    id: user.id,
+    displayName: user.displayName,
+    handle: user.handle,
+    email: user.email,
+    avatarUrl: user.avatarUrl,
+    role: user.role,
+    membershipTier: user.membershipTier,
+    isVerified: user.isVerified,
+    onboardingCompleted: user.onboardingCompleted,
+  }
+}
+
+/**
+ * Restores the signed-in user on app launch. If a cached user and a refresh token exist, the app routes
+ * immediately from the cache and refreshes the token and profile in the background. Always clears loading.
+ */
 export async function restoreSession() {
   try {
+    const hasRefreshToken = !!(await authStorage.getRefreshToken())
+    const cached = hasRefreshToken
+      ? await authStorage.getCachedUser()
+      : undefined
+    if (cached) {
+      useAuthStore.setState((prev) => ({
+        ...prev,
+        user: cached as unknown as AuthUser,
+        isAuthenticated: true,
+      }))
+      useAuthStore.getState().setLoading(false)
+    }
     const token = await refreshAccessToken()
     if (!token) return null
     // Load the profile separately, so a missing or odd user payload can't drop the session.
     try {
       const user = mapAuthApiUser(await usersApi.getMe())
-      useAuthStore.setState(prev => ({ ...prev, user, isAuthenticated: true }))
+      useAuthStore.setState((prev) => ({
+        ...prev,
+        user,
+        isAuthenticated: true,
+      }))
+      await authStorage.setCachedUser(toCachedUser(user))
     } catch (err) {
       console.warn('[auth] could not load /users/me on launch', err)
     }
@@ -209,17 +261,19 @@ export function useRevokeSessionMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      const sessions = queryClient.getQueryData<AuthSessionInfo[]>(authKeys.sessions)
-      const revoked = sessions?.find(session => session.id === id)
+      const sessions = queryClient.getQueryData<AuthSessionInfo[]>(
+        authKeys.sessions,
+      )
+      const revoked = sessions?.find((session) => session.id === id)
       await authApi.revokeSession(id)
       if (revoked?.isCurrent) {
         await performLogout()
       }
       return id
     },
-    onSuccess: id => {
-      queryClient.setQueryData<AuthSessionInfo[]>(authKeys.sessions, prev =>
-        prev?.filter(session => session.id !== id),
+    onSuccess: (id) => {
+      queryClient.setQueryData<AuthSessionInfo[]>(authKeys.sessions, (prev) =>
+        prev?.filter((session) => session.id !== id),
       )
     },
   })
@@ -230,8 +284,8 @@ export function useRevokeOtherSessionsMutation() {
   return useMutation({
     mutationFn: () => authApi.revokeOtherSessions(),
     onSuccess: () => {
-      queryClient.setQueryData<AuthSessionInfo[]>(authKeys.sessions, prev =>
-        prev?.filter(session => session.isCurrent),
+      queryClient.setQueryData<AuthSessionInfo[]>(authKeys.sessions, (prev) =>
+        prev?.filter((session) => session.isCurrent),
       )
     },
   })

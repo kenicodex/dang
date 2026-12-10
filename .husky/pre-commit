@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pre-commit gate: formatting, lint errors, type errors, and unit tests.
+set -e
+
+echo "▸ Prettier (staged files)"
+npx --no-install lint-staged
+
+echo "▸ ESLint (errors only)"
+npx --no-install eslint src --quiet
+
+echo "▸ Type check"
+npx --no-install tsc --noEmit
+
+echo "▸ Tests"
+npm test -- --ci --silent

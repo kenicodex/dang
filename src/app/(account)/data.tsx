@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -30,31 +31,46 @@ const EXPORT_ITEMS: ExportItem[] = [
   { id: 'login-activity', label: 'Login activity', size: '12kb · json' },
 ]
 
-const DEFAULT_SELECTED = ['profile', 'posts', 'comments', 'messages', 'payment-history']
+const DEFAULT_SELECTED = [
+  'profile',
+  'posts',
+  'comments',
+  'messages',
+  'payment-history',
+]
 
 export default function DataPortabilityScreen() {
   const [selected, setSelected] = useState<string[]>(DEFAULT_SELECTED)
   const [confirmed, setConfirmed] = useState(false)
-  const showToast = useUIStore(s => s.showToast)
-  const { mutateAsync: exportMyData, isPending: isExporting } = useExportMyDataMutation()
+  const showToast = useUIStore((s) => s.showToast)
+  const { mutateAsync: exportMyData, isPending: isExporting } =
+    useExportMyDataMutation()
 
   const allSelected = selected.length === EXPORT_ITEMS.length
 
   const toggleItem = (id: string) => {
-    setSelected(current => (current.includes(id) ? current.filter(i => i !== id) : [...current, id]))
+    setSelected((current) =>
+      current.includes(id) ? current.filter((i) => i !== id) : [...current, id],
+    )
   }
 
   const toggleSelectAll = () => {
-    setSelected(allSelected ? [] : EXPORT_ITEMS.map(item => item.id))
+    setSelected(allSelected ? [] : EXPORT_ITEMS.map((item) => item.id))
   }
 
   const handleExport = async () => {
     try {
       await exportMyData(selected)
-      showToast('Your data export is ready. Check your email for the download link.', 'success')
+      showToast(
+        'Your data export is ready. Check your email for the download link.',
+        'success',
+      )
       router.back()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not export your data. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not export your data. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -62,7 +78,11 @@ export default function DataPortabilityScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -72,25 +92,33 @@ export default function DataPortabilityScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
             <Text style={styles.heading}>Your Data. Your Choice</Text>
             <Text style={styles.subheading}>
-              Download a copy of any of your data instantly. You can download and export what you want, whenever you
-              want.
+              Download a copy of any of your data instantly. You can download
+              and export what you want, whenever you want.
             </Text>
           </View>
           <View style={styles.heroIcon}>
-            <Icon name="folder.fill" size={32} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="folder.fill"
+              size={32}
+              tintColor={colors.light.primary[500]}
+            />
           </View>
         </View>
 
         <View style={styles.rightsCard}>
           <Text style={styles.rightsTitle}>Your right to data portability</Text>
           <Text style={styles.rightsBody}>
-            Under GDPR (UK) and NDPR (Nigeria) you have the right to export all your personal data in a portable
-            format. No technical assistance required.
+            Under GDPR (UK) and NDPR (Nigeria) you have the right to export all
+            your personal data in a portable format. No technical assistance
+            required.
           </Text>
           <View style={styles.complianceRow}>
             <View style={styles.complianceBadge}>
@@ -113,38 +141,67 @@ export default function DataPortabilityScreen() {
         <View style={styles.selectHeaderRow}>
           <Text style={styles.selectLabel}>Select Data to Export</Text>
           <Pressable onPress={toggleSelectAll}>
-            <Text style={styles.selectAllText}>{allSelected ? 'Deselect All' : 'Select All'}</Text>
+            <Text style={styles.selectAllText}>
+              {allSelected ? 'Deselect All' : 'Select All'}
+            </Text>
           </Pressable>
         </View>
 
         <View style={styles.itemsCard}>
           {EXPORT_ITEMS.map((item, i) => (
-            <View key={item.id} style={[styles.itemRow, i > 0 && styles.itemRowDivider]}>
-              <Checkbox checked={selected.includes(item.id)} onChange={() => toggleItem(item.id)} />
+            <View
+              key={item.id}
+              style={[styles.itemRow, i > 0 && styles.itemRowDivider]}
+            >
+              <Checkbox
+                checked={selected.includes(item.id)}
+                onChange={() => toggleItem(item.id)}
+              />
               <Text style={styles.itemLabel}>{item.label}</Text>
               <Text style={styles.itemSize}>{item.size}</Text>
-              <Pressable style={styles.downloadPill}>
+              <Pressable
+                style={styles.downloadPill}
+                accessibilityRole="button"
+                accessibilityLabel={`Download ${item.label}`}
+                onPress={() => comingSoon('Downloads')}
+              >
                 <Text style={styles.downloadPillText}>Download</Text>
-                <Icon name="arrow.down" size={11} tintColor={colors.light.primary[600]} />
+                <Icon
+                  name="arrow.down"
+                  size={11}
+                  tintColor={colors.light.primary[600]}
+                />
               </Pressable>
             </View>
           ))}
         </View>
 
         <View style={styles.infoBanner}>
-          <Icon name="info.circle.fill" size={16} tintColor={colors.light.semantic.warning} />
+          <Icon
+            name="info.circle.fill"
+            size={16}
+            tintColor={colors.light.semantic.warning}
+          />
           <View style={styles.infoText}>
-            <Text style={styles.infoTitle}>Files will be downloaded to your device</Text>
+            <Text style={styles.infoTitle}>
+              Files will be downloaded to your device
+            </Text>
             <Text style={styles.infoBody}>
-              If files are large they will be downloaded as a <Text style={styles.infoBold}>zip</Text> folder.
+              If files are large they will be downloaded as a{' '}
+              <Text style={styles.infoBold}>zip</Text> folder.
             </Text>
           </View>
         </View>
 
         <Text style={styles.sectionTitle}>Confirmation Checkbox</Text>
-        <Pressable style={styles.confirmRow} onPress={() => setConfirmed(v => !v)}>
+        <Pressable
+          style={styles.confirmRow}
+          onPress={() => setConfirmed((v) => !v)}
+        >
           <Checkbox checked={confirmed} onChange={setConfirmed} />
-          <Text style={styles.confirmText}>I am completely aware of this export</Text>
+          <Text style={styles.confirmText}>
+            I am completely aware of this export
+          </Text>
         </Pressable>
 
         <Button

@@ -1,16 +1,19 @@
+import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
-import { BOOKMARKED_POSTS, VIDEO_POSTS, LIKED_POSTS } from '@/components/community/history.data'
-import { useAuthStore } from '@/store/useAuthStore'
+import {
+  BOOKMARKED_POSTS,
+  VIDEO_POSTS,
+  LIKED_POSTS,
+} from '@/components/community/history.data'
 import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
 
@@ -38,8 +41,6 @@ const EMPTY_COPY: Record<HistoryTab, { title: string; description: string }> = {
 }
 
 export default function HistoryScreen() {
-  const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
   const [tab, setTab] = useState<HistoryTab>('bookmark')
 
   const posts = TAB_DATA[tab]
@@ -51,12 +52,19 @@ export default function HistoryScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
-        <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <BackButton />
         <Text variant="h3" style={styles.title}>
           History
         </Text>
-        <Pressable style={styles.searchButton} onPress={() => router.push('/(community)/search')}>
-          <Icon name="magnifyingglass" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.searchButton}
+          onPress={() => router.push('/(community)/search')}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={18}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
@@ -72,11 +80,17 @@ export default function HistoryScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {posts.length === 0 ? (
-          <EmptyState title={EMPTY_COPY[tab].title} description={EMPTY_COPY[tab].description} />
+          <EmptyState
+            title={EMPTY_COPY[tab].title}
+            description={EMPTY_COPY[tab].description}
+          />
         ) : (
-          posts.map(post => (
+          posts.map((post) => (
             <PostCard
               key={post.id}
               post={post}

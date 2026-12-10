@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -29,10 +30,10 @@ interface ActionRow {
 
 export default function ManageSubscriptionsScreen() {
   const router = useRouter()
-  const status = useBillingStore(s => s.status)
-  const cancelAtPeriodEnd = useBillingStore(s => s.cancelAtPeriodEnd)
-  const resumeSubscription = useBillingStore(s => s.resumeSubscription)
-  const keepSubscription = useBillingStore(s => s.keepSubscription)
+  const status = useBillingStore((s) => s.status)
+  const cancelAtPeriodEnd = useBillingStore((s) => s.cancelAtPeriodEnd)
+  const resumeSubscription = useBillingStore((s) => s.resumeSubscription)
+  const keepSubscription = useBillingStore((s) => s.keepSubscription)
 
   const [pauseVisible, setPauseVisible] = useState(false)
   const [cancelVisible, setCancelVisible] = useState(false)
@@ -100,32 +101,58 @@ export default function ManageSubscriptionsScreen() {
         <Text variant="h3" style={styles.headerTitle}>
           Manage subscriptions
         </Text>
-        <Pressable style={styles.iconButton}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+        <Pressable
+          style={styles.iconButton}
+          accessibilityRole="button"
+          accessibilityLabel="Search subscriptions"
+          onPress={() => comingSoon('Search')}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.text}
+          />
         </Pressable>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <ReceiptsBanner />
 
         <View style={styles.rowList}>
-          {rows.map(row => (
+          {rows.map((row) => (
             <Pressable key={row.key} style={styles.row} onPress={row.onPress}>
               <View style={[styles.rowIcon, { backgroundColor: row.iconBg }]}>
                 <Icon name={row.icon} size={16} tintColor={row.iconTint} />
               </View>
               <View style={styles.rowText}>
-                <Text style={[styles.rowTitle, row.titleColor && { color: row.titleColor }]}>{row.title}</Text>
+                <Text
+                  style={[
+                    styles.rowTitle,
+                    row.titleColor && { color: row.titleColor },
+                  ]}
+                >
+                  {row.title}
+                </Text>
                 <Text style={styles.rowSubtitle}>{row.subtitle}</Text>
               </View>
-              <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+              <Icon
+                name="chevron.right"
+                size={14}
+                tintColor={colors.light.textSoft}
+              />
             </Pressable>
           ))}
         </View>
       </ScrollView>
 
-      <PauseSubscriptionSheet visible={pauseVisible} onClose={() => setPauseVisible(false)} />
+      <PauseSubscriptionSheet
+        visible={pauseVisible}
+        onClose={() => setPauseVisible(false)}
+      />
       <CancelSubscriptionSheet
         visible={cancelVisible}
         onClose={() => setCancelVisible(false)}
@@ -134,7 +161,10 @@ export default function ManageSubscriptionsScreen() {
           setPauseVisible(true)
         }}
       />
-      <RemovePaymentSheet visible={removeVisible} onClose={() => setRemoveVisible(false)} />
+      <RemovePaymentSheet
+        visible={removeVisible}
+        onClose={() => setRemoveVisible(false)}
+      />
     </SafeAreaView>
   )
 }

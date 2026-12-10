@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { postsApi } from '@/api/services/posts.service'
 import type {
@@ -16,12 +22,18 @@ import type {
 
 export const postsKeys = {
   all: ['posts'] as const,
-  mine: (status?: PostModerationStatus) => [...postsKeys.all, 'mine', status ?? 'all'] as const,
-  search: (params?: SearchPostsParams) => [...postsKeys.all, 'search', params ?? {}] as const,
-  feed: (params?: FeedParams) => [...postsKeys.all, 'feed', params ?? {}] as const,
-  space: (spaceId: string, params?: FeedParams) => [...postsKeys.all, 'space', spaceId, params ?? {}] as const,
-  user: (userId: string, params?: UserPostsParams) => [...postsKeys.all, 'user', userId, params ?? {}] as const,
-  userReposts: (userId: string) => [...postsKeys.all, 'user', userId, 'reposts'] as const,
+  mine: (status?: PostModerationStatus) =>
+    [...postsKeys.all, 'mine', status ?? 'all'] as const,
+  search: (params?: SearchPostsParams) =>
+    [...postsKeys.all, 'search', params ?? {}] as const,
+  feed: (params?: FeedParams) =>
+    [...postsKeys.all, 'feed', params ?? {}] as const,
+  space: (spaceId: string, params?: FeedParams) =>
+    [...postsKeys.all, 'space', spaceId, params ?? {}] as const,
+  user: (userId: string, params?: UserPostsParams) =>
+    [...postsKeys.all, 'user', userId, params ?? {}] as const,
+  userReposts: (userId: string) =>
+    [...postsKeys.all, 'user', userId, 'reposts'] as const,
   thread: (id: string) => [...postsKeys.all, 'thread', id] as const,
 }
 
@@ -33,18 +45,41 @@ export function useMyPosts(status?: PostModerationStatus) {
 }
 
 export function usePostSearch(params: SearchPostsParams) {
-  const hasCriteria = !!(params.q || params.spaceId || params.dateFrom || params.dateTo)
+  const hasCriteria = !!(
+    params.q ||
+    params.spaceId ||
+    params.dateFrom ||
+    params.dateTo
+  )
   return useQuery({
     queryKey: postsKeys.search(params),
     queryFn: () => postsApi.searchPosts(params),
     enabled: hasCriteria,
+    placeholderData: keepPreviousData,
   })
 }
 
+/**
+ * Paginated feed. Pages are merged into one `{ items, nextCursor, hasMore }` object via `select`,
+ * so existing callers keep reading `data.items`. Use `fetchNextPage` / `hasNextPage` for infinite scroll.
+ */
 export function useFeed(params?: FeedParams) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: postsKeys.feed(params),
-    queryFn: () => postsApi.getFeed(params),
+    queryFn: ({ pageParam }) =>
+      postsApi.getFeed({ ...params, cursor: pageParam }),
+    initialPageParam: params?.cursor,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.nextCursor : undefined,
+    select: (data) => {
+      const last = data.pages[data.pages.length - 1]
+      return {
+        items: data.pages.flatMap((page) => page.items),
+        nextCursor: last?.nextCursor,
+        hasMore: last?.hasMore,
+      }
+    },
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -53,6 +88,7 @@ export function useSpacePosts(spaceId: string, params?: FeedParams) {
     queryKey: postsKeys.space(spaceId, params),
     queryFn: () => postsApi.listSpacePosts(spaceId, params),
     enabled: !!spaceId,
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -84,9 +120,11 @@ export function useCreatePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: CreatePostInput) => postsApi.createPost(input),
-    onSuccess: post => {
+    onSuccess: (post) => {
       queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'mine'] })
-      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'space', post.spaceId] })
+      queryClient.invalidateQueries({
+        queryKey: [...postsKeys.all, 'space', post.spaceId],
+      })
       queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'feed'] })
     },
   })
@@ -99,7 +137,8 @@ export function useCreatePostMutation() {
 export function useAddReactionMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, type }: { id: string; type: ReactionType }) => postsApi.addReaction(id, type),
+    mutationFn: ({ id, type }: { id: string; type: ReactionType }) =>
+      postsApi.addReaction(id, type),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
     },
@@ -109,7 +148,8 @@ export function useAddReactionMutation() {
 export function useRemoveReactionMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, type }: { id: string; type: ReactionType }) => postsApi.removeReaction(id, type),
+    mutationFn: ({ id, type }: { id: string; type: ReactionType }) =>
+      postsApi.removeReaction(id, type),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
     },
@@ -128,14 +168,16 @@ export function useDeleteAnonymousPostMutation() {
 
 export function useReportPostMutation() {
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) => postsApi.reportPost(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      postsApi.reportPost(id, reason),
   })
 }
 
 export function useRepostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input?: RepostInput }) => postsApi.repostPost(id, input),
+    mutationFn: ({ id, input }: { id: string; input?: RepostInput }) =>
+      postsApi.repostPost(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
     },
@@ -155,11 +197,16 @@ export function useRemoveRepostMutation() {
 export function useUpdatePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdatePostInput }) => postsApi.updatePost(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdatePostInput }) =>
+      postsApi.updatePost(id, input),
     onSuccess: (post, { id }) => {
-      queryClient.setQueryData<PostThread>(postsKeys.thread(id), prev => (prev ? { ...prev, post } : prev))
+      queryClient.setQueryData<PostThread>(postsKeys.thread(id), (prev) =>
+        prev ? { ...prev, post } : prev,
+      )
       queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'mine'] })
-      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'space', post.spaceId] })
+      queryClient.invalidateQueries({
+        queryKey: [...postsKeys.all, 'space', post.spaceId],
+      })
     },
   })
 }
@@ -188,7 +235,8 @@ export function useApprovePostMutation() {
 export function useRejectPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) => postsApi.rejectPost(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      postsApi.rejectPost(id, reason),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
     },
@@ -218,9 +266,12 @@ export function useUnpinPostMutation() {
 export function useUnmaskPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UnmaskPostInput }) => postsApi.unmaskPost(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UnmaskPostInput }) =>
+      postsApi.unmaskPost(id, input),
     onSuccess: (post, { id }) => {
-      queryClient.setQueryData<PostThread>(postsKeys.thread(id), prev => (prev ? { ...prev, post } : prev))
+      queryClient.setQueryData<PostThread>(postsKeys.thread(id), (prev) =>
+        prev ? { ...prev, post } : prev,
+      )
     },
   })
 }

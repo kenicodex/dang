@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { spacesApi } from '@/api/services/spaces.service'
 import type {
@@ -16,16 +21,28 @@ import { useCommunityStore } from '@/store/useCommunityStore'
 
 export const spacesKeys = {
   all: ['spaces'] as const,
-  list: (params?: SpaceListFilters & PaginationParams) => [...spacesKeys.all, 'list', params ?? {}] as const,
+  list: (params?: SpaceListFilters & PaginationParams) =>
+    [...spacesKeys.all, 'list', params ?? {}] as const,
   detail: (id: string) => [...spacesKeys.all, 'detail', id] as const,
   members: (id: string) => [...spacesKeys.all, 'members', id] as const,
-  applications: (id: string) => [...spacesKeys.all, 'applications', id] as const,
+  applications: (id: string) =>
+    [...spacesKeys.all, 'applications', id] as const,
 }
 
-function patchSpaceMemberCount(queryClient: ReturnType<typeof useQueryClient>, id: string, delta: number) {
-  queryClient.setQueryData<Space>(spacesKeys.detail(id), prev =>
+function patchSpaceMemberCount(
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string,
+  delta: number,
+) {
+  queryClient.setQueryData<Space>(spacesKeys.detail(id), (prev) =>
     prev
-      ? { ...prev, memberCount: prev.memberCount != null ? Math.max(prev.memberCount + delta, 0) : prev.memberCount }
+      ? {
+          ...prev,
+          memberCount:
+            prev.memberCount != null
+              ? Math.max(prev.memberCount + delta, 0)
+              : prev.memberCount,
+        }
       : prev,
   )
 }
@@ -34,6 +51,7 @@ export function useSpaces(params?: SpaceListFilters & PaginationParams) {
   return useQuery({
     queryKey: spacesKeys.list(params),
     queryFn: () => spacesApi.listSpaces(params),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -58,7 +76,8 @@ export function useCreateSpaceMutation() {
 export function useUpdateSpaceMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateSpaceInput }) => spacesApi.updateSpace(id, input),
+    mutationFn: ({ id, input }: { id: string; input: UpdateSpaceInput }) =>
+      spacesApi.updateSpace(id, input),
     onSuccess: (space: Space, { id }) => {
       queryClient.setQueryData(spacesKeys.detail(id), space)
       queryClient.invalidateQueries({ queryKey: spacesKeys.list() })
@@ -100,7 +119,8 @@ export function useLeaveSpaceMutation() {
 
 export function useInviteToSpaceMutation() {
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: InviteToSpaceInput }) => spacesApi.inviteToSpace(id, input),
+    mutationFn: ({ id, input }: { id: string; input: InviteToSpaceInput }) =>
+      spacesApi.inviteToSpace(id, input),
   })
 }
 
@@ -124,8 +144,10 @@ export function useApproveSpaceApplicationMutation() {
     mutationFn: ({ id, memberId }: { id: string; memberId: string }) =>
       spacesApi.approveSpaceApplication(id, memberId),
     onSuccess: (_data, { id, memberId }) => {
-      queryClient.setQueryData<SpaceApplication[]>(spacesKeys.applications(id), prev =>
-        prev?.filter(application => application.memberId !== memberId),
+      queryClient.setQueryData<SpaceApplication[]>(
+        spacesKeys.applications(id),
+        (prev) =>
+          prev?.filter((application) => application.memberId !== memberId),
       )
       queryClient.invalidateQueries({ queryKey: spacesKeys.members(id) })
     },
@@ -138,8 +160,10 @@ export function useRejectSpaceApplicationMutation() {
     mutationFn: ({ id, memberId }: { id: string; memberId: string }) =>
       spacesApi.rejectSpaceApplication(id, memberId),
     onSuccess: (_data, { id, memberId }) => {
-      queryClient.setQueryData<SpaceApplication[]>(spacesKeys.applications(id), prev =>
-        prev?.filter(application => application.memberId !== memberId),
+      queryClient.setQueryData<SpaceApplication[]>(
+        spacesKeys.applications(id),
+        (prev) =>
+          prev?.filter((application) => application.memberId !== memberId),
       )
     },
   })
@@ -148,11 +172,20 @@ export function useRejectSpaceApplicationMutation() {
 export function useAssignSpaceMemberRoleMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, memberId, role }: { id: string; memberId: string; role: SpaceMemberRole }) =>
-      spacesApi.assignSpaceMemberRole(id, memberId, role),
+    mutationFn: ({
+      id,
+      memberId,
+      role,
+    }: {
+      id: string
+      memberId: string
+      role: SpaceMemberRole
+    }) => spacesApi.assignSpaceMemberRole(id, memberId, role),
     onSuccess: (_data, { id, memberId, role }) => {
-      queryClient.setQueryData<SpaceMember[]>(spacesKeys.members(id), prev =>
-        prev?.map(member => (member.memberId === memberId ? { ...member, role } : member)),
+      queryClient.setQueryData<SpaceMember[]>(spacesKeys.members(id), (prev) =>
+        prev?.map((member) =>
+          member.memberId === memberId ? { ...member, role } : member,
+        ),
       )
     },
   })

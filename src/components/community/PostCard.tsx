@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { memo } from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -23,7 +23,7 @@ interface PostCardProps {
   onMore?: () => void
 }
 
-export function PostCard({
+function PostCardBase({
   post,
   showStatus,
   onPress,
@@ -38,7 +38,11 @@ export function PostCard({
   const hasEngagement = (post.replyCount || 0) > 0 || (post.likeCount || 0) > 0
 
   return (
-    <Pressable onPress={onPress}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open post by ${post.author?.displayName ?? 'member'}`}
+    >
       <Card style={styles.card}>
         <View style={styles.header}>
           {post.isAnonymous ? (
@@ -53,7 +57,9 @@ export function PostCard({
           <View style={styles.headerText}>
             <View style={styles.nameRow}>
               <Text variant="h3" style={styles.name}>
-                {post.isAnonymous ? post.anonymousHandle || 'Anonymous Sister' : post.author?.displayName}
+                {post.isAnonymous
+                  ? post.anonymousHandle || 'Anonymous Sister'
+                  : post.author?.displayName}
               </Text>
               {post.isPinned && <Badge label="📌 Pinned" tone="info" />}
             </View>
@@ -67,7 +73,12 @@ export function PostCard({
               )}
             </View>
           </View>
-          <Pressable hitSlop={8} onPress={onMore}>
+          <Pressable
+            hitSlop={8}
+            onPress={onMore}
+            accessibilityRole="button"
+            accessibilityLabel="More options"
+          >
             <Icon name="ellipsis" size={18} tintColor={colors.light.textSoft} />
           </Pressable>
         </View>
@@ -88,37 +99,94 @@ export function PostCard({
         {post.attachments?.[0]?.type === 'video' && (
           <View style={styles.videoPlaceholder}>
             <View style={styles.playButton}>
-              <Icon name="play.fill" size={22} tintColor={colors.light.neutral.white} />
+              <Icon
+                name="play.fill"
+                size={22}
+                tintColor={colors.light.neutral.white}
+              />
             </View>
           </View>
         )}
 
         <View style={styles.actions}>
           <View style={styles.actionsLeft}>
-            <Pressable style={styles.action} onPress={onLike} hitSlop={6}>
+            <Pressable
+              style={styles.action}
+              onPress={onLike}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={post.hasLiked ? 'Unlike' : 'Like'}
+              accessibilityState={{ selected: !!post.hasLiked }}
+            >
               <Icon
                 name={post.hasLiked ? 'heart.fill' : 'heart'}
                 size={18}
-                tintColor={post.hasLiked ? colors.light.semantic.error : colors.light.textMuted}
+                tintColor={
+                  post.hasLiked
+                    ? colors.light.semantic.error
+                    : colors.light.textMuted
+                }
               />
             </Pressable>
-            <Pressable style={styles.action} onPress={onReply} hitSlop={6}>
-              <Icon name="bubble.left" size={18} tintColor={colors.light.textMuted} />
+            <Pressable
+              style={styles.action}
+              onPress={onReply}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Reply"
+            >
+              <Icon
+                name="bubble.left"
+                size={18}
+                tintColor={colors.light.textMuted}
+              />
             </Pressable>
-            <Pressable style={styles.action} onPress={onRepost} hitSlop={6}>
-              <Icon name="arrow.2.squarepath" size={18} tintColor={colors.light.textMuted} />
+            <Pressable
+              style={styles.action}
+              onPress={onRepost}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Repost"
+            >
+              <Icon
+                name="arrow.2.squarepath"
+                size={18}
+                tintColor={colors.light.textMuted}
+              />
             </Pressable>
           </View>
           <View style={styles.actionsRight}>
-            <Pressable style={styles.action} onPress={onBookmark} hitSlop={6}>
+            <Pressable
+              style={styles.action}
+              onPress={onBookmark}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel={
+                post.hasBookmarked ? 'Remove bookmark' : 'Bookmark'
+              }
+            >
               <Icon
                 name={post.hasBookmarked ? 'bookmark.fill' : 'bookmark'}
                 size={18}
-                tintColor={post.hasBookmarked ? colors.light.primary[500] : colors.light.textMuted}
+                tintColor={
+                  post.hasBookmarked
+                    ? colors.light.primary[500]
+                    : colors.light.textMuted
+                }
               />
             </Pressable>
-            <Pressable style={styles.action} onPress={onShare} hitSlop={6}>
-              <Icon name="paperplane" size={18} tintColor={colors.light.textMuted} />
+            <Pressable
+              style={styles.action}
+              onPress={onShare}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Share"
+            >
+              <Icon
+                name="paperplane"
+                size={18}
+                tintColor={colors.light.textMuted}
+              />
             </Pressable>
           </View>
         </View>
@@ -127,7 +195,12 @@ export function PostCard({
           <View style={styles.summaryRow}>
             <View style={styles.summaryAvatars}>
               {post.replierAvatars?.slice(0, 3).map((uri, i) => (
-                <Avatar key={i} uri={uri} size="xs" style={styles.stackAvatar} />
+                <Avatar
+                  key={i}
+                  uri={uri}
+                  size="xs"
+                  style={styles.stackAvatar}
+                />
               ))}
             </View>
             <Text variant="caption">
@@ -238,3 +311,5 @@ const styles = StyleSheet.create({
     borderColor: colors.light.surface,
   },
 })
+
+export const PostCard = memo(PostCardBase)

@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -34,12 +35,15 @@ function formatCount(n: number) {
 
 function formatJoined(date: Date | undefined) {
   if (!date || Number.isNaN(date.getTime())) return 'recently'
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(date)
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+  }).format(date)
 }
 
 export default function ProfileScreen() {
   useMe()
-  const authUser = useAuthStore(s => s.user)
+  const authUser = useAuthStore((s) => s.user)
   const profile = authUser ?? MOCK_PROFILE
   const [tab, setTab] = useState<ProfileTab>('posts')
 
@@ -47,41 +51,83 @@ export default function ProfileScreen() {
   const { data: mediaPage } = useUserPosts(profile.id, { tab: 'media' })
   const { data: reposts = [] } = useUserReposts(profile.id)
 
-  const profilePosts = (postsPage?.items ?? []).map(post => toLegacyPost(post))
-  const profileReposts = reposts.map(post => toLegacyPost(post))
+  const profilePosts = (postsPage?.items ?? []).map((post) =>
+    toLegacyPost(post),
+  )
+  const profileReposts = reposts.map((post) => toLegacyPost(post))
   const profileMedia = (mediaPage?.items ?? [])
-    .filter(post => !!post.mediaUrl)
-    .map(post => ({
+    .filter((post) => !!post.mediaUrl)
+    .map((post) => ({
       id: post.id,
       url: post.mediaUrl as string,
-      type: post.contentType === 'VIDEO' ? ('video' as const) : ('image' as const),
+      type:
+        post.contentType === 'VIDEO' ? ('video' as const) : ('image' as const),
     }))
 
-  const handlePostPress = (post: Post) => router.push(`/(community)/thread/${post.id}`)
+  const handlePostPress = (post: Post) =>
+    router.push(`/(community)/thread/${post.id}`)
 
   return (
     <View style={styles.root}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         <View style={styles.coverWrap}>
-          <Image source={{ uri: profile.coverImageUrl }} style={styles.cover} contentFit="cover" />
-          <LinearGradient colors={['rgba(255,255,255,0)', colors.light.bg]} style={styles.coverFade} />
+          <Image
+            source={{ uri: profile.coverImageUrl }}
+            style={styles.cover}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', colors.light.bg]}
+            style={styles.coverFade}
+          />
 
           <SafeAreaView edges={['top']} style={styles.coverBar}>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.back()}>
-                <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.push('/(community)/search')}>
-                <Icon name="magnifyingglass" size={16} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.push('/(community)/search')}
+              >
+                <Icon
+                  name="magnifyingglass"
+                  size={16}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
           </SafeAreaView>
 
           <View style={styles.avatarWrap}>
-            <Avatar uri={profile.avatarUrl} initials={profile.displayName.slice(0, 2).toUpperCase()} size="xl" />
+            <Avatar
+              uri={profile.avatarUrl}
+              initials={profile.displayName.slice(0, 2).toUpperCase()}
+              size="xl"
+            />
           </View>
         </View>
 
@@ -94,7 +140,11 @@ export default function ProfileScreen() {
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <View style={styles.statAvatars}>
-                <Avatar uri={`https://picsum.photos/seed/${profile.id}-following-1/80/80`} size="xs" style={styles.statAvatar} />
+                <Avatar
+                  uri={`https://picsum.photos/seed/${profile.id}-following-1/80/80`}
+                  size="xs"
+                  style={styles.statAvatar}
+                />
                 <Avatar
                   uri={`https://picsum.photos/seed/${profile.id}-following-2/80/80`}
                   size="xs"
@@ -102,12 +152,19 @@ export default function ProfileScreen() {
                 />
               </View>
               <Text style={styles.statText}>
-                <Text style={styles.statNumber}>{formatCount(profile.followingCount ?? 0)}</Text> Following
+                <Text style={styles.statNumber}>
+                  {formatCount(profile.followingCount ?? 0)}
+                </Text>{' '}
+                Following
               </Text>
             </View>
             <View style={styles.statItem}>
               <View style={styles.statAvatars}>
-                <Avatar uri={`https://picsum.photos/seed/${profile.id}-follower-1/80/80`} size="xs" style={styles.statAvatar} />
+                <Avatar
+                  uri={`https://picsum.photos/seed/${profile.id}-follower-1/80/80`}
+                  size="xs"
+                  style={styles.statAvatar}
+                />
                 <Avatar
                   uri={`https://picsum.photos/seed/${profile.id}-follower-2/80/80`}
                   size="xs"
@@ -115,7 +172,10 @@ export default function ProfileScreen() {
                 />
               </View>
               <Text style={styles.statText}>
-                <Text style={styles.statNumber}>{formatCount(profile.followerCount ?? 0)}</Text> Followers
+                <Text style={styles.statNumber}>
+                  {formatCount(profile.followerCount ?? 0)}
+                </Text>{' '}
+                Followers
               </Text>
             </View>
           </View>
@@ -131,24 +191,45 @@ export default function ProfileScreen() {
             )}
             {!!profile.location && (
               <View style={styles.metaItem}>
-                <Icon name="mappin" size={13} tintColor={colors.light.textSoft} />
+                <Icon
+                  name="mappin"
+                  size={13}
+                  tintColor={colors.light.textSoft}
+                />
                 <Text style={styles.metaText}>{profile.location}</Text>
               </View>
             )}
             <View style={styles.metaItem}>
-              <Icon name="calendar" size={13} tintColor={colors.light.textSoft} />
-              <Text style={styles.metaText}>Joined {formatJoined(profile.createdAt)}</Text>
+              <Icon
+                name="calendar"
+                size={13}
+                tintColor={colors.light.textSoft}
+              />
+              <Text style={styles.metaText}>
+                Joined {formatJoined(profile.createdAt)}
+              </Text>
             </View>
           </View>
 
           <View style={styles.actionsRow}>
             <Button
               title="Edit Profile"
-              icon={<Icon name="pencil" size={15} tintColor={colors.light.neutral.white} />}
+              icon={
+                <Icon
+                  name="pencil"
+                  size={15}
+                  tintColor={colors.light.neutral.white}
+                />
+              }
               style={styles.editButton}
               onPress={() => router.push('/(account)/profile/edit')}
             />
-            <Pressable style={styles.shareButton}>
+            <Pressable
+              style={styles.shareButton}
+              accessibilityRole="button"
+              accessibilityLabel="Share profile"
+              onPress={() => comingSoon('Sharing profiles')}
+            >
               <Icon name="paperplane" size={17} tintColor={colors.light.text} />
             </Pressable>
           </View>
@@ -170,7 +251,7 @@ export default function ProfileScreen() {
             (profilePosts.length === 0 ? (
               <EmptyState title="No post yet 🌱" />
             ) : (
-              profilePosts.map(post => (
+              profilePosts.map((post) => (
                 <PostCard
                   key={post.id}
                   post={post}
@@ -188,10 +269,14 @@ export default function ProfileScreen() {
             (profileReposts.length === 0 ? (
               <EmptyState title="No reposts yet" />
             ) : (
-              profileReposts.map(post => (
+              profileReposts.map((post) => (
                 <View key={post.id} style={styles.repostWrap}>
                   <View style={styles.repostLabelRow}>
-                    <Icon name="arrow.2.squarepath" size={13} tintColor={colors.light.textSoft} />
+                    <Icon
+                      name="arrow.2.squarepath"
+                      size={13}
+                      tintColor={colors.light.textSoft}
+                    />
                     <Text style={styles.repostLabel}>Reposted</Text>
                   </View>
                   <PostCard
@@ -212,12 +297,20 @@ export default function ProfileScreen() {
               <EmptyState title="No media yet" />
             ) : (
               <View style={styles.mediaGrid}>
-                {profileMedia.map(item => (
+                {profileMedia.map((item) => (
                   <View key={item.id} style={styles.mediaTile}>
-                    <Image source={{ uri: item.url }} style={styles.mediaImage} contentFit="cover" />
+                    <Image
+                      source={{ uri: item.url }}
+                      style={styles.mediaImage}
+                      contentFit="cover"
+                    />
                     {item.type === 'video' && (
                       <View style={styles.mediaPlayBadge}>
-                        <Icon name="play.fill" size={12} tintColor={colors.light.neutral.white} />
+                        <Icon
+                          name="play.fill"
+                          size={12}
+                          tintColor={colors.light.neutral.white}
+                        />
                       </View>
                     )}
                   </View>
@@ -227,8 +320,16 @@ export default function ProfileScreen() {
         </View>
       </ScrollView>
 
-      <Pressable style={styles.fab} onPress={() => router.push('/(community)/create-post')}>
-        <Icon name="plus" size={22} tintColor={colors.light.neutral.white} weight="bold" />
+      <Pressable
+        style={styles.fab}
+        onPress={() => router.push('/(community)/create-post')}
+      >
+        <Icon
+          name="plus"
+          size={22}
+          tintColor={colors.light.neutral.white}
+          weight="bold"
+        />
       </Pressable>
     </View>
   )

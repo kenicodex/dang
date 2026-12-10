@@ -1,3 +1,5 @@
+import { comingSoon } from '@/components/ui/comingSoon'
+import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -10,39 +12,55 @@ import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
 import { findMember } from '@/components/members/members.data'
 import { CALL_LOG, contactDisplayName } from '@/components/chat'
-import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 import type { CallKind } from '@/types/chat'
 
 type CallsTab = 'audio' | 'video'
 
-function directionIcon(direction: 'incoming' | 'outgoing', missed?: boolean): { icon: SymbolViewProps['name']; color: string } {
-  if (missed) return { icon: 'arrow.down.left', color: colors.light.semantic.error }
-  if (direction === 'incoming') return { icon: 'arrow.down.left', color: colors.light.semantic.success }
+function directionIcon(
+  direction: 'incoming' | 'outgoing',
+  missed?: boolean,
+): { icon: SymbolViewProps['name']; color: string } {
+  if (missed)
+    return { icon: 'arrow.down.left', color: colors.light.semantic.error }
+  if (direction === 'incoming')
+    return { icon: 'arrow.down.left', color: colors.light.semantic.success }
   return { icon: 'arrow.up.right', color: colors.light.textMuted }
 }
 
 export default function CallsScreen() {
-  const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
   const [tab, setTab] = useState<CallsTab>('audio')
 
-  const entries = CALL_LOG.filter(c => c.kind === (tab as CallKind))
-  const audioCount = CALL_LOG.filter(c => c.kind === 'audio').length
+  const entries = CALL_LOG.filter((c) => c.kind === (tab as CallKind))
+  const audioCount = CALL_LOG.filter((c) => c.kind === 'audio').length
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
-        <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <BackButton />
         <Text variant="h3" style={styles.title}>
           Calls
         </Text>
         <View style={styles.headerActions}>
-          <Pressable style={styles.headerButton} onPress={() => router.push('/(chat)/new')}>
-            <Icon name="square.and.pencil" size={17} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.headerButton}
+            onPress={() => router.push('/(chat)/new')}
+          >
+            <Icon
+              name="square.and.pencil"
+              size={17}
+              tintColor={colors.light.text}
+            />
           </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push('/(chat)/new')}>
-            <Icon name="magnifyingglass" size={17} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.headerButton}
+            onPress={() => router.push('/(chat)/new')}
+          >
+            <Icon
+              name="magnifyingglass"
+              size={17}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
       </View>
@@ -58,28 +76,51 @@ export default function CallsScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {entries.map(entry => {
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {entries.map((entry) => {
           const member = findMember(entry.memberId)
           const { icon, color } = directionIcon(entry.direction, entry.missed)
           return (
             <View key={entry.id} style={styles.row}>
               <View style={styles.avatarWrap}>
-                <Avatar uri={member?.avatarUrl} initials={member?.displayName.slice(0, 2) ?? '??'} size="lg" />
+                <Avatar
+                  uri={member?.avatarUrl}
+                  initials={member?.displayName.slice(0, 2) ?? '??'}
+                  size="lg"
+                />
                 <View style={styles.onlineDot} />
               </View>
 
               <View style={styles.info}>
-                <Text style={styles.name}>{member ? contactDisplayName(member.id, member.displayName) : ''}</Text>
+                <Text style={styles.name}>
+                  {member
+                    ? contactDisplayName(member.id, member.displayName)
+                    : ''}
+                </Text>
                 <View style={styles.metaRow}>
                   <Icon name={icon} size={11} tintColor={color} />
-                  <Text style={[styles.timeAgo, entry.missed && styles.timeAgoMissed]}>{entry.timeAgo}</Text>
+                  <Text
+                    style={[
+                      styles.timeAgo,
+                      entry.missed && styles.timeAgoMissed,
+                    ]}
+                  >
+                    {entry.timeAgo}
+                  </Text>
                 </View>
               </View>
 
               <View style={styles.right}>
                 <Text style={styles.duration}>{entry.duration}</Text>
-                <Pressable hitSlop={8}>
+                <Pressable
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Call back"
+                  onPress={() => comingSoon('Calling back')}
+                >
                   <Icon
                     name={entry.kind === 'video' ? 'video.fill' : 'phone.fill'}
                     size={16}

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -15,8 +16,13 @@ interface GroupMessageBubbleProps {
   onPressMore?: () => void
 }
 
-export function GroupMessageBubble({ message, onLongPress, onPressCall, onPressMore }: GroupMessageBubbleProps) {
-  const user = useAuthStore(s => s.user)
+function GroupMessageBubbleBase({
+  message,
+  onLongPress,
+  onPressCall,
+  onPressMore,
+}: GroupMessageBubbleProps) {
+  const user = useAuthStore((s) => s.user)
   if (message.kind === 'divider') {
     return (
       <View style={styles.dividerRow}>
@@ -28,12 +34,14 @@ export function GroupMessageBubble({ message, onLongPress, onPressCall, onPressM
   }
 
   const fromMe = message.fromMe
-  const name = fromMe ? 'You' : message.senderName ?? ''
+  const name = fromMe ? 'You' : (message.senderName ?? '')
   const avatarUrl = fromMe ? user?.avatarUrl : message.senderAvatarUrl
 
   return (
     <View>
-      {!!message.dateLabel && <Text style={styles.dateLabel}>{message.dateLabel}</Text>}
+      {!!message.dateLabel && (
+        <Text style={styles.dateLabel}>{message.dateLabel}</Text>
+      )}
 
       <View style={[styles.row, fromMe && styles.rowReverse]}>
         <Avatar uri={avatarUrl} initials={name.slice(0, 2)} size="xs" />
@@ -41,27 +49,48 @@ export function GroupMessageBubble({ message, onLongPress, onPressCall, onPressM
         <View style={[styles.column, fromMe && styles.columnEnd]}>
           <View style={[styles.headerRow, fromMe && styles.headerRowReverse]}>
             <Text style={styles.senderName}>{name}</Text>
-            {!!message.senderRole && <Badge label={message.senderRole} tone="info" />}
+            {!!message.senderRole && (
+              <Badge label={message.senderRole} tone="info" />
+            )}
             <Text style={styles.time}>{message.time}</Text>
             {!!message.status && (
-              <Icon name="checkmark" size={11} tintColor={colors.light.semantic.success} />
+              <Icon
+                name="checkmark"
+                size={11}
+                tintColor={colors.light.semantic.success}
+              />
             )}
           </View>
 
           <Pressable onLongPress={onLongPress} delayLongPress={350}>
             {message.kind === 'text' && (
-              <View style={[styles.bubble, fromMe ? styles.bubbleMe : styles.bubbleThem]}>
-                <Text style={fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}>{message.content}</Text>
+              <View
+                style={[
+                  styles.bubble,
+                  fromMe ? styles.bubbleMe : styles.bubbleThem,
+                ]}
+              >
+                <Text
+                  style={fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}
+                >
+                  {message.content}
+                </Text>
               </View>
             )}
             {message.kind === 'call' && (
-              <CallBubble message={message} onPressCall={onPressCall} onPressMore={onPressMore} />
+              <CallBubble
+                message={message}
+                onPressCall={onPressCall}
+                onPressMore={onPressMore}
+              />
             )}
           </Pressable>
 
           {!!message.reactions?.length && (
-            <View style={[styles.reactionsRow, fromMe && styles.reactionsRowEnd]}>
-              {message.reactions.map(r => (
+            <View
+              style={[styles.reactionsRow, fromMe && styles.reactionsRowEnd]}
+            >
+              {message.reactions.map((r) => (
                 <View key={r.emoji} style={styles.reactionPill}>
                   <Text style={styles.reactionEmoji}>{r.emoji}</Text>
                   <Text style={styles.reactionCount}>{r.count}</Text>
@@ -97,16 +126,33 @@ function CallBubble({
         style={[styles.callBubble, call.ongoing && styles.callBubbleOngoing]}
         onPress={call.ongoing ? onPressCall : undefined}
       >
-        <View style={[styles.callIconCircle, call.ongoing && styles.callIconCircleOngoing]}>
+        <View
+          style={[
+            styles.callIconCircle,
+            call.ongoing && styles.callIconCircleOngoing,
+          ]}
+        >
           <Icon
             name={call.kind === 'video' ? 'video.fill' : 'phone.fill'}
             size={16}
-            tintColor={call.ongoing ? colors.light.neutral.white : colors.light.text}
+            tintColor={
+              call.ongoing ? colors.light.neutral.white : colors.light.text
+            }
           />
         </View>
         <View>
-          <Text style={call.ongoing ? styles.callTitleLight : styles.callTitleDark}>{title}</Text>
-          <Text style={call.ongoing ? styles.callSubtitleLight : styles.callSubtitleDark}>{call.duration}</Text>
+          <Text
+            style={call.ongoing ? styles.callTitleLight : styles.callTitleDark}
+          >
+            {title}
+          </Text>
+          <Text
+            style={
+              call.ongoing ? styles.callSubtitleLight : styles.callSubtitleDark
+            }
+          >
+            {call.duration}
+          </Text>
         </View>
       </Pressable>
       <Pressable style={styles.callMenu} onPress={onPressMore} hitSlop={8}>
@@ -272,3 +318,5 @@ const styles = StyleSheet.create({
     padding: 4,
   },
 })
+
+export const GroupMessageBubble = memo(GroupMessageBubbleBase)

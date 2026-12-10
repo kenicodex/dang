@@ -1,7 +1,14 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useEffect, useState } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -12,9 +19,15 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { GlassView } from '@/components/ui/GlassView'
 import { ActionSheet } from '@/components/ui/ActionSheet'
-import { MOCK_PROFILE, PROFILE_INTERESTS } from '@/components/account/profile.data'
+import {
+  MOCK_PROFILE,
+  PROFILE_INTERESTS,
+} from '@/components/account/profile.data'
 import { ApiError } from '@/api/client'
-import { useHandleAvailability, useUpdateProfileMutation } from '@/api/hooks/users.hooks'
+import {
+  useHandleAvailability,
+  useUpdateProfileMutation,
+} from '@/api/hooks/users.hooks'
 import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
@@ -25,10 +38,11 @@ const AVATAR_BOX = 104
 const FOOTER_SPACE = 80
 
 export default function EditProfileScreen() {
-  const authUser = useAuthStore(s => s.user)
+  const authUser = useAuthStore((s) => s.user)
   const profile = authUser ?? MOCK_PROFILE
-  const showToast = useUIStore(s => s.showToast)
-  const { mutateAsync: updateProfile, isPending: isSaving } = useUpdateProfileMutation()
+  const showToast = useUIStore((s) => s.showToast)
+  const { mutateAsync: updateProfile, isPending: isSaving } =
+    useUpdateProfileMutation()
 
   const [name, setName] = useState(profile.displayName)
   const [username, setUsername] = useState(profile.handle)
@@ -43,7 +57,10 @@ export default function EditProfileScreen() {
     const result = await pickImageFromLibrary()
     if (result.status === 'success') setPhotoUri(result.uri)
     else if (result.status === 'denied') {
-      showToast('Please allow photo library access in Settings to choose a photo.', 'error')
+      showToast(
+        'Please allow photo library access in Settings to choose a photo.',
+        'error',
+      )
     }
   }
 
@@ -51,12 +68,19 @@ export default function EditProfileScreen() {
     const result = await pickImageFromCamera()
     if (result.status === 'success') setPhotoUri(result.uri)
     else if (result.status === 'denied') {
-      showToast('Please allow camera access in Settings to take a photo.', 'error')
+      showToast(
+        'Please allow camera access in Settings to take a photo.',
+        'error',
+      )
     }
   }
 
   const toggleInterest = (interest: string) => {
-    setInterests(current => (current.includes(interest) ? current.filter(i => i !== interest) : [...current, interest]))
+    setInterests((current) =>
+      current.includes(interest)
+        ? current.filter((i) => i !== interest)
+        : [...current, interest],
+    )
   }
 
   const [debouncedUsername, setDebouncedUsername] = useState(username)
@@ -65,10 +89,11 @@ export default function EditProfileScreen() {
     return () => clearTimeout(id)
   }, [username])
 
-  const usernameChanged = debouncedUsername.trim().toLowerCase() !== profile.handle.trim().toLowerCase()
-  const { data: handleAvailability, isFetching: isCheckingHandle } = useHandleAvailability(
-    usernameChanged ? debouncedUsername : '',
-  )
+  const usernameChanged =
+    debouncedUsername.trim().toLowerCase() !==
+    profile.handle.trim().toLowerCase()
+  const { data: handleAvailability, isFetching: isCheckingHandle } =
+    useHandleAvailability(usernameChanged ? debouncedUsername : '')
   const usernameError =
     usernameChanged && handleAvailability && !handleAvailability.available
       ? 'That username is taken'
@@ -82,7 +107,10 @@ export default function EditProfileScreen() {
         : undefined
 
   const handleSave = async () => {
-    const [city, country] = location.split(',').map(part => part.trim()).filter(Boolean)
+    const [city, country] = location
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
     try {
       await updateProfile({
         displayName: name.trim(),
@@ -95,7 +123,10 @@ export default function EditProfileScreen() {
       })
       router.back()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not save your profile. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not save your profile. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -103,30 +134,78 @@ export default function EditProfileScreen() {
   return (
     <View style={styles.root}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
         <View style={styles.coverWrap}>
-          <Image source={{ uri: profile.coverImageUrl }} style={styles.cover} contentFit="cover" />
-          <LinearGradient colors={['rgba(255,255,255,0)', colors.light.bgAlt]} style={styles.coverFade} />
+          <Image
+            source={{ uri: profile.coverImageUrl }}
+            style={styles.cover}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', colors.light.bgAlt]}
+            style={styles.coverFade}
+          />
 
           <SafeAreaView edges={['top']} style={styles.coverBar}>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.back()}>
-                <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
             <Text style={styles.headerTitle}>Edit Profile</Text>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner}>
-                <Icon name="ellipsis" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                accessibilityRole="button"
+                accessibilityLabel="More options"
+                onPress={() => comingSoon('More options')}
+              >
+                <Icon
+                  name="ellipsis"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
           </SafeAreaView>
 
           <View style={styles.avatarSection}>
             <View style={styles.avatarWrap}>
-              <Avatar uri={photoUri ?? profile.avatarUrl} initials={profile.displayName.slice(0, 2).toUpperCase()} size="xl" />
-              <Pressable style={styles.cameraBadge} onPress={() => setPhotoSheetVisible(true)} hitSlop={4}>
-                <Icon name="camera.fill" size={14} tintColor={colors.light.neutral.white} />
+              <Avatar
+                uri={photoUri ?? profile.avatarUrl}
+                initials={profile.displayName.slice(0, 2).toUpperCase()}
+                size="xl"
+              />
+              <Pressable
+                style={styles.cameraBadge}
+                onPress={() => setPhotoSheetVisible(true)}
+                hitSlop={4}
+              >
+                <Icon
+                  name="camera.fill"
+                  size={14}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </View>
             <Pressable onPress={() => setPhotoSheetVisible(true)}>
@@ -136,7 +215,12 @@ export default function EditProfileScreen() {
         </View>
 
         <View style={styles.form}>
-          <Input label="Name" value={name} onChangeText={setName} containerStyle={styles.field} />
+          <Input
+            label="Name"
+            value={name}
+            onChangeText={setName}
+            containerStyle={styles.field}
+          />
           <Input
             label="Username"
             value={username}
@@ -146,8 +230,18 @@ export default function EditProfileScreen() {
             helperText={usernameHelper}
             autoCapitalize="none"
           />
-          <Input label="Location" value={location} onChangeText={setLocation} containerStyle={styles.field} />
-          <Input label="Website" value={website} onChangeText={setWebsite} containerStyle={styles.field} />
+          <Input
+            label="Location"
+            value={location}
+            onChangeText={setLocation}
+            containerStyle={styles.field}
+          />
+          <Input
+            label="Website"
+            value={website}
+            onChangeText={setWebsite}
+            containerStyle={styles.field}
+          />
 
           <View style={styles.field}>
             <Text style={styles.bioLabel}>
@@ -165,7 +259,7 @@ export default function EditProfileScreen() {
           </View>
 
           <View style={styles.tagsRow}>
-            {PROFILE_INTERESTS.map(interest => {
+            {PROFILE_INTERESTS.map((interest) => {
               const selected = interests.includes(interest)
               return (
                 <Pressable
@@ -173,7 +267,14 @@ export default function EditProfileScreen() {
                   style={[styles.tag, selected && styles.tagSelected]}
                   onPress={() => toggleInterest(interest)}
                 >
-                  <Text style={[styles.tagLabel, selected && styles.tagLabelSelected]}>{interest}</Text>
+                  <Text
+                    style={[
+                      styles.tagLabel,
+                      selected && styles.tagLabelSelected,
+                    ]}
+                  >
+                    {interest}
+                  </Text>
                 </Pressable>
               )
             })}
@@ -195,7 +296,11 @@ export default function EditProfileScreen() {
         actions={[
           { label: 'Photo Library', onPress: handlePickFromLibrary },
           { label: 'Camera', onPress: handlePickFromCamera },
-          { label: 'Remove', onPress: () => setPhotoUri(null), destructive: true },
+          {
+            label: 'Remove',
+            onPress: () => setPhotoUri(null),
+            destructive: true,
+          },
         ]}
       />
     </View>

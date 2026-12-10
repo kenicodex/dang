@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useEffect, useState } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -11,7 +12,9 @@ import { Text } from '@/components/ui/Text'
 import { findThread } from '@/components/chat'
 import { colors } from '@/theme/colors'
 
-const WAVEFORM_HEIGHTS = [6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14]
+const WAVEFORM_HEIGHTS = [
+  6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14,
+]
 
 function formatTimer(totalSeconds: number) {
   const h = Math.floor(totalSeconds / 3600)
@@ -29,7 +32,7 @@ export default function ActiveCallScreen() {
   const [seconds, setSeconds] = useState(4525)
 
   useEffect(() => {
-    const interval = setInterval(() => setSeconds(s => s + 1), 1000)
+    const interval = setInterval(() => setSeconds((s) => s + 1), 1000)
     return () => clearInterval(interval)
   }, [])
 
@@ -45,14 +48,23 @@ export default function ActiveCallScreen() {
 
   return (
     <View style={styles.root}>
-      <Image source={{ uri: avatarUrl }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} />
+      <Image
+        source={{ uri: avatarUrl }}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        blurRadius={40}
+      />
       <View style={styles.scrim} />
 
       <SafeAreaView style={styles.content} edges={['top', 'bottom']}>
         {videoOn ? (
           <View style={styles.pipWrap}>
             <View style={styles.pipRing}>
-              <Image source={{ uri: avatarUrl }} style={styles.pipImage} contentFit="cover" />
+              <Image
+                source={{ uri: avatarUrl }}
+                style={styles.pipImage}
+                contentFit="cover"
+              />
             </View>
           </View>
         ) : (
@@ -63,7 +75,11 @@ export default function ActiveCallScreen() {
               end={{ x: 1, y: 1 }}
               style={styles.avatarRing}
             >
-              <Image source={{ uri: avatarUrl }} style={styles.avatarImage} contentFit="cover" />
+              <Image
+                source={{ uri: avatarUrl }}
+                style={styles.avatarImage}
+                contentFit="cover"
+              />
             </LinearGradient>
           </View>
         )}
@@ -80,8 +96,18 @@ export default function ActiveCallScreen() {
               <View style={styles.timerDot} />
               <Text style={styles.timerText}>{formatTimer(seconds)}</Text>
             </View>
-            <Pressable style={styles.addPersonButton} hitSlop={6}>
-              <Icon name="person.badge.plus" size={15} tintColor={colors.light.neutral.white} />
+            <Pressable
+              style={styles.addPersonButton}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Add person to call"
+              onPress={() => comingSoon('Adding people to a call')}
+            >
+              <Icon
+                name="person.badge.plus"
+                size={15}
+                tintColor={colors.light.neutral.white}
+              />
             </Pressable>
           </View>
         </View>
@@ -90,15 +116,23 @@ export default function ActiveCallScreen() {
           <CallControlButton
             icon={micOn ? 'mic.fill' : 'mic.slash.fill'}
             active={!micOn}
-            onPress={() => setMicOn(v => !v)}
+            onPress={() => setMicOn((v) => !v)}
           />
           <CallControlButton
             icon={speakerOn ? 'speaker.wave.3.fill' : 'speaker.fill'}
             active={speakerOn}
-            onPress={() => setSpeakerOn(v => !v)}
+            onPress={() => setSpeakerOn((v) => !v)}
           />
-          <CallControlButton icon="video.fill" active={videoOn} onPress={() => setVideoOn(v => !v)} />
-          <CallControlButton icon="phone.down.fill" danger onPress={() => router.back()} />
+          <CallControlButton
+            icon="video.fill"
+            active={videoOn}
+            onPress={() => setVideoOn((v) => !v)}
+          />
+          <CallControlButton
+            icon="phone.down.fill"
+            danger
+            onPress={() => router.back()}
+          />
         </View>
       </SafeAreaView>
     </View>
@@ -118,7 +152,11 @@ function CallControlButton({
 }) {
   return (
     <Pressable
-      style={[styles.controlButton, active && styles.controlButtonActive, danger && styles.controlButtonDanger]}
+      style={[
+        styles.controlButton,
+        active && styles.controlButtonActive,
+        danger && styles.controlButtonDanger,
+      ]}
       onPress={onPress}
     >
       <Icon name={icon} size={20} tintColor={colors.light.neutral.white} />

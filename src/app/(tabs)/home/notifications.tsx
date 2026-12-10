@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { comingSoon } from '@/components/ui/comingSoon'
+import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -17,7 +18,15 @@ type NotificationTab = 'all' | 'mentions' | 'updates'
 type NotificationDay = 'today' | 'yesterday'
 
 type SocialVariant = 'reply' | 'repost' | 'like' | 'mention'
-type UpdateVariant = 'session' | 'course-complete' | 'anon-live' | 'anon-rejected' | 'streak' | 'subscription' | 'drop' | 'tester'
+type UpdateVariant =
+  | 'session'
+  | 'course-complete'
+  | 'anon-live'
+  | 'anon-rejected'
+  | 'streak'
+  | 'subscription'
+  | 'drop'
+  | 'tester'
 type NotificationVariant = SocialVariant | UpdateVariant | 'follow'
 
 interface NotificationItem {
@@ -33,24 +42,64 @@ interface NotificationItem {
   promoImage?: boolean
 }
 
-const SOCIAL_VARIANTS: NotificationVariant[] = ['reply', 'repost', 'like', 'mention']
+const SOCIAL_VARIANTS: NotificationVariant[] = [
+  'reply',
+  'repost',
+  'like',
+  'mention',
+]
 
-const SOCIAL_BADGE: Record<SocialVariant, { icon: SymbolViewProps['name']; bg: string }> = {
+const SOCIAL_BADGE: Record<
+  SocialVariant,
+  { icon: SymbolViewProps['name']; bg: string }
+> = {
   reply: { icon: 'bubble.left.fill', bg: colors.light.primary[500] },
   repost: { icon: 'arrow.2.squarepath', bg: colors.light.primary[500] },
   like: { icon: 'heart.fill', bg: colors.light.semantic.error },
   mention: { icon: 'at', bg: colors.light.primary[500] },
 }
 
-const UPDATE_ICON: Record<UpdateVariant, { emoji?: string; symbol?: SymbolViewProps['name']; bg: string; tint?: string }> = {
-  session: { symbol: 'graduationcap.fill', bg: colors.light.primary[100], tint: colors.light.primary[600] },
-  'course-complete': { symbol: 'graduationcap.fill', bg: colors.light.primary[100], tint: colors.light.primary[600] },
-  'anon-live': { symbol: 'shield.fill', bg: colors.light.semantic.error, tint: colors.light.neutral.white },
-  'anon-rejected': { symbol: 'shield.fill', bg: colors.light.semantic.error, tint: colors.light.neutral.white },
+const UPDATE_ICON: Record<
+  UpdateVariant,
+  {
+    emoji?: string
+    symbol?: SymbolViewProps['name']
+    bg: string
+    tint?: string
+  }
+> = {
+  session: {
+    symbol: 'graduationcap.fill',
+    bg: colors.light.primary[100],
+    tint: colors.light.primary[600],
+  },
+  'course-complete': {
+    symbol: 'graduationcap.fill',
+    bg: colors.light.primary[100],
+    tint: colors.light.primary[600],
+  },
+  'anon-live': {
+    symbol: 'shield.fill',
+    bg: colors.light.semantic.error,
+    tint: colors.light.neutral.white,
+  },
+  'anon-rejected': {
+    symbol: 'shield.fill',
+    bg: colors.light.semantic.error,
+    tint: colors.light.neutral.white,
+  },
   streak: { emoji: '🔥', bg: colors.light.semantic.warningBg },
   subscription: { emoji: '👑', bg: colors.light.primary[100] },
-  drop: { symbol: 'bag.fill', bg: colors.light.primary[100], tint: colors.light.primary[600] },
-  tester: { symbol: 'testtube.2', bg: colors.light.primary[100], tint: colors.light.primary[600] },
+  drop: {
+    symbol: 'bag.fill',
+    bg: colors.light.primary[100],
+    tint: colors.light.primary[600],
+  },
+  tester: {
+    symbol: 'testtube.2',
+    bg: colors.light.primary[100],
+    tint: colors.light.primary[600],
+  },
 }
 
 const PROMO_IMAGE_URL = 'https://picsum.photos/seed/dang-lifestyle-perk/600/300'
@@ -58,7 +107,7 @@ const PROMO_IMAGE_URL = 'https://picsum.photos/seed/dang-lifestyle-perk/600/300'
 function initials(name: string) {
   return name
     .split(' ')
-    .map(part => part[0])
+    .map((part) => part[0])
     .slice(0, 2)
     .join('')
     .toUpperCase()
@@ -240,9 +289,16 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
     const badge = SOCIAL_BADGE[item.variant as SocialVariant]
     return (
       <View style={styles.avatarWrap}>
-        <Avatar initials={item.actorName ? initials(item.actorName) : '?'} size="md" />
+        <Avatar
+          initials={item.actorName ? initials(item.actorName) : '?'}
+          size="md"
+        />
         <View style={[styles.socialBadge, { backgroundColor: badge.bg }]}>
-          <Icon name={badge.icon} size={9} tintColor={colors.light.neutral.white} />
+          <Icon
+            name={badge.icon}
+            size={9}
+            tintColor={colors.light.neutral.white}
+          />
         </View>
       </View>
     )
@@ -267,7 +323,9 @@ function NotificationRow({ item }: { item: NotificationItem }) {
       <View style={styles.rowContent}>
         <View style={styles.rowTopLine}>
           <Text style={styles.rowTitle}>
-            {item.actorName && <Text style={styles.rowActor}>{item.actorName} </Text>}
+            {item.actorName && (
+              <Text style={styles.rowActor}>{item.actorName} </Text>
+            )}
             {item.title}
           </Text>
           <Text style={styles.rowTime}>{item.timeAgo}</Text>
@@ -280,14 +338,27 @@ function NotificationRow({ item }: { item: NotificationItem }) {
         )}
 
         {item.variant === 'follow' && (
-          <Button title="Follow Back" size="sm" style={styles.followBackButton} />
+          <Button
+            title="Follow Back"
+            size="sm"
+            style={styles.followBackButton}
+            onPress={() => comingSoon('Following members')}
+          />
         )}
 
         {item.promoImage && (
           <View style={styles.promoCard}>
-            <Image source={{ uri: PROMO_IMAGE_URL }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Image
+              source={{ uri: PROMO_IMAGE_URL }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+            />
             <LinearGradient
-              colors={['rgba(15,23,42,0.8)', 'rgba(15,23,42,0.3)', 'rgba(15,23,42,0)']}
+              colors={[
+                'rgba(15,23,42,0.8)',
+                'rgba(15,23,42,0.3)',
+                'rgba(15,23,42,0)',
+              ]}
               start={{ x: 0, y: 1 }}
               end={{ x: 0.9, y: 0 }}
               style={StyleSheet.absoluteFill}
@@ -300,14 +371,20 @@ function NotificationRow({ item }: { item: NotificationItem }) {
   )
 }
 
-function NotificationGroup({ label, items }: { label: string; items: NotificationItem[] }) {
+function NotificationGroup({
+  label,
+  items,
+}: {
+  label: string
+  items: NotificationItem[]
+}) {
   if (items.length === 0) return null
   return (
     <View>
       <Text variant="label" style={styles.groupLabel}>
         {label}
       </Text>
-      {items.map(item => (
+      {items.map((item) => (
         <NotificationRow key={item.id} item={item} />
       ))}
     </View>
@@ -320,14 +397,23 @@ export default function NotificationsScreen() {
   const [tab, setTab] = useState<NotificationTab>('all')
 
   const markAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, unread: false })))
-    setMentions(prev => prev.map(n => ({ ...n, unread: false })))
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+    setMentions((prev) => prev.map((n) => ({ ...n, unread: false })))
   }
 
-  const today = notifications.filter(n => n.day === 'today')
-  const yesterday = notifications.filter(n => n.day === 'yesterday')
-  const updatesToday = today.filter(n => !SOCIAL_VARIANTS.includes(n.variant) && n.variant !== 'follow')
-  const updatesYesterday = yesterday.filter(n => !SOCIAL_VARIANTS.includes(n.variant) && n.variant !== 'follow')
+  // Grouped once per change to the list, not on every render.
+  const { today, yesterday, updatesToday, updatesYesterday } = useMemo(() => {
+    const todayItems = notifications.filter((n) => n.day === 'today')
+    const yesterdayItems = notifications.filter((n) => n.day === 'yesterday')
+    const isUpdate = (n: (typeof notifications)[number]) =>
+      !SOCIAL_VARIANTS.includes(n.variant) && n.variant !== 'follow'
+    return {
+      today: todayItems,
+      yesterday: yesterdayItems,
+      updatesToday: todayItems.filter(isUpdate),
+      updatesYesterday: yesterdayItems.filter(isUpdate),
+    }
+  }, [notifications])
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -353,14 +439,19 @@ export default function NotificationsScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {tab === 'all' && (
           <>
             <NotificationGroup label="Today" items={today} />
             <NotificationGroup label="Yesterday" items={yesterday} />
           </>
         )}
-        {tab === 'mentions' && <NotificationGroup label="Today" items={mentions} />}
+        {tab === 'mentions' && (
+          <NotificationGroup label="Today" items={mentions} />
+        )}
         {tab === 'updates' && (
           <>
             <NotificationGroup label="Today" items={updatesToday} />

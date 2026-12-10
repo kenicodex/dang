@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -10,7 +11,13 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui/Tabs'
-import { EventCard, FeaturedEventCard, MyEventsView, EVENTS, HOME_CATEGORIES } from '@/components/events'
+import {
+  EventCard,
+  FeaturedEventCard,
+  MyEventsView,
+  EVENTS,
+  HOME_CATEGORIES,
+} from '@/components/events'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -20,34 +27,50 @@ type DiscoverTab = 'discover' | 'myEvents'
 const [FEATURED, UPCOMING_1, UPCOMING_2, GRID_1, GRID_2] = EVENTS
 
 export default function EventsScreen() {
-  const user = useAuthStore(s => s.user)
-  const openDrawer = useUIStore(s => s.openDrawer)
-  const savedEventIds = useEventsStore(s => s.savedEventIds)
-  const toggleSave = useEventsStore(s => s.toggleSave)
+  const user = useAuthStore((s) => s.user)
+  const openDrawer = useUIStore((s) => s.openDrawer)
+  const savedEventIds = useEventsStore((s) => s.savedEventIds)
+  const toggleSave = useEventsStore((s) => s.toggleSave)
   const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
 
   const [tab, setTab] = useState<DiscoverTab>('discover')
   const [category, setCategory] = useState('All')
 
   const upcoming = [UPCOMING_1, UPCOMING_2].filter(
-    e => category === 'All' || e.category?.toLowerCase() === category.replace(/s$/, '').toLowerCase(),
+    (e) =>
+      category === 'All' ||
+      e.category?.toLowerCase() === category.replace(/s$/, '').toLowerCase(),
   )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <Pressable onPress={openDrawer} hitSlop={8}>
-          <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+          <Avatar
+            uri={user?.avatarUrl}
+            initials={firstName.slice(0, 2).toUpperCase()}
+            size="sm"
+          />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Events
         </Text>
         <View style={styles.headerIconsGroup}>
-          <Pressable style={styles.headerIcon} onPress={() => router.push('/(events)/calendar')}>
+          <Pressable
+            style={styles.headerIcon}
+            onPress={() => router.push('/(events)/calendar')}
+          >
             <Icon name="calendar" size={16} tintColor={colors.light.text} />
           </Pressable>
-          <Pressable style={styles.headerIcon} onPress={() => router.push('/(events)/search')}>
-            <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.headerIcon}
+            onPress={() => router.push('/(events)/search')}
+          >
+            <Icon
+              name="magnifyingglass"
+              size={16}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
       </View>
@@ -64,13 +87,27 @@ export default function EventsScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {tab === 'discover' ? (
           <>
-            <Pressable style={styles.featuredCard} onPress={() => router.push(`/(events)/${FEATURED.id}`)}>
-              <Image source={{ uri: FEATURED.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Pressable
+              style={styles.featuredCard}
+              onPress={() => router.push(`/(events)/${FEATURED.id}`)}
+            >
+              <Image
+                source={{ uri: FEATURED.coverUrl }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
               <LinearGradient
-                colors={['rgba(15,23,42,0.85)', 'rgba(15,23,42,0.25)', 'rgba(15,23,42,0)']}
+                colors={[
+                  'rgba(15,23,42,0.85)',
+                  'rgba(15,23,42,0.25)',
+                  'rgba(15,23,42,0)',
+                ]}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 0.7, y: 0 }}
                 style={StyleSheet.absoluteFill}
@@ -92,25 +129,42 @@ export default function EventsScreen() {
 
             <View style={styles.sectionHeaderRow}>
               <Text variant="h3">Upcoming Events</Text>
-              <Pressable onPress={() => router.push('/(events)/search')} hitSlop={8}>
+              <Pressable
+                onPress={() => router.push('/(events)/search')}
+                hitSlop={8}
+              >
                 <Text style={styles.seeAllLink}>See all ›</Text>
               </Pressable>
             </View>
 
             <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
-              {HOME_CATEGORIES.map(c => (
+              keyboardShouldPersistTaps="handled"
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.categoryScroll}
+            >
+              {HOME_CATEGORIES.map((c) => (
                 <Pressable
                   key={c}
-                  style={[styles.categoryChip, category === c && styles.categoryChipActive]}
+                  style={[
+                    styles.categoryChip,
+                    category === c && styles.categoryChipActive,
+                  ]}
                   onPress={() => setCategory(c)}
                 >
-                  <Text style={[styles.categoryChipText, category === c && styles.categoryChipTextActive]}>{c}</Text>
+                  <Text
+                    style={[
+                      styles.categoryChipText,
+                      category === c && styles.categoryChipTextActive,
+                    ]}
+                  >
+                    {c}
+                  </Text>
                 </Pressable>
               ))}
             </ScrollView>
 
-            {upcoming.map(event => (
+            {upcoming.map((event) => (
               <EventCard
                 key={event.id}
                 event={event}
@@ -120,28 +174,47 @@ export default function EventsScreen() {
                 onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
               />
             ))}
-            {upcoming.length === 0 && <Text style={styles.emptyText}>No events in this category yet.</Text>}
+            {upcoming.length === 0 && (
+              <Text style={styles.emptyText}>
+                No events in this category yet.
+              </Text>
+            )}
 
             <View style={styles.sectionHeaderRow}>
               <Text variant="h3">Featured Events</Text>
-              <Pressable onPress={() => router.push('/(events)/search')} hitSlop={8}>
+              <Pressable
+                onPress={() => router.push('/(events)/search')}
+                hitSlop={8}
+              >
                 <Text style={styles.seeAllLink}>See all ›</Text>
               </Pressable>
             </View>
             <View style={styles.gridRow}>
-              <FeaturedEventCard event={GRID_1} onPress={() => router.push(`/(events)/${GRID_1.id}`)} />
-              <FeaturedEventCard event={GRID_2} onPress={() => router.push(`/(events)/${GRID_2.id}`)} />
+              <FeaturedEventCard
+                event={GRID_1}
+                onPress={() => router.push(`/(events)/${GRID_1.id}`)}
+              />
+              <FeaturedEventCard
+                event={GRID_2}
+                onPress={() => router.push(`/(events)/${GRID_2.id}`)}
+              />
             </View>
 
             <View style={styles.sectionHeaderRow}>
               <Text variant="h3">Past Events</Text>
-              <Pressable hitSlop={8}>
+              <Pressable
+                hitSlop={8}
+                accessibilityRole="button"
+                onPress={() => comingSoon('Past events list')}
+              >
                 <Text style={styles.seeAllLink}>See all ›</Text>
               </Pressable>
             </View>
             <View style={styles.pastEmptyCard}>
               <Icon name="star" size={26} tintColor={colors.light.textSoft} />
-              <Text style={styles.pastEmptyText}>Your past events will appear here</Text>
+              <Text style={styles.pastEmptyText}>
+                Your past events will appear here
+              </Text>
             </View>
           </>
         ) : (

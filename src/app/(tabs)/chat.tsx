@@ -1,5 +1,6 @@
+import { FlashList } from '@shopify/flash-list'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -7,42 +8,72 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
-import { ThreadRow, ChatEmptyState, PERSONAL_THREADS, GROUP_THREADS } from '@/components/chat'
+import {
+  ThreadRow,
+  ChatEmptyState,
+  PERSONAL_THREADS,
+  GROUP_THREADS,
+} from '@/components/chat'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 
 type MessagesTab = 'personal' | 'group'
 
 export default function MessagesScreen() {
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
   const [tab, setTab] = useState<MessagesTab>('personal')
 
   const threads = tab === 'personal' ? PERSONAL_THREADS : GROUP_THREADS
-  const totalUnread = PERSONAL_THREADS.reduce((sum, t) => sum + (t.unreadCount ?? 0), 0)
+  const totalUnread = PERSONAL_THREADS.reduce(
+    (sum, t) => sum + (t.unreadCount ?? 0),
+    0,
+  )
 
   const openThread = (id: string) => router.push(`/(chat)/thread/${id}`)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
-        <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <Avatar
+          uri={user?.avatarUrl}
+          initials={firstName.slice(0, 2).toUpperCase()}
+          size="sm"
+        />
         <Text variant="h3" style={styles.title}>
           Messages
         </Text>
         <View style={styles.headerActions}>
-          <Pressable style={styles.headerButton} onPress={() => router.push('/(chat)/new')}>
-            <Icon name="square.and.pencil" size={17} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.headerButton}
+            onPress={() => router.push('/(chat)/new')}
+          >
+            <Icon
+              name="square.and.pencil"
+              size={17}
+              tintColor={colors.light.text}
+            />
           </Pressable>
-          <Pressable style={styles.headerButton} onPress={() => router.push('/(chat)/new')}>
-            <Icon name="magnifyingglass" size={17} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.headerButton}
+            onPress={() => router.push('/(chat)/new')}
+          >
+            <Icon
+              name="magnifyingglass"
+              size={17}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
       </View>
 
       <Tabs
         tabs={[
-          { value: 'personal', label: 'Personal', badge: totalUnread || undefined },
+          {
+            value: 'personal',
+            label: 'Personal',
+            badge: totalUnread || undefined,
+          },
           { value: 'group', label: 'Group' },
         ]}
         value={tab}
@@ -50,9 +81,16 @@ export default function MessagesScreen() {
         style={styles.tabsRow}
       />
 
-      <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {threads.length === 0 ? (
+      <FlashList
+        data={threads}
+        keyExtractor={(thread) => thread.id}
+        renderItem={({ item: thread }) => (
+          <ThreadRow thread={thread} onPress={() => openThread(thread.id)} />
+        )}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
           <ChatEmptyState
             title="Start your message"
             description={
@@ -63,12 +101,8 @@ export default function MessagesScreen() {
             actionLabel={tab === 'personal' ? 'Add New Message' : 'Start Group'}
             onAction={() => router.push('/(chat)/new')}
           />
-        ) : (
-          threads.map(thread => (
-            <ThreadRow key={thread.id} thread={thread} onPress={() => openThread(thread.id)} />
-          ))
-        )}
-      </ScrollView>
+        }
+      />
     </SafeAreaView>
   )
 }

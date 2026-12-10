@@ -1,5 +1,6 @@
 import { router } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { FlashList } from '@shopify/flash-list'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -17,14 +18,23 @@ interface MemberListScreenProps {
   emptyMessage?: string
 }
 
-export function MemberListScreen({ title, members, showLocation, emptyMessage }: MemberListScreenProps) {
-  const followingIds = useMembersStore(s => s.followingIds)
-  const toggleFollow = useMembersStore(s => s.toggleFollow)
+export function MemberListScreen({
+  title,
+  members,
+  showLocation,
+  emptyMessage,
+}: MemberListScreenProps) {
+  const followingIds = useMembersStore((s) => s.followingIds)
+  const toggleFollow = useMembersStore((s) => s.toggleFollow)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -33,27 +43,36 @@ export function MemberListScreen({ title, members, showLocation, emptyMessage }:
         <View style={styles.headerSpacer} />
       </View>
 
-      <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {members.length > 0 ? (
-          members.map(member => (
-            <MemberListRow
-              key={member.id}
-              member={member}
-              showLocation={showLocation}
-              isFollowing={followingIds.includes(member.id)}
-              onPress={() => router.push(`/(community)/profile/${member.id}`)}
-              onToggleFollow={() => toggleFollow(member.id)}
-            />
-          ))
-        ) : (
+      <FlashList
+        data={members}
+        keyExtractor={(member) => member.id}
+        renderItem={({ item: member }) => (
+          <MemberListRow
+            member={member}
+            showLocation={showLocation}
+            isFollowing={followingIds.includes(member.id)}
+            onPress={() => router.push(`/(community)/profile/${member.id}`)}
+            onToggleFollow={() => toggleFollow(member.id)}
+          />
+        )}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        extraData={followingIds}
+        ListEmptyComponent={
           <EmptyState
-            icon={<Icon name="person.2" size={36} tintColor={colors.light.primary[300]} />}
+            icon={
+              <Icon
+                name="person.2"
+                size={36}
+                tintColor={colors.light.primary[300]}
+              />
+            }
             title="Nobody here yet"
             description={emptyMessage ?? 'Check back soon.'}
           />
-        )}
-      </ScrollView>
+        }
+      />
     </SafeAreaView>
   )
 }

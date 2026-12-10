@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
@@ -8,27 +8,27 @@ import {
   TextStyle,
   View,
   ViewStyle,
-} from "react-native";
+} from 'react-native'
 
-import { colors } from "@/theme/colors";
+import { colors } from '@/theme/colors'
 
-type Variant = "primary" | "outline" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+type Variant = 'primary' | 'outline' | 'secondary' | 'ghost' | 'danger'
+type Size = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends PressableProps {
-  variant?: Variant;
-  size?: Size;
-  title: string;
-  icon?: ReactNode;
-  loading?: boolean;
-  disabled?: boolean;
+  variant?: Variant
+  size?: Size
+  title: string
+  icon?: ReactNode
+  loading?: boolean
+  disabled?: boolean
   /** Overrides the label color/weight — for one-off tinted buttons that don't match a variant. */
-  textStyle?: TextStyle;
+  textStyle?: TextStyle
 }
 
 export function Button({
-  variant = "primary",
-  size = "md",
+  variant = 'primary',
+  size = 'md',
   title,
   icon,
   loading,
@@ -47,32 +47,36 @@ export function Button({
         (disabled || loading) && styles.disabled,
         style as ViewStyle,
       ]}
+      accessibilityRole="button"
+      accessibilityLabel={title}
       {...props}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === "outline" ? colors.light.text : "#FFFFFF"}
+          color={variant === 'outline' ? colors.light.text : '#FFFFFF'}
         />
       ) : (
         <View style={styles.content}>
           {icon}
-          <Text style={[styles.text, styles[`text_${variant}`], textStyle]}>{title}</Text>
+          <Text style={[styles.text, styles[`text_${variant}`], textStyle]}>
+            {title}
+          </Text>
         </View>
       )}
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   base: {
     borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 10,
   },
   variant_primary: {
@@ -84,12 +88,12 @@ const styles = StyleSheet.create({
     borderColor: colors.light.border,
   },
   variant_secondary: {
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
     borderWidth: 1.5,
     borderColor: colors.light.primary[500],
   },
   variant_ghost: {
-    backgroundColor: "transparent",
+    backgroundColor: 'transparent',
   },
   variant_danger: {
     backgroundColor: colors.light.danger,
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   text: {
-    fontWeight: "600",
+    fontWeight: '600',
     fontSize: 16,
   },
   text_primary: {
@@ -128,4 +132,4 @@ const styles = StyleSheet.create({
   text_danger: {
     color: colors.light.neutral.white,
   },
-});
+})

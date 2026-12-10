@@ -1,54 +1,77 @@
+import { comingSoon } from '@/components/ui/comingSoon'
+import { BackButton } from '@/components/ui/BackButton'
 import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui/Tabs'
 import { DangFooter } from '@/components/account/DangFooter'
 import { HELP_TOPICS } from '@/components/support/support.data'
-import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 
 export default function HelpSupportScreen() {
-  const user = useAuthStore(s => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
-
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Avatar uri={user?.avatarUrl} initials={firstName.slice(0, 2).toUpperCase()} size="sm" />
+        <BackButton />
         <Text variant="h3" style={styles.headerTitle}>
           Help & Support
         </Text>
         <View style={styles.headerActions}>
-          <Pressable style={styles.iconButton} onPress={() => router.push('/(account)/help/contact')}>
+          <Pressable
+            style={styles.iconButton}
+            onPress={() => router.push('/(account)/help/contact')}
+          >
             <Icon name="headphones" size={16} tintColor={colors.light.text} />
           </Pressable>
-          <Pressable style={styles.iconButton}>
-            <Icon name="magnifyingglass" size={16} tintColor={colors.light.text} />
+          <Pressable
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="Search help"
+            onPress={() => comingSoon('Help search')}
+          >
+            <Icon
+              name="magnifyingglass"
+              size={16}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
             <Text style={styles.heroTitle}>Hi, how can we{'\n'}help you?</Text>
-            <Text style={styles.heroSubtitle}>We are here to make your Dang experience amazing!</Text>
+            <Text style={styles.heroSubtitle}>
+              We are here to make your Dang experience amazing!
+            </Text>
           </View>
           <View style={styles.heroArt}>
-            <Icon name="bubble.left.fill" size={44} tintColor={colors.light.primary[100]} />
+            <Icon
+              name="bubble.left.fill"
+              size={44}
+              tintColor={colors.light.primary[100]}
+            />
             <Icon
               name="headphones"
               size={30}
               tintColor={colors.light.primary[500]}
               style={styles.heroArtHeadphones}
             />
-            <Icon name="plus" size={12} tintColor={colors.light.primary[400]} style={styles.heroArtPlus} />
+            <Icon
+              name="plus"
+              size={12}
+              tintColor={colors.light.primary[400]}
+              style={styles.heroArtPlus}
+            />
           </View>
         </View>
 
@@ -58,7 +81,7 @@ export default function HelpSupportScreen() {
             { value: 'track', label: 'Track Request' },
           ]}
           value="faqs"
-          onChange={value => {
+          onChange={(value) => {
             if (value === 'track') router.push('/(account)/help/requests')
           }}
           stretch
@@ -73,7 +96,10 @@ export default function HelpSupportScreen() {
           {HELP_TOPICS.map((topic, index) => (
             <Pressable
               key={topic.id}
-              style={[styles.topicRow, index === HELP_TOPICS.length - 1 && styles.topicRowLast]}
+              style={[
+                styles.topicRow,
+                index === HELP_TOPICS.length - 1 && styles.topicRowLast,
+              ]}
               onPress={() => router.push(`/(account)/help/topic/${topic.id}`)}
             >
               <View style={styles.topicIcon}>
@@ -89,7 +115,11 @@ export default function HelpSupportScreen() {
                   {topic.description}
                 </Text>
               </View>
-              <Icon name="chevron.right" size={16} tintColor={colors.light.textSoft} />
+              <Icon
+                name="chevron.right"
+                size={16}
+                tintColor={colors.light.textSoft}
+              />
             </Pressable>
           ))}
         </View>
@@ -106,15 +136,23 @@ function LinearNeedHelpCard() {
   return (
     <View style={styles.needHelpCard}>
       <View style={styles.needHelpIcon}>
-        <Icon name="headphones" size={20} tintColor={colors.light.neutral.white} />
+        <Icon
+          name="headphones"
+          size={20}
+          tintColor={colors.light.neutral.white}
+        />
       </View>
       <View style={styles.needHelpText}>
         <Text style={styles.needHelpTitle}>Still Need Help?</Text>
         <Text style={styles.needHelpSubtitle}>
-          Our support team is ready to support you, we usually reply within 24 hours
+          Our support team is ready to support you, we usually reply within 24
+          hours
         </Text>
       </View>
-      <Pressable style={styles.needHelpButton} onPress={() => router.push('/(account)/help/contact')}>
+      <Pressable
+        style={styles.needHelpButton}
+        onPress={() => router.push('/(account)/help/contact')}
+      >
         <Text style={styles.needHelpButtonText}>Contact Support</Text>
       </Pressable>
     </View>

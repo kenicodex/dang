@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -14,21 +15,37 @@ function formatMemberCount(count: number) {
 }
 
 interface SpaceCardProps {
-  space: Space
+  /** `type` is required by the API but absent from mock spaces, so it is optional here. */
+  space: Omit<Space, 'type' | 'guidelines'> & {
+    type?: string
+    guidelines?: string | string[]
+  }
   newCount?: number
   onPress?: () => void
 }
 
-export function SpaceCard({ space, newCount, onPress }: SpaceCardProps) {
+function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
   const style = CATEGORY_STYLE[space.category ?? ''] ?? {
-    gradient: [colors.light.primary[300], colors.light.primary[700]] as [string, string],
+    gradient: [colors.light.primary[300], colors.light.primary[700]] as [
+      string,
+      string,
+    ],
     emoji: space.emoji ?? '💬',
   }
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={styles.card}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Open space ${space.name}`}
+    >
       {space.coverImageUrl ? (
-        <Image source={{ uri: space.coverImageUrl }} style={styles.thumb} contentFit="cover" />
+        <Image
+          source={{ uri: space.coverImageUrl }}
+          style={styles.thumb}
+          contentFit="cover"
+        />
       ) : (
         <LinearGradient colors={style.gradient} style={styles.thumb}>
           <Text style={styles.thumbEmoji}>{style.emoji}</Text>
@@ -39,12 +56,17 @@ export function SpaceCard({ space, newCount, onPress }: SpaceCardProps) {
         <Text variant="h3" style={styles.name}>
           {space.name}
         </Text>
-        <Text style={styles.members}>{formatMemberCount(space.memberCount)} members</Text>
+        <Text style={styles.members}>
+          {formatMemberCount(space.memberCount)} members
+        </Text>
         <Text style={styles.category}>{space.category}</Text>
 
         <View style={styles.avatarRow}>
           {(space.memberAvatars ?? []).slice(0, 4).map((initials, i) => (
-            <View key={initials + i} style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}>
+            <View
+              key={initials + i}
+              style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}
+            >
               <Avatar initials={initials} size="xs" />
             </View>
           ))}
@@ -127,3 +149,5 @@ const styles = StyleSheet.create({
     color: colors.light.primary[700],
   },
 })
+
+export const SpaceCard = memo(SpaceCardBase)

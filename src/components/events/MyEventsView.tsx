@@ -1,3 +1,4 @@
+import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -24,26 +25,30 @@ const SUB_TABS: { value: MySubTab; label: string }[] = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-export function MyEventsView({ onBrowseEvents }: { onBrowseEvents: () => void }) {
-  const user = useAuthStore(s => s.user)
-  const rsvpedEventIds = useEventsStore(s => s.rsvpedEventIds)
-  const savedEventIds = useEventsStore(s => s.savedEventIds)
-  const cancelledEventIds = useEventsStore(s => s.cancelledEventIds)
-  const reminderEnabled = useEventsStore(s => s.reminderEnabled)
-  const toggleReminder = useEventsStore(s => s.toggleReminder)
-  const toggleSave = useEventsStore(s => s.toggleSave)
+export function MyEventsView({
+  onBrowseEvents,
+}: {
+  onBrowseEvents: () => void
+}) {
+  const user = useAuthStore((s) => s.user)
+  const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
+  const savedEventIds = useEventsStore((s) => s.savedEventIds)
+  const cancelledEventIds = useEventsStore((s) => s.cancelledEventIds)
+  const reminderEnabled = useEventsStore((s) => s.reminderEnabled)
+  const toggleReminder = useEventsStore((s) => s.toggleReminder)
+  const toggleSave = useEventsStore((s) => s.toggleSave)
 
   const [subTab, setSubTab] = useState<MySubTab>('upcoming')
   const [ticketEvent, setTicketEvent] = useState<Event | null>(null)
 
-  const upcoming = EVENTS.filter(e => rsvpedEventIds.includes(e.id))
-  const saved = EVENTS.filter(e => savedEventIds.includes(e.id))
-  const cancelled = EVENTS.filter(e => cancelledEventIds.includes(e.id))
+  const upcoming = EVENTS.filter((e) => rsvpedEventIds.includes(e.id))
+  const saved = EVENTS.filter((e) => savedEventIds.includes(e.id))
+  const cancelled = EVENTS.filter((e) => cancelledEventIds.includes(e.id))
 
   return (
     <View>
       <View style={styles.subTabsRow}>
-        {SUB_TABS.map(t => {
+        {SUB_TABS.map((t) => {
           const active = subTab === t.value
           return (
             <Pressable
@@ -51,7 +56,11 @@ export function MyEventsView({ onBrowseEvents }: { onBrowseEvents: () => void })
               style={[styles.subTabChip, active && styles.subTabChipActive]}
               onPress={() => setSubTab(t.value)}
             >
-              <Text style={[styles.subTabText, active && styles.subTabTextActive]}>{t.label}</Text>
+              <Text
+                style={[styles.subTabText, active && styles.subTabTextActive]}
+              >
+                {t.label}
+              </Text>
             </Pressable>
           )
         })}
@@ -59,7 +68,7 @@ export function MyEventsView({ onBrowseEvents }: { onBrowseEvents: () => void })
 
       {subTab === 'upcoming' &&
         (upcoming.length > 0 ? (
-          upcoming.map(event => (
+          upcoming.map((event) => (
             <UpcomingCard
               key={event.id}
               event={event}
@@ -69,40 +78,71 @@ export function MyEventsView({ onBrowseEvents }: { onBrowseEvents: () => void })
             />
           ))
         ) : (
-          <EmptyBlock icon="calendar" text="Events you RSVP to will show up here." />
+          <EmptyBlock
+            icon="calendar"
+            text="Events you RSVP to will show up here."
+          />
         ))}
 
       {subTab === 'saved' &&
         (saved.length > 0 ? (
-          saved.map(event => (
-            <SavedCard key={event.id} event={event} onRemove={() => toggleSave(event.id)} />
+          saved.map((event) => (
+            <SavedCard
+              key={event.id}
+              event={event}
+              onRemove={() => toggleSave(event.id)}
+            />
           ))
         ) : (
-          <EmptyBlock icon="bookmark" text="Events you save will show up here." />
+          <EmptyBlock
+            icon="bookmark"
+            text="Events you save will show up here."
+          />
         ))}
 
       {subTab === 'completed' &&
         (PAST_EVENTS.length > 0 ? (
-          PAST_EVENTS.map(pe => (
+          PAST_EVENTS.map((pe) => (
             <View key={pe.id} style={styles.completedCard}>
               <Text style={styles.completedEyebrow}>Session Ended</Text>
               <Text style={styles.completedTitle}>{pe.title}</Text>
               <View style={styles.completedMetaRow}>
-                <Icon name="calendar" size={12} tintColor={colors.light.primary[500]} />
+                <Icon
+                  name="calendar"
+                  size={12}
+                  tintColor={colors.light.primary[500]}
+                />
                 <Text style={styles.completedMetaText}>
                   {pe.date} · {pe.time}
                 </Text>
               </View>
               <View style={styles.completedHostRow}>
-                <Avatar uri={pe.hostAvatarUrl} initials={pe.host.slice(0, 2).toUpperCase()} size="xs" />
-                <Text style={styles.completedHostText}>Hosted by {pe.host}</Text>
+                <Avatar
+                  uri={pe.hostAvatarUrl}
+                  initials={pe.host.slice(0, 2).toUpperCase()}
+                  size="xs"
+                />
+                <Text style={styles.completedHostText}>
+                  Hosted by {pe.host}
+                </Text>
               </View>
               <View style={styles.completedAttendeesRow}>
-                <Icon name="person.2.fill" size={12} tintColor={colors.light.textMuted} />
-                <Text style={styles.completedMetaText}>{pe.attendeeCount} members attended</Text>
+                <Icon
+                  name="person.2.fill"
+                  size={12}
+                  tintColor={colors.light.textMuted}
+                />
+                <Text style={styles.completedMetaText}>
+                  {pe.attendeeCount} members attended
+                </Text>
               </View>
               {pe.recordingAvailable && (
-                <Button title="Watch Recording" variant="outline" style={styles.watchButton} />
+                <Button
+                  title="Watch Recording"
+                  variant="outline"
+                  style={styles.watchButton}
+                  onPress={() => comingSoon('Recordings')}
+                />
               )}
             </View>
           ))
@@ -118,9 +158,12 @@ export function MyEventsView({ onBrowseEvents }: { onBrowseEvents: () => void })
 
       {subTab === 'cancelled' &&
         (cancelled.length > 0 ? (
-          cancelled.map(event => <SavedCard key={event.id} event={event} />)
+          cancelled.map((event) => <SavedCard key={event.id} event={event} />)
         ) : (
-          <EmptyBlock icon="xmark.circle" text="Events you cancel will show up here." />
+          <EmptyBlock
+            icon="xmark.circle"
+            text="Events you cancel will show up here."
+          />
         ))}
 
       {ticketEvent && (
@@ -150,14 +193,25 @@ function UpcomingCard({
   return (
     <View style={styles.upcomingCard}>
       <View style={styles.upcomingImageWrap}>
-        <Image source={{ uri: event.coverUrl }} style={styles.upcomingImage} contentFit="cover" />
+        <Image
+          source={{ uri: event.coverUrl }}
+          style={styles.upcomingImage}
+          contentFit="cover"
+        />
         <View style={styles.registeredBadge}>
-          <Icon name="checkmark" size={10} tintColor={colors.light.neutral.white} weight="bold" />
+          <Icon
+            name="checkmark"
+            size={10}
+            tintColor={colors.light.neutral.white}
+            weight="bold"
+          />
           <Text style={styles.registeredBadgeText}>Registered</Text>
         </View>
         <View style={styles.countdownBadge}>
           <Icon name="clock" size={10} tintColor={colors.light.neutral.white} />
-          <Text style={styles.countdownBadgeText}>{remaining} Days Remaining</Text>
+          <Text style={styles.countdownBadgeText}>
+            {remaining} Days Remaining
+          </Text>
         </View>
       </View>
 
@@ -166,7 +220,11 @@ function UpcomingCard({
           {event.title}
         </Text>
         <View style={styles.upcomingMetaRow}>
-          <Icon name="calendar" size={13} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="calendar"
+            size={13}
+            tintColor={colors.light.primary[500]}
+          />
           <Text style={styles.upcomingMetaText}>
             {event.date} · {event.time}
           </Text>
@@ -176,7 +234,9 @@ function UpcomingCard({
           <Icon
             name={reminderOn ? 'bell.fill' : 'bell.slash'}
             size={12}
-            tintColor={reminderOn ? colors.light.semantic.success : colors.light.textSoft}
+            tintColor={
+              reminderOn ? colors.light.semantic.success : colors.light.textSoft
+            }
           />
           <Text style={styles.reminderText}>
             {reminderOn ? 'Reminder set · 24h before' : 'Reminder off'}
@@ -185,14 +245,22 @@ function UpcomingCard({
 
         <View style={styles.upcomingActionsRow}>
           <Pressable style={styles.ticketButton} onPress={onViewTicket}>
-            <Icon name="square.grid.2x2" size={13} tintColor={colors.light.text} />
+            <Icon
+              name="square.grid.2x2"
+              size={13}
+              tintColor={colors.light.text}
+            />
             <Text style={styles.ticketButtonText}>View Ticket</Text>
           </Pressable>
           <Pressable
             style={styles.cancelButton}
             onPress={() => router.push(`/(events)/${event.id}/cancel`)}
           >
-            <Icon name="xmark" size={12} tintColor={colors.light.semantic.error} />
+            <Icon
+              name="xmark"
+              size={12}
+              tintColor={colors.light.semantic.error}
+            />
             <Text style={styles.cancelButtonText}>Cancel RSVP</Text>
           </Pressable>
         </View>
@@ -201,31 +269,60 @@ function UpcomingCard({
   )
 }
 
-function SavedCard({ event, onRemove }: { event: Event; onRemove?: () => void }) {
+function SavedCard({
+  event,
+  onRemove,
+}: {
+  event: Event
+  onRemove?: () => void
+}) {
   return (
-    <Pressable style={styles.savedCard} onPress={() => router.push(`/(events)/${event.id}`)}>
-      <Image source={{ uri: event.coverUrl }} style={styles.savedThumb} contentFit="cover" />
+    <Pressable
+      style={styles.savedCard}
+      onPress={() => router.push(`/(events)/${event.id}`)}
+    >
+      <Image
+        source={{ uri: event.coverUrl }}
+        style={styles.savedThumb}
+        contentFit="cover"
+      />
       <View style={styles.savedInfo}>
         <Text style={styles.savedTitle} numberOfLines={1}>
           {event.title}
         </Text>
         <View style={styles.savedMetaRow}>
-          <Icon name="calendar" size={11} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="calendar"
+            size={11}
+            tintColor={colors.light.primary[500]}
+          />
           <Text style={styles.savedMetaText}>
             {event.date} · {event.time}
           </Text>
         </View>
-        <Text style={[styles.savedPrice, event.priceLabel === 'Free' && styles.savedPriceFree]}>
+        <Text
+          style={[
+            styles.savedPrice,
+            event.priceLabel === 'Free' && styles.savedPriceFree,
+          ]}
+        >
           {event.priceLabel ?? 'Free'}
         </Text>
       </View>
       <View style={styles.savedActions}>
-        <Pressable style={styles.savedRsvpButton} onPress={() => router.push(`/(events)/${event.id}/rsvp`)}>
+        <Pressable
+          style={styles.savedRsvpButton}
+          onPress={() => router.push(`/(events)/${event.id}/rsvp`)}
+        >
           <Text style={styles.savedRsvpButtonText}>RSVP</Text>
         </Pressable>
         {onRemove && (
           <Pressable style={styles.savedRemoveButton} onPress={onRemove}>
-            <Icon name="xmark" size={12} tintColor={colors.light.semantic.error} />
+            <Icon
+              name="xmark"
+              size={12}
+              tintColor={colors.light.semantic.error}
+            />
           </Pressable>
         )}
       </View>
@@ -233,7 +330,13 @@ function SavedCard({ event, onRemove }: { event: Event; onRemove?: () => void })
   )
 }
 
-function EmptyBlock({ icon, text }: { icon: SymbolViewProps['name']; text: string }) {
+function EmptyBlock({
+  icon,
+  text,
+}: {
+  icon: SymbolViewProps['name']
+  text: string
+}) {
   return (
     <View style={styles.pastEmptyCard}>
       <Icon name={icon} size={26} tintColor={colors.light.textSoft} />
@@ -246,8 +349,18 @@ function EmptyIllustration() {
   return (
     <View style={styles.illustrationWrap}>
       <Icon name="doc.text" size={40} tintColor={colors.light.primary[300]} />
-      <Icon name="xmark" size={9} tintColor={colors.light.primary[200]} style={styles.illustrationX} />
-      <Icon name="circle" size={7} tintColor={colors.light.primary[200]} style={styles.illustrationDot} />
+      <Icon
+        name="xmark"
+        size={9}
+        tintColor={colors.light.primary[200]}
+        style={styles.illustrationX}
+      />
+      <Icon
+        name="circle"
+        size={7}
+        tintColor={colors.light.primary[200]}
+        style={styles.illustrationDot}
+      />
     </View>
   )
 }

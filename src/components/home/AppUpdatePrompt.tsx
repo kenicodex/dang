@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { AppState, Linking, Platform, StyleSheet, View } from 'react-native'
+import {
+  AppState,
+  InteractionManager,
+  Linking,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native'
 import * as Updates from 'expo-updates'
 
 import { Button } from '@/components/ui/Button'
@@ -9,19 +16,28 @@ import { findAppUpdate } from '@/services/appUpdate'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
+const CHECK_INTERVAL_MS = 10 * 60_000
+
 /** Checks for app updates on launch and whenever the app comes back to the foreground, and shows them in a bottom sheet. */
 export function AppUpdatePrompt() {
-  const prompt = useUIStore(s => s.updatePrompt)
-  const setPrompt = useUIStore(s => s.setUpdatePrompt)
+  const prompt = useUIStore((s) => s.updatePrompt)
+  const setPrompt = useUIStore((s) => s.setUpdatePrompt)
   const promptedStoreVersion = useRef<string | null>(null)
   const checking = useRef(false)
+  const lastCheckAt = useRef(0)
 
   useEffect(() => {
     if (Platform.OS === 'web') return
 
     const check = async () => {
-      if (checking.current) return
+      // Foreground checks are throttled to one per 10 minutes; the first check runs after launch work settles.
+      if (
+        checking.current ||
+        Date.now() - lastCheckAt.current < CHECK_INTERVAL_MS
+      )
+        return
       checking.current = true
+      lastCheckAt.current = Date.now()
       try {
         const found = await findAppUpdate()
         if (!found) return
@@ -37,11 +53,16 @@ export function AppUpdatePrompt() {
       }
     }
 
-    check()
-    const subscription = AppState.addEventListener('change', state => {
+    const task = InteractionManager.runAfterInteractions(() => {
+      check()
+    })
+    const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') check()
     })
-    return () => subscription.remove()
+    return () => {
+      task.cancel()
+      subscription.remove()
+    }
   }, [setPrompt])
 
   const close = () => setPrompt(null)
@@ -69,8 +90,18 @@ export function AppUpdatePrompt() {
     <Sheet visible={!!prompt} onClose={close} title={title}>
       <View style={styles.body}>
         <Text style={styles.message}>{message}</Text>
-        <Button title={isOta ? 'Restart' : 'Update'} size="lg" onPress={onPrimary} />
-        <Button title="Later" variant="outline" size="lg" onPress={close} style={styles.later} />
+        <Button
+          title={isOta ? 'Restart' : 'Update'}
+          size="lg"
+          onPress={onPrimary}
+        />
+        <Button
+          title="Later"
+          variant="outline"
+          size="lg"
+          onPress={close}
+          style={styles.later}
+        />
       </View>
     </Sheet>
   )

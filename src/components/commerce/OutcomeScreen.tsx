@@ -1,3 +1,4 @@
+import { BackHeader } from '@/components/ui/BackButton'
 import React, { ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -17,11 +18,23 @@ interface OutcomeScreenProps {
   children?: ReactNode
 }
 
-export function OutcomeScreen({ topEmojis, icon, title, description, ctaLabel, onPressCta, children }: OutcomeScreenProps) {
+export function OutcomeScreen({
+  topEmojis,
+  icon,
+  title,
+  description,
+  ctaLabel,
+  onPressCta,
+  children,
+}: OutcomeScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <BackHeader />
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {topEmojis && <Text style={styles.topEmojis}>{topEmojis}</Text>}
         <View style={styles.iconRing}>
           <Text style={styles.iconEmoji}>{icon}</Text>
@@ -47,11 +60,27 @@ interface InfoCardProps {
   children: ReactNode
 }
 
-export function InfoCard({ tone = 'purple', heading, children }: InfoCardProps) {
+export function InfoCard({
+  tone = 'purple',
+  heading,
+  children,
+}: InfoCardProps) {
   return (
-    <View style={[styles.card, tone === 'amber' ? styles.cardAmber : styles.cardPurple]}>
+    <View
+      style={[
+        styles.card,
+        tone === 'amber' ? styles.cardAmber : styles.cardPurple,
+      ]}
+    >
       {heading && (
-        <Text style={[styles.cardHeading, tone === 'amber' && styles.cardHeadingAmber]}>{heading}</Text>
+        <Text
+          style={[
+            styles.cardHeading,
+            tone === 'amber' && styles.cardHeadingAmber,
+          ]}
+        >
+          {heading}
+        </Text>
       )}
       <View style={styles.cardRows}>{children}</View>
     </View>
