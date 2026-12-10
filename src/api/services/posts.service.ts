@@ -1,3 +1,4 @@
+import { toArray, toCursorPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable } from '@/types/common'
@@ -93,8 +94,14 @@ export interface PostsService {
   listMyPosts: (status?: PostModerationStatus) => Promise<Post[]>
   searchPosts: (params?: SearchPostsParams) => Promise<Post[]>
   getFeed: (params?: FeedParams) => Promise<CursorPaginated<Post>>
-  listSpacePosts: (spaceId: string, params?: FeedParams) => Promise<CursorPaginated<Post>>
-  listUserPosts: (userId: string, params?: UserPostsParams) => Promise<CursorPaginated<Post>>
+  listSpacePosts: (
+    spaceId: string,
+    params?: FeedParams,
+  ) => Promise<CursorPaginated<Post>>
+  listUserPosts: (
+    userId: string,
+    params?: UserPostsParams,
+  ) => Promise<CursorPaginated<Post>>
   listUserReposts: (userId: string) => Promise<Post[]>
   getPostThread: (id: string) => Promise<PostThread>
   addReaction: (id: string, type: ReactionType) => Promise<void>
@@ -109,31 +116,49 @@ export interface PostsService {
   rejectPost: (id: string, reason: string) => Promise<Post>
   pinPost: (id: string) => Promise<void>
   unpinPost: (id: string) => Promise<void>
-  unmaskPost: (id: string, input: UnmaskPostInput) => Promise<Post & { authorId: string }>
+  unmaskPost: (
+    id: string,
+    input: UnmaskPostInput,
+  ) => Promise<Post & { authorId: string }>
 }
 
-export function createPostsService(client: ApiClientInterface = apiClient): PostsService {
+export function createPostsService(
+  client: ApiClientInterface = apiClient,
+): PostsService {
   return {
-    createPost: input => client.post('/posts', input),
-    listMyPosts: status => client.get('/posts/mine', status ? { status } : undefined),
-    searchPosts: params => client.get('/posts/search', params as any),
-    getFeed: params => client.get('/posts/feed', params as any),
-    listSpacePosts: (spaceId, params) => client.get(`/posts/space/${spaceId}`, params as any),
-    listUserPosts: (userId, params) => client.get(`/posts/user/${userId}`, params as any),
-    listUserReposts: userId => client.get(`/posts/user/${userId}/reposts`),
-    getPostThread: id => client.get(`/posts/${id}/thread`),
+    createPost: (input) => client.post('/posts', input),
+    listMyPosts: (status) =>
+      client
+        .get('/posts/mine', status ? { status } : undefined)
+        .then((v) => toArray(v)),
+    searchPosts: (params) =>
+      client.get('/posts/search', params as any).then((v) => toArray(v)),
+    getFeed: (params) =>
+      client.get('/posts/feed', params as any).then((v) => toCursorPage(v)),
+    listSpacePosts: (spaceId, params) =>
+      client
+        .get(`/posts/space/${spaceId}`, params as any)
+        .then((v) => toCursorPage(v)),
+    listUserPosts: (userId, params) =>
+      client
+        .get(`/posts/user/${userId}`, params as any)
+        .then((v) => toCursorPage(v)),
+    listUserReposts: (userId) =>
+      client.get(`/posts/user/${userId}/reposts`).then((v) => toArray(v)),
+    getPostThread: (id) => client.get(`/posts/${id}/thread`),
     addReaction: (id, type) => client.post(`/posts/${id}/reactions`, { type }),
-    removeReaction: (id, type) => client.delete(`/posts/${id}/reactions/${type}`),
-    deleteAnonymousPost: id => client.delete(`/posts/${id}/anonymous`),
+    removeReaction: (id, type) =>
+      client.delete(`/posts/${id}/reactions/${type}`),
+    deleteAnonymousPost: (id) => client.delete(`/posts/${id}/anonymous`),
     reportPost: (id, reason) => client.post(`/posts/${id}/report`, { reason }),
     repostPost: (id, input) => client.post(`/posts/${id}/repost`, input),
-    removeRepost: repostId => client.delete(`/posts/reposts/${repostId}`),
+    removeRepost: (repostId) => client.delete(`/posts/reposts/${repostId}`),
     updatePost: (id, input) => client.patch(`/posts/${id}`, input),
-    deletePost: id => client.delete(`/posts/${id}`),
-    approvePost: id => client.patch(`/posts/${id}/approve`),
+    deletePost: (id) => client.delete(`/posts/${id}`),
+    approvePost: (id) => client.patch(`/posts/${id}/approve`),
     rejectPost: (id, reason) => client.patch(`/posts/${id}/reject`, { reason }),
-    pinPost: id => client.patch(`/posts/${id}/pin`),
-    unpinPost: id => client.patch(`/posts/${id}/unpin`),
+    pinPost: (id) => client.patch(`/posts/${id}/pin`),
+    unpinPost: (id) => client.patch(`/posts/${id}/unpin`),
     unmaskPost: (id, input) => client.patch(`/posts/${id}/unmask`, input),
   }
 }

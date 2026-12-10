@@ -16,7 +16,9 @@ export interface StreaksService {
   getMyStreak: () => Promise<Streak>
 }
 
-export function createStreaksService(client: ApiClientInterface = apiClient): StreaksService {
+export function createStreaksService(
+  client: ApiClientInterface = apiClient,
+): StreaksService {
   return {
     getMyStreak: () => client.get('/streaks/me'),
   }

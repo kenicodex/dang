@@ -74,7 +74,10 @@ export function useFeed(params?: FeedParams) {
     select: (data) => {
       const last = data.pages[data.pages.length - 1]
       return {
-        items: data.pages.flatMap((page) => page.items),
+        // Pages may not carry an items array; keep only real post objects.
+        items: data.pages.flatMap((page) =>
+          Array.isArray(page?.items) ? page.items.filter((post) => !!post) : [],
+        ),
         nextCursor: last?.nextCursor,
         hasMore: last?.hasMore,
       }

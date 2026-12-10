@@ -1,3 +1,4 @@
+import { toArray, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Course, LiveSession } from '@/types/learning'
@@ -8,10 +9,14 @@ export interface LearningService {
   listLiveSessions: () => Promise<LiveSession[]>
 }
 
-export function createLearningService(client: ApiClientInterface = apiClient): LearningService {
+export function createLearningService(
+  client: ApiClientInterface = apiClient,
+): LearningService {
   return {
-    listCourses: params => client.get('/courses', params as any),
-    listLiveSessions: () => client.get('/live-sessions'),
+    listCourses: (params) =>
+      client.get('/courses', params as any).then((v) => toPage(v)),
+    listLiveSessions: () =>
+      client.get('/live-sessions').then((v) => toArray(v)),
   }
 }
 

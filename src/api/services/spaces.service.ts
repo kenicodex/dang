@@ -1,3 +1,4 @@
+import { toArray, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable, Paginated, PaginationParams } from '@/types/common'
@@ -57,7 +58,9 @@ export interface SpaceApplication extends Auditable {
 
 export interface SpacesService {
   createSpace: (input: CreateSpaceInput) => Promise<Space>
-  listSpaces: (params?: SpaceListFilters & PaginationParams) => Promise<Paginated<Space>>
+  listSpaces: (
+    params?: SpaceListFilters & PaginationParams,
+  ) => Promise<Paginated<Space>>
   updateSpace: (id: string, input: UpdateSpaceInput) => Promise<Space>
   getSpace: (id: string) => Promise<Space>
   joinSpace: (id: string) => Promise<void>
@@ -68,23 +71,34 @@ export interface SpacesService {
   listSpaceApplications: (id: string) => Promise<SpaceApplication[]>
   approveSpaceApplication: (id: string, memberId: string) => Promise<void>
   rejectSpaceApplication: (id: string, memberId: string) => Promise<void>
-  assignSpaceMemberRole: (id: string, memberId: string, role: SpaceMemberRole) => Promise<void>
+  assignSpaceMemberRole: (
+    id: string,
+    memberId: string,
+    role: SpaceMemberRole,
+  ) => Promise<void>
 }
 
-export function createSpacesService(client: ApiClientInterface = apiClient): SpacesService {
+export function createSpacesService(
+  client: ApiClientInterface = apiClient,
+): SpacesService {
   return {
-    createSpace: input => client.post('/spaces', input),
-    listSpaces: params => client.get('/spaces', params as any),
+    createSpace: (input) => client.post('/spaces', input),
+    listSpaces: (params) =>
+      client.get('/spaces', params as any).then((v) => toPage(v)),
     updateSpace: (id, input) => client.patch(`/spaces/${id}`, input),
-    getSpace: id => client.get(`/spaces/${id}`),
-    joinSpace: id => client.post(`/spaces/${id}/join`),
-    leaveSpace: id => client.delete(`/spaces/${id}/members/me`),
-    listSpaceMembers: id => client.get(`/spaces/${id}/members`),
+    getSpace: (id) => client.get(`/spaces/${id}`),
+    joinSpace: (id) => client.post(`/spaces/${id}/join`),
+    leaveSpace: (id) => client.delete(`/spaces/${id}/members/me`),
+    listSpaceMembers: (id) =>
+      client.get(`/spaces/${id}/members`).then((v) => toArray(v)),
     inviteToSpace: (id, input) => client.post(`/spaces/${id}/invite`, input),
-    applyToSpace: id => client.post(`/spaces/${id}/apply`),
-    listSpaceApplications: id => client.get(`/spaces/${id}/applications`),
-    approveSpaceApplication: (id, memberId) => client.patch(`/spaces/${id}/applications/${memberId}/approve`),
-    rejectSpaceApplication: (id, memberId) => client.patch(`/spaces/${id}/applications/${memberId}/reject`),
+    applyToSpace: (id) => client.post(`/spaces/${id}/apply`),
+    listSpaceApplications: (id) =>
+      client.get(`/spaces/${id}/applications`).then((v) => toArray(v)),
+    approveSpaceApplication: (id, memberId) =>
+      client.patch(`/spaces/${id}/applications/${memberId}/approve`),
+    rejectSpaceApplication: (id, memberId) =>
+      client.patch(`/spaces/${id}/applications/${memberId}/reject`),
     assignSpaceMemberRole: (id, memberId, role) =>
       client.patch(`/spaces/${id}/members/${memberId}/role`, { role }),
   }
