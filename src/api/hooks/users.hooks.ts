@@ -40,7 +40,8 @@ export const usersKeys = {
   groupsInCommon: (id: string) => ['users', 'groups-in-common', id] as const,
 }
 
-function syncUser(apiUser: AuthApiUser) {
+function syncUser(apiUser: AuthApiUser | undefined) {
+  if (!apiUser) return undefined
   const user = mapAuthApiUser(apiUser)
   useAuthStore.setState((prev) => ({ ...prev, user, isAuthenticated: true }))
   return apiUser

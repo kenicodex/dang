@@ -1,4 +1,4 @@
-import { toArray, toPage } from '@/api/normalize'
+import { toArray, toObject, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { AuthApiProfile, AuthApiUser } from '@/types/auth'
@@ -61,7 +61,7 @@ export interface SharedGroup {
 }
 
 export interface UsersService {
-  getMe: () => Promise<AuthApiUser>
+  getMe: () => Promise<AuthApiUser | undefined>
   updateProfile: (input: UpdateProfileInput) => Promise<AuthApiUser>
   deleteMe: () => Promise<void>
   checkHandleAvailability: (handle: string) => Promise<HandleAvailability>
@@ -77,7 +77,7 @@ export interface UsersService {
   sendConnectionRequest: (id: string) => Promise<void>
   respondToConnection: (input: RespondToConnectionInput) => Promise<void>
   listConnections: () => Promise<Connection[]>
-  getOnboardingProgress: () => Promise<OnboardingProgress>
+  getOnboardingProgress: () => Promise<OnboardingProgress | undefined>
   advanceOnboarding: () => Promise<OnboardingProgress>
   listBlockedAccounts: () => Promise<MemberProfile[]>
   reportProblem: (input: ReportProblemInput) => Promise<void>
@@ -89,14 +89,14 @@ export interface UsersService {
   listFollowers: (id: string) => Promise<MemberProfile[]>
   listFollowing: (id: string) => Promise<MemberProfile[]>
   listGroupsInCommon: (id: string) => Promise<SharedGroup[]>
-  getMemberProfile: (id: string) => Promise<MemberProfile>
+  getMemberProfile: (id: string) => Promise<MemberProfile | undefined>
 }
 
 export function createUsersService(
   client: ApiClientInterface = apiClient,
 ): UsersService {
   return {
-    getMe: () => client.get('/users/me'),
+    getMe: () => client.get('/users/me').then((v) => toObject<AuthApiUser>(v)),
     updateProfile: (input) => client.patch('/users/me/profile', input),
     deleteMe: () => client.delete('/users/me', { body: { confirm: true } }),
     checkHandleAvailability: (handle) =>
@@ -117,7 +117,10 @@ export function createUsersService(
       client.patch(`/users/connections/${id}`, { status }),
     listConnections: () =>
       client.get('/users/connections').then((v) => toArray(v)),
-    getOnboardingProgress: () => client.get('/users/me/onboarding'),
+    getOnboardingProgress: () =>
+      client
+        .get('/users/me/onboarding')
+        .then((v) => toObject<OnboardingProgress>(v)),
     advanceOnboarding: () => client.post('/users/me/onboarding/advance'),
     listBlockedAccounts: () =>
       client.get('/users/me/blocked').then((v) => toArray(v)),
@@ -138,7 +141,8 @@ export function createUsersService(
       client.get(`/users/${id}/following`).then((v) => toArray(v)),
     listGroupsInCommon: (id) =>
       client.get(`/users/${id}/groups-in-common`).then((v) => toArray(v)),
-    getMemberProfile: (id) => client.get(`/users/${id}`),
+    getMemberProfile: (id) =>
+      client.get(`/users/${id}`).then((v) => toObject<MemberProfile>(v)),
   }
 }
 

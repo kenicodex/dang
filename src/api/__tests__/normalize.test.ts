@@ -1,4 +1,4 @@
-import { toArray, toCursorPage, toPage } from '../normalize'
+import { toArray, toCursorPage, toObject, toPage } from '../normalize'
 
 describe('list normalizers', () => {
   it('returns [] for undefined, null, or unexpected shapes', () => {
@@ -36,5 +36,20 @@ describe('list normalizers', () => {
     expect(
       toCursorPage({ items: [1], nextCursor: 'c2', hasMore: true }),
     ).toEqual({ items: [1], nextCursor: 'c2', hasMore: true })
+  })
+
+  it('drops null and undefined entries from lists', () => {
+    expect(toArray([{ id: 1 }, null, undefined, { id: 2 }])).toEqual([
+      { id: 1 },
+      { id: 2 },
+    ])
+  })
+
+  it('returns undefined for empty or non-object single-object responses', () => {
+    expect(toObject(undefined)).toBeUndefined()
+    expect(toObject(null)).toBeUndefined()
+    expect(toObject('text')).toBeUndefined()
+    expect(toObject([1])).toBeUndefined()
+    expect(toObject({ id: 'a' })).toEqual({ id: 'a' })
   })
 })

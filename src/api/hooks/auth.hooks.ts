@@ -134,7 +134,9 @@ export async function restoreSession() {
     if (!token) return null
     // Load the profile separately, so a missing or odd user payload can't drop the session.
     try {
-      const user = mapAuthApiUser(await usersApi.getMe())
+      const apiUser = await usersApi.getMe()
+      if (!apiUser) return useAuthStore.getState().user
+      const user = mapAuthApiUser(apiUser)
       useAuthStore.setState((prev) => ({
         ...prev,
         user,

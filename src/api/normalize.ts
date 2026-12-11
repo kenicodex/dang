@@ -9,9 +9,13 @@ import type { CursorPaginated } from '@/api/services/posts.service'
 
 /** A bare array, or an `{ items }` envelope. Anything else becomes []. */
 export function toArray<T = any>(value: unknown): T[] {
-  if (Array.isArray(value)) return value as T[]
-  const items = (value as { items?: unknown } | null | undefined)?.items
-  return Array.isArray(items) ? (items as T[]) : []
+  const list = Array.isArray(value)
+    ? value
+    : Array.isArray((value as { items?: unknown } | null | undefined)?.items)
+      ? (value as { items: unknown[] }).items
+      : []
+  // Drop null and undefined entries, so one empty row can't crash a list.
+  return list.filter((item): item is T => item !== null && item !== undefined)
 }
 
 /** Offset-paginated page. Missing counters fall back to values derived from the items. */
@@ -37,4 +41,11 @@ export function toCursorPage<T = any>(value: unknown): CursorPaginated<T> {
     nextCursor: typeof v.nextCursor === 'string' ? v.nextCursor : undefined,
     hasMore: v.hasMore === true,
   }
+}
+
+/** A single object, or `undefined` when the body is empty, null, or not an object. */
+export function toObject<T = any>(value: unknown): T | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as T)
+    : undefined
 }

@@ -1,4 +1,4 @@
-import { toArray, toPage } from '@/api/normalize'
+import { toArray, toObject, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable, Paginated, PaginationParams } from '@/types/common'
@@ -62,7 +62,7 @@ export interface SpacesService {
     params?: SpaceListFilters & PaginationParams,
   ) => Promise<Paginated<Space>>
   updateSpace: (id: string, input: UpdateSpaceInput) => Promise<Space>
-  getSpace: (id: string) => Promise<Space>
+  getSpace: (id: string) => Promise<Space | undefined>
   joinSpace: (id: string) => Promise<void>
   leaveSpace: (id: string) => Promise<void>
   listSpaceMembers: (id: string) => Promise<SpaceMember[]>
@@ -86,7 +86,8 @@ export function createSpacesService(
     listSpaces: (params) =>
       client.get('/spaces', params as any).then((v) => toPage(v)),
     updateSpace: (id, input) => client.patch(`/spaces/${id}`, input),
-    getSpace: (id) => client.get(`/spaces/${id}`),
+    getSpace: (id) =>
+      client.get(`/spaces/${id}`).then((v) => toObject<Space>(v)),
     joinSpace: (id) => client.post(`/spaces/${id}/join`),
     leaveSpace: (id) => client.delete(`/spaces/${id}/members/me`),
     listSpaceMembers: (id) =>

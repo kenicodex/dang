@@ -15,7 +15,8 @@ function parseDate(value: string | undefined): Date | undefined {
 }
 
 export function mapAuthApiUser(apiUser: AuthApiUser): AuthUser {
-  const { profile } = apiUser
+  // A payload can arrive without its profile block; treat that as an empty profile.
+  const profile = (apiUser.profile ?? {}) as AuthApiUser['profile']
   const location =
     [profile.city, profile.country].filter(Boolean).join(', ') || undefined
 

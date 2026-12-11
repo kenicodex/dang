@@ -1,4 +1,4 @@
-import { toArray, toCursorPage } from '@/api/normalize'
+import { toArray, toCursorPage, toObject } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable } from '@/types/common'
@@ -103,7 +103,7 @@ export interface PostsService {
     params?: UserPostsParams,
   ) => Promise<CursorPaginated<Post>>
   listUserReposts: (userId: string) => Promise<Post[]>
-  getPostThread: (id: string) => Promise<PostThread>
+  getPostThread: (id: string) => Promise<PostThread | undefined>
   addReaction: (id: string, type: ReactionType) => Promise<void>
   removeReaction: (id: string, type: ReactionType) => Promise<void>
   deleteAnonymousPost: (id: string) => Promise<void>
@@ -145,7 +145,8 @@ export function createPostsService(
         .then((v) => toCursorPage(v)),
     listUserReposts: (userId) =>
       client.get(`/posts/user/${userId}/reposts`).then((v) => toArray(v)),
-    getPostThread: (id) => client.get(`/posts/${id}/thread`),
+    getPostThread: (id) =>
+      client.get(`/posts/${id}/thread`).then((v) => toObject<PostThread>(v)),
     addReaction: (id, type) => client.post(`/posts/${id}/reactions`, { type }),
     removeReaction: (id, type) =>
       client.delete(`/posts/${id}/reactions/${type}`),

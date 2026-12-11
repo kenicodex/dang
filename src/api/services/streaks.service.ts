@@ -1,3 +1,4 @@
+import { toObject } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 
@@ -13,14 +14,15 @@ export interface Streak {
 }
 
 export interface StreaksService {
-  getMyStreak: () => Promise<Streak>
+  getMyStreak: () => Promise<Streak | undefined>
 }
 
 export function createStreaksService(
   client: ApiClientInterface = apiClient,
 ): StreaksService {
   return {
-    getMyStreak: () => client.get('/streaks/me'),
+    getMyStreak: () =>
+      client.get('/streaks/me').then((v) => toObject<Streak>(v)),
   }
 }
 

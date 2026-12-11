@@ -1,4 +1,4 @@
-import { toPage } from '@/api/normalize'
+import { toObject, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type {
@@ -17,7 +17,9 @@ export interface CommunityService {
     channelId: string,
     params?: PaginationParams,
   ) => Promise<Paginated<Thread>>
-  getThread: (threadId: string) => Promise<Thread & { posts: Post[] }>
+  getThread: (
+    threadId: string,
+  ) => Promise<(Thread & { posts: Post[] }) | undefined>
   createThread: (input: CreateThreadInput) => Promise<Thread>
   search: (query: string, filters?: SearchFilters) => Promise<SearchResults>
 }
@@ -32,7 +34,10 @@ export function createCommunityService(
       client
         .get(`/channels/${channelId}/threads`, params as any)
         .then((v) => toPage(v)),
-    getThread: (threadId) => client.get(`/threads/${threadId}`),
+    getThread: (threadId) =>
+      client
+        .get(`/threads/${threadId}`)
+        .then((v) => toObject<Thread & { posts: Post[] }>(v)),
     createThread: (input) => client.post('/threads', input),
     search: (query, filters) =>
       client.get('/search', { q: query, ...(filters as any) }),
