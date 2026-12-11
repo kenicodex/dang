@@ -22,8 +22,11 @@ export default function SignInScreen() {
   const handleSignIn = async () => {
     try {
       await login({ email: email.trim(), password })
+      const message = `Welcome back, ${email.trim()}!`
+      showToast(message, 'success')
       router.replace('/home')
     } catch (err) {
+      console.log(err)
       const message =
         err instanceof ApiError
           ? err.message

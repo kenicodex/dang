@@ -30,6 +30,7 @@ const COVER_HEIGHT = 300
 const AVATAR_OVERLAP = 48
 
 function formatCount(n: number) {
+  n = Number.isFinite(n) ? n : 0
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`
   return String(n)
 }

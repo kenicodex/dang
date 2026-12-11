@@ -37,6 +37,7 @@ import { initialsOf } from '@/lib/initials'
 type DetailTab = 'trending' | 'media' | 'about'
 
 function formatMemberCount(count: number) {
+  count = Number.isFinite(count) ? count : 0
   if (count >= 1000) return `${(count / 1000).toFixed(1)}k`
   return String(count)
 }

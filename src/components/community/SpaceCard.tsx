@@ -10,6 +10,7 @@ import type { Space } from '@/api/services/spaces.service'
 import { CATEGORY_STYLE } from './spaces.data'
 
 function formatMemberCount(count: number) {
+  count = Number.isFinite(count) ? count : 0
   if (count >= 1000) return `${(count / 1000).toFixed(1)}k`
   return String(count)
 }

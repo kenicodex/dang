@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Icon } from '@/components/ui/Icon'
+import { router, useLocalSearchParams } from 'expo-router'
+import type { SymbolViewProps } from 'expo-symbols'
+import { useState } from 'react'
 import {
   Pressable,
   ScrollView,
@@ -6,21 +9,18 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { router, useLocalSearchParams } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
-import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
+import { ApiError } from '@/api/client'
+import { useCreatePostMutation } from '@/api/hooks/posts.hooks'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
 import {
-  AudienceSheet,
   ALL_SISTERS,
+  AudienceSheet,
   RichTextToolbar,
   type TextFormat,
 } from '@/components/community'
-import { ApiError } from '@/api/client'
-import { useSpaces } from '@/api/hooks/spaces.hooks'
-import { useCreatePostMutation } from '@/api/hooks/posts.hooks'
+import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -81,6 +81,7 @@ export default function CreatePostScreen() {
   const handlePost = async () => {
     if (communityId === ALL_SISTERS) return
     try {
+      console.log('creating post')
       await createPost({
         spaceId: communityId,
         contentType: 'TEXT',
@@ -89,6 +90,7 @@ export default function CreatePostScreen() {
       })
       router.back()
     } catch (err) {
+      console.log(err)
       const message =
         err instanceof ApiError
           ? err.message

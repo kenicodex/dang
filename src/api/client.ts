@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios'
 
+import { describeNetworkError } from '@/api/networkError'
 import { authStorage } from '@/services/authStorage'
 import { useAuthStore } from '@/store/useAuthStore'
 
@@ -163,6 +164,9 @@ export function createApiClient(config: ApiClientConfig): ApiClientInterface {
             await new Promise((r) => setTimeout(r, backoff * attempt))
           return requestInternal<T>(path, options, attempt + 1)
         }
+        // Out of retries: show a readable message instead of the raw Axios error.
+        const message = describeNetworkError(err)
+        if (message) throw new ApiError(0, { message })
       }
       throw err
     }

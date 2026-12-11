@@ -3,6 +3,7 @@ export function formatCurrency(
   currency: 'NGN' | 'GBP' | 'USD' | 'EUR' = 'NGN',
   opts?: { maximumFractionDigits?: number },
 ): string {
+  amount = Number.isFinite(amount) ? amount : 0
   const fractionDigits = opts?.maximumFractionDigits ?? 0
   const localeMap: Record<string, string> = {
     NGN: 'en-NG',
@@ -28,6 +29,7 @@ export function formatCurrency(
 }
 
 export function formatCompactNumber(n: number): string {
+  n = Number.isFinite(n) ? n : 0
   try {
     return new Intl.NumberFormat('en', {
       notation: 'compact',

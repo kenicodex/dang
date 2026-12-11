@@ -96,7 +96,7 @@ export function AudienceSheet({
             }
             title={community.name}
             subtitle={[
-              `${community.memberCount.toLocaleString()} members`,
+              `${(community.memberCount ?? 0).toLocaleString()} members`,
               community.category,
             ]
               .filter(Boolean)
