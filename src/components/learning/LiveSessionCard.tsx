@@ -12,7 +12,11 @@ interface LiveSessionCardProps {
   onJoin?: () => void
 }
 
-export function LiveSessionCard({ session, onPress, onJoin }: LiveSessionCardProps) {
+export function LiveSessionCard({
+  session,
+  onPress,
+  onJoin,
+}: LiveSessionCardProps) {
   return (
     <Pressable onPress={onPress}>
       <Card style={styles.card}>
@@ -20,16 +24,22 @@ export function LiveSessionCard({ session, onPress, onJoin }: LiveSessionCardPro
           {session.isLive && <Badge label="🔴 LIVE NOW" tone="danger" />}
           {!session.isLive && <Badge label="Upcoming" tone="info" />}
         </View>
-        <Text variant="h2" style={styles.title}>{session.title}</Text>
+        <Text variant="h2" style={styles.title}>
+          {session.title}
+        </Text>
         <Text variant="caption" style={styles.subtitle}>
           with {session.host} · {session.date}
         </Text>
         <View style={styles.meta}>
           <View style={styles.metaItem}>
-            <Text variant="caption">📍 {session.location || 'In-Platform Room'}</Text>
+            <Text variant="caption">
+              📍 {session.location || 'In-Platform Room'}
+            </Text>
           </View>
           <View style={styles.metaItem}>
-            <Text variant="caption">👥 {session.participantCount || 0} attending</Text>
+            <Text variant="caption">
+              👥 {session.participantCount || 0} attending
+            </Text>
           </View>
         </View>
         {session.isLive && (

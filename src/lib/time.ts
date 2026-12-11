@@ -7,7 +7,10 @@ export interface Duration {
   seconds: number
 }
 
-export function timeAgo(input: Date | string | number, now = new Date()): string {
+export function timeAgo(
+  input: Date | string | number,
+  now = new Date(),
+): string {
   const date = input instanceof Date ? input : new Date(input)
   const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000)
   if (diffSec < 0) return 'in the future'
@@ -31,7 +34,10 @@ export function timeAgo(input: Date | string | number, now = new Date()): string
   return 'a long time ago'
 }
 
-export function formatTime(date: Date | string, timezone: Timezone = 'WAT'): string {
+export function formatTime(
+  date: Date | string,
+  timezone: Timezone = 'WAT',
+): string {
   const d = date instanceof Date ? date : new Date(date)
   const tzMap: Record<Exclude<Timezone, 'local'>, string> = {
     WAT: 'Africa/Lagos',
@@ -53,7 +59,10 @@ export function formatTime(date: Date | string, timezone: Timezone = 'WAT'): str
   }
 }
 
-export function formatDateLong(date: Date | string, timezone: Timezone = 'WAT'): string {
+export function formatDateLong(
+  date: Date | string,
+  timezone: Timezone = 'WAT',
+): string {
   const d = date instanceof Date ? date : new Date(date)
   const tzMap: Record<Exclude<Timezone, 'local'>, string> = {
     WAT: 'Africa/Lagos',
@@ -86,5 +95,5 @@ export function decomposeDuration(ms: number): Duration {
 }
 
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms))
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }

@@ -9,7 +9,7 @@ import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { findThread } from '@/components/chat'
+import type { ChatThreadSummary } from '@/types/chat'
 import { colors } from '@/theme/colors'
 
 const WAVEFORM_HEIGHTS = [
@@ -25,7 +25,8 @@ function formatTimer(totalSeconds: number) {
 
 export default function ActiveCallScreen() {
   const { id, kind } = useLocalSearchParams<{ id: string; kind?: string }>()
-  const thread = findThread(id)
+  // No API endpoint yet.
+  const thread = undefined as ChatThreadSummary | undefined
   const [videoOn, setVideoOn] = useState(kind === 'video')
   const [micOn, setMicOn] = useState(true)
   const [speakerOn, setSpeakerOn] = useState(false)

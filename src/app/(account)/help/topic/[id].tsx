@@ -12,13 +12,17 @@ import { colors } from '@/theme/colors'
 
 export default function HelpTopicScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const topic = HELP_TOPICS.find(t => t.id === id)
+  const topic = HELP_TOPICS.find((t) => t.id === id)
 
   if (!topic) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.header}>
-          <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+          <Pressable
+            style={styles.backButton}
+            onPress={() => router.back()}
+            hitSlop={8}
+          >
             <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
           </Pressable>
           <Text variant="h3" style={styles.headerTitle}>
@@ -34,7 +38,11 @@ export default function HelpTopicScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -44,7 +52,10 @@ export default function HelpTopicScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroCard}>
           <View style={styles.heroIcon}>
             <Icon
@@ -65,18 +76,28 @@ export default function HelpTopicScreen() {
 
         <View style={styles.faqList}>
           {topic.faqs.map((faq, index) => (
-            <FAQAccordionItem key={faq.id} faq={faq} defaultOpen={index === 0} />
+            <FAQAccordionItem
+              key={faq.id}
+              faq={faq}
+              defaultOpen={index === 0}
+            />
           ))}
         </View>
 
         <View style={styles.helpCard}>
           <View style={styles.helpText}>
             <Text style={styles.helpTitle}>Didn’t Find Your Answer?</Text>
-            <Text style={styles.helpSubtitle}>Our support team will help you out</Text>
+            <Text style={styles.helpSubtitle}>
+              Our support team will help you out
+            </Text>
           </View>
           <Pressable
             style={styles.helpButton}
-            onPress={() => router.push(`/(account)/help/contact?category=${encodeURIComponent(topic.title)}`)}
+            onPress={() =>
+              router.push(
+                `/(account)/help/contact?category=${encodeURIComponent(topic.title)}`,
+              )
+            }
           >
             <Text style={styles.helpButtonText}>Contact Us</Text>
           </Pressable>

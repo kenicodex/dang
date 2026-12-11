@@ -13,7 +13,12 @@ interface LeaveSpaceSheetProps {
   onConfirmLeave: () => void
 }
 
-export function LeaveSpaceSheet({ visible, spaceName, onClose, onConfirmLeave }: LeaveSpaceSheetProps) {
+export function LeaveSpaceSheet({
+  visible,
+  spaceName,
+  onClose,
+  onConfirmLeave,
+}: LeaveSpaceSheetProps) {
   const [step, setStep] = useState<'options' | 'confirm'>('options')
 
   const handleClose = () => {
@@ -25,18 +30,24 @@ export function LeaveSpaceSheet({ visible, spaceName, onClose, onConfirmLeave }:
     <Sheet visible={visible} onClose={handleClose}>
       {step === 'options' ? (
         <Pressable style={styles.optionRow} onPress={() => setStep('confirm')}>
-          <Icon name="rectangle.portrait.and.arrow.right" size={18} tintColor={colors.light.semantic.error} />
+          <Icon
+            name="rectangle.portrait.and.arrow.right"
+            size={18}
+            tintColor={colors.light.semantic.error}
+          />
           <Text style={styles.optionText}>Exit this space</Text>
         </Pressable>
       ) : (
         <View>
-          <Text style={styles.confirmEyebrow}>Are you sure you want to leave</Text>
+          <Text style={styles.confirmEyebrow}>
+            Are you sure you want to leave
+          </Text>
           <Text variant="h2" style={styles.confirmSpaceName}>
             {spaceName}
           </Text>
           <Text style={styles.confirmBody}>
-            You&rsquo;ll lose access to the space and will no longer be able to participate, but your previous posts
-            will still be visible
+            You&rsquo;ll lose access to the space and will no longer be able to
+            participate, but your previous posts will still be visible
           </Text>
 
           <Pressable

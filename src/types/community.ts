@@ -130,6 +130,11 @@ export interface SearchFilters {
 export interface SearchResults {
   posts: Paginated<Post>['items']
   threads: Paginated<Thread>['items']
-  members: Array<{ id: string; displayName: string; avatarUrl?: string; handle: string }>
+  members: Array<{
+    id: string
+    displayName: string
+    avatarUrl?: string
+    handle: string
+  }>
   totalHits: number
 }

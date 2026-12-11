@@ -2,13 +2,18 @@ import { useRouter, useLocalSearchParams } from 'expo-router'
 import { StyleSheet } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
-import { OutcomeScreen, InfoCard, InfoCardRow, FEATURED_DROP } from '@/components/commerce'
+import {
+  OutcomeScreen,
+  InfoCard,
+  InfoCardRow,
+  findDrop,
+} from '@/components/commerce'
 import { colors } from '@/theme/colors'
 
 export default function TesterSelectedScreen() {
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const dropTitle = dropId === FEATURED_DROP.id || !dropId ? FEATURED_DROP.title : dropId
+  const dropTitle = findDrop(dropId)?.title ?? ''
 
   return (
     <OutcomeScreen
@@ -17,8 +22,8 @@ export default function TesterSelectedScreen() {
       title="You've been selected!"
       description={
         <>
-          You&rsquo;re testing <Text style={styles.dropName}>{dropTitle}</Text>. It&rsquo;s on its way — we&rsquo;ll let
-          you know the moment it ships.
+          You&rsquo;re testing <Text style={styles.dropName}>{dropTitle}</Text>.
+          It&rsquo;s on its way — we&rsquo;ll let you know the moment it ships.
         </>
       }
       ctaLabel="Got it"

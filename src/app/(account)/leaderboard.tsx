@@ -4,12 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import {
-  LeaderboardRow,
-  LEADERBOARD,
-  YOUR_MEMBER_ID,
-  TOTAL_MEMBERS,
-} from '@/components/leaderboard'
+import { LeaderboardRow } from '@/components/leaderboard'
+import type { LeaderboardEntry } from '@/components/leaderboard'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
@@ -20,9 +17,9 @@ const PODIUM_ORDER = [
 ]
 
 export default function LeaderboardScreen() {
-  const podium = LEADERBOARD.slice(0, 3)
-  const yourRank =
-    LEADERBOARD.findIndex((entry) => entry.id === YOUR_MEMBER_ID) + 1
+  // No API endpoint yet.
+  const leaderboard: LeaderboardEntry[] = []
+  const podium = leaderboard.slice(0, 3)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -81,21 +78,19 @@ export default function LeaderboardScreen() {
         <Text variant="h3" style={styles.sheetTitle}>
           Leaderboard
         </Text>
-        <View style={styles.positionPill}>
-          <Text style={styles.positionPillText}>
-            Your Position: {yourRank} / {TOTAL_MEMBERS}
-          </Text>
-        </View>
-
         <ScrollView
           style={styles.scroll}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
         >
-          {LEADERBOARD.map((entry, i) => (
-            <LeaderboardRow key={entry.id} entry={entry} rank={i + 1} />
-          ))}
+          {leaderboard.length === 0 ? (
+            <EmptyState title="No rankings yet" />
+          ) : (
+            leaderboard.map((entry, i) => (
+              <LeaderboardRow key={entry.id} entry={entry} rank={i + 1} />
+            ))
+          )}
         </ScrollView>
       </View>
     </SafeAreaView>

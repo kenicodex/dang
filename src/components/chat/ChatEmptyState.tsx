@@ -11,7 +11,12 @@ interface ChatEmptyStateProps {
   onAction: () => void
 }
 
-export function ChatEmptyState({ title, description, actionLabel, onAction }: ChatEmptyStateProps) {
+export function ChatEmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+}: ChatEmptyStateProps) {
   return (
     <View style={styles.container}>
       <ChatDoodle />

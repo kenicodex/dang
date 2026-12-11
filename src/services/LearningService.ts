@@ -1,18 +1,46 @@
-import type { Course, Lesson, LiveSession, Replay, CourseProgress } from '@/types/learning'
+import type {
+  Course,
+  Lesson,
+  LiveSession,
+  Replay,
+  CourseProgress,
+} from '@/types/learning'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
 export interface LearningServiceInterface {
-  listCourses(auth: AuthContext, params?: PaginationParams): Promise<Paginated<Course>>
-  getCourse(auth: AuthContext, courseId: string): Promise<Course & { lessons: Lesson[] }>
+  listCourses(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<Course>>
+  getCourse(
+    auth: AuthContext,
+    courseId: string,
+  ): Promise<Course & { lessons: Lesson[] }>
   getProgress(auth: AuthContext, courseId: string): Promise<CourseProgress>
-  markLessonComplete(auth: AuthContext, lessonId: string): Promise<CourseProgress>
+  markLessonComplete(
+    auth: AuthContext,
+    lessonId: string,
+  ): Promise<CourseProgress>
   listLiveSessions(auth: AuthContext): Promise<LiveSession[]>
   getLiveSession(auth: AuthContext, sessionId: string): Promise<LiveSession>
-  joinLiveSession(auth: AuthContext, sessionId: string): Promise<{ roomToken: string; url: string }>
-  listReplays(auth: AuthContext, params?: PaginationParams): Promise<Paginated<Replay>>
-  getReplay(auth: AuthContext, replayId: string): Promise<Replay & { playbackUrl: string }>
-  setLiveReminder(auth: AuthContext, sessionId: string, minutesBefore?: number): Promise<{ reminderId: string }>
+  joinLiveSession(
+    auth: AuthContext,
+    sessionId: string,
+  ): Promise<{ roomToken: string; url: string }>
+  listReplays(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<Replay>>
+  getReplay(
+    auth: AuthContext,
+    replayId: string,
+  ): Promise<Replay & { playbackUrl: string }>
+  setLiveReminder(
+    auth: AuthContext,
+    sessionId: string,
+    minutesBefore?: number,
+  ): Promise<{ reminderId: string }>
 }
 
 export const LearningService: LearningServiceInterface = {
@@ -35,7 +63,9 @@ export const LearningService: LearningServiceInterface = {
     throw new Error('LearningService.getLiveSession not implemented')
   },
   async joinLiveSession(_auth, _sessionId) {
-    throw new Error('LearningService.joinLiveSession not implemented — session must run in-platform (FR-G03, no redirects)')
+    throw new Error(
+      'LearningService.joinLiveSession not implemented — session must run in-platform (FR-G03, no redirects)',
+    )
   },
   async listReplays(_auth, _params) {
     throw new Error('LearningService.listReplays not implemented')

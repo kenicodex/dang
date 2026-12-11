@@ -37,7 +37,8 @@ const PLANS: Record<PlanKey, Plan> = {
   growth: {
     label: 'Growth',
     recommended: true,
-    description: "Full access including Ifedayo's exclusive content, courses, and lifestyle perks.",
+    description:
+      "Full access including Ifedayo's exclusive content, courses, and lifestyle perks.",
     monthly: 10000,
     features: [
       { emoji: '💬', label: 'Daily faith posts & reflections' },
@@ -50,7 +51,8 @@ const PLANS: Record<PlanKey, Plan> = {
   },
   inner_circle: {
     label: 'Inner Circle',
-    description: 'The full Dang experience, with direct access to Ifedayo and VIP perks.',
+    description:
+      'The full Dang experience, with direct access to Ifedayo and VIP perks.',
     monthly: 25000,
     features: [
       { emoji: '💬', label: 'Daily faith posts & reflections' },
@@ -59,7 +61,7 @@ const PLANS: Record<PlanKey, Plan> = {
       { emoji: '📱', label: 'Learning Hub & live sessions' },
       { emoji: '🌐', label: 'Sisters Near You matching' },
       { emoji: '🛍️', label: '10% Dang Lifestyle discount' },
-      { emoji: '📞', label: "1:1 mentorship calls with Ifedayo" },
+      { emoji: '📞', label: '1:1 mentorship calls with Ifedayo' },
       { emoji: '🎟️', label: 'VIP access to in-person events' },
     ],
   },
@@ -82,7 +84,7 @@ export default function PlanStepScreen() {
     faithTradition?: string
   }>()
   const { mutateAsync: register, isPending: isLoading } = useRegisterMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
   const [planKey, setPlanKey] = useState<PlanKey>('growth')
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
 
@@ -108,7 +110,10 @@ export default function PlanStepScreen() {
       })
       router.push('/(auth)/verify-email-code')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not create your account. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not create your account. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -126,7 +131,8 @@ export default function PlanStepScreen() {
           Choose your plan
         </Text>
         <Text style={styles.subtitle}>
-          All plans include daily prayers, community access, and streaks. Upgrade anytime.
+          All plans include daily prayers, community access, and streaks.
+          Upgrade anytime.
         </Text>
 
         <View style={styles.segmentTrack}>
@@ -141,10 +147,16 @@ export default function PlanStepScreen() {
                 )}
                 <Pressable
                   onPress={() => setPlanKey(key)}
-                  style={[styles.segmentItem, isSelected && styles.segmentItemSelected]}
+                  style={[
+                    styles.segmentItem,
+                    isSelected && styles.segmentItemSelected,
+                  ]}
                 >
                   <Text
-                    style={[styles.segmentLabel, isSelected && styles.segmentLabelSelected]}
+                    style={[
+                      styles.segmentLabel,
+                      isSelected && styles.segmentLabelSelected,
+                    ]}
                     numberOfLines={1}
                   >
                     {PLANS[key].label}
@@ -180,32 +192,54 @@ export default function PlanStepScreen() {
         <View style={styles.pricingRow}>
           <Pressable
             onPress={() => setCycle('monthly')}
-            style={[styles.pricingCard, cycle === 'monthly' && styles.pricingCardSelected]}
+            style={[
+              styles.pricingCard,
+              cycle === 'monthly' && styles.pricingCardSelected,
+            ]}
           >
             <View style={styles.pricingHeader}>
               <Text style={styles.pricingLabel}>Monthly</Text>
-              <View style={[styles.radio, cycle === 'monthly' && styles.radioSelected]}>
+              <View
+                style={[
+                  styles.radio,
+                  cycle === 'monthly' && styles.radioSelected,
+                ]}
+              >
                 {cycle === 'monthly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingPrice}>{formatNaira(plan.monthly)}/mo</Text>
+            <Text style={styles.pricingPrice}>
+              {formatNaira(plan.monthly)}/mo
+            </Text>
             <Text style={styles.pricingCaption}>Billed monthly</Text>
           </Pressable>
 
           <Pressable
             onPress={() => setCycle('yearly')}
-            style={[styles.pricingCard, cycle === 'yearly' && styles.pricingCardSelected]}
+            style={[
+              styles.pricingCard,
+              cycle === 'yearly' && styles.pricingCardSelected,
+            ]}
           >
             <View style={styles.pricingHeader}>
               <View style={styles.saveBadge}>
                 <Text style={styles.saveBadgeText}>Save 20%</Text>
               </View>
-              <View style={[styles.radio, cycle === 'yearly' && styles.radioSelected]}>
+              <View
+                style={[
+                  styles.radio,
+                  cycle === 'yearly' && styles.radioSelected,
+                ]}
+              >
                 {cycle === 'yearly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingStrike}>{formatNaira(plan.monthly * 12)}</Text>
-            <Text style={styles.pricingPrice}>{formatNaira(yearlyMonthlyEquivalent)}/mo</Text>
+            <Text style={styles.pricingStrike}>
+              {formatNaira(plan.monthly * 12)}
+            </Text>
+            <Text style={styles.pricingPrice}>
+              {formatNaira(yearlyMonthlyEquivalent)}/mo
+            </Text>
             <Text style={styles.pricingCaption}>
               {formatNaira(yearly)}/mo · Billed annually
             </Text>
@@ -221,7 +255,9 @@ export default function PlanStepScreen() {
           style={styles.cta}
           onPress={goNext}
         />
-        <Text style={styles.legal}>Cancel anytime. Plans auto-renew until cancelled.</Text>
+        <Text style={styles.legal}>
+          Cancel anytime. Plans auto-renew until cancelled.
+        </Text>
       </View>
     </FlowScreen>
   )

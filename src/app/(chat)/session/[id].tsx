@@ -9,13 +9,14 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { GlassView } from '@/components/ui/GlassView'
 import { Text } from '@/components/ui/Text'
-import { findCircleSession } from '@/components/chat'
+import type { CircleSession } from '@/types/chat'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
 export default function CircleSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const session = findCircleSession(id)
+  // No API endpoint yet.
+  const session = undefined as CircleSession | undefined
 
   if (!session) {
     return (

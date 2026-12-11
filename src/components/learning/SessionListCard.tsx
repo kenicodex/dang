@@ -14,7 +14,12 @@ interface SessionListCardProps {
 }
 
 export function SessionListCard({ session, onPress }: SessionListCardProps) {
-  const icon = session.status === 'live' ? 'dot.radiowaves.left.and.right' : session.status === 'upcoming' ? 'calendar' : 'play.fill'
+  const icon =
+    session.status === 'live'
+      ? 'dot.radiowaves.left.and.right'
+      : session.status === 'upcoming'
+        ? 'calendar'
+        : 'play.fill'
 
   return (
     <Pressable style={styles.card} onPress={onPress}>

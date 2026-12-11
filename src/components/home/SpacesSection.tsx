@@ -21,11 +21,23 @@ interface SpacesSectionProps {
 export function SpacesSection({ spaces }: SpacesSectionProps) {
   return (
     <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
-      {spaces.map(space => (
-        <LinearGradient key={space.name} colors={space.gradient} style={styles.tile}>
+      keyboardShouldPersistTaps="handled"
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+    >
+      {spaces.map((space) => (
+        <LinearGradient
+          key={space.name}
+          colors={space.gradient}
+          style={styles.tile}
+        >
           <View style={styles.iconBadge}>
-            <Icon name={space.icon} size={18} tintColor={colors.light.neutral.white} />
+            <Icon
+              name={space.icon}
+              size={18}
+              tintColor={colors.light.neutral.white}
+            />
           </View>
           <Text style={styles.name}>{space.name}</Text>
           <Text style={styles.posts}>{space.newPosts} new posts</Text>

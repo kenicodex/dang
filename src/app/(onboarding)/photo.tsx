@@ -15,18 +15,27 @@ import { colors } from '@/theme/colors'
 
 export default function PhotoStepScreen() {
   const router = useRouter()
-  const params = useLocalSearchParams<{ email?: string; password?: string; phone?: string; name?: string }>()
-  const showToast = useUIStore(s => s.showToast)
+  const params = useLocalSearchParams<{
+    email?: string
+    password?: string
+    phone?: string
+    name?: string
+  }>()
+  const showToast = useUIStore((s) => s.showToast)
   const [photoUri, setPhotoUri] = useState<string | null>(null)
   const [sheetVisible, setSheetVisible] = useState(false)
 
-  const goNext = () => router.push({ pathname: '/(onboarding)/location', params })
+  const goNext = () =>
+    router.push({ pathname: '/(onboarding)/location', params })
 
   const handlePickFromLibrary = async () => {
     const result = await pickImageFromLibrary()
     if (result.status === 'success') setPhotoUri(result.uri)
     else if (result.status === 'denied') {
-      showToast('Please allow photo library access in Settings to choose a photo.', 'error')
+      showToast(
+        'Please allow photo library access in Settings to choose a photo.',
+        'error',
+      )
     }
   }
 
@@ -34,7 +43,10 @@ export default function PhotoStepScreen() {
     const result = await pickImageFromCamera()
     if (result.status === 'success') setPhotoUri(result.uri)
     else if (result.status === 'denied') {
-      showToast('Please allow camera access in Settings to take a photo.', 'error')
+      showToast(
+        'Please allow camera access in Settings to take a photo.',
+        'error',
+      )
     }
   }
 
@@ -54,24 +66,45 @@ export default function PhotoStepScreen() {
         <Text style={styles.emoji}>📸</Text>
         <Text variant="h2">Show us that beautiful face</Text>
         <Text style={styles.subtitle}>
-          Your photo helps sisters recognise you. You can always change it later.
+          Your photo helps sisters recognise you. You can always change it
+          later.
         </Text>
 
         <View style={styles.avatarArea}>
-          <Pressable style={styles.avatarCircle} onPress={() => setSheetVisible(true)}>
+          <Pressable
+            style={styles.avatarCircle}
+            onPress={() => setSheetVisible(true)}
+          >
             {photoUri ? (
-              <Image source={{ uri: photoUri }} style={styles.avatarImage} contentFit="cover" />
+              <Image
+                source={{ uri: photoUri }}
+                style={styles.avatarImage}
+                contentFit="cover"
+              />
             ) : (
-              <Icon name="person.fill" size={40} tintColor={colors.light.primary[300]} />
+              <Icon
+                name="person.fill"
+                size={40}
+                tintColor={colors.light.primary[300]}
+              />
             )}
           </Pressable>
-          <Pressable style={styles.addBadge} onPress={() => setSheetVisible(true)}>
-            <Icon name="plus" size={16} tintColor={colors.light.neutral.white} weight="bold" />
+          <Pressable
+            style={styles.addBadge}
+            onPress={() => setSheetVisible(true)}
+          >
+            <Icon
+              name="plus"
+              size={16}
+              tintColor={colors.light.neutral.white}
+              weight="bold"
+            />
           </Pressable>
         </View>
 
         <Text style={styles.hint}>
-          Choose a clear photo where your face is visible. No logos or group shots.
+          Choose a clear photo where your face is visible. No logos or group
+          shots.
         </Text>
       </View>
 
@@ -85,7 +118,15 @@ export default function PhotoStepScreen() {
         actions={[
           { label: 'Photo Library', onPress: handlePickFromLibrary },
           { label: 'Camera', onPress: handlePickFromCamera },
-          ...(photoUri ? [{ label: 'Remove', onPress: () => setPhotoUri(null), destructive: true }] : []),
+          ...(photoUri
+            ? [
+                {
+                  label: 'Remove',
+                  onPress: () => setPhotoUri(null),
+                  destructive: true,
+                },
+              ]
+            : []),
         ]}
       />
     </FlowScreen>

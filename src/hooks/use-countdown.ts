@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
 
 export function useCountdown(targetDate: Date) {
-  const [remainingMs, setRemainingMs] = useState(() => targetDate.getTime() - Date.now())
+  const [remainingMs, setRemainingMs] = useState(
+    () => targetDate.getTime() - Date.now(),
+  )
 
   useEffect(() => {
-    const timer = setInterval(() => setRemainingMs(targetDate.getTime() - Date.now()), 1000)
+    const timer = setInterval(
+      () => setRemainingMs(targetDate.getTime() - Date.now()),
+      1000,
+    )
     return () => clearInterval(timer)
   }, [targetDate])
 

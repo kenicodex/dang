@@ -19,7 +19,7 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { OtpInput } from '@/components/flow/OtpInput'
-import { MOCK_PROFILE } from '@/components/account/profile.data'
+import { NO_PROFILE } from '@/components/account/profile.data'
 import { ApiError } from '@/api/client'
 import {
   useConfirmPhoneChangeMutation,
@@ -171,7 +171,7 @@ export default function SettingsScreen() {
   const { mutateAsync: revokeSession } = useRevokeSessionMutation()
   const { mutateAsync: revokeOtherSessions } = useRevokeOtherSessionsMutation()
   const showToast = useUIStore((s) => s.showToast)
-  const profile = authUser ?? MOCK_PROFILE
+  const profile = authUser ?? NO_PROFILE
 
   const [pushEnabled, setPushEnabled] = useState(true)
   const [twoFAEnabled, setTwoFAEnabled] = useState(profile.has2FA)
@@ -507,7 +507,7 @@ export default function SettingsScreen() {
         <TextInput
           value={newEmail}
           onChangeText={setNewEmail}
-          placeholder="amara@gmail.com"
+          placeholder="Email address"
           placeholderTextColor={colors.light.textSoft}
           keyboardType="email-address"
           autoCapitalize="none"

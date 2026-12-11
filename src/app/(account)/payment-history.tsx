@@ -9,12 +9,15 @@ import { Text } from '@/components/ui/Text'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import {
-  PAYMENT_HISTORY,
   ReceiptsBanner,
   formatMoney,
   formatPlanDate,
+  invoiceDate,
+  invoiceDescription,
   type PaymentHistoryItem,
 } from '@/components/account'
+import { useInvoices } from '@/api/hooks/subscriptions.hooks'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -22,9 +25,9 @@ import { shadows } from '@/theme/shadows'
 export default function PaymentHistoryScreen() {
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
-  const [expandedId, setExpandedId] = useState<string | null>(
-    PAYMENT_HISTORY[0]?.id ?? null,
-  )
+  const { data: invoicesPage } = useInvoices()
+  const invoices = invoicesPage?.items ?? []
+  const [expandedId, setExpandedId] = useState<string | null>(null)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -57,7 +60,8 @@ export default function PaymentHistoryScreen() {
         <ReceiptsBanner />
 
         <View style={styles.list}>
-          {PAYMENT_HISTORY.map((item) => (
+          {invoices.length === 0 && <EmptyState title="No payments yet" />}
+          {invoices.map((item) => (
             <HistoryCard
               key={item.id}
               item={item}
@@ -89,9 +93,9 @@ function HistoryCard({
     <Pressable style={styles.card} onPress={onToggle}>
       <View style={styles.cardTopRow}>
         <View style={styles.cardInfo}>
-          <Text style={styles.cardDescription}>{item.description}</Text>
+          <Text style={styles.cardDescription}>{invoiceDescription(item)}</Text>
           <Text style={styles.cardDate}>
-            {formatPlanDate(item.date)} · {item.processor}
+            {formatPlanDate(invoiceDate(item))}
           </Text>
         </View>
         <View style={styles.cardAmountWrap}>
@@ -108,9 +112,7 @@ function HistoryCard({
       {expanded && (
         <View style={styles.details}>
           <View style={styles.divider} />
-          <DetailRow label="Transaction ID" value={item.transactionId} />
-          <DetailRow label="Payment Method" value={item.paymentMethodLabel} />
-          <DetailRow label="Processor" value={item.processor} />
+          <DetailRow label="Invoice" value={item.number} />
           <DetailRow
             label="Amount"
             value={formatMoney(item.amount, item.currency)}

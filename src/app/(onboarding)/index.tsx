@@ -1,7 +1,13 @@
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Dimensions, DimensionValue, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Dimensions,
+  DimensionValue,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
@@ -30,7 +36,8 @@ const SLIDES: Slide[] = [
     key: 'welcome',
     image: require('@/assets/images/onboarding/slide-welcome.webp'),
     headline: ['welcome', 'home'],
-    subtitle: 'faith. ambition. healing. friendship. all in one private community.',
+    subtitle:
+      'faith. ambition. healing. friendship. all in one private community.',
     emoji: [
       { emoji: '🌸', top: -6, left: -8, fontSize: 26 },
       { emoji: '🎀', top: -14, right: 6, rotate: '18deg', fontSize: 26 },
@@ -41,7 +48,8 @@ const SLIDES: Slide[] = [
     key: 'feel',
     image: require('@/assets/images/onboarding/slide-feel.webp'),
     headline: ['how do', 'you feel?'],
-    subtitle: 'wake up to prayers, reflections and daily encouragement before the world gets noisy.',
+    subtitle:
+      'wake up to prayers, reflections and daily encouragement before the world gets noisy.',
     emoji: [
       { emoji: '😊', top: -10, left: '38%', fontSize: 24 },
       { emoji: '🤗', top: 34, left: 6, fontSize: 24 },
@@ -67,7 +75,11 @@ export default function OnboardingScreen() {
               style={styles.background}
               contentFit="cover"
             />
-            <Image source={slide.image} style={styles.background} contentFit="cover" />
+            <Image
+              source={slide.image}
+              style={styles.background}
+              contentFit="cover"
+            />
             <LinearGradient
               colors={['rgba(0,0,0,0.12)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)']}
               locations={[0, 0.4, 0.8]}
@@ -92,7 +104,9 @@ export default function OnboardingScreen() {
                         left: e.left,
                         right: e.right,
                         fontSize: e.fontSize ?? 24,
-                        transform: e.rotate ? [{ rotate: e.rotate }] : undefined,
+                        transform: e.rotate
+                          ? [{ rotate: e.rotate }]
+                          : undefined,
                       },
                     ]}
                   >
@@ -121,7 +135,10 @@ export default function OnboardingScreen() {
         />
         <Text style={styles.signInRow}>
           already have an account?{' '}
-          <Text style={styles.signInLink} onPress={() => router.push('/(auth)')}>
+          <Text
+            style={styles.signInLink}
+            onPress={() => router.push('/(auth)')}
+          >
             sign in
           </Text>
         </Text>

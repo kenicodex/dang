@@ -1,45 +1,46 @@
-import { useRouter } from "expo-router";
-import { Icon } from "@/components/ui/Icon";
-import { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from 'expo-router'
+import { Icon } from '@/components/ui/Icon'
+import { useMemo, useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { SpaceCard } from "@/components/community/SpaceCard";
-import { CATEGORIES } from "@/components/community/spaces.data";
-import { Avatar } from "@/components/ui/Avatar";
-import { Text } from "@/components/ui/Text";
-import { Tabs } from "@/components/ui/Tabs";
-import { useSpaces } from "@/api/hooks/spaces.hooks";
-import { useAuthStore, useCommunityStore, useUIStore } from "@/store";
-import { colors } from "@/theme/colors";
+import { SpaceCard } from '@/components/community/SpaceCard'
+import { CATEGORIES } from '@/components/community/spaces.data'
+import { Avatar } from '@/components/ui/Avatar'
+import { Text } from '@/components/ui/Text'
+import { Tabs } from '@/components/ui/Tabs'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { useAuthStore, useCommunityStore, useUIStore } from '@/store'
+import { colors } from '@/theme/colors'
 
-type Tab = "discover" | "mine";
+type Tab = 'discover' | 'mine'
 
 export default function SpacesScreen() {
-  const router = useRouter();
-  const user = useAuthStore((s) => s.user);
-  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds);
-  const openDrawer = useUIStore((s) => s.openDrawer);
+  const router = useRouter()
+  const user = useAuthStore((s) => s.user)
+  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
+  const openDrawer = useUIStore((s) => s.openDrawer)
 
-  const [tab, setTab] = useState<Tab>("discover");
-  const [category, setCategory] = useState("All");
+  const [tab, setTab] = useState<Tab>('discover')
+  const [category, setCategory] = useState('All')
 
   const { data: spacesPage, isLoading } = useSpaces(
-    category === "All" ? undefined : { category },
-  );
-  const spaces = spacesPage?.items ?? [];
+    category === 'All' ? undefined : { category },
+  )
+  const spaces = spacesPage?.items ?? []
 
   const visibleSpaces = useMemo(() => {
-    if (tab === "mine") return spaces.filter((s) => joinedSpaceIds.includes(s.id));
-    return spaces;
-  }, [tab, spaces, joinedSpaceIds]);
+    if (tab === 'mine')
+      return spaces.filter((s) => joinedSpaceIds.includes(s.id))
+    return spaces
+  }, [tab, spaces, joinedSpaceIds])
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top"]}>
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
-            initials={(user?.displayName ?? "Me").slice(0, 2).toUpperCase()}
+            initials={(user?.displayName ?? 'Me').slice(0, 2).toUpperCase()}
             size="sm"
           />
         </Pressable>
@@ -48,7 +49,7 @@ export default function SpacesScreen() {
         </Text>
         <Pressable
           style={styles.searchButton}
-          onPress={() => router.push("/(community)/search")}
+          onPress={() => router.push('/(community)/search')}
         >
           <Icon
             name="magnifyingglass"
@@ -60,8 +61,8 @@ export default function SpacesScreen() {
 
       <Tabs
         tabs={[
-          { value: "discover", label: "Discover" },
-          { value: "mine", label: "My spaces" },
+          { value: 'discover', label: 'Discover' },
+          { value: 'mine', label: 'My spaces' },
         ]}
         value={tab}
         onChange={setTab}
@@ -69,7 +70,7 @@ export default function SpacesScreen() {
         style={styles.tabRow}
       />
 
-      {tab === "discover" && (
+      {tab === 'discover' && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -77,7 +78,7 @@ export default function SpacesScreen() {
           contentContainerStyle={styles.categoryContent}
         >
           {CATEGORIES.map((c) => {
-            const isSelected = category === c;
+            const isSelected = category === c
             return (
               <Pressable
                 key={c}
@@ -96,7 +97,7 @@ export default function SpacesScreen() {
                   {c}
                 </Text>
               </Pressable>
-            );
+            )
           })}
         </ScrollView>
       )}
@@ -110,23 +111,21 @@ export default function SpacesScreen() {
           <SpaceCard
             key={space.id}
             space={space}
-            newCount={tab === "mine" ? 99 : undefined}
+            newCount={tab === 'mine' ? 99 : undefined}
             onPress={() => router.push(`/(community)/channel/${space.id}`)}
           />
         ))}
-        {isLoading && (
-          <Text style={styles.empty}>Loading spaces…</Text>
-        )}
+        {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
         {!isLoading && visibleSpaces.length === 0 && (
           <Text style={styles.empty}>
-            {tab === "mine"
+            {tab === 'mine'
               ? "You haven't joined any spaces yet."
-              : "No spaces in this category yet."}
+              : 'No spaces in this category yet.'}
           </Text>
         )}
       </ScrollView>
     </SafeAreaView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -135,23 +134,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.bg,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 4,
   },
   title: {
     flex: 1,
-    textAlign: "center",
+    textAlign: 'center',
   },
   searchButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: colors.light.surface,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tabRow: {
     paddingHorizontal: 20,
@@ -165,7 +164,7 @@ const styles = StyleSheet.create({
   categoryContent: {
     paddingHorizontal: 20,
     gap: 8,
-    alignItems: "center",
+    alignItems: 'center',
   },
   listScroll: {
     flex: 1,
@@ -175,15 +174,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 999,
     backgroundColor: colors.light.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   categoryPillSelected: {
     backgroundColor: colors.light.secondary[500],
   },
   categoryLabel: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
     lineHeight: 18,
     color: colors.light.text,
   },
@@ -197,8 +196,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   empty: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.light.textMuted,
     marginTop: 40,
   },
-});
+})

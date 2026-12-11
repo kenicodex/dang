@@ -12,11 +12,19 @@ interface FeaturedEventCardProps {
   style?: object
 }
 
-export function FeaturedEventCard({ event, onPress, style }: FeaturedEventCardProps) {
+export function FeaturedEventCard({
+  event,
+  onPress,
+  style,
+}: FeaturedEventCardProps) {
   return (
     <Pressable style={[styles.card, style]} onPress={onPress}>
       <View style={styles.imageWrap}>
-        <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image
+          source={{ uri: event.coverUrl }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
         {event.category && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{event.category}</Text>

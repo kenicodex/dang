@@ -5,7 +5,9 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
 import { Badge } from '@/components/ui/Badge'
-import { CURRENT_PLAN, SAVED_PAYMENT_METHOD, formatNaira, formatPlanDate } from './billing.data'
+import type { SavedPaymentMethod } from './billing.data'
+import { formatNaira, formatPlanDate } from './billing.data'
+import { useCurrentPlan } from './useCurrentPlan'
 import { useBillingStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -14,9 +16,15 @@ interface RemovePaymentSheetProps {
   onClose: () => void
 }
 
-export function RemovePaymentSheet({ visible, onClose }: RemovePaymentSheetProps) {
-  const removePaymentMethod = useBillingStore(s => s.removePaymentMethod)
-  const showToast = useUIStore(s => s.showToast)
+export function RemovePaymentSheet({
+  visible,
+  onClose,
+}: RemovePaymentSheetProps) {
+  const removePaymentMethod = useBillingStore((s) => s.removePaymentMethod)
+  const showToast = useUIStore((s) => s.showToast)
+  const { plan: currentPlan } = useCurrentPlan()
+  // No API endpoint yet.
+  const savedMethod = null as SavedPaymentMethod | null
 
   const confirmRemoval = () => {
     removePaymentMethod()
@@ -27,34 +35,56 @@ export function RemovePaymentSheet({ visible, onClose }: RemovePaymentSheetProps
   return (
     <Sheet visible={visible} onClose={onClose} snapPoint={520}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <Text variant="h2" style={styles.title}>
           Remove Payment Plan
         </Text>
         <Text style={styles.description}>
-          This removes your saved recurring payment plan. Your subscription remains active until{' '}
-          {formatPlanDate(CURRENT_PLAN.renewalDate)}.
+          This removes your saved recurring payment plan. Your subscription
+          remains active until{' '}
+          {currentPlan
+            ? formatPlanDate(currentPlan.renewalDate)
+            : 'the end of your billing period'}
+          .
         </Text>
 
-        <View style={styles.methodCard}>
-          <View style={styles.methodRow}>
-            <Text style={styles.methodProvider}>{SAVED_PAYMENT_METHOD.provider}</Text>
-            <Badge label="Currently saved" tone="success" />
+        {savedMethod && (
+          <View style={styles.methodCard}>
+            <View style={styles.methodRow}>
+              <Text style={styles.methodProvider}>{savedMethod.provider}</Text>
+              <Badge label="Currently saved" tone="success" />
+            </View>
+            <Text style={styles.methodMeta}>
+              •••• {savedMethod.last4}
+              {currentPlan
+                ? ` · ${currentPlan.name} · ${formatNaira(currentPlan.monthlyPrice)}/mo`
+                : ''}
+            </Text>
           </View>
-          <Text style={styles.methodMeta}>
-            •••• {SAVED_PAYMENT_METHOD.last4} · {CURRENT_PLAN.name} · {formatNaira(CURRENT_PLAN.monthlyPrice)}/mo
-          </Text>
-        </View>
+        )}
 
         <View style={styles.warningBox}>
-          <Icon name="exclamationmark.circle" size={16} tintColor={colors.light.semantic.warning} />
+          <Icon
+            name="exclamationmark.circle"
+            size={16}
+            tintColor={colors.light.semantic.warning}
+          />
           <View style={styles.warningText}>
             <Text style={styles.warningTitle}>Warning</Text>
-            <Text style={styles.warningBody}>Your subscription will not renew automatically after removal.</Text>
+            <Text style={styles.warningBody}>
+              Your subscription will not renew automatically after removal.
+            </Text>
           </View>
         </View>
 
-        <Button title="Confirm Removal" onPress={confirmRemoval} style={styles.removeButton} textStyle={styles.removeButtonText} />
+        <Button
+          title="Confirm Removal"
+          onPress={confirmRemoval}
+          style={styles.removeButton}
+          textStyle={styles.removeButtonText}
+        />
 
         <Pressable style={styles.keepLink} onPress={onClose}>
           <Text style={styles.keepLinkText}>Keep my subscription</Text>

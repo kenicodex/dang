@@ -43,17 +43,41 @@ export interface DataPortabilityServiceInterface {
     formats: ExportFormat[],
     scopes?: ExportScope[],
   ): Promise<{ exportId: string; etaMinutes: number }>
-  getExportStatus(auth: AuthContext, exportId: string): Promise<{
+  getExportStatus(
+    auth: AuthContext,
+    exportId: string,
+  ): Promise<{
     status: 'queued' | 'processing' | 'ready' | 'expired'
     progress: number
     manifest?: ExportManifest
   }>
-  downloadExport(auth: AuthContext, exportId: string, format: ExportFormat): Promise<{ url: string }>
-  listExports(auth: AuthContext): Promise<Array<{ id: string; createdAt: Date; scopes: ExportScope[]; status: string }>>
-  requestErasure(auth: AuthContext, reason?: string): Promise<{ requestId: string; completesBy: Date }>
-  getErasureStatus(auth: AuthContext, requestId: string): Promise<{
+  downloadExport(
+    auth: AuthContext,
+    exportId: string,
+    format: ExportFormat,
+  ): Promise<{ url: string }>
+  listExports(auth: AuthContext): Promise<
+    Array<{
+      id: string
+      createdAt: Date
+      scopes: ExportScope[]
+      status: string
+    }>
+  >
+  requestErasure(
+    auth: AuthContext,
+    reason?: string,
+  ): Promise<{ requestId: string; completesBy: Date }>
+  getErasureStatus(
+    auth: AuthContext,
+    requestId: string,
+  ): Promise<{
     status: 'pending-review' | 'processing' | 'complete'
-    stages: Array<{ name: string; status: 'pending' | 'done'; recordsDeleted?: number }>
+    stages: Array<{
+      name: string
+      status: 'pending' | 'done'
+      recordsDeleted?: number
+    }>
   }>
   adminListExportJobs(
     auth: AuthContext & { role: 'founder' | 'admin' },
@@ -65,13 +89,18 @@ export interface DataPortabilityServiceInterface {
     memberIds?: string[],
   ): Promise<AdminExportJob>
   validateGDPRNDPRCompliance(): Promise<{
-    jurisdictionChecks: Array<{ jurisdiction: 'GDPR' | 'NDPR'; checks: Array<{ name: string; passed: boolean; detail?: string }> }>
+    jurisdictionChecks: Array<{
+      jurisdiction: 'GDPR' | 'NDPR'
+      checks: Array<{ name: string; passed: boolean; detail?: string }>
+    }>
   }>
 }
 
 export const DataPortabilityService: DataPortabilityServiceInterface = {
   async requestExport(_auth, _formats, _scopes) {
-    throw new Error('DataPortabilityService.requestExport not implemented — export must be self-serve (NFR-D01), not "contact support"')
+    throw new Error(
+      'DataPortabilityService.requestExport not implemented — export must be self-serve (NFR-D01), not "contact support"',
+    )
   },
   async getExportStatus(_auth, _exportId) {
     throw new Error('DataPortabilityService.getExportStatus not implemented')
@@ -83,18 +112,26 @@ export const DataPortabilityService: DataPortabilityServiceInterface = {
     throw new Error('DataPortabilityService.listExports not implemented')
   },
   async requestErasure(_auth, _reason) {
-    throw new Error('DataPortabilityService.requestErasure not implemented — right to erasure for both GDPR and NDPR (NFR-S04)')
+    throw new Error(
+      'DataPortabilityService.requestErasure not implemented — right to erasure for both GDPR and NDPR (NFR-S04)',
+    )
   },
   async getErasureStatus(_auth, _requestId) {
     throw new Error('DataPortabilityService.getErasureStatus not implemented')
   },
   async adminListExportJobs(_auth) {
-    throw new Error('DataPortabilityService.adminListExportJobs not implemented')
+    throw new Error(
+      'DataPortabilityService.adminListExportJobs not implemented',
+    )
   },
   async adminRequestBulkExport(_auth, _formats, _scope, _memberIds) {
-    throw new Error('DataPortabilityService.adminRequestBulkExport not implemented — founder must be able to export all member data at any time (NFR-D01)')
+    throw new Error(
+      'DataPortabilityService.adminRequestBulkExport not implemented — founder must be able to export all member data at any time (NFR-D01)',
+    )
   },
   async validateGDPRNDPRCompliance() {
-    throw new Error('DataPortabilityService.validateGDPRNDPRCompliance not implemented — dual-jurisdiction compliance is required')
+    throw new Error(
+      'DataPortabilityService.validateGDPRNDPRCompliance not implemented — dual-jurisdiction compliance is required',
+    )
   },
 }

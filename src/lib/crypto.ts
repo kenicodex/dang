@@ -10,21 +10,49 @@ export function randomToken(bytes = 32): string {
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
     const arr = new Uint8Array(bytes)
     crypto.getRandomValues(arr)
-    return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('')
+    return Array.from(arr, (b) => b.toString(16).padStart(2, '0')).join('')
   }
   let s = ''
-  for (let i = 0; i < bytes * 2; i++) s += Math.floor(Math.random() * 16).toString(16)
+  for (let i = 0; i < bytes * 2; i++)
+    s += Math.floor(Math.random() * 16).toString(16)
   return s
 }
 
 export function generateAnonymousHandle(seed?: string, length = 12): string {
   const adjectives = [
-    'Calm', 'Brave', 'Kind', 'Warm', 'Soft', 'Bright', 'Gentle', 'Quiet',
-    'Sweet', 'True', 'Royal', 'Wild', 'Bold', 'Deep', 'Lucky', 'Wise',
+    'Calm',
+    'Brave',
+    'Kind',
+    'Warm',
+    'Soft',
+    'Bright',
+    'Gentle',
+    'Quiet',
+    'Sweet',
+    'True',
+    'Royal',
+    'Wild',
+    'Bold',
+    'Deep',
+    'Lucky',
+    'Wise',
   ]
   const nouns = [
-    'Spirit', 'Flower', 'Sunrise', 'Ocean', 'Forest', 'Star', 'Mountain',
-    'Moon', 'River', 'Cloud', 'Rain', 'Dream', 'Feather', 'Harvest', 'Pearl',
+    'Spirit',
+    'Flower',
+    'Sunrise',
+    'Ocean',
+    'Forest',
+    'Star',
+    'Mountain',
+    'Moon',
+    'River',
+    'Cloud',
+    'Rain',
+    'Dream',
+    'Feather',
+    'Harvest',
+    'Pearl',
   ]
   const hash = seed ? simpleHash(seed) : Math.floor(Math.random() * 1e9)
   const adj = adjectives[hash % adjectives.length]

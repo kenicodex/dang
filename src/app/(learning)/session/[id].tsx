@@ -3,18 +3,29 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { findSession, LiveRoomView, WaitingRoomView, ReplayPlayerView, roomColors } from '@/components/learning'
+import {
+  LiveRoomView,
+  WaitingRoomView,
+  ReplayPlayerView,
+  roomColors,
+  toSessionEntry,
+} from '@/components/learning'
+import { useLiveSessions } from '@/api/hooks'
 
 export default function LiveSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const [sessionStarted, setSessionStarted] = useState(false)
 
-  const session = findSession(id)
+  const sessionsQuery = useLiveSessions()
+  const listSession = sessionsQuery.data?.find((s) => s.id === id)
+  const session = listSession ? toSessionEntry(listSession) : undefined
 
   if (!session) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: roomColors.bg, padding: 20 }}>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: roomColors.bg, padding: 20 }}
+      >
         <Text style={{ color: roomColors.text }}>Session not found.</Text>
       </SafeAreaView>
     )
@@ -27,7 +38,13 @@ export default function LiveSessionScreen() {
   }
 
   if (session.status === 'upcoming') {
-    return <WaitingRoomView session={session} onLeave={goBack} onReady={() => setSessionStarted(true)} />
+    return (
+      <WaitingRoomView
+        session={session}
+        onLeave={goBack}
+        onReady={() => setSessionStarted(true)}
+      />
+    )
   }
 
   return <ReplayPlayerView session={session} onClose={goBack} />

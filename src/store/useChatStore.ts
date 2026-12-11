@@ -1,5 +1,4 @@
 import { create } from './zustand'
-import { CHAT_MESSAGES } from '@/components/chat/chat.data'
 import type { ChatMessage } from '@/types/chat'
 
 export interface ChatState {
@@ -14,8 +13,8 @@ let nextMessageId = 1000
 const EMPTY_MESSAGES: ChatMessage[] = []
 
 export const useChatStore = create<ChatState>((set, get) => ({
-  messagesByThread: CHAT_MESSAGES,
-  getMessages: threadId => get().messagesByThread[threadId] ?? EMPTY_MESSAGES,
+  messagesByThread: {},
+  getMessages: (threadId) => get().messagesByThread[threadId] ?? EMPTY_MESSAGES,
   sendMessage: (threadId, content, quoted) => {
     const message: ChatMessage = {
       id: `msg-${nextMessageId++}`,
@@ -38,7 +37,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       messagesByThread: {
         ...get().messagesByThread,
-        [threadId]: get().getMessages(threadId).filter(m => m.id !== messageId),
+        [threadId]: get()
+          .getMessages(threadId)
+          .filter((m) => m.id !== messageId),
       },
     })
   },
@@ -46,9 +47,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       messagesByThread: {
         ...get().messagesByThread,
-        [threadId]: get().getMessages(threadId).map(m =>
-          m.id === messageId ? { ...m, isPinned: !m.isPinned } : m,
-        ),
+        [threadId]: get()
+          .getMessages(threadId)
+          .map((m) =>
+            m.id === messageId ? { ...m, isPinned: !m.isPinned } : m,
+          ),
       },
     })
   },

@@ -21,8 +21,19 @@ interface ReplyItemProps {
   onMore?: (reply: Reply) => void
 }
 
-export function ReplyItem({ reply, depth = 0, onLike, onReply, onRepost, onBookmark, onShare, onMore }: ReplyItemProps) {
-  const name = reply.isAnonymous ? reply.anonymousHandle || 'Anonymous' : reply.author?.displayName ?? 'Member'
+export function ReplyItem({
+  reply,
+  depth = 0,
+  onLike,
+  onReply,
+  onRepost,
+  onBookmark,
+  onShare,
+  onMore,
+}: ReplyItemProps) {
+  const name = reply.isAnonymous
+    ? reply.anonymousHandle || 'Anonymous'
+    : (reply.author?.displayName ?? 'Member')
   const nestedCount = reply.replies?.length ?? 0
 
   return (
@@ -32,7 +43,11 @@ export function ReplyItem({ reply, depth = 0, onLike, onReply, onRepost, onBookm
         {reply.isAnonymous ? (
           <AnonymousAvatar size="sm" />
         ) : (
-          <Avatar uri={reply.author?.avatarUrl} initials={reply.author?.displayName?.slice(0, 2)} size="sm" />
+          <Avatar
+            uri={reply.author?.avatarUrl}
+            initials={reply.author?.displayName?.slice(0, 2)}
+            size="sm"
+          />
         )}
         <View style={styles.content}>
           <View style={styles.header}>
@@ -43,7 +58,11 @@ export function ReplyItem({ reply, depth = 0, onLike, onReply, onRepost, onBookm
               {reply.timeAgo}
             </Text>
             <Pressable hitSlop={8} onPress={() => onMore?.(reply)}>
-              <Icon name="ellipsis" size={16} tintColor={colors.light.textSoft} />
+              <Icon
+                name="ellipsis"
+                size={16}
+                tintColor={colors.light.textSoft}
+              />
             </Pressable>
           </View>
 
@@ -53,11 +72,19 @@ export function ReplyItem({ reply, depth = 0, onLike, onReply, onRepost, onBookm
 
           <View style={styles.actions}>
             <View style={styles.actionsLeft}>
-              <Pressable style={styles.action} onPress={() => onLike?.(reply)} hitSlop={6}>
+              <Pressable
+                style={styles.action}
+                onPress={() => onLike?.(reply)}
+                hitSlop={6}
+              >
                 <Icon
                   name={reply.hasLiked ? 'heart.fill' : 'heart'}
                   size={16}
-                  tintColor={reply.hasLiked ? colors.light.semantic.error : colors.light.textMuted}
+                  tintColor={
+                    reply.hasLiked
+                      ? colors.light.semantic.error
+                      : colors.light.textMuted
+                  }
                 />
                 {reply.likeCount > 0 && (
                   <Text variant="caption" style={styles.actionCount}>
@@ -65,29 +92,53 @@ export function ReplyItem({ reply, depth = 0, onLike, onReply, onRepost, onBookm
                   </Text>
                 )}
               </Pressable>
-              <Pressable style={styles.action} onPress={() => onReply?.(reply)} hitSlop={6}>
-                <Icon name="bubble.left" size={16} tintColor={colors.light.textMuted} />
+              <Pressable
+                style={styles.action}
+                onPress={() => onReply?.(reply)}
+                hitSlop={6}
+              >
+                <Icon
+                  name="bubble.left"
+                  size={16}
+                  tintColor={colors.light.textMuted}
+                />
                 {nestedCount > 0 && (
                   <Text variant="caption" style={styles.actionCount}>
                     {nestedCount}
                   </Text>
                 )}
               </Pressable>
-              <Pressable style={styles.action} onPress={() => onRepost?.(reply)} hitSlop={6}>
-                <Icon name="arrow.2.squarepath" size={16} tintColor={colors.light.textMuted} />
+              <Pressable
+                style={styles.action}
+                onPress={() => onRepost?.(reply)}
+                hitSlop={6}
+              >
+                <Icon
+                  name="arrow.2.squarepath"
+                  size={16}
+                  tintColor={colors.light.textMuted}
+                />
               </Pressable>
             </View>
             <View style={styles.actionsRight}>
               <Pressable hitSlop={6} onPress={() => onBookmark?.(reply)}>
-                <Icon name="bookmark" size={16} tintColor={colors.light.textMuted} />
+                <Icon
+                  name="bookmark"
+                  size={16}
+                  tintColor={colors.light.textMuted}
+                />
               </Pressable>
               <Pressable hitSlop={6} onPress={() => onShare?.(reply)}>
-                <Icon name="paperplane" size={16} tintColor={colors.light.textMuted} />
+                <Icon
+                  name="paperplane"
+                  size={16}
+                  tintColor={colors.light.textMuted}
+                />
               </Pressable>
             </View>
           </View>
 
-          {reply.replies?.map(child => (
+          {reply.replies?.map((child) => (
             <ReplyItem
               key={child.id}
               reply={child}

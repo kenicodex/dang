@@ -8,10 +8,12 @@ import { FlowScreen } from '@/components/flow/FlowScreen'
 import { OtpInput } from '@/components/flow/OtpInput'
 import { NextFab } from '@/components/flow/NextFab'
 import { ApiError } from '@/api/client'
-import { useResendEmailVerificationMutation, useVerifyEmailMutation } from '@/api/hooks/auth.hooks'
+import {
+  useResendEmailVerificationMutation,
+  useVerifyEmailMutation,
+} from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
-import { USE_MOCK_DATA } from '@/constants/env'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 
 const CODE_LENGTH = 6
@@ -20,9 +22,10 @@ const RESEND_SECONDS = 30
 /** Reached right after register() succeeds, since verifying email requires an authenticated session. */
 export default function VerifyEmailCodeScreen() {
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: verifyEmail, isPending } = useVerifyEmailMutation()
-  const { mutateAsync: resendVerification, isPending: isResending } = useResendEmailVerificationMutation()
+  const { mutateAsync: resendVerification, isPending: isResending } =
+    useResendEmailVerificationMutation()
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(0)
   const hasSentInitialCode = useRef(false)
@@ -37,9 +40,13 @@ export default function VerifyEmailCodeScreen() {
         return
       }
       setSecondsLeft(RESEND_SECONDS)
-      if (isManualResend) showToast('A new code has been sent to your email.', 'success')
+      if (isManualResend)
+        showToast('A new code has been sent to your email.', 'success')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not send a verification code. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not send a verification code. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -53,7 +60,10 @@ export default function VerifyEmailCodeScreen() {
 
   useEffect(() => {
     if (secondsLeft === 0) return
-    const timer = setInterval(() => setSecondsLeft(s => Math.max(s - 1, 0)), 1000)
+    const timer = setInterval(
+      () => setSecondsLeft((s) => Math.max(s - 1, 0)),
+      1000,
+    )
     return () => clearInterval(timer)
   }, [secondsLeft])
 
@@ -66,7 +76,10 @@ export default function VerifyEmailCodeScreen() {
         showToast('That code didn’t work. Please try again.', 'error')
       }
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'That code didn’t work. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'That code didn’t work. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -74,41 +87,52 @@ export default function VerifyEmailCodeScreen() {
   return (
     <FlowScreen>
       <DismissKeyboardView>
-      <View style={styles.container}>
-        <View style={styles.iconRing}>
-          <Text style={styles.emoji}>📧</Text>
+        <View style={styles.container}>
+          <View style={styles.iconRing}>
+            <Text style={styles.emoji}>📧</Text>
+          </View>
+
+          <Text variant="h2" style={styles.headline}>
+            Check your email
+          </Text>
+          <Text style={styles.subtitle}>
+            We sent a {CODE_LENGTH}-digit code to your email address to confirm
+            it&rsquo;s you.
+          </Text>
+
+          <OtpInput
+            length={CODE_LENGTH}
+            value={code}
+            onChangeText={setCode}
+            autoFocus
+          />
+
+          <View style={styles.resendRow}>
+            {secondsLeft > 0 ? (
+              <Text style={styles.resendText}>
+                Didn&rsquo;t get a code? Resend in 0:
+                {secondsLeft.toString().padStart(2, '0')}
+              </Text>
+            ) : (
+              <Pressable onPress={() => sendCode(true)} disabled={isResending}>
+                <Text style={styles.resendLink}>Resend code</Text>
+              </Pressable>
+            )}
+          </View>
+
+          <Pressable onPress={goNext} style={styles.skip}>
+            <Text style={styles.skipText}>Skip for now, verify later</Text>
+          </Pressable>
         </View>
 
-        <Text variant="h2" style={styles.headline}>
-          Check your email
-        </Text>
-        <Text style={styles.subtitle}>
-          We sent a {CODE_LENGTH}-digit code to your email address to confirm it&rsquo;s you.
-        </Text>
-
-        <OtpInput length={CODE_LENGTH} value={code} onChangeText={setCode} autoFocus />
-
-        <View style={styles.resendRow}>
-          {secondsLeft > 0 ? (
-            <Text style={styles.resendText}>
-              Didn&rsquo;t get a code? Resend in 0:{secondsLeft.toString().padStart(2, '0')}
-            </Text>
-          ) : (
-            <Pressable onPress={() => sendCode(true)} disabled={!USE_MOCK_DATA && isResending}>
-              <Text style={styles.resendLink}>Resend code</Text>
-            </Pressable>
-          )}
+        <View style={styles.fabRow}>
+          <NextFab
+            onPress={handleVerify}
+            disabled={code.length < CODE_LENGTH}
+            loading={isPending}
+          />
         </View>
-
-        <Pressable onPress={goNext} style={styles.skip}>
-          <Text style={styles.skipText}>Skip for now, verify later</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.fabRow}>
-        <NextFab onPress={handleVerify} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} loading={isPending} />
-      </View>
-          </DismissKeyboardView>
+      </DismissKeyboardView>
     </FlowScreen>
   )
 }

@@ -11,7 +11,6 @@ import { ApiError } from '@/api/client'
 import { useRequestPasswordResetMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
-import { USE_MOCK_DATA } from '@/constants/env'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 
 const CODE_LENGTH = 6
@@ -21,14 +20,18 @@ const RESEND_SECONDS = 30
 export default function ResetCodeScreen() {
   const router = useRouter()
   const { email = '' } = useLocalSearchParams<{ email?: string }>()
-  const showToast = useUIStore(s => s.showToast)
-  const { mutateAsync: requestPasswordReset, isPending: isResending } = useRequestPasswordResetMutation()
+  const showToast = useUIStore((s) => s.showToast)
+  const { mutateAsync: requestPasswordReset, isPending: isResending } =
+    useRequestPasswordResetMutation()
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS)
 
   useEffect(() => {
     if (secondsLeft === 0) return
-    const timer = setInterval(() => setSecondsLeft(s => Math.max(s - 1, 0)), 1000)
+    const timer = setInterval(
+      () => setSecondsLeft((s) => Math.max(s - 1, 0)),
+      1000,
+    )
     return () => clearInterval(timer)
   }, [secondsLeft])
 
@@ -42,7 +45,10 @@ export default function ResetCodeScreen() {
       setSecondsLeft(RESEND_SECONDS)
       showToast('A new code has been sent to your email.', 'success')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not send a new code. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not send a new code. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -54,39 +60,46 @@ export default function ResetCodeScreen() {
   return (
     <FlowScreen>
       <DismissKeyboardView>
-      <StepHeader onBack={() => router.back()} />
+        <StepHeader onBack={() => router.back()} />
 
-      <View style={styles.container}>
-        <View style={styles.iconRing}>
-          <Text style={styles.emoji}>📧</Text>
+        <View style={styles.container}>
+          <View style={styles.iconRing}>
+            <Text style={styles.emoji}>📧</Text>
+          </View>
+
+          <Text variant="h2" style={styles.headline}>
+            Enter reset code
+          </Text>
+          <Text style={styles.subtitle}>
+            We sent a {CODE_LENGTH}-digit code to{' '}
+            <Text style={styles.subtitleStrong}>{email}</Text>.
+          </Text>
+
+          <OtpInput
+            length={CODE_LENGTH}
+            value={code}
+            onChangeText={setCode}
+            autoFocus
+          />
+
+          <View style={styles.resendRow}>
+            {secondsLeft > 0 ? (
+              <Text style={styles.resendText}>
+                Didn&rsquo;t get a code? Resend in 0:
+                {secondsLeft.toString().padStart(2, '0')}
+              </Text>
+            ) : (
+              <Pressable onPress={handleResend} disabled={isResending}>
+                <Text style={styles.resendLink}>Resend code</Text>
+              </Pressable>
+            )}
+          </View>
         </View>
 
-        <Text variant="h2" style={styles.headline}>
-          Enter reset code
-        </Text>
-        <Text style={styles.subtitle}>
-          We sent a {CODE_LENGTH}-digit code to <Text style={styles.subtitleStrong}>{email}</Text>.
-        </Text>
-
-        <OtpInput length={CODE_LENGTH} value={code} onChangeText={setCode} autoFocus />
-
-        <View style={styles.resendRow}>
-          {secondsLeft > 0 ? (
-            <Text style={styles.resendText}>
-              Didn&rsquo;t get a code? Resend in 0:{secondsLeft.toString().padStart(2, '0')}
-            </Text>
-          ) : (
-            <Pressable onPress={handleResend} disabled={!USE_MOCK_DATA && isResending}>
-              <Text style={styles.resendLink}>Resend code</Text>
-            </Pressable>
-          )}
+        <View style={styles.fabRow}>
+          <NextFab onPress={handleNext} disabled={code.length < CODE_LENGTH} />
         </View>
-      </View>
-
-      <View style={styles.fabRow}>
-        <NextFab onPress={handleNext} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} />
-      </View>
-          </DismissKeyboardView>
+      </DismissKeyboardView>
     </FlowScreen>
   )
 }

@@ -1,5 +1,11 @@
 import React from 'react'
-import { View, StyleSheet, ViewStyle, StyleProp, DimensionValue } from 'react-native'
+import {
+  View,
+  StyleSheet,
+  ViewStyle,
+  StyleProp,
+  DimensionValue,
+} from 'react-native'
 
 interface SkeletonProps {
   width?: DimensionValue
@@ -15,13 +21,7 @@ export function Skeleton({
   style,
 }: SkeletonProps) {
   return (
-    <View
-      style={[
-        styles.skeleton,
-        { width, height, borderRadius },
-        style,
-      ]}
-    />
+    <View style={[styles.skeleton, { width, height, borderRadius }, style]} />
   )
 }
 

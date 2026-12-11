@@ -15,14 +15,14 @@ export interface AuthState {
   setSubscriptionTier: (tier: SubscriptionTier | null) => void
 }
 
-export const useAuthStore = create<AuthState>(set => ({
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isAuthenticated: false,
   accessToken: null,
   subscriptionTier: null,
   isLoading: true,
-  setLoading: isLoading => set({ isLoading }),
-  setUser: user => set({ user, isAuthenticated: !!user }),
-  setAccessToken: accessToken => set({ accessToken }),
-  setSubscriptionTier: subscriptionTier => set({ subscriptionTier }),
+  setLoading: (isLoading) => set({ isLoading }),
+  setUser: (user) => set({ user, isAuthenticated: !!user }),
+  setAccessToken: (accessToken) => set({ accessToken }),
+  setSubscriptionTier: (subscriptionTier) => set({ subscriptionTier }),
 }))

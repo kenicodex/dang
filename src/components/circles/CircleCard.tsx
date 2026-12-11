@@ -21,7 +21,9 @@ export function CircleCard({ circle, onPress }: CircleCardProps) {
             <Text style={styles.coverEmoji}>{circle.emoji || '🔒'}</Text>
           </View>
           <View style={styles.headerText}>
-            <Text variant="h3" style={styles.name}>{circle.name}</Text>
+            <Text variant="h3" style={styles.name}>
+              {circle.name}
+            </Text>
             <Text variant="caption">{circle.memberCount} members</Text>
           </View>
           {circle.isLeader && <Badge label="Leader" tone="success" />}

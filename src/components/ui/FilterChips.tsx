@@ -14,11 +14,19 @@ interface FilterChipsProps<T extends string> {
   onChange: (value: T) => void
 }
 
-export function FilterChips<T extends string>({ chips, value, onChange }: FilterChipsProps<T>) {
+export function FilterChips<T extends string>({
+  chips,
+  value,
+  onChange,
+}: FilterChipsProps<T>) {
   return (
     <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.scroll}>
-      {chips.map(chip => {
+      keyboardShouldPersistTaps="handled"
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+    >
+      {chips.map((chip) => {
         const active = chip.value === value
         return (
           <Pressable
@@ -26,7 +34,9 @@ export function FilterChips<T extends string>({ chips, value, onChange }: Filter
             style={[styles.chip, active && styles.chipActive]}
             onPress={() => onChange(chip.value)}
           >
-            <Text style={[styles.label, active && styles.labelActive]}>{chip.label}</Text>
+            <Text style={[styles.label, active && styles.labelActive]}>
+              {chip.label}
+            </Text>
           </Pressable>
         )
       })}

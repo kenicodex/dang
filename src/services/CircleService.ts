@@ -17,23 +17,44 @@ export interface InviteToCircleInput {
 }
 
 export interface CircleServiceInterface {
-  listCircles(auth: AuthContext, params?: PaginationParams): Promise<Paginated<Circle>>
+  listCircles(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<Circle>>
   getCircle(auth: AuthContext, circleId: string): Promise<Circle>
   createCircle(auth: AuthContext, input: CreateCircleInput): Promise<Circle>
-  updateCircle(auth: AuthContext, circleId: string, patch: Partial<CreateCircleInput>): Promise<Circle>
+  updateCircle(
+    auth: AuthContext,
+    circleId: string,
+    patch: Partial<CreateCircleInput>,
+  ): Promise<Circle>
   listMembers(auth: AuthContext, circleId: string): Promise<CircleMember[]>
-  addMember(auth: AuthContext, circleId: string, memberId: string): Promise<CircleMember>
-  removeMember(auth: AuthContext, circleId: string, memberId: string): Promise<void>
+  addMember(
+    auth: AuthContext,
+    circleId: string,
+    memberId: string,
+  ): Promise<CircleMember>
+  removeMember(
+    auth: AuthContext,
+    circleId: string,
+    memberId: string,
+  ): Promise<void>
   assignRole(
     auth: AuthContext,
     circleId: string,
     memberId: string,
     role: 'leader' | 'moderator' | 'member',
   ): Promise<CircleMember>
-  sendInvites(auth: AuthContext, input: InviteToCircleInput): Promise<{ invited: number; invites: CircleInvite[] }>
+  sendInvites(
+    auth: AuthContext,
+    input: InviteToCircleInput,
+  ): Promise<{ invited: number; invites: CircleInvite[] }>
   acceptInvite(auth: AuthContext, inviteId: string): Promise<CircleMember>
   declineInvite(auth: AuthContext, inviteId: string): Promise<void>
-  listPendingInvites(auth: AuthContext, circleId?: string): Promise<CircleInvite[]>
+  listPendingInvites(
+    auth: AuthContext,
+    circleId?: string,
+  ): Promise<CircleInvite[]>
   leaveCircle(auth: AuthContext, circleId: string): Promise<void>
 }
 

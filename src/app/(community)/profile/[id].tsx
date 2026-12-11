@@ -12,14 +12,10 @@ import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
-import { findMember } from '@/components/members/members.data'
-import {
-  getProfileMedia,
-  getProfilePosts,
-  getProfileReplies,
-  getProfileReposts,
-} from '@/components/members/profileContent'
-import { SPACES } from '@/components/community/spaces.data'
+import { toLegacyPost } from '@/components/community/postAdapters'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
+import { useMemberProfile } from '@/api/hooks/users.hooks'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
@@ -33,7 +29,12 @@ function formatJoined(date: Date) {
 
 export default function ProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const member = findMember(id ?? '')
+  const { data: member } = useMemberProfile(id ?? '')
+  const { data: spacesPage } = useSpaces()
+  const { data: postsPage } = useUserPosts(id ?? '', { tab: 'posts' })
+  const { data: repliesPage } = useUserPosts(id ?? '', { tab: 'replies' })
+  const { data: mediaPage } = useUserPosts(id ?? '', { tab: 'media' })
+  const { data: repostsData = [] } = useUserReposts(id ?? '')
   const [tab, setTab] = useState<ProfileTab>('posts')
 
   const followingIds = useMembersStore((s) => s.followingIds)
@@ -44,23 +45,37 @@ export default function ProfileScreen() {
 
   const commonSpaceCount = useMemo(() => {
     if (!member) return 0
-    return SPACES.filter(
+    return (spacesPage?.items ?? []).filter(
       (space) =>
         joinedSpaceIds.includes(space.id) &&
         !!member.joinedSpaceIds?.includes(space.id),
     ).length
-  }, [member, joinedSpaceIds])
+  }, [member, joinedSpaceIds, spacesPage])
 
-  const posts = useMemo(() => (member ? getProfilePosts(member) : []), [member])
+  const posts = useMemo(
+    () => (postsPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [postsPage],
+  )
   const replies = useMemo(
-    () => (member ? getProfileReplies(member) : []),
-    [member],
+    () => (repliesPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [repliesPage],
   )
-  const reposts = useMemo(
-    () => (member ? getProfileReposts(member) : []),
-    [member],
+  const reposts = repostsData.map((post) => toLegacyPost(post))
+  const media = useMemo(
+    () =>
+      (mediaPage?.items ?? []).flatMap((post) =>
+        post.mediaUrl
+          ? [
+              {
+                id: post.id,
+                url: post.mediaUrl,
+                isVideo: post.contentType === 'VIDEO',
+              },
+            ]
+          : [],
+      ),
+    [mediaPage],
   )
-  const media = useMemo(() => (member ? getProfileMedia(member) : []), [member])
 
   if (!member) {
     return (

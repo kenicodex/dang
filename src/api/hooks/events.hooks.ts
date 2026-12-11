@@ -5,7 +5,8 @@ import type { PaginationParams } from '@/types/common'
 
 export const eventsKeys = {
   all: ['events'] as const,
-  list: (params?: PaginationParams & { past?: boolean }) => [...eventsKeys.all, 'list', params ?? {}] as const,
+  list: (params?: PaginationParams & { past?: boolean }) =>
+    [...eventsKeys.all, 'list', params ?? {}] as const,
 }
 
 export function useEvents(params?: PaginationParams & { past?: boolean }) {

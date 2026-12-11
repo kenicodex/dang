@@ -20,8 +20,16 @@ interface PostDetailProps {
   onMore?: () => void
 }
 
-export function PostDetail({ post, onLike, onReply, onRepost, onBookmark, onShare, onMore }: PostDetailProps) {
-  const image = post.attachments?.find(a => a.type === 'image')
+export function PostDetail({
+  post,
+  onLike,
+  onReply,
+  onRepost,
+  onBookmark,
+  onShare,
+  onMore,
+}: PostDetailProps) {
+  const image = post.attachments?.find((a) => a.type === 'image')
 
   return (
     <View style={styles.container}>
@@ -38,7 +46,9 @@ export function PostDetail({ post, onLike, onReply, onRepost, onBookmark, onShar
         <View style={styles.headerText}>
           <View style={styles.nameRow}>
             <Text variant="h3" style={styles.name}>
-              {post.isAnonymous ? post.anonymousHandle || 'Anonymous Sister' : post.author?.displayName}
+              {post.isAnonymous
+                ? post.anonymousHandle || 'Anonymous Sister'
+                : post.author?.displayName}
             </Text>
             {post.isPinned && <Badge label="📌 Pinned" tone="info" />}
           </View>
@@ -61,7 +71,11 @@ export function PostDetail({ post, onLike, onReply, onRepost, onBookmark, onShar
 
       {image &&
         (image.url ? (
-          <Image source={{ uri: image.url }} style={styles.media} contentFit="cover" />
+          <Image
+            source={{ uri: image.url }}
+            style={styles.media}
+            contentFit="cover"
+          />
         ) : (
           <View style={styles.media} />
         ))}
@@ -72,14 +86,20 @@ export function PostDetail({ post, onLike, onReply, onRepost, onBookmark, onShar
             <Icon
               name={post.hasLiked ? 'heart.fill' : 'heart'}
               size={22}
-              tintColor={post.hasLiked ? colors.light.semantic.error : colors.light.text}
+              tintColor={
+                post.hasLiked ? colors.light.semantic.error : colors.light.text
+              }
             />
           </Pressable>
           <Pressable onPress={onReply} hitSlop={8}>
             <Icon name="bubble.left" size={22} tintColor={colors.light.text} />
           </Pressable>
           <Pressable onPress={onRepost} hitSlop={8}>
-            <Icon name="arrow.2.squarepath" size={22} tintColor={colors.light.text} />
+            <Icon
+              name="arrow.2.squarepath"
+              size={22}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
         <View style={styles.actionsRight}>

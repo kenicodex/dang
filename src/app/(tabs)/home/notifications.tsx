@@ -102,8 +102,6 @@ const UPDATE_ICON: Record<
   },
 }
 
-const PROMO_IMAGE_URL = 'https://picsum.photos/seed/dang-lifestyle-perk/600/300'
-
 function initials(name: string) {
   return name
     .split(' ')
@@ -113,148 +111,10 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-const TODAY: NotificationItem[] = [
-  {
-    id: 'today-reply',
-    variant: 'reply',
-    day: 'today',
-    timeAgo: '2m',
-    unread: true,
-    actorName: 'Jima Emmanuel',
-    actorAvatarSeed: 'jima-emmanuel',
-    title: 'Replied to your post',
-    body: "This really spoke to me. I've been walking through the same season...",
-  },
-  {
-    id: 'today-repost',
-    variant: 'repost',
-    day: 'today',
-    timeAgo: '2m',
-    unread: true,
-    actorName: 'Jima Emmanuel',
-    actorAvatarSeed: 'jima-emmanuel',
-    title: 'Reposted',
-    body: "This really spoke to me. I've been walking through the same season...",
-  },
-  {
-    id: 'today-session',
-    variant: 'session',
-    day: 'today',
-    timeAgo: '2m',
-    unread: true,
-    title: 'Faith at Work live session starts in 15 minutes',
-    body: 'Dr. Chiamaka Nwosu • Building Your Personal Brand',
-  },
-  {
-    id: 'today-course-complete',
-    variant: 'course-complete',
-    day: 'today',
-    timeAgo: '2m',
-    unread: false,
-    title: 'You completed Faith at Work 🎉',
-    body: 'Your certificate is ready to download.',
-  },
-  {
-    id: 'today-anon-live',
-    variant: 'anon-live',
-    day: 'today',
-    timeAgo: '2m',
-    unread: false,
-    title: 'Your anonymous post is now live',
-    body: 'Your post has been approved and is visible to the community.',
-  },
-  {
-    id: 'today-streak',
-    variant: 'streak',
-    day: 'today',
-    timeAgo: '2m',
-    unread: false,
-    title: "You're on a 7-day streak 🔥",
-    body: 'Keep showing up. Consistency is its own kind of faith.',
-  },
-  {
-    id: 'today-like',
-    variant: 'like',
-    day: 'today',
-    timeAgo: '2m',
-    unread: true,
-    actorName: 'Jima Emmanuel',
-    actorAvatarSeed: 'jima-emmanuel',
-    title: 'liked your post',
-    body: "This really spoke to me. I've been walking through the same season...",
-  },
-  {
-    id: 'today-follow',
-    variant: 'follow',
-    day: 'today',
-    timeAgo: '2m',
-    unread: true,
-    title: 'Started following you',
-  },
-]
-
-const YESTERDAY: NotificationItem[] = [
-  {
-    id: 'yesterday-subscription',
-    variant: 'subscription',
-    day: 'yesterday',
-    timeAgo: '2m',
-    unread: false,
-    title: 'Your subscription renews in 7 days',
-    body: 'Your DANG Boss membership will renew on 8 July.',
-  },
-  {
-    id: 'yesterday-drop',
-    variant: 'drop',
-    day: 'yesterday',
-    timeAgo: '2m',
-    unread: false,
-    title: 'New drop: DANG Signature Serum is now available',
-    body: 'Members get early access before the public launch.',
-    promoImage: true,
-  },
-  {
-    id: 'yesterday-mention',
-    variant: 'mention',
-    day: 'yesterday',
-    timeAgo: '2m',
-    unread: false,
-    actorName: 'Jima Emmanuel',
-    actorAvatarSeed: 'jima-emmanuel',
-    title: 'mentioned you in a post',
-    body: '...especially what @Amy shared last week about vulnerability.',
-  },
-  {
-    id: 'yesterday-anon-rejected',
-    variant: 'anon-rejected',
-    day: 'yesterday',
-    timeAgo: '2m',
-    unread: false,
-    title: "Your anonymous post wasn't approved",
-    body: 'Contains information that could identify another member. Tap to edit and resubmit.',
-  },
-  {
-    id: 'yesterday-tester',
-    variant: 'tester',
-    day: 'yesterday',
-    timeAgo: '2m',
-    unread: false,
-    title: "You've been selected to test DANG Glow Oil",
-    body: 'Your product tester application was approved.',
-  },
-]
-
-const MENTIONS: NotificationItem[] = Array.from({ length: 4 }, (_, i) => ({
-  id: `mention-${i}`,
-  variant: 'mention',
-  day: 'today',
-  timeAgo: '2m',
-  unread: true,
-  actorName: 'Jima Emmanuel',
-  actorAvatarSeed: 'jima-emmanuel',
-  title: 'mentioned you in a post',
-  body: '...especially what @Amy shared last week about vulnerability.',
-}))
+// No API endpoint yet for notifications.
+const TODAY: NotificationItem[] = []
+const YESTERDAY: NotificationItem[] = []
+const MENTIONS: NotificationItem[] = []
 
 const ALL_NOTIFICATIONS: NotificationItem[] = [...TODAY, ...YESTERDAY]
 
@@ -344,27 +204,6 @@ function NotificationRow({ item }: { item: NotificationItem }) {
             style={styles.followBackButton}
             onPress={() => comingSoon('Following members')}
           />
-        )}
-
-        {item.promoImage && (
-          <View style={styles.promoCard}>
-            <Image
-              source={{ uri: PROMO_IMAGE_URL }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-            <LinearGradient
-              colors={[
-                'rgba(15,23,42,0.8)',
-                'rgba(15,23,42,0.3)',
-                'rgba(15,23,42,0)',
-              ]}
-              start={{ x: 0, y: 1 }}
-              end={{ x: 0.9, y: 0 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <Text style={styles.promoText}>10% off,{'\n'}always on</Text>
-          </View>
         )}
       </View>
     </View>

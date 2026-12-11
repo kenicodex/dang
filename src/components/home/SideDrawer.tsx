@@ -23,8 +23,16 @@ const MENU_ITEMS: DrawerItem[] = [
   { icon: 'globe', label: 'Sisters Near You', route: '/(community)/sisters' },
   { icon: 'book', label: 'Learning Hub', route: '/(learning)' },
   { icon: 'bag', label: 'Dang Lifestyle', route: '/home/lifestyle' },
-  { icon: 'clock.arrow.circlepath', label: 'History', route: '/(account)/history' },
-  { icon: 'chart.bar.fill', label: 'Leaderboard', route: '/(account)/leaderboard' },
+  {
+    icon: 'clock.arrow.circlepath',
+    label: 'History',
+    route: '/(account)/history',
+  },
+  {
+    icon: 'chart.bar.fill',
+    label: 'Leaderboard',
+    route: '/(account)/leaderboard',
+  },
 ]
 
 const SUPPORT_ITEMS: DrawerItem[] = [
@@ -40,7 +48,13 @@ interface SideDrawerProps {
   avatarInitials?: string
 }
 
-export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }: SideDrawerProps) {
+export function SideDrawer({
+  visible,
+  onClose,
+  name,
+  avatarUri,
+  avatarInitials,
+}: SideDrawerProps) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
 
@@ -50,7 +64,12 @@ export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }
   }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <LinearGradient
           colors={['#6660E0', '#817CE6']}
@@ -61,7 +80,10 @@ export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }
           <View
             style={[
               styles.panelContent,
-              { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 },
+              {
+                paddingTop: insets.top + 20,
+                paddingBottom: insets.bottom + 20,
+              },
             ]}
           >
             <Pressable
@@ -76,9 +98,17 @@ export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }
             </Pressable>
 
             <View style={styles.menu}>
-              {MENU_ITEMS.map(item => (
-                <Pressable key={item.label} style={styles.menuItem} onPress={() => handlePress(item)}>
-                  <Icon name={item.icon} size={20} tintColor={colors.light.neutral.white} />
+              {MENU_ITEMS.map((item) => (
+                <Pressable
+                  key={item.label}
+                  style={styles.menuItem}
+                  onPress={() => handlePress(item)}
+                >
+                  <Icon
+                    name={item.icon}
+                    size={20}
+                    tintColor={colors.light.neutral.white}
+                  />
                   <Text style={styles.menuLabel}>{item.label}</Text>
                 </Pressable>
               ))}
@@ -87,9 +117,17 @@ export function SideDrawer({ visible, onClose, name, avatarUri, avatarInitials }
             <View style={styles.divider} />
 
             <View style={styles.menu}>
-              {SUPPORT_ITEMS.map(item => (
-                <Pressable key={item.label} style={styles.menuItem} onPress={() => handlePress(item)}>
-                  <Icon name={item.icon} size={20} tintColor={colors.light.neutral.white} />
+              {SUPPORT_ITEMS.map((item) => (
+                <Pressable
+                  key={item.label}
+                  style={styles.menuItem}
+                  onPress={() => handlePress(item)}
+                >
+                  <Icon
+                    name={item.icon}
+                    size={20}
+                    tintColor={colors.light.neutral.white}
+                  />
                   <Text style={styles.menuLabel}>{item.label}</Text>
                 </Pressable>
               ))}

@@ -2,7 +2,13 @@ import type { Auditable } from './common'
 
 export type BillingInterval = 'monthly' | 'quarterly' | 'yearly'
 export type SubscriptionStatus =
-  | 'active' | 'past_due' | 'canceled' | 'paused' | 'incomplete' | 'expired' | 'trialing'
+  | 'active'
+  | 'past_due'
+  | 'canceled'
+  | 'paused'
+  | 'incomplete'
+  | 'expired'
+  | 'trialing'
 
 export interface SubscriptionTier extends Auditable {
   id: string
@@ -64,7 +70,8 @@ export interface PaymentMethod extends Auditable {
   gatewayPaymentMethodId: string
 }
 
-export type InvoiceStatus = 'paid' | 'open' | 'void' | 'uncollectible' | 'refunded'
+export type InvoiceStatus =
+  'paid' | 'open' | 'void' | 'uncollectible' | 'refunded'
 
 export interface Invoice extends Auditable {
   id: string

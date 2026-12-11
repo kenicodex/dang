@@ -68,7 +68,10 @@ export function AnonymousToggle({ value, onChange }: AnonymousToggleProps) {
       style={[styles.toggle, value && styles.toggleActive]}
       onPress={() => onChange(!value)}
     >
-      <Text variant="caption" style={value ? styles.toggleActiveText : styles.toggleText}>
+      <Text
+        variant="caption"
+        style={value ? styles.toggleActiveText : styles.toggleText}
+      >
         🎭 Post {value ? 'Anonymously' : 'as Myself'}
       </Text>
     </Pressable>

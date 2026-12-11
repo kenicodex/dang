@@ -5,8 +5,10 @@ import type { PaginationParams } from '@/types/common'
 
 export const circlesKeys = {
   all: ['circles'] as const,
-  list: (params?: PaginationParams) => [...circlesKeys.all, 'list', params ?? {}] as const,
-  members: (circleId: string) => [...circlesKeys.all, 'members', circleId] as const,
+  list: (params?: PaginationParams) =>
+    [...circlesKeys.all, 'list', params ?? {}] as const,
+  members: (circleId: string) =>
+    [...circlesKeys.all, 'members', circleId] as const,
 }
 
 export function useCircles(params?: PaginationParams) {

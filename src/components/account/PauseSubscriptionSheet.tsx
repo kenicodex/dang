@@ -13,8 +13,11 @@ interface PauseSubscriptionSheetProps {
   onClose: () => void
 }
 
-export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSheetProps) {
-  const pauseSubscription = useBillingStore(s => s.pauseSubscription)
+export function PauseSubscriptionSheet({
+  visible,
+  onClose,
+}: PauseSubscriptionSheetProps) {
+  const pauseSubscription = useBillingStore((s) => s.pauseSubscription)
   const [months, setMonths] = useState(1)
   const [confirmed, setConfirmed] = useState(false)
 
@@ -33,18 +36,24 @@ export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSh
   return (
     <Sheet visible={visible} onClose={handleClose} snapPoint={520}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         {confirmed ? (
           <View style={styles.section}>
             <Text variant="h2" style={styles.title}>
               Subscription paused
             </Text>
             <Text style={styles.description}>
-              Billing paused for {months} month{months > 1 ? 's' : ''}. Access continues through{' '}
-              {formatPlanDate(resumesAt)}.
+              Billing paused for {months} month{months > 1 ? 's' : ''}. Access
+              continues through {formatPlanDate(resumesAt)}.
             </Text>
 
-            <Button title="Done" onPress={handleClose} style={styles.primaryButton} />
+            <Button
+              title="Done"
+              onPress={handleClose}
+              style={styles.primaryButton}
+            />
             <Pressable style={styles.cancelLink} onPress={handleClose}>
               <Text style={styles.cancelLinkText}>Cancel</Text>
             </Pressable>
@@ -54,11 +63,13 @@ export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSh
             <Text variant="h2" style={styles.title}>
               Pause Subscription
             </Text>
-            <Text style={styles.description}>Billing stops but you keep access for the rest of this period.</Text>
+            <Text style={styles.description}>
+              Billing stops but you keep access for the rest of this period.
+            </Text>
 
             <Text style={styles.label}>Pause duration</Text>
             <View style={styles.chipRow}>
-              {PAUSE_DURATIONS.map(value => {
+              {PAUSE_DURATIONS.map((value) => {
                 const active = months === value
                 return (
                   <Pressable
@@ -66,7 +77,11 @@ export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSh
                     style={[styles.chip, active && styles.chipActive]}
                     onPress={() => setMonths(value)}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{value} mo</Text>
+                    <Text
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                    >
+                      {value} mo
+                    </Text>
                   </Pressable>
                 )
               })}
@@ -74,9 +89,15 @@ export function PauseSubscriptionSheet({ visible, onClose }: PauseSubscriptionSh
 
             <View style={styles.infoBox}>
               <Text style={styles.infoTitle}>
-                Access continues until <Text style={styles.infoHighlight}>{formatPlanDate(resumesAt)}</Text>
+                Access continues until{' '}
+                <Text style={styles.infoHighlight}>
+                  {formatPlanDate(resumesAt)}
+                </Text>
               </Text>
-              <Text style={styles.infoSubtitle}>Billing resumes automatically after {months} month{months > 1 ? 's' : ''}.</Text>
+              <Text style={styles.infoSubtitle}>
+                Billing resumes automatically after {months} month
+                {months > 1 ? 's' : ''}.
+              </Text>
             </View>
 
             <Button

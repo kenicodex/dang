@@ -1,16 +1,31 @@
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { PostDetail } from '@/components/community/PostDetail'
 import { ReplyItem } from '@/components/community/ReplyItem'
 import { ReplyComposerBar } from '@/components/community/ReplyComposerBar'
-import { toLegacyPost, buildReplyTree } from '@/components/community/postAdapters'
+import {
+  toLegacyPost,
+  buildReplyTree,
+} from '@/components/community/postAdapters'
 import { ApiError } from '@/api/client'
-import { useAddReactionMutation, useCreatePostMutation, usePostThread, useRemoveReactionMutation } from '@/api/hooks/posts.hooks'
+import {
+  useAddReactionMutation,
+  useCreatePostMutation,
+  usePostThread,
+  useRemoveReactionMutation,
+} from '@/api/hooks/posts.hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import type { Reply } from '@/types/community'
@@ -18,8 +33,8 @@ import type { Reply } from '@/types/community'
 export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const user = useAuthStore(s => s.user)
-  const showToast = useUIStore(s => s.showToast)
+  const user = useAuthStore((s) => s.user)
+  const showToast = useUIStore((s) => s.showToast)
 
   const { data: thread, refetch } = usePostThread(id ?? '')
   const { mutate: addReaction } = useAddReactionMutation()
@@ -29,9 +44,13 @@ export default function PostDetailScreen() {
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
   const [replyTarget, setReplyTarget] = useState<Reply | null>(null)
 
-  const post = useMemo(() => (thread ? toLegacyPost(thread.post, likedIds) : undefined), [thread, likedIds])
+  const post = useMemo(
+    () => (thread ? toLegacyPost(thread.post, likedIds) : undefined),
+    [thread, likedIds],
+  )
   const replies = useMemo(
-    () => (thread ? buildReplyTree(thread.post.id, thread.replies, likedIds) : []),
+    () =>
+      thread ? buildReplyTree(thread.post.id, thread.replies, likedIds) : [],
     [thread, likedIds],
   )
 
@@ -53,7 +72,7 @@ export default function PostDetailScreen() {
   }
 
   const toggleLike = (postId: string) => {
-    setLikedIds(prev => {
+    setLikedIds((prev) => {
       const next = new Set(prev)
       if (next.has(postId)) {
         next.delete(postId)
@@ -77,7 +96,10 @@ export default function PostDetailScreen() {
       })
       await refetch()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not post your reply. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not post your reply. Please try again.'
       showToast(message, 'error')
     } finally {
       setReplyTarget(null)
@@ -102,7 +124,11 @@ export default function PostDetailScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
         <ScrollView
-        keyboardShouldPersistTaps="handled" style={styles.flex} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          keyboardShouldPersistTaps="handled"
+          style={styles.flex}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <PostDetail
             post={post}
             onLike={() => toggleLike(post.id)}
@@ -114,16 +140,18 @@ export default function PostDetailScreen() {
 
           <View style={styles.repliesSection}>
             {replies.length > 0 ? (
-              replies.map(reply => (
+              replies.map((reply) => (
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  onLike={r => toggleLike(r.id)}
+                  onLike={(r) => toggleLike(r.id)}
                   onReply={setReplyTarget}
                 />
               ))
             ) : (
-              <Text style={styles.empty}>No replies yet. Be the first to join the conversation.</Text>
+              <Text style={styles.empty}>
+                No replies yet. Be the first to join the conversation.
+              </Text>
             )}
           </View>
         </ScrollView>

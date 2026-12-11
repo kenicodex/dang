@@ -1,4 +1,9 @@
-import type { SubscriptionTier, Subscription, PaymentMethod, Invoice } from '@/types/subscriptions'
+import type {
+  SubscriptionTier,
+  Subscription,
+  PaymentMethod,
+  Invoice,
+} from '@/types/subscriptions'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
@@ -23,18 +28,40 @@ export interface SubscriptionServiceInterface {
     tierId: string,
     currency: Currency,
   ): Promise<CheckoutSession>
-  confirmPayment(auth: AuthContext, sessionId: string, gatewayPayload: unknown): Promise<Subscription>
+  confirmPayment(
+    auth: AuthContext,
+    sessionId: string,
+    gatewayPayload: unknown,
+  ): Promise<Subscription>
   upgrade(auth: AuthContext, toTierId: string): Promise<CheckoutSession>
-  downgrade(auth: AuthContext, toTierId: string, effectiveAt?: 'next-cycle' | 'immediate'): Promise<Subscription>
+  downgrade(
+    auth: AuthContext,
+    toTierId: string,
+    effectiveAt?: 'next-cycle' | 'immediate',
+  ): Promise<Subscription>
   cancel(auth: AuthContext, reason?: string): Promise<Subscription>
   pause(auth: AuthContext, months: number): Promise<Subscription>
   resume(auth: AuthContext): Promise<Subscription>
-  listInvoices(auth: AuthContext, params?: PaginationParams): Promise<Paginated<Invoice>>
-  downloadInvoice(auth: AuthContext, invoiceId: string): Promise<{ url: string; format: 'pdf' }>
+  listInvoices(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<Invoice>>
+  downloadInvoice(
+    auth: AuthContext,
+    invoiceId: string,
+  ): Promise<{ url: string; format: 'pdf' }>
   listPaymentMethods(auth: AuthContext): Promise<PaymentMethod[]>
-  addPaymentMethod(auth: AuthContext, gatewayToken: string, gateway: Gateway): Promise<PaymentMethod>
+  addPaymentMethod(
+    auth: AuthContext,
+    gatewayToken: string,
+    gateway: Gateway,
+  ): Promise<PaymentMethod>
   removePaymentMethod(auth: AuthContext, paymentMethodId: string): Promise<void>
-  handleFailedPayment(memberId: string, invoiceId: string, attempt: number): Promise<{
+  handleFailedPayment(
+    memberId: string,
+    invoiceId: string,
+    attempt: number,
+  ): Promise<{
     retried: boolean
     nextAttemptAt?: Date
     accessRevoked: boolean
@@ -53,7 +80,9 @@ export const SubscriptionService: SubscriptionServiceInterface = {
     throw new Error('SubscriptionService.getTier not implemented')
   },
   async createCheckoutSession(_auth, _tierId, _currency) {
-    throw new Error('SubscriptionService.createCheckoutSession not implemented — currency selects gateway (NGN→Paystack/Flutterwave, GBP/USD/EUR→Stripe) FR-J01/J05')
+    throw new Error(
+      'SubscriptionService.createCheckoutSession not implemented — currency selects gateway (NGN→Paystack/Flutterwave, GBP/USD/EUR→Stripe) FR-J01/J05',
+    )
   },
   async confirmPayment(_auth, _sessionId, _gatewayPayload) {
     throw new Error('SubscriptionService.confirmPayment not implemented')
@@ -89,6 +118,8 @@ export const SubscriptionService: SubscriptionServiceInterface = {
     throw new Error('SubscriptionService.removePaymentMethod not implemented')
   },
   async handleFailedPayment(_memberId, _invoiceId, _attempt) {
-    throw new Error('SubscriptionService.handleFailedPayment not implemented — retry + notify BEFORE revoking access (FR-J04)')
+    throw new Error(
+      'SubscriptionService.handleFailedPayment not implemented — retry + notify BEFORE revoking access (FR-J04)',
+    )
   },
 }

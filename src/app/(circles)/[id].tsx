@@ -7,22 +7,29 @@ import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { ApiError } from '@/api/client'
-import { useApplyToSpaceMutation, useSpace, useSpaceMembers } from '@/api/hooks/spaces.hooks'
+import {
+  useApplyToSpaceMutation,
+  useSpace,
+  useSpaceMembers,
+} from '@/api/hooks/spaces.hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export default function CircleDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
-  const currentUserId = useAuthStore(s => s.user?.id)
+  const showToast = useUIStore((s) => s.showToast)
+  const currentUserId = useAuthStore((s) => s.user?.id)
 
   const { data: space, isLoading } = useSpace(id ?? '')
   const { data: members = [] } = useSpaceMembers(id ?? '')
-  const { mutateAsync: applyToSpace, isPending: isApplying } = useApplyToSpaceMutation()
+  const { mutateAsync: applyToSpace, isPending: isApplying } =
+    useApplyToSpaceMutation()
   const [applied, setApplied] = useState(false)
 
-  const isMember = !!currentUserId && members.some(member => member.memberId === currentUserId)
+  const isMember =
+    !!currentUserId &&
+    members.some((member) => member.memberId === currentUserId)
 
   const handleApply = async () => {
     if (!id) return
@@ -31,7 +38,10 @@ export default function CircleDetailScreen() {
       setApplied(true)
       showToast('Your application has been sent for review.', 'success')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not send your application. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not send your application. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -55,7 +65,11 @@ export default function CircleDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.title} numberOfLines={1}>
@@ -65,17 +79,26 @@ export default function CircleDetailScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.emoji}>{space.emoji ?? '🔒'}</Text>
         <Text style={styles.description}>{space.description}</Text>
         <Text style={styles.memberCount}>{space.memberCount} members</Text>
 
         {isMember ? (
           <View style={styles.linksRow}>
-            <Pressable style={styles.linkButton} onPress={() => router.push(`/(circles)/${id}/members`)}>
+            <Pressable
+              style={styles.linkButton}
+              onPress={() => router.push(`/(circles)/${id}/members`)}
+            >
               <Text style={styles.linkButtonText}>Members</Text>
             </Pressable>
-            <Pressable style={styles.linkButton} onPress={() => router.push(`/(circles)/${id}/invite`)}>
+            <Pressable
+              style={styles.linkButton}
+              onPress={() => router.push(`/(circles)/${id}/invite`)}
+            >
               <Text style={styles.linkButtonText}>Invite</Text>
             </Pressable>
           </View>

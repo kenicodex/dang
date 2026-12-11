@@ -16,7 +16,9 @@ export default function ConfirmEmailChangeScreen() {
   const router = useRouter()
   const { token } = useLocalSearchParams<{ token?: string }>()
   const { mutateAsync: confirmEmailChange } = useConfirmEmailChangeMutation()
-  const [status, setStatus] = useState<Status>(() => (token ? 'checking' : 'failed'))
+  const [status, setStatus] = useState<Status>(() =>
+    token ? 'checking' : 'failed',
+  )
 
   useEffect(() => {
     if (!token) return
@@ -33,7 +35,10 @@ export default function ConfirmEmailChangeScreen() {
     }
   }, [token, confirmEmailChange])
 
-  const goNext = () => router.replace(status === 'verified' ? '/(auth)/sign-in' : '/(auth)/forgot-password')
+  const goNext = () =>
+    router.replace(
+      status === 'verified' ? '/(auth)/sign-in' : '/(auth)/forgot-password',
+    )
 
   return (
     <FlowScreen>
@@ -48,26 +53,51 @@ export default function ConfirmEmailChangeScreen() {
         {status === 'verified' && (
           <>
             <View style={styles.iconRing}>
-              <Icon name="checkmark" size={28} weight="bold" tintColor={colors.light.primary[500]} />
+              <Icon
+                name="checkmark"
+                size={28}
+                weight="bold"
+                tintColor={colors.light.primary[500]}
+              />
             </View>
             <Text variant="h2" style={styles.headline}>
               Email updated
             </Text>
-            <Text style={styles.subtitle}>Your new email address is now confirmed.</Text>
-            <Button title="Continue" size="lg" style={styles.fullWidthButton} onPress={goNext} />
+            <Text style={styles.subtitle}>
+              Your new email address is now confirmed.
+            </Text>
+            <Button
+              title="Continue"
+              size="lg"
+              style={styles.fullWidthButton}
+              onPress={goNext}
+            />
           </>
         )}
 
         {status === 'failed' && (
           <>
             <View style={[styles.iconRing, styles.iconRingError]}>
-              <Icon name="xmark" size={24} weight="bold" tintColor={colors.light.semantic.error} />
+              <Icon
+                name="xmark"
+                size={24}
+                weight="bold"
+                tintColor={colors.light.semantic.error}
+              />
             </View>
             <Text variant="h2" style={styles.headline}>
               Verification failed
             </Text>
-            <Text style={styles.subtitle}>This link is invalid or has expired.</Text>
-            <Button title="Back to sign in" variant="outline" size="lg" style={styles.fullWidthButton} onPress={goNext} />
+            <Text style={styles.subtitle}>
+              This link is invalid or has expired.
+            </Text>
+            <Button
+              title="Back to sign in"
+              variant="outline"
+              size="lg"
+              style={styles.fullWidthButton}
+              onPress={goNext}
+            />
           </>
         )}
       </View>

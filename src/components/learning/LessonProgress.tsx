@@ -10,24 +10,34 @@ interface LessonProgressProps {
   onSelectLesson?: (lesson: Lesson) => void
 }
 
-export function LessonProgress({ lessons, onSelectLesson }: LessonProgressProps) {
+export function LessonProgress({
+  lessons,
+  onSelectLesson,
+}: LessonProgressProps) {
   return (
     <View style={styles.list}>
       {lessons.map((lesson, i) => (
         <Pressable
           key={lesson.id}
-          style={[styles.item, lesson.status === 'completed' && styles.completed]}
+          style={[
+            styles.item,
+            lesson.status === 'completed' && styles.completed,
+          ]}
           onPress={() => onSelectLesson?.(lesson)}
         >
           <View style={styles.index}>
             {lesson.status === 'completed' ? (
               <Text style={styles.check}>✓</Text>
             ) : (
-              <Text variant="caption" style={styles.indexNum}>{i + 1}</Text>
+              <Text variant="caption" style={styles.indexNum}>
+                {i + 1}
+              </Text>
             )}
           </View>
           <View style={styles.info}>
-            <Text variant="h3" style={styles.title}>{lesson.title}</Text>
+            <Text variant="h3" style={styles.title}>
+              {lesson.title}
+            </Text>
             <Text variant="caption">
               {lesson.duration} · {lesson.type}
             </Text>

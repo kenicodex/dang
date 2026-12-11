@@ -8,12 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
-import {
-  ThreadRow,
-  ChatEmptyState,
-  PERSONAL_THREADS,
-  GROUP_THREADS,
-} from '@/components/chat'
+import { ThreadRow, ChatEmptyState } from '@/components/chat'
+import type { ChatThreadSummary } from '@/types/chat'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
@@ -22,11 +18,14 @@ type MessagesTab = 'personal' | 'group'
 
 export default function MessagesScreen() {
   const user = useAuthStore((s) => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
+  const firstName = user?.displayName?.split(' ')[0] ?? ''
   const [tab, setTab] = useState<MessagesTab>('personal')
 
-  const threads = tab === 'personal' ? PERSONAL_THREADS : GROUP_THREADS
-  const totalUnread = PERSONAL_THREADS.reduce(
+  // No API endpoint yet for chat threads.
+  const personalThreads: ChatThreadSummary[] = []
+  const groupThreads: ChatThreadSummary[] = []
+  const threads = tab === 'personal' ? personalThreads : groupThreads
+  const totalUnread = personalThreads.reduce(
     (sum, t) => sum + (t.unreadCount ?? 0),
     0,
   )

@@ -10,9 +10,9 @@ import {
   NearbyMemberCard,
   SuggestedMemberCard,
   CATEGORIES,
-  NEARBY_MEMBERS,
-  SUGGESTED_MEMBERS,
 } from '@/components/members'
+import type { MemberProfile } from '@/types/members'
+import { useRecommendations } from '@/api/hooks/users.hooks'
 import { useMembersStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -41,8 +41,14 @@ export default function SistersNearYouScreen() {
   const toggleFollow = useMembersStore((s) => s.toggleFollow)
 
   const [category, setCategory] = useState('All')
-  const [nearby, setNearby] = useState(NEARBY_MEMBERS)
-  const [suggested, setSuggested] = useState(SUGGESTED_MEMBERS)
+  const [dismissedIds, setDismissedIds] = useState<string[]>([])
+  const { data: recommendations = [] } = useRecommendations()
+
+  // No API endpoint yet for members nearby the current user.
+  const nearby: MemberProfile[] = []
+  const suggested = recommendations
+    .map((match) => match.profile)
+    .filter((member) => !dismissedIds.includes(member.id))
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -118,9 +124,7 @@ export default function SistersNearYouScreen() {
               }}
               onPress={() => router.push(`/(community)/profile/${member.id}`)}
               onToggleFollow={() => toggleFollow(member.id)}
-              onDismiss={() =>
-                setNearby((prev) => prev.filter((m) => m.id !== member.id))
-              }
+              onDismiss={() => setDismissedIds((prev) => [...prev, member.id])}
             />
           ))}
           {nearby.length === 0 && (
@@ -142,9 +146,7 @@ export default function SistersNearYouScreen() {
               }}
               onPress={() => router.push(`/(community)/profile/${member.id}`)}
               onToggleFollow={() => toggleFollow(member.id)}
-              onDismiss={() =>
-                setSuggested((prev) => prev.filter((m) => m.id !== member.id))
-              }
+              onDismiss={() => setDismissedIds((prev) => [...prev, member.id])}
             />
           ))}
           {suggested.length === 0 && (

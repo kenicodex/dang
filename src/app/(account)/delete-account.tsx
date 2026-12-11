@@ -22,8 +22,9 @@ const DELETED_ITEMS = [
 ]
 
 export default function DeleteAccountScreen() {
-  const { mutateAsync: deleteAccount, isPending: isDeleting } = useDeleteAccountMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const { mutateAsync: deleteAccount, isPending: isDeleting } =
+    useDeleteAccountMutation()
+  const showToast = useUIStore((s) => s.showToast)
   const [confirmed, setConfirmed] = useState(false)
 
   const handleDelete = async () => {
@@ -31,7 +32,10 @@ export default function DeleteAccountScreen() {
       await deleteAccount()
       router.replace('/(auth)')
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not delete your account. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not delete your account. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -39,7 +43,11 @@ export default function DeleteAccountScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -49,33 +57,52 @@ export default function DeleteAccountScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.warningBanner}>
           <View style={styles.warningTitleRow}>
-            <Icon name="exclamationmark.circle.fill" size={16} tintColor={colors.light.semantic.error} />
+            <Icon
+              name="exclamationmark.circle.fill"
+              size={16}
+              tintColor={colors.light.semantic.error}
+            />
             <Text style={styles.warningTitle}>Permanent Action Warning</Text>
           </View>
           <Text style={styles.warningBody}>
-            Deleting your account is permanent and cannot be undone. Once your account is deleted, you will lose
-            access to your profile, courses, community activity, event registrations, saved content, and
-            subscription benefits. Please review the information below before continuing.
+            Deleting your account is permanent and cannot be undone. Once your
+            account is deleted, you will lose access to your profile, courses,
+            community activity, event registrations, saved content, and
+            subscription benefits. Please review the information below before
+            continuing.
           </Text>
         </View>
 
         <Text style={styles.sectionTitle}>What Will Be Deleted</Text>
         <View style={styles.list}>
-          {DELETED_ITEMS.map(item => (
+          {DELETED_ITEMS.map((item) => (
             <View key={item} style={styles.listRow}>
-              <Icon name="checkmark.circle.fill" size={16} tintColor={colors.light.semantic.success} />
+              <Icon
+                name="checkmark.circle.fill"
+                size={16}
+                tintColor={colors.light.semantic.success}
+              />
               <Text style={styles.listText}>{item}</Text>
             </View>
           ))}
         </View>
 
         <Text style={styles.sectionTitle}>Confirmation Checkbox</Text>
-        <Pressable style={styles.confirmRow} onPress={() => setConfirmed(v => !v)}>
+        <Pressable
+          style={styles.confirmRow}
+          onPress={() => setConfirmed((v) => !v)}
+        >
           <Checkbox checked={confirmed} onChange={setConfirmed} />
-          <Text style={styles.confirmText}>I understand that deleting my account is permanent and cannot be undone.</Text>
+          <Text style={styles.confirmText}>
+            I understand that deleting my account is permanent and cannot be
+            undone.
+          </Text>
         </Pressable>
 
         <Pressable style={styles.keepAccount} onPress={() => router.back()}>
@@ -83,11 +110,16 @@ export default function DeleteAccountScreen() {
         </Pressable>
 
         <Pressable
-          style={[styles.deleteButton, (!confirmed || isDeleting) && styles.deleteButtonDisabled]}
+          style={[
+            styles.deleteButton,
+            (!confirmed || isDeleting) && styles.deleteButtonDisabled,
+          ]}
           disabled={!confirmed || isDeleting}
           onPress={handleDelete}
         >
-          <Text style={styles.deleteButtonText}>{isDeleting ? 'Deleting…' : 'Yes, Delete My Account'}</Text>
+          <Text style={styles.deleteButtonText}>
+            {isDeleting ? 'Deleting…' : 'Yes, Delete My Account'}
+          </Text>
         </Pressable>
 
         <DangFooter />

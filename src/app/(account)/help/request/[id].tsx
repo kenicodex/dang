@@ -14,13 +14,17 @@ import { shadows } from '@/theme/shadows'
 
 export default function RequestDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const request = useSupportStore(s => s.requests.find(r => r.id === id))
+  const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
 
   if (!request) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.header}>
-          <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+          <Pressable
+            style={styles.backButton}
+            onPress={() => router.back()}
+            hitSlop={8}
+          >
             <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
           </Pressable>
           <Text variant="h3" style={styles.headerTitle}>
@@ -35,10 +39,30 @@ export default function RequestDetailsScreen() {
 
   const status = STATUS_META[request.status]
 
-  const infoRows: { icon: SymbolViewProps['name']; iconBg: string; label: string; value: ReactNode }[] = [
-    { icon: 'tag', iconBg: colors.light.secondary[100], label: 'Category', value: request.category },
-    { icon: 'paperplane', iconBg: colors.light.tertiary[100], label: 'Submitted on', value: request.submittedAt },
-    { icon: 'clock', iconBg: '#FDE9C8', label: 'Last updated', value: request.updatedLabel },
+  const infoRows: {
+    icon: SymbolViewProps['name']
+    iconBg: string
+    label: string
+    value: ReactNode
+  }[] = [
+    {
+      icon: 'tag',
+      iconBg: colors.light.secondary[100],
+      label: 'Category',
+      value: request.category,
+    },
+    {
+      icon: 'paperplane',
+      iconBg: colors.light.tertiary[100],
+      label: 'Submitted on',
+      value: request.submittedAt,
+    },
+    {
+      icon: 'clock',
+      iconBg: '#FDE9C8',
+      label: 'Last updated',
+      value: request.updatedLabel,
+    },
     {
       icon: 'doc.text',
       iconBg: colors.light.primary[100],
@@ -50,7 +74,11 @@ export default function RequestDetailsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -60,9 +88,16 @@ export default function RequestDetailsScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.iconWrap}>
-          <Icon name="doc.text" size={26} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="doc.text"
+            size={26}
+            tintColor={colors.light.primary[500]}
+          />
         </View>
 
         <Text style={styles.id}>#{request.id}</Text>
@@ -73,9 +108,19 @@ export default function RequestDetailsScreen() {
 
         <View style={styles.card}>
           {infoRows.map((row, index) => (
-            <View key={row.label} style={[styles.infoRow, index === infoRows.length - 1 && styles.infoRowLast]}>
+            <View
+              key={row.label}
+              style={[
+                styles.infoRow,
+                index === infoRows.length - 1 && styles.infoRowLast,
+              ]}
+            >
               <View style={[styles.infoIcon, { backgroundColor: row.iconBg }]}>
-                <Icon name={row.icon} size={16} tintColor={colors.light.primary[700]} />
+                <Icon
+                  name={row.icon}
+                  size={16}
+                  tintColor={colors.light.primary[700]}
+                />
               </View>
               <View style={styles.infoText}>
                 <Text style={styles.infoLabel}>{row.label}</Text>
@@ -97,8 +142,15 @@ export default function RequestDetailsScreen() {
         </View>
       </ScrollView>
 
-      <Pressable style={styles.fab} onPress={() => router.push(`/(account)/help/chat/${request.id}`)}>
-        <Icon name="bubble.left.and.bubble.right.fill" size={22} tintColor={colors.light.neutral.white} />
+      <Pressable
+        style={styles.fab}
+        onPress={() => router.push(`/(account)/help/chat/${request.id}`)}
+      >
+        <Icon
+          name="bubble.left.and.bubble.right.fill"
+          size={22}
+          tintColor={colors.light.neutral.white}
+        />
       </Pressable>
     </SafeAreaView>
   )

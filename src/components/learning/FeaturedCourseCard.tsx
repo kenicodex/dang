@@ -12,7 +12,10 @@ interface FeaturedCourseCardProps {
   onPress?: () => void
 }
 
-export function FeaturedCourseCard({ course, onPress }: FeaturedCourseCardProps) {
+export function FeaturedCourseCard({
+  course,
+  onPress,
+}: FeaturedCourseCardProps) {
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <LinearGradient
@@ -23,7 +26,11 @@ export function FeaturedCourseCard({ course, onPress }: FeaturedCourseCardProps)
       >
         <View style={styles.badges}>
           <View style={styles.featuredBadge}>
-            <Icon name="star.fill" size={10} tintColor={colors.light.primary[600]} />
+            <Icon
+              name="star.fill"
+              size={10}
+              tintColor={colors.light.primary[600]}
+            />
             <Text style={styles.featuredBadgeText}>Featured</Text>
           </View>
           <View style={styles.categoryBadge}>
@@ -44,7 +51,11 @@ export function FeaturedCourseCard({ course, onPress }: FeaturedCourseCardProps)
         </Text>
         {course.certificate && (
           <View style={styles.certRow}>
-            <Icon name="rosette" size={13} tintColor={colors.light.semantic.warning} />
+            <Icon
+              name="rosette"
+              size={13}
+              tintColor={colors.light.semantic.warning}
+            />
             <Text style={styles.certText}>Certificate Included</Text>
           </View>
         )}

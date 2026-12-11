@@ -26,12 +26,17 @@ export interface UnmaskAuditRecord {
 }
 
 export interface AnonymityServiceInterface {
-  generateAnonymousHandle(authorMemberId: string, salt?: string): Promise<string>
+  generateAnonymousHandle(
+    authorMemberId: string,
+    salt?: string,
+  ): Promise<string>
   createAnonymousPost(
     auth: AuthContext,
     params: CreateAnonymousPostParams,
   ): Promise<{ postId: string; anonymousHandle: string }>
-  resolveAuthorIdentity(postId: string): Promise<{ memberId: string; anonymousHandle: string } | null>
+  resolveAuthorIdentity(
+    postId: string,
+  ): Promise<{ memberId: string; anonymousHandle: string } | null>
   unmaskPost(
     auth: AuthContext & { role: 'founder' | 'admin' },
     postId: string,
@@ -55,7 +60,9 @@ export const AnonymityService: AnonymityServiceInterface = {
     throw new Error('AnonymityService.resolveAuthorIdentity not implemented')
   },
   async unmaskPost(_auth, _postId, _reason) {
-    throw new Error('AnonymityService.unmaskPost not implemented — requires structural identity separation (NFR-S02) and audit log')
+    throw new Error(
+      'AnonymityService.unmaskPost not implemented — requires structural identity separation (NFR-S02) and audit log',
+    )
   },
   async listUnmaskAuditTrail(_auth, _postId) {
     throw new Error('AnonymityService.listUnmaskAuditTrail not implemented')

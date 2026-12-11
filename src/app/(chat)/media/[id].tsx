@@ -11,9 +11,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui'
 import { Text } from '@/components/ui/Text'
-import { MEDIA_ITEMS, findCircleSession } from '@/components/chat'
 import { colors } from '@/theme/colors'
-import type { MediaItem } from '@/types/chat'
+import type { CircleSession, MediaItem } from '@/types/chat'
 import { initialsOf } from '@/lib/initials'
 
 type MediaTab = 'gallery' | 'docs' | 'links' | 'events'
@@ -40,8 +39,9 @@ export default function ChatMediaScreen() {
   const [tab, setTab] = useState<MediaTab>(
     (initialTab as MediaTab) ?? 'gallery',
   )
-  const session = findCircleSession(id)
-  const items = MEDIA_ITEMS[id] ?? []
+  // No API endpoint yet.
+  const session = undefined as CircleSession | undefined
+  const items: MediaItem[] = []
 
   const galleryItems = items.filter(
     (i) => i.kind === 'image' || i.kind === 'video',

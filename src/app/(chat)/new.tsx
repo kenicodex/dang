@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   Pressable,
   ScrollView,
@@ -12,7 +12,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { MEMBERS, getMembersByIds } from '@/components/members/members.data'
+import {
+  useMemberProfilesByIds,
+  useMemberSearch,
+} from '@/api/hooks/users.hooks'
 import { contactDisplayName } from '@/components/chat'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
@@ -29,17 +32,13 @@ export default function NewMessagesScreen() {
   const clearRecentSearches = useMembersStore((s) => s.clearRecentSearches)
   const addRecentSearch = useMembersStore((s) => s.addRecentSearch)
 
-  const recents = getMembersByIds(recentSearchIds)
+  const recentProfiles = useMemberProfilesByIds(recentSearchIds)
+  const recents = recentSearchIds
+    .map((id) => recentProfiles.get(id))
+    .filter((m): m is NonNullable<typeof m> => !!m)
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return []
-    return MEMBERS.filter(
-      (m) =>
-        (m.displayName ?? '').toLowerCase().includes(q) ||
-        (m.handle ?? '').toLowerCase().includes(q),
-    )
-  }, [query])
+  const { data: searchData } = useMemberSearch(query)
+  const results = query.trim() ? (searchData ?? []) : []
 
   const openThread = (memberId: string) => {
     addRecentSearch(memberId)

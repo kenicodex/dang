@@ -15,7 +15,7 @@ export function FAQAccordionItem({ faq, defaultOpen }: FAQAccordionItemProps) {
   const [isOpen, setIsOpen] = useState(!!defaultOpen)
 
   return (
-    <Pressable style={styles.card} onPress={() => setIsOpen(v => !v)}>
+    <Pressable style={styles.card} onPress={() => setIsOpen((v) => !v)}>
       <View style={styles.row}>
         <Text style={styles.question}>{faq.question}</Text>
         <Icon

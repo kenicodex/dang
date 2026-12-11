@@ -46,7 +46,12 @@ export interface ChatMessage {
   quoted?: string
   isPinned?: boolean
   reactions?: MessageReaction[]
-  call?: { kind: CallKind; missed?: boolean; ongoing?: boolean; duration: string }
+  call?: {
+    kind: CallKind
+    missed?: boolean
+    ongoing?: boolean
+    duration: string
+  }
   voice?: { duration: string }
   link?: { title: string; url: string; imageUrl?: string }
 }
@@ -86,8 +91,21 @@ export interface CircleSession {
   description?: string
   reminderLabel?: string
   isGoing?: boolean
-  pastRecordings?: { id: string; title: string; date: string; hostName: string; hostAvatarUrl?: string; attendeeCount: number }[]
-  upcomingEvent?: { id: string; title: string; date: string; hostAvatarUrl?: string; isGoing?: boolean }
+  pastRecordings?: {
+    id: string
+    title: string
+    date: string
+    hostName: string
+    hostAvatarUrl?: string
+    attendeeCount: number
+  }[]
+  upcomingEvent?: {
+    id: string
+    title: string
+    date: string
+    hostAvatarUrl?: string
+    isGoing?: boolean
+  }
 }
 
 export type MediaItemKind = 'image' | 'video' | 'doc' | 'link'

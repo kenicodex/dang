@@ -26,7 +26,13 @@ const STANDARDS_ITEMS = [
   "Upload content that infringes on another person's rights.",
 ]
 
-function TermsSection({ title, children }: { title: string; children: React.ReactNode }) {
+function TermsSection({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -39,7 +45,7 @@ function TermsSection({ title, children }: { title: string; children: React.Reac
 function BulletList({ items }: { items: string[] }) {
   return (
     <View style={styles.bulletList}>
-      {items.map(item => (
+      {items.map((item) => (
         <View key={item} style={styles.bulletRow}>
           <Text style={styles.bulletDot}>•</Text>
           <Text style={styles.bulletText}>{item}</Text>
@@ -55,15 +61,26 @@ export default function TermsScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
+          <Icon
+            name="chevron.left"
+            size={18}
+            tintColor={colors.light.neutral.white}
+          />
         </Pressable>
         <Text style={styles.headerTitle}>Legal</Text>
         <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.titleCard}>
           <Text style={styles.titleCardHeading}>TERMS OF SERVICE</Text>
           <Text style={styles.titleCardSubtitle}>LAST UPDATE: AUGUST 2026</Text>
@@ -72,8 +89,9 @@ export default function TermsScreen() {
         <View style={styles.body}>
           <TermsSection title="Welcome to DANG!">
             <Text style={styles.paragraph}>
-              Hi 👋 By creating an account or using DANG, you agree to follow these Terms of Service. Our goal is to
-              create a safe, supportive, and empowering community for women.
+              Hi 👋 By creating an account or using DANG, you agree to follow
+              these Terms of Service. Our goal is to create a safe, supportive,
+              and empowering community for women.
             </Text>
           </TermsSection>
 
@@ -83,53 +101,64 @@ export default function TermsScreen() {
           </TermsSection>
 
           <TermsSection title="Community Standards">
-            <Text style={styles.paragraph}>To maintain a positive environment, you must not:</Text>
+            <Text style={styles.paragraph}>
+              To maintain a positive environment, you must not:
+            </Text>
             <BulletList items={STANDARDS_ITEMS} />
             <Text style={styles.paragraph}>
-              Accounts that violate these standards may be suspended or permanently removed.
+              Accounts that violate these standards may be suspended or
+              permanently removed.
             </Text>
           </TermsSection>
 
           <TermsSection title="Your Content">
             <Text style={styles.paragraph}>
-              You retain ownership of the content you post. By sharing content on DANG, you grant us permission to
-              display, store, and distribute it within the platform to operate and improve our services.
+              You retain ownership of the content you post. By sharing content
+              on DANG, you grant us permission to display, store, and distribute
+              it within the platform to operate and improve our services.
             </Text>
           </TermsSection>
 
           <TermsSection title="Events & Learning">
             <Text style={styles.paragraph}>
-              DANG offers virtual and in-person events, courses, and educational resources. Event schedules,
-              speakers, and availability may change. Some events may be recorded for replay within the app.
+              DANG offers virtual and in-person events, courses, and educational
+              resources. Event schedules, speakers, and availability may change.
+              Some events may be recorded for replay within the app.
             </Text>
           </TermsSection>
 
           <TermsSection title="Account Suspension">
             <Text style={styles.paragraph}>
-              We may suspend or terminate accounts that violate these Terms, misuse the platform, or compromise the
-              safety of our community.
+              We may suspend or terminate accounts that violate these Terms,
+              misuse the platform, or compromise the safety of our community.
             </Text>
           </TermsSection>
 
           <TermsSection title="Changes to these Terms">
             <Text style={styles.paragraph}>
-              We may update these Terms from time to time. If significant changes are made, we will notify you
-              through the app or by email.
+              We may update these Terms from time to time. If significant
+              changes are made, we will notify you through the app or by email.
             </Text>
           </TermsSection>
 
           <TermsSection title="Contact Us">
             <Text style={styles.paragraph}>
-              If you have questions about these Terms, please contact our support team.{'\n'}Email: support@dang.com
+              If you have questions about these Terms, please contact our
+              support team.{'\n'}Email: support@dang.com
             </Text>
           </TermsSection>
 
           <View style={styles.confirmSection}>
             <Text style={styles.sectionTitle}>Confirmation Checkbox</Text>
             <View style={styles.sectionDivider} />
-            <Pressable style={styles.agreeRow} onPress={() => setAgreed(v => !v)}>
+            <Pressable
+              style={styles.agreeRow}
+              onPress={() => setAgreed((v) => !v)}
+            >
               <Checkbox checked={agreed} onChange={setAgreed} />
-              <Text style={styles.agreeText}>I have read and agree to the Terms of Service.</Text>
+              <Text style={styles.agreeText}>
+                I have read and agree to the Terms of Service.
+              </Text>
             </Pressable>
           </View>
 

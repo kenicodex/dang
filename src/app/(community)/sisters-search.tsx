@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { router } from 'expo-router'
 import {
   Pressable,
@@ -16,13 +16,14 @@ import { Button } from '@/components/ui/Button'
 import { SuggestedMemberCard } from '@/components/members/SuggestedMemberCard'
 import { MemberListRow } from '@/components/members/MemberListRow'
 import {
-  MEMBERS,
-  SEARCH_SUGGESTED_IDS,
-  getMembersByIds,
-} from '@/components/members/members.data'
+  useMemberProfilesByIds,
+  useMemberSearch,
+  useRecommendations,
+} from '@/api/hooks/users.hooks'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
+import type { MemberProfile } from '@/types/members'
 
 export default function SearchSistersScreen() {
   const [query, setQuery] = useState('')
@@ -33,18 +34,14 @@ export default function SearchSistersScreen() {
   const toggleFollow = useMembersStore((s) => s.toggleFollow)
   const addRecentSearch = useMembersStore((s) => s.addRecentSearch)
 
-  const recents = getMembersByIds(recentSearchIds)
-  const suggested = getMembersByIds(SEARCH_SUGGESTED_IDS)
-
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) return []
-    return MEMBERS.filter(
-      (m) =>
-        (m.displayName ?? '').toLowerCase().includes(q) ||
-        (m.handle ?? '').toLowerCase().includes(q),
-    )
-  }, [query])
+  const recentProfiles = useMemberProfilesByIds(recentSearchIds)
+  const recents = recentSearchIds
+    .map((id) => recentProfiles.get(id))
+    .filter((member): member is MemberProfile => !!member)
+  const { data: recommendations = [] } = useRecommendations()
+  const suggested = recommendations.map((match) => match.profile)
+  const { data: searchResults = [] } = useMemberSearch(query)
+  const results = query.trim() ? searchResults : []
 
   const openProfile = (id: string) => {
     addRecentSearch(id)

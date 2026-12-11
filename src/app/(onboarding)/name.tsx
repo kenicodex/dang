@@ -11,7 +11,11 @@ import { colors } from '@/theme/colors'
 
 export default function NameStepScreen() {
   const router = useRouter()
-  const params = useLocalSearchParams<{ email?: string; password?: string; phone?: string }>()
+  const params = useLocalSearchParams<{
+    email?: string
+    password?: string
+    phone?: string
+  }>()
   const [name, setName] = useState('')
 
   return (
@@ -21,7 +25,9 @@ export default function NameStepScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>👋</Text>
         <Text variant="h2">What should we call you?</Text>
-        <Text style={styles.subtitle}>This is how your sisters in the community will know you.</Text>
+        <Text style={styles.subtitle}>
+          This is how your sisters in the community will know you.
+        </Text>
 
         <TextInput
           value={name}
@@ -34,12 +40,17 @@ export default function NameStepScreen() {
       </View>
 
       <View style={styles.footer}>
-        <FooterNote icon="lock.fill">Your real name keeps the community trusted</FooterNote>
+        <FooterNote icon="lock.fill">
+          Your real name keeps the community trusted
+        </FooterNote>
         <View style={styles.fabRow}>
           <NextFab
             disabled={!name.trim()}
             onPress={() =>
-              router.push({ pathname: '/(onboarding)/photo', params: { ...params, name } })
+              router.push({
+                pathname: '/(onboarding)/photo',
+                params: { ...params, name },
+              })
             }
           />
         </View>

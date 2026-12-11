@@ -17,11 +17,16 @@ export default function TesterPendingScreen() {
       onPressCta={() => router.replace('/(tabs)/home/lifestyle')}
     >
       <InfoCard tone="amber">
-        <InfoCardRow icon="⏳" title="Status: under review" subtitle="Testers are chosen per product drop" />
+        <InfoCardRow
+          icon="⏳"
+          title="Status: under review"
+          subtitle="Testers are chosen per product drop"
+        />
       </InfoCard>
       <InfoCard>
         <Text style={styles.tip}>
-          💜 in the meantime, keep showing up — active members are more likely to be picked as testers.
+          💜 in the meantime, keep showing up — active members are more likely
+          to be picked as testers.
         </Text>
       </InfoCard>
     </OutcomeScreen>

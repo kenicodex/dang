@@ -21,8 +21,14 @@ export function EmptyState({
   return (
     <View style={styles.container}>
       {icon && <View style={styles.iconWrap}>{icon}</View>}
-      <Text variant="h3" style={styles.title}>{title}</Text>
-      {description && <Text variant="caption" style={styles.description}>{description}</Text>}
+      <Text variant="h3" style={styles.title}>
+        {title}
+      </Text>
+      {description && (
+        <Text variant="caption" style={styles.description}>
+          {description}
+        </Text>
+      )}
       {actionLabel && onAction && (
         <View style={styles.actionWrap}>
           <Button title={actionLabel} onPress={onAction} />

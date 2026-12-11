@@ -30,20 +30,33 @@ export default function RequestSubmittedScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.replace('/(account)/help')} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.replace('/(account)/help')}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.iconWrap}>
-          <Icon name="checkmark" size={36} weight="bold" tintColor={colors.light.primary[500]} />
+          <Icon
+            name="checkmark"
+            size={36}
+            weight="bold"
+            tintColor={colors.light.primary[500]}
+          />
         </View>
 
         <Text style={styles.title}>Request Submitted!</Text>
         <Text style={styles.subtitle}>
-          Thank you for reaching out. We’ve received your message and our team will get back to you soon
+          Thank you for reaching out. We’ve received your message and our team
+          will get back to you soon
         </Text>
 
         <View style={styles.refBox}>
@@ -62,10 +75,15 @@ export default function RequestSubmittedScreen() {
 
         <Text style={styles.nextLabel}>What happens next?</Text>
         <View style={styles.nextList}>
-          {NEXT_STEPS.map(step => (
+          {NEXT_STEPS.map((step) => (
             <View key={step} style={styles.nextRow}>
               <View style={styles.nextCheck}>
-                <Icon name="checkmark" size={11} weight="bold" tintColor={colors.light.primary[600]} />
+                <Icon
+                  name="checkmark"
+                  size={11}
+                  weight="bold"
+                  tintColor={colors.light.primary[600]}
+                />
               </View>
               <Text style={styles.nextText}>{step}</Text>
             </View>

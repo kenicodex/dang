@@ -11,8 +11,9 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Tabs } from '@/components/ui/Tabs'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChips } from '@/components/ui/FilterChips'
+import { useCourses } from '@/api/hooks'
 import {
-  getCourseDetail,
+  toCourseDetail,
   countCourseLessons,
   CourseOverviewCard,
   ModuleAccordion,
@@ -20,9 +21,9 @@ import {
   CertificatePreview,
   CourseCompleteSheet,
   SessionListCard,
-  COURSE_LIVE_SESSIONS,
   type CourseLesson,
   type CourseResource,
+  type SessionEntry,
   type SessionStatus,
 } from '@/components/learning'
 import { useAuthStore, useLearningStore } from '@/store'
@@ -54,7 +55,12 @@ export default function CourseDetailScreen() {
   const completedLessonIds = useLearningStore((s) => s.completedLessonIds)
   const enroll = useLearningStore((s) => s.enroll)
 
-  const course = useMemo(() => getCourseDetail(id), [id])
+  const coursesQuery = useCourses()
+  const listCourse = coursesQuery.data?.items.find((c) => c.id === id)
+  const course = useMemo(
+    () => (listCourse ? toCourseDetail(listCourse) : undefined),
+    [listCourse],
+  )
   const isEnrolled = !!course && enrolledCourseIds.includes(course.id)
 
   const [unenrolledTab, setUnenrolledTab] =
@@ -86,7 +92,9 @@ export default function CourseDetailScreen() {
   const allResources: CourseResource[] = course.modules.flatMap((m) =>
     m.lessons.flatMap((l) => l.resources ?? []),
   )
-  const filteredSessions = (COURSE_LIVE_SESSIONS[course.id] ?? []).filter(
+  // No API endpoint yet linking live sessions to a course.
+  const courseSessions: SessionEntry[] = []
+  const filteredSessions = courseSessions.filter(
     (session) => sessionFilter === 'all' || session.status === sessionFilter,
   )
 
@@ -177,7 +185,7 @@ export default function CourseDetailScreen() {
           >
             <CertificatePreview
               courseTitle={course.title}
-              recipientName={user?.displayName ?? 'Your Name'}
+              recipientName={user?.displayName ?? ''}
               completedOn={
                 courseCompleted
                   ? new Date().toLocaleDateString('en-US', {

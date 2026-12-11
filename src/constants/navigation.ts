@@ -1,6 +1,7 @@
 import type { Tabs } from 'expo-router'
 
-export type TabKey = 'index' | 'explore' | 'feed' | 'circles' | 'learning' | 'events' | 'account'
+export type TabKey =
+  'index' | 'explore' | 'feed' | 'circles' | 'learning' | 'events' | 'account'
 
 export interface NavTabDefinition {
   key: TabKey | (string & {})
@@ -10,7 +11,14 @@ export interface NavTabDefinition {
   icon: { name: string; family: string }
   requiresAuth: boolean
   requiresTier?: 'PREMIUM' | 'VIP' | 'FOUNDERS_CIRCLE'
-  group: 'community' | 'circles' | 'learning' | 'events' | 'founder' | 'account' | 'root'
+  group:
+    | 'community'
+    | 'circles'
+    | 'learning'
+    | 'events'
+    | 'founder'
+    | 'account'
+    | 'root'
 }
 
 export const navTabs: NavTabDefinition[] = [
@@ -83,7 +91,7 @@ export function visibleTabsForUser(opts: {
   isAuthenticated: boolean
   tier?: string | null
 }): NavTabDefinition[] {
-  return navTabs.filter(t => {
+  return navTabs.filter((t) => {
     if (t.requiresAuth && !opts.isAuthenticated) return false
     if (t.requiresTier && opts.tier !== t.requiresTier) return false
     return true

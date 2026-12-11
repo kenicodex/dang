@@ -22,16 +22,28 @@ interface JoinSpaceModalProps {
   onAgree: () => void
 }
 
-export function JoinSpaceModal({ visible, space, onClose, onAgree }: JoinSpaceModalProps) {
+export function JoinSpaceModal({
+  visible,
+  space,
+  onClose,
+  onAgree,
+}: JoinSpaceModalProps) {
   if (!space) return null
-  const dotColor = CATEGORY_STYLE[space.category ?? '']?.gradient[1] ?? colors.light.primary[500]
+  const dotColor =
+    CATEGORY_STYLE[space.category ?? '']?.gradient[1] ??
+    colors.light.primary[500]
   const guidelines = (space.guidelines ?? '')
     .split('.')
-    .map(rule => rule.trim())
+    .map((rule) => rule.trim())
     .filter(Boolean)
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <GlassView style={styles.closeButtonGlass} glassEffectStyle="regular">
           <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
@@ -40,7 +52,10 @@ export function JoinSpaceModal({ visible, space, onClose, onAgree }: JoinSpaceMo
         </GlassView>
 
         <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.eyebrow}>Review and agree to the rules for</Text>
           <Text variant="h2" style={styles.spaceName}>
             {space.name}
@@ -54,11 +69,18 @@ export function JoinSpaceModal({ visible, space, onClose, onAgree }: JoinSpaceMo
           <Text style={styles.description}>{space.description}</Text>
 
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>By joining you&rsquo;ll be able to</Text>
-            {PERKS.map(perk => (
+            <Text style={styles.cardTitle}>
+              By joining you&rsquo;ll be able to
+            </Text>
+            {PERKS.map((perk) => (
               <View key={perk} style={styles.row}>
                 <View style={styles.checkBubble}>
-                  <Icon name="checkmark" size={11} tintColor={colors.light.primary[600]} weight="bold" />
+                  <Icon
+                    name="checkmark"
+                    size={11}
+                    tintColor={colors.light.primary[600]}
+                    weight="bold"
+                  />
                 </View>
                 <Text style={styles.rowText}>{perk}</Text>
               </View>
@@ -79,7 +101,11 @@ export function JoinSpaceModal({ visible, space, onClose, onAgree }: JoinSpaceMo
         </ScrollView>
 
         <View style={styles.footer}>
-          <Button title="Agree & Join" onPress={onAgree} style={styles.agreeButton} />
+          <Button
+            title="Agree & Join"
+            onPress={onAgree}
+            style={styles.agreeButton}
+          />
         </View>
       </SafeAreaView>
     </Modal>

@@ -3,12 +3,15 @@ import { View, Text, StyleSheet, Dimensions, Platform } from 'react-native'
 import { useUIStore } from '@/store/useUIStore'
 
 export function ToastHost() {
-  const toasts = useUIStore(s => s.toasts)
+  const toasts = useUIStore((s) => s.toasts)
 
   return (
     <View style={styles.container} pointerEvents="none">
-      {toasts.map(toast => (
-        <View key={toast.id} style={[styles.toast, styles[`type_${toast.type}`]]}>
+      {toasts.map((toast) => (
+        <View
+          key={toast.id}
+          style={[styles.toast, styles[`type_${toast.type}`]]}
+        >
           <Text style={styles.toastText}>{toast.message}</Text>
         </View>
       ))}

@@ -13,18 +13,43 @@ import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
 export interface ConversationServiceInterface {
-  listChannels(auth: AuthContext, params?: PaginationParams): Promise<Paginated<Channel>>
+  listChannels(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<Channel>>
   getChannel(auth: AuthContext, channelId: string): Promise<Channel>
-  listThreads(auth: AuthContext, channelId: string, params?: PaginationParams): Promise<Paginated<Thread>>
-  getThread(auth: AuthContext, threadId: string): Promise<Thread & { posts: Post[] }>
+  listThreads(
+    auth: AuthContext,
+    channelId: string,
+    params?: PaginationParams,
+  ): Promise<Paginated<Thread>>
+  getThread(
+    auth: AuthContext,
+    threadId: string,
+  ): Promise<Thread & { posts: Post[] }>
   createThread(auth: AuthContext, input: CreateThreadInput): Promise<Thread>
   createPost(auth: AuthContext, input: CreatePostInput): Promise<Post>
-  createReply(auth: AuthContext, postId: string, content: string, parentReplyId?: string): Promise<Reply>
-  likePost(auth: AuthContext, postId: string): Promise<{ liked: boolean; count: number }>
-  likeReply(auth: AuthContext, replyId: string): Promise<{ liked: boolean; count: number }>
+  createReply(
+    auth: AuthContext,
+    postId: string,
+    content: string,
+    parentReplyId?: string,
+  ): Promise<Reply>
+  likePost(
+    auth: AuthContext,
+    postId: string,
+  ): Promise<{ liked: boolean; count: number }>
+  likeReply(
+    auth: AuthContext,
+    replyId: string,
+  ): Promise<{ liked: boolean; count: number }>
   pinPost(auth: AuthContext, input: PinActionInput): Promise<Post>
   unpinPost(auth: AuthContext, postId: string): Promise<Post>
-  search(auth: AuthContext, query: string, filters?: SearchFilters): Promise<SearchResults>
+  search(
+    auth: AuthContext,
+    query: string,
+    filters?: SearchFilters,
+  ): Promise<SearchResults>
 }
 
 export const ConversationService: ConversationServiceInterface = {

@@ -1,4 +1,9 @@
-import type { MemberProfile, MemberMatch, DMThread, DMMessage } from '@/types/members'
+import type {
+  MemberProfile,
+  MemberMatch,
+  DMThread,
+  DMMessage,
+} from '@/types/members'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
@@ -17,10 +22,21 @@ export interface ConnectionServiceInterface {
   getMember(auth: AuthContext, memberId: string): Promise<MemberProfile>
   findMatches(auth: AuthContext, filters?: MatchFilters): Promise<MemberMatch[]>
   listDMThreads(auth: AuthContext): Promise<DMThread[]>
-  getDMThread(auth: AuthContext, threadId: string): Promise<DMThread & { messages: DMMessage[] }>
-  sendDM(auth: AuthContext, toMemberId: string, content: string): Promise<DMMessage>
+  getDMThread(
+    auth: AuthContext,
+    threadId: string,
+  ): Promise<DMThread & { messages: DMMessage[] }>
+  sendDM(
+    auth: AuthContext,
+    toMemberId: string,
+    content: string,
+  ): Promise<DMMessage>
   blockMember(auth: AuthContext, memberId: string): Promise<void>
-  reportMember(auth: AuthContext, memberId: string, reason: string): Promise<{ reportId: string }>
+  reportMember(
+    auth: AuthContext,
+    memberId: string,
+    reason: string,
+  ): Promise<{ reportId: string }>
 }
 
 export const ConnectionService: ConnectionServiceInterface = {

@@ -37,7 +37,8 @@ export function DiscountBanner({
           Member Discount Applied
         </Text>
         <Text variant="caption" style={styles.desc}>
-          {message || `Auto-applied at Dang Lifestyle checkout${expiresAt ? ` · Expires ${expiresAt}` : ''}`}
+          {message ||
+            `Auto-applied at Dang Lifestyle checkout${expiresAt ? ` · Expires ${expiresAt}` : ''}`}
         </Text>
       </View>
       <Button title="Shop" size="sm" onPress={shopNow} />

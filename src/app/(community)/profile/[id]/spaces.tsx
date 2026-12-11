@@ -6,24 +6,31 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SpaceCard } from '@/components/community/SpaceCard'
-import { SPACES } from '@/components/community/spaces.data'
-import { findMember } from '@/components/members/members.data'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { useMemberProfile } from '@/api/hooks/users.hooks'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { colors } from '@/theme/colors'
 
 export default function SpacesInCommonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const member = findMember(id ?? '')
-  const joinedSpaceIds = useCommunityStore(s => s.joinedSpaceIds)
+  const { data: member } = useMemberProfile(id ?? '')
+  const { data: spacesPage } = useSpaces()
+  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
 
-  const commonSpaces = SPACES.filter(
-    space => joinedSpaceIds.includes(space.id) && !!member?.joinedSpaceIds?.includes(space.id),
+  const commonSpaces = (spacesPage?.items ?? []).filter(
+    (space) =>
+      joinedSpaceIds.includes(space.id) &&
+      !!member?.joinedSpaceIds?.includes(space.id),
   )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -33,9 +40,12 @@ export default function SpacesInCommonScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {commonSpaces.length > 0 ? (
-          commonSpaces.map(space => (
+          commonSpaces.map((space) => (
             <SpaceCard
               key={space.id}
               space={space}
@@ -44,9 +54,19 @@ export default function SpacesInCommonScreen() {
           ))
         ) : (
           <EmptyState
-            icon={<Icon name="person.2" size={36} tintColor={colors.light.primary[300]} />}
+            icon={
+              <Icon
+                name="person.2"
+                size={36}
+                tintColor={colors.light.primary[300]}
+              />
+            }
             title="No spaces in common"
-            description={member ? `You and ${member.displayName} don't share any spaces yet.` : undefined}
+            description={
+              member
+                ? `You and ${member.displayName} don't share any spaces yet.`
+                : undefined
+            }
           />
         )}
       </ScrollView>

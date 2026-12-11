@@ -15,7 +15,7 @@ import { colors } from '@/theme/colors'
 export default function CircleInviteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: inviteToSpace, isPending } = useInviteToSpaceMutation()
   const [email, setEmail] = useState('')
 
@@ -26,7 +26,10 @@ export default function CircleInviteScreen() {
       showToast('Invitation sent.', 'success')
       router.back()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not send this invite. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not send this invite. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -34,7 +37,11 @@ export default function CircleInviteScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>

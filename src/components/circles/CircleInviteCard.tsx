@@ -12,7 +12,11 @@ interface CircleInviteCardProps {
   onDecline?: () => void
 }
 
-export function CircleInviteCard({ invite, onAccept, onDecline }: CircleInviteCardProps) {
+export function CircleInviteCard({
+  invite,
+  onAccept,
+  onDecline,
+}: CircleInviteCardProps) {
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -22,14 +26,23 @@ export function CircleInviteCard({ invite, onAccept, onDecline }: CircleInviteCa
           size="md"
         />
         <View style={styles.info}>
-          <Text variant="h3" style={styles.circleName}>{invite.circleName}</Text>
+          <Text variant="h3" style={styles.circleName}>
+            {invite.circleName}
+          </Text>
           <Text variant="caption">
-            Invited by {invite.invitedBy?.displayName} · {invite.sentAt.toLocaleDateString()}
+            Invited by {invite.invitedBy?.displayName} ·{' '}
+            {invite.sentAt.toLocaleDateString()}
           </Text>
         </View>
       </View>
       <View style={styles.actions}>
-        <Button title="Decline" variant="ghost" size="sm" onPress={onDecline} textStyle={styles.declineBtn} />
+        <Button
+          title="Decline"
+          variant="ghost"
+          size="sm"
+          onPress={onDecline}
+          textStyle={styles.declineBtn}
+        />
         <Button title="Accept" variant="primary" size="sm" onPress={onAccept} />
       </View>
     </Card>

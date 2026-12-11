@@ -4,58 +4,58 @@ import {
   TabSlot,
   TabTrigger,
   TabTriggerSlotProps,
-} from "expo-router/ui";
-import type { SymbolViewProps } from "expo-symbols";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+} from 'expo-router/ui'
+import type { SymbolViewProps } from 'expo-symbols'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { GlassView } from "@/components/ui/GlassView";
-import { Icon } from "@/components/ui/Icon";
-import { colors } from "@/theme/colors";
-import { radii } from "@/theme/radii";
-import { shadows } from "@/theme/shadows";
+import { GlassView } from '@/components/ui/GlassView'
+import { Icon } from '@/components/ui/Icon'
+import { colors } from '@/theme/colors'
+import { radii } from '@/theme/radii'
+import { shadows } from '@/theme/shadows'
 
 interface TabConfig {
-  name: string;
-  href: string;
-  label: string;
-  icon: SymbolViewProps["name"];
-  activeIcon: SymbolViewProps["name"];
+  name: string
+  href: string
+  label: string
+  icon: SymbolViewProps['name']
+  activeIcon: SymbolViewProps['name']
 }
 
 const TABS: TabConfig[] = [
   {
-    name: "home",
-    href: "/home",
-    label: "Home",
-    icon: "house",
-    activeIcon: "house.fill",
+    name: 'home',
+    href: '/home',
+    label: 'Home',
+    icon: 'house',
+    activeIcon: 'house.fill',
   },
   {
-    name: "community",
-    href: "/community",
-    label: "Spaces",
-    icon: "person.2",
-    activeIcon: "person.2.fill",
+    name: 'community',
+    href: '/community',
+    label: 'Spaces',
+    icon: 'person.2',
+    activeIcon: 'person.2.fill',
   },
   {
-    name: "events",
-    href: "/events",
-    label: "Events",
-    icon: "calendar",
-    activeIcon: "calendar",
+    name: 'events',
+    href: '/events',
+    label: 'Events',
+    icon: 'calendar',
+    activeIcon: 'calendar',
   },
   {
-    name: "chat",
-    href: "/chat",
-    label: "Chat",
-    icon: "message",
-    activeIcon: "message.fill",
+    name: 'chat',
+    href: '/chat',
+    label: 'Chat',
+    icon: 'message',
+    activeIcon: 'message.fill',
   },
-];
+]
 
 export default function AppTabs() {
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets()
 
   return (
     <Tabs style={styles.root}>
@@ -81,9 +81,8 @@ export default function AppTabs() {
           ))}
         </GlassView>
       </TabList>
-
     </Tabs>
-  );
+  )
 }
 
 function TabButton({
@@ -91,7 +90,7 @@ function TabButton({
   isFocused,
   ...props
 }: TabTriggerSlotProps & { tab: TabConfig }) {
-  const tint = isFocused ? colors.light.primary[500] : colors.light.text;
+  const tint = isFocused ? colors.light.primary[500] : colors.light.text
 
   return (
     <Pressable {...props} style={styles.item}>
@@ -104,7 +103,7 @@ function TabButton({
         <Text style={[styles.label, { color: tint }]}>{tab.label}</Text>
       </View>
     </Pressable>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -112,36 +111,36 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bar: {
-    position: "absolute",
+    position: 'absolute',
     left: 16,
     right: 16,
-    flexDirection: "row",
+    flexDirection: 'row',
     paddingHorizontal: 6,
     paddingVertical: 6,
     borderRadius: radii.full,
-    overflow: "hidden",
-    backgroundColor: "rgba(255,255,255,0.7)",
+    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.7)',
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.9)",
+    borderColor: 'rgba(255,255,255,0.9)',
     ...shadows.lg,
   },
   item: {
     flex: 1,
   },
   itemPill: {
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 3,
     paddingVertical: 8,
     borderRadius: 24,
-    overflow: "hidden",
-    backgroundColor: "transparent",
+    overflow: 'hidden',
+    backgroundColor: 'transparent',
   },
   itemPillActive: {
     backgroundColor: colors.light.primary[50],
   },
   label: {
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: '600',
   },
-});
+})

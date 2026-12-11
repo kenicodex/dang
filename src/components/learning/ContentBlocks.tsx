@@ -29,7 +29,7 @@ export function ContentBlocks({ blocks }: ContentBlocksProps) {
           case 'list':
             return (
               <View key={i} style={styles.list}>
-                {block.items.map(item => (
+                {block.items.map((item) => (
                   <View key={item} style={styles.listRow}>
                     <Text style={styles.bullet}>•</Text>
                     <Text style={styles.listText}>{item}</Text>

@@ -1,22 +1,21 @@
-import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRouter } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
 
-import { FlowScreen } from "@/components/flow/FlowScreen";
-import { FooterNote } from "@/components/flow/FooterNote";
-import { NextFab } from "@/components/flow/NextFab";
-import { StepHeader } from "@/components/flow/StepHeader";
-import { Input } from "@/components/ui/Input";
-import { Text } from "@/components/ui/Text";
-import { USE_MOCK_DATA } from '@/constants/env';
-import { colors } from "@/theme/colors";
+import { FlowScreen } from '@/components/flow/FlowScreen'
+import { FooterNote } from '@/components/flow/FooterNote'
+import { NextFab } from '@/components/flow/NextFab'
+import { StepHeader } from '@/components/flow/StepHeader'
+import { Input } from '@/components/ui/Input'
+import { Text } from '@/components/ui/Text'
+import { colors } from '@/theme/colors'
 
 export default function EmailSignUpScreen() {
-  const router = useRouter();
+  const router = useRouter()
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   const meetsPolicy = useMemo(
     () =>
@@ -25,16 +24,16 @@ export default function EmailSignUpScreen() {
       /[A-Z]/.test(password) &&
       /\d/.test(password),
     [password],
-  );
+  )
   const canSubmit =
-    !!email.trim() && meetsPolicy && password === confirmPassword;
+    !!email.trim() && meetsPolicy && password === confirmPassword
 
   const handleNext = () => {
     router.push({
-      pathname: "/(onboarding)/name",
+      pathname: '/(onboarding)/name',
       params: { email, password },
-    });
-  };
+    })
+  }
 
   return (
     <FlowScreen>
@@ -80,7 +79,7 @@ export default function EmailSignUpScreen() {
             autoCorrect={false}
             error={
               confirmPassword && password !== confirmPassword
-                ? "Passwords do not match"
+                ? 'Passwords do not match'
                 : undefined
             }
           />
@@ -92,11 +91,11 @@ export default function EmailSignUpScreen() {
           Your data is encrypted and secure
         </FooterNote>
         <View style={styles.fabRow}>
-          <NextFab disabled={!USE_MOCK_DATA && !canSubmit} onPress={handleNext} />
+          <NextFab disabled={!canSubmit} onPress={handleNext} />
         </View>
       </View>
     </FlowScreen>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
@@ -123,7 +122,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   fabRow: {
-    alignItems: "flex-end",
+    alignItems: 'flex-end',
     marginTop: 16,
   },
-});
+})

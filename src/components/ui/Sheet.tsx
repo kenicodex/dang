@@ -1,5 +1,13 @@
 import React, { ReactNode } from 'react'
-import { View, Modal, ModalProps, Pressable, StyleSheet, Dimensions, Platform } from 'react-native'
+import {
+  View,
+  Modal,
+  ModalProps,
+  Pressable,
+  StyleSheet,
+  Dimensions,
+  Platform,
+} from 'react-native'
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
 

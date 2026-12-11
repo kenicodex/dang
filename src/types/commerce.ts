@@ -2,8 +2,18 @@ import type { Auditable } from './common'
 import type { SubscriptionTier } from './subscriptions'
 
 export type DiscountState =
-  | { active: false; reason: 'no-subscription' | 'lapsed'; requiredTier?: SubscriptionTier }
-  | { active: true; percentage: number; autoApplyCode: string; expiresAt?: Date; shopSSO: boolean }
+  | {
+      active: false
+      reason: 'no-subscription' | 'lapsed'
+      requiredTier?: SubscriptionTier
+    }
+  | {
+      active: true
+      percentage: number
+      autoApplyCode: string
+      expiresAt?: Date
+      shopSSO: boolean
+    }
 
 export interface Product extends Auditable {
   name: string
@@ -53,7 +63,8 @@ export interface TesterInvite extends Auditable {
   feedbackDeadline?: Date
 }
 
-export type TesterStatus = 'none' | 'pending' | 'selected' | 'rejected' | 'completed'
+export type TesterStatus =
+  'none' | 'pending' | 'selected' | 'rejected' | 'completed'
 
 export interface TesterApplication {
   dropId: string

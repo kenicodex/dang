@@ -7,23 +7,40 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { StepHeader } from '@/components/flow/StepHeader'
-import { CURRENT_PLAN, PLAN_TIERS, PLAN_TIER_ORDER, PlanChangeSheet, formatNaira } from '@/components/account'
-import type { PlanKey } from '@/components/account'
+import {
+  PlanChangeSheet,
+  formatNaira,
+  toPlanTier,
+  useCurrentPlan,
+} from '@/components/account'
+import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { colors } from '@/theme/colors'
 
 type BillingCycle = 'monthly' | 'yearly'
 
 export default function ChangePlanScreen() {
   const router = useRouter()
-  const [planKey, setPlanKey] = useState<PlanKey>('dangBoss')
+  const { data: tiers = [] } = useSubscriptionTiers()
+  const { plan: currentPlan } = useCurrentPlan()
+  const planTiers = [...tiers].sort((a, b) => a.order - b.order).map(toPlanTier)
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
   const [sheetVisible, setSheetVisible] = useState(false)
 
-  const plan = PLAN_TIERS[planKey]
+  const plan = planTiers.find((p) => p.key === selectedKey) ?? planTiers[0]
+  if (!plan) {
+    return (
+      <FlowScreen>
+        <StepHeader onBack={() => router.back()} />
+        <EmptyState title="No plans available" />
+      </FlowScreen>
+    )
+  }
   const yearly = Math.round(plan.monthly * 12 * 0.8)
   const yearlyMonthlyEquivalent = Math.round(yearly / 12)
   const amount = cycle === 'yearly' ? yearly : plan.monthly
-  const isCurrentPlan = plan.label === CURRENT_PLAN.name
+  const isCurrentPlan = plan.label === currentPlan?.name
 
   return (
     <FlowScreen>
@@ -38,28 +55,35 @@ export default function ChangePlanScreen() {
           Choose your plan
         </Text>
         <Text style={styles.subtitle}>
-          All plans include daily prayers, community access, and streaks. Upgrade anytime.
+          All plans include daily prayers, community access, and streaks.
+          Upgrade anytime.
         </Text>
 
         <View style={styles.segmentTrack}>
-          {PLAN_TIER_ORDER.map(key => {
-            const isSelected = key === planKey
+          {planTiers.map((option) => {
+            const isSelected = option.key === plan.key
             return (
-              <View key={key} style={styles.segmentItemWrapper}>
-                {PLAN_TIERS[key].recommended && (
+              <View key={option.key} style={styles.segmentItemWrapper}>
+                {option.recommended && (
                   <View style={styles.recommendedBadge}>
                     <Text style={styles.recommendedText}>recommended</Text>
                   </View>
                 )}
                 <Pressable
-                  onPress={() => setPlanKey(key)}
-                  style={[styles.segmentItem, isSelected && styles.segmentItemSelected]}
+                  onPress={() => setSelectedKey(option.key)}
+                  style={[
+                    styles.segmentItem,
+                    isSelected && styles.segmentItemSelected,
+                  ]}
                 >
                   <Text
-                    style={[styles.segmentLabel, isSelected && styles.segmentLabelSelected]}
+                    style={[
+                      styles.segmentLabel,
+                      isSelected && styles.segmentLabelSelected,
+                    ]}
                     numberOfLines={1}
                   >
-                    {PLAN_TIERS[key].label}
+                    {option.label}
                   </Text>
                 </Pressable>
               </View>
@@ -73,10 +97,15 @@ export default function ChangePlanScreen() {
           <View style={styles.divider} />
 
           <View style={styles.featureList}>
-            {plan.features.map(feature => (
+            {plan.features.map((feature) => (
               <View key={feature} style={styles.featureRow}>
                 <View style={styles.featureIcon}>
-                  <Icon name="checkmark" size={12} tintColor={colors.light.primary[600]} weight="bold" />
+                  <Icon
+                    name="checkmark"
+                    size={12}
+                    tintColor={colors.light.primary[600]}
+                    weight="bold"
+                  />
                 </View>
                 <Text style={styles.featureLabel}>{feature}</Text>
               </View>
@@ -87,32 +116,54 @@ export default function ChangePlanScreen() {
         <View style={styles.pricingRow}>
           <Pressable
             onPress={() => setCycle('monthly')}
-            style={[styles.pricingCard, cycle === 'monthly' && styles.pricingCardSelected]}
+            style={[
+              styles.pricingCard,
+              cycle === 'monthly' && styles.pricingCardSelected,
+            ]}
           >
             <View style={styles.pricingHeader}>
               <Text style={styles.pricingLabel}>Monthly</Text>
-              <View style={[styles.radio, cycle === 'monthly' && styles.radioSelected]}>
+              <View
+                style={[
+                  styles.radio,
+                  cycle === 'monthly' && styles.radioSelected,
+                ]}
+              >
                 {cycle === 'monthly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingPrice}>{formatNaira(plan.monthly)}/mo</Text>
+            <Text style={styles.pricingPrice}>
+              {formatNaira(plan.monthly)}/mo
+            </Text>
             <Text style={styles.pricingCaption}>Billed monthly</Text>
           </Pressable>
 
           <Pressable
             onPress={() => setCycle('yearly')}
-            style={[styles.pricingCard, cycle === 'yearly' && styles.pricingCardSelected]}
+            style={[
+              styles.pricingCard,
+              cycle === 'yearly' && styles.pricingCardSelected,
+            ]}
           >
             <View style={styles.pricingHeader}>
               <View style={styles.saveBadge}>
                 <Text style={styles.saveBadgeText}>Save 20%</Text>
               </View>
-              <View style={[styles.radio, cycle === 'yearly' && styles.radioSelected]}>
+              <View
+                style={[
+                  styles.radio,
+                  cycle === 'yearly' && styles.radioSelected,
+                ]}
+              >
                 {cycle === 'yearly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingStrike}>{formatNaira(plan.monthly * 12)}</Text>
-            <Text style={styles.pricingPrice}>{formatNaira(yearlyMonthlyEquivalent)}/mo</Text>
+            <Text style={styles.pricingStrike}>
+              {formatNaira(plan.monthly * 12)}
+            </Text>
+            <Text style={styles.pricingPrice}>
+              {formatNaira(yearlyMonthlyEquivalent)}/mo
+            </Text>
             <Text style={styles.pricingCaption}>
               {formatNaira(yearly)}/mo · Billed annually
             </Text>
@@ -127,7 +178,9 @@ export default function ChangePlanScreen() {
           style={styles.cta}
           onPress={() => setSheetVisible(true)}
         />
-        <Text style={styles.legal}>Cancel anytime. Plans auto-renew until cancelled.</Text>
+        <Text style={styles.legal}>
+          Cancel anytime. Plans auto-renew until cancelled.
+        </Text>
       </View>
 
       <PlanChangeSheet
@@ -137,7 +190,7 @@ export default function ChangePlanScreen() {
         cycle={cycle}
         amount={amount}
         isCurrentPlan={isCurrentPlan}
-        onConfirmed={methodLabel =>
+        onConfirmed={(methodLabel) =>
           router.push({
             pathname: '/(account)/change-plan-success',
             params: {

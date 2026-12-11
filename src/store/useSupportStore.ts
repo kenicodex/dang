@@ -1,5 +1,4 @@
 import { create } from './zustand'
-import { SUPPORT_REQUESTS } from '@/components/support/support.data'
 import type { SupportRequest } from '@/types/support'
 
 interface SubmitRequestInput {
@@ -19,7 +18,8 @@ export interface SupportState {
 let nextRequestNumber = 13460
 
 export const useSupportStore = create<SupportState>((set, get) => ({
-  requests: SUPPORT_REQUESTS,
+  // No API endpoint yet for support requests.
+  requests: [],
   submitRequest: ({ category, subject, message }) => {
     const id = `DNG-${nextRequestNumber}`
     nextRequestNumber += 1
@@ -33,7 +33,12 @@ export const useSupportStore = create<SupportState>((set, get) => ({
       submittedAt: 'Just now',
       updatedLabel: 'Submitted just now',
       messages: [
-        { id: `${id}-m1`, fromSupport: false, content: subject.trim() ? `${subject.trim()}. ${message}` : message, time: 'Now' },
+        {
+          id: `${id}-m1`,
+          fromSupport: false,
+          content: subject.trim() ? `${subject.trim()}. ${message}` : message,
+          time: 'Now',
+        },
         {
           id: `${id}-m2`,
           fromSupport: true,
@@ -48,11 +53,19 @@ export const useSupportStore = create<SupportState>((set, get) => ({
   },
   sendMessage: (requestId, content) => {
     set({
-      requests: get().requests.map(r =>
+      requests: get().requests.map((r) =>
         r.id === requestId
           ? {
               ...r,
-              messages: [...r.messages, { id: `${requestId}-${r.messages.length + 1}`, fromSupport: false, content, time: 'Now' }],
+              messages: [
+                ...r.messages,
+                {
+                  id: `${requestId}-${r.messages.length + 1}`,
+                  fromSupport: false,
+                  content,
+                  time: 'Now',
+                },
+              ],
               updatedLabel: 'Updated just now',
             }
           : r,
@@ -61,14 +74,18 @@ export const useSupportStore = create<SupportState>((set, get) => ({
   },
   resolveRequest: (requestId, resolved) => {
     set({
-      requests: get().requests.map(r =>
-        r.id === requestId ? { ...r, status: resolved ? 'resolved' : 'not_resolved' } : r,
+      requests: get().requests.map((r) =>
+        r.id === requestId
+          ? { ...r, status: resolved ? 'resolved' : 'not_resolved' }
+          : r,
       ),
     })
   },
-  reopenRequest: requestId => {
+  reopenRequest: (requestId) => {
     set({
-      requests: get().requests.map(r => (r.id === requestId ? { ...r, status: 'in_progress' } : r)),
+      requests: get().requests.map((r) =>
+        r.id === requestId ? { ...r, status: 'in_progress' } : r,
+      ),
     })
   },
 }))

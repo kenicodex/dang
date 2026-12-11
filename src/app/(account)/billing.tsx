@@ -7,22 +7,29 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { Badge } from '@/components/ui/Badge'
 import {
-  CURRENT_PLAN,
-  SAVED_PAYMENT_METHOD,
-  PAYMENT_HISTORY,
   RemovePaymentSheet,
   formatMoney,
   formatNaira,
   formatPlanDate,
+  invoiceDate,
+  invoiceDescription,
+  useCurrentPlan,
 } from '@/components/account'
+import type { SavedPaymentMethod } from '@/components/account'
+import { useInvoices } from '@/api/hooks/subscriptions.hooks'
 import { useBillingStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function BillingScreen() {
   const router = useRouter()
-  const paymentMethodRemoved = useBillingStore(s => s.paymentMethodRemoved)
+  const paymentMethodRemoved = useBillingStore((s) => s.paymentMethodRemoved)
   const [removeVisible, setRemoveVisible] = useState(false)
+  const { plan: currentPlan } = useCurrentPlan()
+  const { data: invoicesPage } = useInvoices({ limit: 3 })
+  const invoices = invoicesPage?.items ?? []
+  // No API endpoint yet.
+  const savedMethod = null as SavedPaymentMethod | null
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -37,24 +44,33 @@ export default function BillingScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text variant="label" style={styles.sectionLabel}>
           Payment method
         </Text>
-        {paymentMethodRemoved ? (
+        {paymentMethodRemoved || !savedMethod ? (
           <View style={styles.emptyMethodCard}>
             <Text style={styles.emptyMethodText}>No payment method saved.</Text>
           </View>
         ) : (
           <View style={styles.methodCard}>
             <View style={styles.methodRow}>
-              <Text style={styles.methodProvider}>{SAVED_PAYMENT_METHOD.provider}</Text>
+              <Text style={styles.methodProvider}>{savedMethod.provider}</Text>
               <Badge label="Currently saved" tone="success" />
             </View>
             <Text style={styles.methodMeta}>
-              •••• {SAVED_PAYMENT_METHOD.last4} · {CURRENT_PLAN.name} · {formatNaira(CURRENT_PLAN.monthlyPrice)}/mo
+              •••• {savedMethod.last4}
+              {currentPlan
+                ? ` · ${currentPlan.name} · ${formatNaira(currentPlan.monthlyPrice)}/mo`
+                : ''}
             </Text>
-            <Pressable style={styles.removeLink} onPress={() => setRemoveVisible(true)}>
+            <Pressable
+              style={styles.removeLink}
+              onPress={() => setRemoveVisible(true)}
+            >
               <Text style={styles.removeLinkText}>Remove payment plan</Text>
             </Pressable>
           </View>
@@ -64,30 +80,49 @@ export default function BillingScreen() {
           <Text variant="label" style={styles.sectionLabelInline}>
             Payment history
           </Text>
-          <Pressable onPress={() => router.push('/(account)/payment-history')} hitSlop={8}>
+          <Pressable
+            onPress={() => router.push('/(account)/payment-history')}
+            hitSlop={8}
+          >
             <Text style={styles.viewAllLink}>View full history</Text>
           </Pressable>
         </View>
         <View style={styles.historyList}>
-          {PAYMENT_HISTORY.slice(0, 3).map(item => (
+          {invoices.map((item) => (
             <View key={item.id} style={styles.historyRow}>
               <View style={styles.historyIcon}>
-                <Icon name="receipt" size={16} tintColor={colors.light.primary[500]} />
+                <Icon
+                  name="receipt"
+                  size={16}
+                  tintColor={colors.light.primary[500]}
+                />
               </View>
               <View style={styles.historyInfo}>
-                <Text style={styles.historyDescription}>{item.description}</Text>
-                <Text style={styles.historyDate}>{formatPlanDate(item.date)}</Text>
+                <Text style={styles.historyDescription}>
+                  {invoiceDescription(item)}
+                </Text>
+                <Text style={styles.historyDate}>
+                  {formatPlanDate(invoiceDate(item))}
+                </Text>
               </View>
               <View style={styles.historyAmountWrap}>
-                <Text style={styles.historyAmount}>{formatMoney(item.amount, item.currency)}</Text>
-                <Badge label={item.status === 'paid' ? 'Paid' : 'Refunded'} tone={item.status === 'paid' ? 'success' : 'warning'} />
+                <Text style={styles.historyAmount}>
+                  {formatMoney(item.amount, item.currency)}
+                </Text>
+                <Badge
+                  label={item.status === 'paid' ? 'Paid' : 'Refunded'}
+                  tone={item.status === 'paid' ? 'success' : 'warning'}
+                />
               </View>
             </View>
           ))}
         </View>
       </ScrollView>
 
-      <RemovePaymentSheet visible={removeVisible} onClose={() => setRemoveVisible(false)} />
+      <RemovePaymentSheet
+        visible={removeVisible}
+        onClose={() => setRemoveVisible(false)}
+      />
     </SafeAreaView>
   )
 }

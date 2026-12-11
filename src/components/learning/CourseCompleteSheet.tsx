@@ -28,10 +28,24 @@ export function CourseCompleteSheet({
     <Sheet visible={visible} onClose={onClose} snapPoint={480}>
       <View style={styles.container}>
         <View style={styles.badgeRing}>
-          <Icon name="star.fill" size={9} tintColor={colors.light.semantic.warning} style={styles.starTopLeft} />
-          <Icon name="star.fill" size={9} tintColor={colors.light.semantic.warning} style={styles.starTopRight} />
+          <Icon
+            name="star.fill"
+            size={9}
+            tintColor={colors.light.semantic.warning}
+            style={styles.starTopLeft}
+          />
+          <Icon
+            name="star.fill"
+            size={9}
+            tintColor={colors.light.semantic.warning}
+            style={styles.starTopRight}
+          />
           <View style={styles.badgeCircle}>
-            <Icon name="rosette" size={30} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="rosette"
+              size={30}
+              tintColor={colors.light.neutral.white}
+            />
           </View>
         </View>
 
@@ -40,7 +54,9 @@ export function CourseCompleteSheet({
           You did it! 🎉
         </Text>
         <Text style={styles.description}>
-          You&rsquo;ve completed <Text style={styles.courseTitle}>{courseTitle}</Text>. Your progress has been saved.
+          You&rsquo;ve completed{' '}
+          <Text style={styles.courseTitle}>{courseTitle}</Text>. Your progress
+          has been saved.
         </Text>
 
         <View style={styles.statsRow}>
@@ -55,8 +71,18 @@ export function CourseCompleteSheet({
           </View>
         </View>
 
-        <Button title="View Certificate" onPress={onViewCertificate} style={styles.primaryButton} />
-        <Button title="Back to course" variant="ghost" onPress={onClose} style={styles.secondaryButton} textStyle={styles.secondaryButtonText} />
+        <Button
+          title="View Certificate"
+          onPress={onViewCertificate}
+          style={styles.primaryButton}
+        />
+        <Button
+          title="Back to course"
+          variant="ghost"
+          onPress={onClose}
+          style={styles.secondaryButton}
+          textStyle={styles.secondaryButtonText}
+        />
       </View>
     </Sheet>
   )

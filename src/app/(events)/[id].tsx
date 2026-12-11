@@ -10,7 +10,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui/Tabs'
-import { getEventById, seatsUrgent } from '@/components/events'
+import { useEvents } from '@/api/hooks'
+import { seatsUrgent } from '@/components/events'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -20,7 +21,8 @@ type DetailTab = 'about' | 'agenda' | 'speakers' | 'requirements' | 'faq'
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const event = getEventById(id)
+  const eventsQuery = useEvents()
+  const event = eventsQuery.data?.items.find((e) => e.id === id)
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const [tab, setTab] = useState<DetailTab>('about')
 

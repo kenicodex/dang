@@ -2,7 +2,8 @@ import type { Auditable } from './common'
 import type { SubscriptionTier } from './subscriptions'
 import type { MemberProfile } from './members'
 
-export type EventType = 'meetup' | 'workshop' | 'webinar' | 'retreat' | 'live-room' | 'conference'
+export type EventType =
+  'meetup' | 'workshop' | 'webinar' | 'retreat' | 'live-room' | 'conference'
 
 export interface EventAgendaItem {
   time: string

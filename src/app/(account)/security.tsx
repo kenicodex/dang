@@ -20,23 +20,48 @@ function getPasswordStrength(password: string) {
   if (/\d/.test(password)) score++
   if (/[^A-Za-z0-9]/.test(password)) score++
 
-  if (score <= 1) return { progress: 0.33, label: 'Weak password', color: colors.light.semantic.error }
-  if (score <= 2) return { progress: 0.66, label: 'Good password', color: colors.light.semantic.warning }
-  return { progress: 1, label: 'Strong password', color: colors.light.semantic.success }
+  if (score <= 1)
+    return {
+      progress: 0.33,
+      label: 'Weak password',
+      color: colors.light.semantic.error,
+    }
+  if (score <= 2)
+    return {
+      progress: 0.66,
+      label: 'Good password',
+      color: colors.light.semantic.warning,
+    }
+  return {
+    progress: 1,
+    label: 'Strong password',
+    color: colors.light.semantic.success,
+  }
 }
 
 export default function ChangePasswordScreen() {
-  const { mutateAsync: changePassword, isPending: isLoading } = useChangePasswordMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const { mutateAsync: changePassword, isPending: isLoading } =
+    useChangePasswordMutation()
+  const showToast = useUIStore((s) => s.showToast)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
-  const strength = useMemo(() => getPasswordStrength(newPassword), [newPassword])
+  const strength = useMemo(
+    () => getPasswordStrength(newPassword),
+    [newPassword],
+  )
 
   const meetsPolicy =
-    newPassword.length >= 8 && /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword) && /\d/.test(newPassword)
-  const canSubmit = !!currentPassword && meetsPolicy && !!confirmPassword && newPassword === confirmPassword
+    newPassword.length >= 8 &&
+    /[a-z]/.test(newPassword) &&
+    /[A-Z]/.test(newPassword) &&
+    /\d/.test(newPassword)
+  const canSubmit =
+    !!currentPassword &&
+    meetsPolicy &&
+    !!confirmPassword &&
+    newPassword === confirmPassword
 
   const handleSubmit = async () => {
     try {
@@ -44,7 +69,10 @@ export default function ChangePasswordScreen() {
       showToast('Password updated successfully.', 'success')
       router.back()
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not update your password. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not update your password. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -52,7 +80,11 @@ export default function ChangePasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -62,11 +94,19 @@ export default function ChangePasswordScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.infoBanner}>
-          <Icon name="lock.shield.fill" size={20} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="lock.shield.fill"
+            size={20}
+            tintColor={colors.light.primary[500]}
+          />
           <Text style={styles.infoText}>
-            Your password must be at least 8 characters and include uppercase, lowercase, and a number.
+            Your password must be at least 8 characters and include uppercase,
+            lowercase, and a number.
           </Text>
         </View>
 
@@ -89,16 +129,30 @@ export default function ChangePasswordScreen() {
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           showPasswordToggle
-          error={confirmPassword && newPassword !== confirmPassword ? 'Passwords do not match' : undefined}
+          error={
+            confirmPassword && newPassword !== confirmPassword
+              ? 'Passwords do not match'
+              : undefined
+          }
           containerStyle={styles.field}
         />
 
         {strength && (
           <View style={styles.strengthWrap}>
             <View style={styles.strengthTrack}>
-              <View style={[styles.strengthFill, { width: `${strength.progress * 100}%`, backgroundColor: strength.color }]} />
+              <View
+                style={[
+                  styles.strengthFill,
+                  {
+                    width: `${strength.progress * 100}%`,
+                    backgroundColor: strength.color,
+                  },
+                ]}
+              />
             </View>
-            <Text style={[styles.strengthLabel, { color: strength.color }]}>{strength.label}</Text>
+            <Text style={[styles.strengthLabel, { color: strength.color }]}>
+              {strength.label}
+            </Text>
           </View>
         )}
 

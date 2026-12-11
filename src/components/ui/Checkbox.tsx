@@ -10,8 +10,19 @@ interface CheckboxProps {
 
 export function Checkbox({ checked, onChange }: CheckboxProps) {
   return (
-    <Pressable style={[styles.box, checked && styles.boxChecked]} onPress={() => onChange(!checked)} hitSlop={8}>
-      {checked && <Icon name="checkmark" size={12} tintColor={colors.light.neutral.white} weight="bold" />}
+    <Pressable
+      style={[styles.box, checked && styles.boxChecked]}
+      onPress={() => onChange(!checked)}
+      hitSlop={8}
+    >
+      {checked && (
+        <Icon
+          name="checkmark"
+          size={12}
+          tintColor={colors.light.neutral.white}
+          weight="bold"
+        />
+      )}
     </Pressable>
   )
 }

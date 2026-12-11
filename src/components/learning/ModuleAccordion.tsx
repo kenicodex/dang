@@ -25,7 +25,7 @@ export function ModuleAccordion({
 
   return (
     <View style={styles.list}>
-      {modules.map(module => {
+      {modules.map((module) => {
         const expanded = expandedId === module.id
         return (
           <View key={module.id} style={styles.module}>
@@ -35,7 +35,9 @@ export function ModuleAccordion({
             >
               <View style={styles.moduleHeaderText}>
                 <Text style={styles.moduleTitle}>{module.title}</Text>
-                <Text style={styles.moduleMeta}>{module.lessonCount} Lessons</Text>
+                <Text style={styles.moduleMeta}>
+                  {module.lessonCount} Lessons
+                </Text>
               </View>
               <Icon
                 name={expanded ? 'chevron.up' : 'chevron.down'}
@@ -46,7 +48,7 @@ export function ModuleAccordion({
 
             {expanded && (
               <View style={styles.lessonList}>
-                {module.lessons.map(lesson => {
+                {module.lessons.map((lesson) => {
                   const completed = completedLessonIds.includes(lesson.id)
                   return (
                     <Pressable
@@ -54,7 +56,11 @@ export function ModuleAccordion({
                       style={styles.lessonRow}
                       onPress={() => onSelectLesson?.(lesson)}
                     >
-                      <Icon name="play.circle" size={20} tintColor={colors.light.primary[500]} />
+                      <Icon
+                        name="play.circle"
+                        size={20}
+                        tintColor={colors.light.primary[500]}
+                      />
                       <Text style={styles.lessonTitle} numberOfLines={1}>
                         {lesson.title}
                       </Text>
@@ -62,10 +68,18 @@ export function ModuleAccordion({
                         <Icon
                           name={completed ? 'checkmark.circle.fill' : 'circle'}
                           size={18}
-                          tintColor={completed ? colors.light.semantic.success : colors.light.border}
+                          tintColor={
+                            completed
+                              ? colors.light.semantic.success
+                              : colors.light.border
+                          }
                         />
                       ) : (
-                        <Icon name="arrow.down.circle" size={18} tintColor={colors.light.textSoft} />
+                        <Icon
+                          name="arrow.down.circle"
+                          size={18}
+                          tintColor={colors.light.textSoft}
+                        />
                       )}
                     </Pressable>
                   )

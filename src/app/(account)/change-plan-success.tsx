@@ -6,13 +6,18 @@ import { LinearGradient } from 'expo-linear-gradient'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { CURRENT_PLAN, formatNaira, formatPlanDate } from '@/components/account'
+import {
+  formatNaira,
+  formatPlanDate,
+  useCurrentPlan,
+} from '@/components/account'
 import { useAuthStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export default function ChangePlanSuccessScreen() {
   const router = useRouter()
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
+  const { plan: currentPlan } = useCurrentPlan()
   const { planLabel, amount, cycle, methodLabel } = useLocalSearchParams<{
     planLabel: string
     amount: string
@@ -20,7 +25,7 @@ export default function ChangePlanSuccessScreen() {
     methodLabel: string
   }>()
 
-  const isRenewal = planLabel === CURRENT_PLAN.name
+  const isRenewal = planLabel === currentPlan?.name
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -32,11 +37,26 @@ export default function ChangePlanSuccessScreen() {
         <View style={styles.illustration}>
           <View style={[styles.dot, styles.dotTopLeft]} />
           <View style={[styles.dot, styles.dotBottomRight]} />
-          <Icon name="plus" size={12} tintColor={colors.light.primary[300]} style={styles.crossTopRight} />
-          <Icon name="plus" size={10} tintColor={colors.light.primary[300]} style={styles.crossBottomLeft} />
+          <Icon
+            name="plus"
+            size={12}
+            tintColor={colors.light.primary[300]}
+            style={styles.crossTopRight}
+          />
+          <Icon
+            name="plus"
+            size={10}
+            tintColor={colors.light.primary[300]}
+            style={styles.crossBottomLeft}
+          />
 
           <View style={styles.badge}>
-            <Icon name="checkmark" size={36} tintColor={colors.light.primary[600]} weight="bold" />
+            <Icon
+              name="checkmark"
+              size={36}
+              tintColor={colors.light.primary[600]}
+              weight="bold"
+            />
           </View>
         </View>
 
@@ -46,19 +66,22 @@ export default function ChangePlanSuccessScreen() {
         <Text style={styles.subtitle}>
           Billing confirmed via {methodLabel}.{' '}
           <Text style={styles.subtitleStrong}>
-            Next renewal: {formatPlanDate(CURRENT_PLAN.renewalDate)}.
+            Next renewal:{' '}
+            {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}.
           </Text>
         </Text>
 
         <View style={styles.receiptCard}>
           <Text style={styles.receiptText}>
-            Receipt sent to <Text style={styles.receiptEmail}>{user?.email ?? 'amara@email.com'}</Text>
+            Receipt sent to{' '}
+            <Text style={styles.receiptEmail}>{user?.email}</Text>
           </Text>
         </View>
 
         {!!amount && (
           <Text style={styles.amountText}>
-            {planLabel} · {formatNaira(Number(amount))}/{cycle === 'yearly' ? 'yr' : 'mo'}
+            {planLabel} · {formatNaira(Number(amount))}/
+            {cycle === 'yearly' ? 'yr' : 'mo'}
           </Text>
         )}
       </View>

@@ -19,7 +19,12 @@ export function NextFab({ onPress, disabled, loading }: NextFabProps) {
       {loading ? (
         <ActivityIndicator color={colors.light.neutral.white} />
       ) : (
-        <Icon name="chevron.right" size={20} tintColor={colors.light.neutral.white} weight="semibold" />
+        <Icon
+          name="chevron.right"
+          size={20}
+          tintColor={colors.light.neutral.white}
+          weight="semibold"
+        />
       )}
     </Pressable>
   )

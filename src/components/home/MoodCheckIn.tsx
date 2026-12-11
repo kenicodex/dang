@@ -21,12 +21,16 @@ export function MoodCheckIn({ points = 5, onCheckIn }: MoodCheckInProps) {
   }
 
   if (selected) {
-    const mood = MOODS.find(m => m.key === selected)!
+    const mood = MOODS.find((m) => m.key === selected)!
     return (
       <Card style={styles.card}>
         <View style={styles.confirmedRow}>
           <View style={styles.leftRow}>
-            <Icon name="checkmark.circle.fill" size={20} tintColor={colors.light.tertiary[600]} />
+            <Icon
+              name="checkmark.circle.fill"
+              size={20}
+              tintColor={colors.light.tertiary[600]}
+            />
             <Text style={styles.confirmedText}>checked in today</Text>
           </View>
           <View style={styles.pointsBadge}>
@@ -45,7 +49,7 @@ export function MoodCheckIn({ points = 5, onCheckIn }: MoodCheckInProps) {
         How are you feeling today?
       </Text>
       <View style={styles.optionsRow}>
-        {MOODS.map(mood => (
+        {MOODS.map((mood) => (
           <Pressable
             key={mood.key}
             style={styles.option}

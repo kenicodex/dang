@@ -11,7 +11,11 @@ interface PrevNextBarProps {
   nextLabel?: string
 }
 
-export function PrevNextBar({ onPrevious, onNext, nextLabel = 'Next' }: PrevNextBarProps) {
+export function PrevNextBar({
+  onPrevious,
+  onNext,
+  nextLabel = 'Next',
+}: PrevNextBarProps) {
   if (!onPrevious && !onNext) return null
 
   return (

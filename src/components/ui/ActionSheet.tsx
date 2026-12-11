@@ -17,9 +17,19 @@ interface ActionSheetProps {
   cancelLabel?: string
 }
 
-export function ActionSheet({ visible, onClose, actions, cancelLabel = 'Cancel' }: ActionSheetProps) {
+export function ActionSheet({
+  visible,
+  onClose,
+  actions,
+  cancelLabel = 'Cancel',
+}: ActionSheetProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <Pressable style={styles.overlay} onPress={onClose}>
         <SafeAreaView edges={['bottom']} style={styles.container}>
           <View style={styles.group}>
@@ -32,7 +42,12 @@ export function ActionSheet({ visible, onClose, actions, cancelLabel = 'Cancel' 
                   action.onPress()
                 }}
               >
-                <Text style={[styles.itemLabel, action.destructive && styles.itemLabelDestructive]}>
+                <Text
+                  style={[
+                    styles.itemLabel,
+                    action.destructive && styles.itemLabelDestructive,
+                  ]}
+                >
                   {action.label}
                 </Text>
               </Pressable>

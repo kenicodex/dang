@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { EVENTS, MOCK_NOW } from '@/components/events'
+import { useEvents } from '@/api/hooks'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -14,21 +14,45 @@ import type { Event } from '@/types/events'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
-function eventsOnDay(month: number, year: number, day: number) {
-  return EVENTS.filter(e => {
-    const eventMonth = MONTH_NAMES.findIndex(m => m.slice(0, 3).toUpperCase() === e.month)
-    return eventMonth === month && year === MOCK_NOW.getFullYear() && parseInt(e.day, 10) === day
+function eventsOnDay(
+  events: Event[],
+  month: number,
+  year: number,
+  day: number,
+) {
+  return events.filter((e) => {
+    const start = new Date(e.date)
+    return (
+      start.getFullYear() === year &&
+      start.getMonth() === month &&
+      start.getDate() === day
+    )
   })
 }
 
 export default function EventCalendarScreen() {
-  const rsvpedEventIds = useEventsStore(s => s.rsvpedEventIds)
-  const [viewDate, setViewDate] = useState(new Date(MOCK_NOW.getFullYear(), MOCK_NOW.getMonth(), 1))
-  const [selectedDay, setSelectedDay] = useState(24)
+  const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
+  const eventsQuery = useEvents()
+  const events = eventsQuery.data?.items ?? []
+  const now = new Date()
+  const [viewDate, setViewDate] = useState(
+    new Date(now.getFullYear(), now.getMonth(), 1),
+  )
+  const [selectedDay, setSelectedDay] = useState(now.getDate())
 
   const year = viewDate.getFullYear()
   const month = viewDate.getMonth()
@@ -36,7 +60,10 @@ export default function EventCalendarScreen() {
   const weeks = useMemo(() => {
     const firstWeekday = new Date(year, month, 1).getDay()
     const daysInMonth = new Date(year, month + 1, 0).getDate()
-    const cells: (number | null)[] = Array.from({ length: firstWeekday }, () => null)
+    const cells: (number | null)[] = Array.from(
+      { length: firstWeekday },
+      () => null,
+    )
     for (let d = 1; d <= daysInMonth; d++) cells.push(d)
     while (cells.length % 7 !== 0) cells.push(null)
     const rows: (number | null)[][] = []
@@ -45,16 +72,18 @@ export default function EventCalendarScreen() {
   }, [year, month])
 
   const dayStatus = (day: number) => {
-    const dayEvents = eventsOnDay(month, year, day)
-    const isRegistered = dayEvents.some(e => rsvpedEventIds.includes(e.id))
-    const isPast = new Date(year, month, day) < new Date(MOCK_NOW.getFullYear(), MOCK_NOW.getMonth(), MOCK_NOW.getDate())
+    const dayEvents = eventsOnDay(events, month, year, day)
+    const isRegistered = dayEvents.some((e) => rsvpedEventIds.includes(e.id))
+    const isPast =
+      new Date(year, month, day) <
+      new Date(now.getFullYear(), now.getMonth(), now.getDate())
     if (isRegistered) return 'registered'
     if (dayEvents.length > 0) return 'available'
     if (isPast) return 'past'
     return 'none'
   }
 
-  const selectedEvents = eventsOnDay(month, year, selectedDay)
+  const selectedEvents = eventsOnDay(events, month, year, selectedDay)
 
   const changeMonth = (delta: number) => {
     setViewDate(new Date(year, month + delta, 1))
@@ -73,7 +102,10 @@ export default function EventCalendarScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.monthNav}>
           <Pressable style={styles.navButton} onPress={() => changeMonth(-1)}>
             <Icon name="chevron.left" size={16} tintColor={colors.light.text} />
@@ -82,7 +114,11 @@ export default function EventCalendarScreen() {
             {MONTH_NAMES[month]} {year}
           </Text>
           <Pressable style={styles.navButton} onPress={() => changeMonth(1)}>
-            <Icon name="chevron.right" size={16} tintColor={colors.light.text} />
+            <Icon
+              name="chevron.right"
+              size={16}
+              tintColor={colors.light.text}
+            />
           </Pressable>
         </View>
 
@@ -101,7 +137,11 @@ export default function EventCalendarScreen() {
               const status = dayStatus(day)
               const isSelected = day === selectedDay
               return (
-                <Pressable key={di} style={styles.dayCell} onPress={() => setSelectedDay(day)}>
+                <Pressable
+                  key={di}
+                  style={styles.dayCell}
+                  onPress={() => setSelectedDay(day)}
+                >
                   <View
                     style={[
                       styles.dayCircle,
@@ -139,7 +179,9 @@ export default function EventCalendarScreen() {
         </Text>
 
         {selectedEvents.length > 0 ? (
-          selectedEvents.map(event => <CalendarEventRow key={event.id} event={event} />)
+          selectedEvents.map((event) => (
+            <CalendarEventRow key={event.id} event={event} />
+          ))
         ) : (
           <View style={styles.emptyCard}>
             <Icon name="calendar" size={22} tintColor={colors.light.textSoft} />
@@ -162,8 +204,15 @@ function LegendDot({ color, label }: { color: string; label: string }) {
 
 function CalendarEventRow({ event }: { event: Event }) {
   return (
-    <Pressable style={styles.eventRow} onPress={() => router.push(`/(events)/${event.id}`)}>
-      <Image source={{ uri: event.coverUrl }} style={styles.eventThumb} contentFit="cover" />
+    <Pressable
+      style={styles.eventRow}
+      onPress={() => router.push(`/(events)/${event.id}`)}
+    >
+      <Image
+        source={{ uri: event.coverUrl }}
+        style={styles.eventThumb}
+        contentFit="cover"
+      />
       <View style={styles.eventInfo}>
         <Text style={styles.eventTitle} numberOfLines={1}>
           {event.title}
@@ -171,7 +220,9 @@ function CalendarEventRow({ event }: { event: Event }) {
         <Text style={styles.eventMeta}>
           {event.startTime} · {event.durationLabel}
         </Text>
-        <Text style={styles.eventType}>{event.isVirtual ? 'Virtual' : 'In Person'}</Text>
+        <Text style={styles.eventType}>
+          {event.isVirtual ? 'Virtual' : 'In Person'}
+        </Text>
       </View>
       <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
     </Pressable>

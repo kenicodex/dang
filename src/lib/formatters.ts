@@ -17,14 +17,22 @@ export function formatCurrency(
       maximumFractionDigits: fractionDigits,
     }).format(amount)
   } catch {
-    const symbols: Record<string, string> = { NGN: '₦', GBP: '£', USD: '$', EUR: '€' }
+    const symbols: Record<string, string> = {
+      NGN: '₦',
+      GBP: '£',
+      USD: '$',
+      EUR: '€',
+    }
     return `${symbols[currency] ?? ''}${amount.toFixed(fractionDigits)}`
   }
 }
 
 export function formatCompactNumber(n: number): string {
   try {
-    return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+    return new Intl.NumberFormat('en', {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(n)
   } catch {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`
     if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`
@@ -32,13 +40,16 @@ export function formatCompactNumber(n: number): string {
   }
 }
 
-export function formatInitials(name: string | null | undefined, max = 2): string {
+export function formatInitials(
+  name: string | null | undefined,
+  max = 2,
+): string {
   if (!name) return '??'
   return name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, max)
-    .map(s => s[0]?.toUpperCase() ?? '')
+    .map((s) => s[0]?.toUpperCase() ?? '')
     .join('')
     .padEnd(1, '?')
     .slice(0, max)

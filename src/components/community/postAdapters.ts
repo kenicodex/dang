@@ -1,6 +1,14 @@
 import { timeAgo } from '@/lib/time'
-import type { Post as ApiPost, PostModerationStatus as ApiPostModerationStatus } from '@/api/services/posts.service'
-import type { Post as LegacyPost, PostAttachment, PostModerationStatus, Reply } from '@/types/community'
+import type {
+  Post as ApiPost,
+  PostModerationStatus as ApiPostModerationStatus,
+} from '@/api/services/posts.service'
+import type {
+  Post as LegacyPost,
+  PostAttachment,
+  PostModerationStatus,
+  Reply,
+} from '@/types/community'
 
 const STATUS_MAP: Record<ApiPostModerationStatus, PostModerationStatus> = {
   PENDING: 'pending',
@@ -8,7 +16,9 @@ const STATUS_MAP: Record<ApiPostModerationStatus, PostModerationStatus> = {
   REJECTED: 'rejected',
 }
 
-const ATTACHMENT_TYPE: Partial<Record<ApiPost['contentType'], PostAttachment['type']>> = {
+const ATTACHMENT_TYPE: Partial<
+  Record<ApiPost['contentType'], PostAttachment['type']>
+> = {
   IMAGE: 'image',
   VIDEO: 'video',
   AUDIO: 'audio',
@@ -27,7 +37,10 @@ function attachmentsFor(post: ApiPost): PostAttachment[] | undefined {
  * engagement counts (likes/replies/reposts), so those render as absent/zero here
  * until the real contract is known — this only adapts the fields we do have.
  */
-export function toLegacyPost(post: ApiPost, likedIds?: Set<string>): LegacyPost {
+export function toLegacyPost(
+  post: ApiPost,
+  likedIds?: Set<string>,
+): LegacyPost {
   return {
     id: post.id,
     channelId: post.spaceId,
@@ -50,9 +63,13 @@ export function toLegacyPost(post: ApiPost, likedIds?: Set<string>): LegacyPost 
 }
 
 /** Builds a nested reply tree from the flat `parentId`-linked list `GET /posts/{id}/thread` returns. */
-export function buildReplyTree(rootId: string, posts: ApiPost[], likedIds?: Set<string>): Reply[] {
+export function buildReplyTree(
+  rootId: string,
+  posts: ApiPost[],
+  likedIds?: Set<string>,
+): Reply[] {
   const byParent = new Map<string, ApiPost[]>()
-  posts.forEach(post => {
+  posts.forEach((post) => {
     const parent = post.parentId ?? rootId
     const list = byParent.get(parent) ?? []
     list.push(post)
@@ -60,10 +77,11 @@ export function buildReplyTree(rootId: string, posts: ApiPost[], likedIds?: Set<
   })
 
   function build(parentId: string): Reply[] {
-    return (byParent.get(parentId) ?? []).map(post => ({
+    return (byParent.get(parentId) ?? []).map((post) => ({
       id: post.id,
       postId: rootId,
-      parentReplyId: post.parentId && post.parentId !== rootId ? post.parentId : undefined,
+      parentReplyId:
+        post.parentId && post.parentId !== rootId ? post.parentId : undefined,
       content: post.body,
       isAnonymous: post.isAnonymous,
       likeCount: 0,

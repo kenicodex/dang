@@ -9,20 +9,16 @@ import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
-import {
-  BOOKMARKED_POSTS,
-  VIDEO_POSTS,
-  LIKED_POSTS,
-} from '@/components/community/history.data'
 import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
 
 type HistoryTab = 'bookmark' | 'videos' | 'likes'
 
+// No API endpoint yet for bookmarks, liked posts, or video history.
 const TAB_DATA: Record<HistoryTab, Post[]> = {
-  bookmark: BOOKMARKED_POSTS,
-  videos: VIDEO_POSTS,
-  likes: LIKED_POSTS,
+  bookmark: [],
+  videos: [],
+  likes: [],
 }
 
 const EMPTY_COPY: Record<HistoryTab, { title: string; description: string }> = {

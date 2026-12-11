@@ -6,13 +6,22 @@ import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export function ReceiptsBanner() {
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
 
   return (
     <View style={styles.banner}>
-      <Icon name="arrow.down.circle" size={18} tintColor={colors.light.primary[500]} />
-      <Text style={styles.text}>All receipts are stored securely and available for download</Text>
-      <Pressable onPress={() => showToast('Receipts exported.', 'success')} hitSlop={8}>
+      <Icon
+        name="arrow.down.circle"
+        size={18}
+        tintColor={colors.light.primary[500]}
+      />
+      <Text style={styles.text}>
+        All receipts are stored securely and available for download
+      </Text>
+      <Pressable
+        onPress={() => showToast('Receipts exported.', 'success')}
+        hitSlop={8}
+      >
         <Text style={styles.link}>Export CSV</Text>
       </Pressable>
     </View>

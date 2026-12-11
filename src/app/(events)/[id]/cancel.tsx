@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { getEventById } from '@/components/events'
+import { useEvents } from '@/api/hooks'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -20,8 +20,9 @@ const REASONS = [
 
 export default function CancelRSVPScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const event = getEventById(id)
-  const cancelRsvp = useEventsStore(s => s.cancelRsvp)
+  const eventsQuery = useEvents()
+  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const cancelRsvp = useEventsStore((s) => s.cancelRsvp)
   const [reason, setReason] = useState<string | null>(null)
 
   if (!event) {
@@ -45,21 +46,34 @@ export default function CancelRSVPScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.warningBanner}>
-          <Icon name="info.circle.fill" size={18} tintColor={colors.light.semantic.error} />
+          <Icon
+            name="info.circle.fill"
+            size={18}
+            tintColor={colors.light.semantic.error}
+          />
           <View style={styles.warningTextWrap}>
             <Text style={styles.warningTitle}>Are you sure?</Text>
-            <Text style={styles.warningBody}>This will cancel your registration for {event.title}</Text>
+            <Text style={styles.warningBody}>
+              This will cancel your registration for {event.title}
+            </Text>
           </View>
         </View>
 
         <View style={styles.reasonCard}>
           <Text style={styles.reasonTitle}>Reason for Cancelling</Text>
-          {REASONS.map(r => {
+          {REASONS.map((r) => {
             const selected = reason === r
             return (
-              <Pressable key={r} style={styles.reasonRow} onPress={() => setReason(r)}>
+              <Pressable
+                key={r}
+                style={styles.reasonRow}
+                onPress={() => setReason(r)}
+              >
                 <View style={[styles.radio, selected && styles.radioSelected]}>
                   {selected && <View style={styles.radioDot} />}
                 </View>
@@ -71,7 +85,12 @@ export default function CancelRSVPScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button title="Keep Registration" variant="outline" style={styles.keepButton} onPress={() => router.back()} />
+        <Button
+          title="Keep Registration"
+          variant="outline"
+          style={styles.keepButton}
+          onPress={() => router.back()}
+        />
         <Button
           title="✕ Confirm Cancel"
           disabled={!reason}

@@ -9,16 +9,21 @@ export interface LearningState {
 
 export const useLearningStore = create<LearningState>((set, get) => ({
   enrolledCourseIds: [],
-  completedLessonIds: ['lesson-purpose', 'lesson-passion-profit', 'lesson-vision-goals', 'lesson-systems-integrity'],
-  enroll: courseId => {
+  completedLessonIds: [
+    'lesson-purpose',
+    'lesson-passion-profit',
+    'lesson-vision-goals',
+    'lesson-systems-integrity',
+  ],
+  enroll: (courseId) => {
     if (get().enrolledCourseIds.includes(courseId)) return
     set({ enrolledCourseIds: [...get().enrolledCourseIds, courseId] })
   },
-  toggleLessonCompleted: lessonId => {
+  toggleLessonCompleted: (lessonId) => {
     const { completedLessonIds } = get()
     set({
       completedLessonIds: completedLessonIds.includes(lessonId)
-        ? completedLessonIds.filter(id => id !== lessonId)
+        ? completedLessonIds.filter((id) => id !== lessonId)
         : [...completedLessonIds, lessonId],
     })
   },

@@ -57,8 +57,8 @@ export default function FieldStepScreen() {
         <Text style={styles.emoji}>💼</Text>
         <Text variant="h2">What&rsquo;s your world?</Text>
         <Text style={styles.subtitle}>
-          Pick the field closest to what you do. We&rsquo;ll match you with women building in the
-          same space.
+          Pick the field closest to what you do. We&rsquo;ll match you with
+          women building in the same space.
         </Text>
 
         <View style={styles.grid}>
@@ -71,7 +71,12 @@ export default function FieldStepScreen() {
                 style={[styles.pill, isSelected && styles.pillSelected]}
               >
                 <Text style={styles.pillEmoji}>{field.emoji}</Text>
-                <Text style={[styles.pillLabel, isSelected && styles.pillLabelSelected]}>
+                <Text
+                  style={[
+                    styles.pillLabel,
+                    isSelected && styles.pillLabelSelected,
+                  ]}
+                >
                   {field.label}
                 </Text>
               </Pressable>

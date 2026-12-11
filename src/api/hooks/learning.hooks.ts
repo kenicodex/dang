@@ -5,7 +5,8 @@ import type { PaginationParams } from '@/types/common'
 
 export const learningKeys = {
   all: ['learning'] as const,
-  courses: (params?: PaginationParams) => [...learningKeys.all, 'courses', params ?? {}] as const,
+  courses: (params?: PaginationParams) =>
+    [...learningKeys.all, 'courses', params ?? {}] as const,
   liveSessions: () => [...learningKeys.all, 'live-sessions'] as const,
 }
 

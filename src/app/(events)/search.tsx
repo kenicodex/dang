@@ -3,30 +3,71 @@ import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { EVENTS, FILTER_CATEGORIES, POPULAR_SEARCHES, MOCK_NOW, seatsUrgent } from '@/components/events'
+import { useEvents } from '@/api/hooks'
+import {
+  FILTER_CATEGORIES,
+  POPULAR_SEARCHES,
+  seatsUrgent,
+} from '@/components/events'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
 
 type QuickFilter = 'All' | 'Today' | 'This Week' | 'This Month' | 'Virtual'
 
-const QUICK_FILTERS: QuickFilter[] = ['All', 'Today', 'This Week', 'This Month', 'Virtual']
+const QUICK_FILTERS: QuickFilter[] = [
+  'All',
+  'Today',
+  'This Week',
+  'This Month',
+  'Virtual',
+]
 
 const FILTER_SECTIONS = [
-  { key: 'location', label: 'Location', options: ['Lagos', 'Abuja', 'Virtual', 'Any'] },
-  { key: 'price', label: 'Price', options: ['Free', 'Under ₦10,000', '₦10,000+'] },
-  { key: 'datePosted', label: 'Date Posted', options: ['Today', 'This Week', 'This Month'] },
-  { key: 'ageGroup', label: 'Age Group', options: ['18-24', '25-34', '35-44', '45+'] },
-  { key: 'duration', label: 'Duration', options: ['<1 hr', '1-2 hrs', '2+ hrs'] },
+  {
+    key: 'location',
+    label: 'Location',
+    options: ['Lagos', 'Abuja', 'Virtual', 'Any'],
+  },
+  {
+    key: 'price',
+    label: 'Price',
+    options: ['Free', 'Under ₦10,000', '₦10,000+'],
+  },
+  {
+    key: 'datePosted',
+    label: 'Date Posted',
+    options: ['Today', 'This Week', 'This Month'],
+  },
+  {
+    key: 'ageGroup',
+    label: 'Age Group',
+    options: ['18-24', '25-34', '35-44', '45+'],
+  },
+  {
+    key: 'duration',
+    label: 'Duration',
+    options: ['<1 hr', '1-2 hrs', '2+ hrs'],
+  },
 ]
 
 function daysUntil(event: Event) {
-  return parseInt(event.day, 10) - MOCK_NOW.getDate()
+  const start = new Date(event.date)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  start.setHours(0, 0, 0, 0)
+  return Math.round((start.getTime() - today.getTime()) / 86_400_000)
 }
 
 export default function EventSearchScreen() {
@@ -34,32 +75,41 @@ export default function EventSearchScreen() {
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('All')
   const [filtersVisible, setFiltersVisible] = useState(false)
   const [category, setCategory] = useState<string | null>(null)
-  const [expandedSection, setExpandedSection] = useState<string | null>('category')
+  const [expandedSection, setExpandedSection] = useState<string | null>(
+    'category',
+  )
   const [sectionValues, setSectionValues] = useState<Record<string, string>>({})
 
+  const eventsQuery = useEvents()
+  const events = eventsQuery.data?.items ?? []
+
   const results = useMemo(() => {
-    return EVENTS.filter(event => {
+    return events.filter((event) => {
       const q = query.trim().toLowerCase()
       const matchesQuery =
         q.length === 0 ||
         event.title.toLowerCase().includes(q) ||
         event.category?.toLowerCase().includes(q) ||
-        event.tags?.some(tag => tag.toLowerCase().includes(q))
+        event.tags?.some((tag) => tag.toLowerCase().includes(q))
 
       const matchesQuick =
         quickFilter === 'All' ||
         (quickFilter === 'Virtual' && event.isVirtual) ||
         (quickFilter === 'Today' && daysUntil(event) === 0) ||
-        (quickFilter === 'This Week' && daysUntil(event) >= 0 && daysUntil(event) <= 7) ||
+        (quickFilter === 'This Week' &&
+          daysUntil(event) >= 0 &&
+          daysUntil(event) <= 7) ||
         (quickFilter === 'This Month' && true)
 
-      const matchesCategory = !category || event.category?.toLowerCase() === category.toLowerCase()
+      const matchesCategory =
+        !category || event.category?.toLowerCase() === category.toLowerCase()
 
       return matchesQuery && matchesQuick && matchesCategory
     })
-  }, [query, quickFilter, category])
+  }, [events, query, quickFilter, category])
 
-  const toggleSection = (key: string) => setExpandedSection(prev => (prev === key ? null : key))
+  const toggleSection = (key: string) =>
+    setExpandedSection((prev) => (prev === key ? null : key))
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -69,7 +119,11 @@ export default function EventSearchScreen() {
         </Pressable>
 
         <View style={styles.searchBar}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
           <TextInput
             style={styles.searchInput}
             placeholder="search events, hangouts.."
@@ -81,27 +135,38 @@ export default function EventSearchScreen() {
         </View>
 
         <Pressable
-          style={[styles.circleButton, filtersVisible && styles.circleButtonActive]}
-          onPress={() => setFiltersVisible(v => !v)}
+          style={[
+            styles.circleButton,
+            filtersVisible && styles.circleButtonActive,
+          ]}
+          onPress={() => setFiltersVisible((v) => !v)}
         >
           <Icon
             name="line.3.horizontal.decrease"
             size={16}
-            tintColor={filtersVisible ? colors.light.neutral.white : colors.light.text}
+            tintColor={
+              filtersVisible ? colors.light.neutral.white : colors.light.text
+            }
           />
         </Pressable>
       </View>
 
       {filtersVisible ? (
         <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           <Text variant="label" style={styles.filterByLabel}>
             Filter by
           </Text>
 
           {FILTER_SECTIONS.length >= 0 && (
             <View style={styles.accordionCard}>
-              <Pressable style={styles.accordionHeader} onPress={() => toggleSection('category')}>
+              <Pressable
+                style={styles.accordionHeader}
+                onPress={() => toggleSection('category')}
+              >
                 <Text style={styles.accordionTitle}>Category</Text>
                 <View style={styles.accordionHeaderRight}>
                   {category && (
@@ -110,7 +175,11 @@ export default function EventSearchScreen() {
                     </View>
                   )}
                   <Icon
-                    name={expandedSection === 'category' ? 'chevron.up' : 'chevron.down'}
+                    name={
+                      expandedSection === 'category'
+                        ? 'chevron.up'
+                        : 'chevron.down'
+                    }
                     size={13}
                     tintColor={colors.light.textSoft}
                   />
@@ -118,13 +187,25 @@ export default function EventSearchScreen() {
               </Pressable>
               {expandedSection === 'category' && (
                 <View style={styles.chipWrap}>
-                  {FILTER_CATEGORIES.map(c => (
+                  {FILTER_CATEGORIES.map((c) => (
                     <Pressable
                       key={c}
-                      style={[styles.filterChip, category === c && styles.filterChipActive]}
-                      onPress={() => setCategory(prev => (prev === c ? null : c))}
+                      style={[
+                        styles.filterChip,
+                        category === c && styles.filterChipActive,
+                      ]}
+                      onPress={() =>
+                        setCategory((prev) => (prev === c ? null : c))
+                      }
                     >
-                      <Text style={[styles.filterChipText, category === c && styles.filterChipTextActive]}>{c}</Text>
+                      <Text
+                        style={[
+                          styles.filterChipText,
+                          category === c && styles.filterChipTextActive,
+                        ]}
+                      >
+                        {c}
+                      </Text>
                     </Pressable>
                   ))}
                 </View>
@@ -132,18 +213,27 @@ export default function EventSearchScreen() {
             </View>
           )}
 
-          {FILTER_SECTIONS.map(section => (
+          {FILTER_SECTIONS.map((section) => (
             <View key={section.key} style={styles.accordionCard}>
-              <Pressable style={styles.accordionHeader} onPress={() => toggleSection(section.key)}>
+              <Pressable
+                style={styles.accordionHeader}
+                onPress={() => toggleSection(section.key)}
+              >
                 <Text style={styles.accordionTitle}>{section.label}</Text>
                 <View style={styles.accordionHeaderRight}>
                   {sectionValues[section.key] && (
                     <View style={styles.selectedPill}>
-                      <Text style={styles.selectedPillText}>{sectionValues[section.key]}</Text>
+                      <Text style={styles.selectedPillText}>
+                        {sectionValues[section.key]}
+                      </Text>
                     </View>
                   )}
                   <Icon
-                    name={expandedSection === section.key ? 'chevron.up' : 'chevron.down'}
+                    name={
+                      expandedSection === section.key
+                        ? 'chevron.up'
+                        : 'chevron.down'
+                    }
                     size={13}
                     tintColor={colors.light.textSoft}
                   />
@@ -151,20 +241,31 @@ export default function EventSearchScreen() {
               </Pressable>
               {expandedSection === section.key && (
                 <View style={styles.chipWrap}>
-                  {section.options.map(option => {
+                  {section.options.map((option) => {
                     const active = sectionValues[section.key] === option
                     return (
                       <Pressable
                         key={option}
-                        style={[styles.filterChip, active && styles.filterChipActive]}
+                        style={[
+                          styles.filterChip,
+                          active && styles.filterChipActive,
+                        ]}
                         onPress={() =>
-                          setSectionValues(prev => ({
+                          setSectionValues((prev) => ({
                             ...prev,
-                            [section.key]: prev[section.key] === option ? '' : option,
+                            [section.key]:
+                              prev[section.key] === option ? '' : option,
                           }))
                         }
                       >
-                        <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{option}</Text>
+                        <Text
+                          style={[
+                            styles.filterChipText,
+                            active && styles.filterChipTextActive,
+                          ]}
+                        >
+                          {option}
+                        </Text>
                       </Pressable>
                     )
                   })}
@@ -177,7 +278,7 @@ export default function EventSearchScreen() {
             Popular searches
           </Text>
           <View style={styles.chipWrap}>
-            {POPULAR_SEARCHES.map(term => (
+            {POPULAR_SEARCHES.map((term) => (
               <Pressable
                 key={term}
                 style={styles.popularChip}
@@ -194,14 +295,28 @@ export default function EventSearchScreen() {
       ) : (
         <>
           <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.quickFilterScroll}>
-            {QUICK_FILTERS.map(f => (
+            keyboardShouldPersistTaps="handled"
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.quickFilterScroll}
+          >
+            {QUICK_FILTERS.map((f) => (
               <Pressable
                 key={f}
-                style={[styles.quickChip, quickFilter === f && styles.quickChipActive]}
+                style={[
+                  styles.quickChip,
+                  quickFilter === f && styles.quickChipActive,
+                ]}
                 onPress={() => setQuickFilter(f)}
               >
-                <Text style={[styles.quickChipText, quickFilter === f && styles.quickChipTextActive]}>{f}</Text>
+                <Text
+                  style={[
+                    styles.quickChipText,
+                    quickFilter === f && styles.quickChipTextActive,
+                  ]}
+                >
+                  {f}
+                </Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -212,9 +327,14 @@ export default function EventSearchScreen() {
           </View>
 
           <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.resultsContent} showsVerticalScrollIndicator={false}>
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.resultsContent}
+            showsVerticalScrollIndicator={false}
+          >
             {results.length > 0 ? (
-              results.map(event => <SearchResultCard key={event.id} event={event} />)
+              results.map((event) => (
+                <SearchResultCard key={event.id} event={event} />
+              ))
             ) : (
               <EmptyState
                 icon={<SearchEmptyIcon />}
@@ -232,16 +352,34 @@ export default function EventSearchScreen() {
 function SearchResultCard({ event }: { event: Event }) {
   const urgent = seatsUrgent(event)
   return (
-    <Pressable style={styles.resultCard} onPress={() => router.push(`/(events)/${event.id}`)}>
+    <Pressable
+      style={styles.resultCard}
+      onPress={() => router.push(`/(events)/${event.id}`)}
+    >
       <View style={styles.resultImageWrap}>
-        <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image
+          source={{ uri: event.coverUrl }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+        />
         <View style={styles.resultBookmark}>
-          <Icon name="bookmark" size={12} tintColor={colors.light.neutral.white} />
+          <Icon
+            name="bookmark"
+            size={12}
+            tintColor={colors.light.neutral.white}
+          />
         </View>
         {event.seatsRemaining != null && (
           <View style={styles.resultSeatsRow}>
-            <View style={[styles.resultSeatsDot, { backgroundColor: urgent ? '#F87171' : '#34D399' }]} />
-            <Text style={styles.resultSeatsText}>{event.seatsRemaining} seats left</Text>
+            <View
+              style={[
+                styles.resultSeatsDot,
+                { backgroundColor: urgent ? '#F87171' : '#34D399' },
+              ]}
+            />
+            <Text style={styles.resultSeatsText}>
+              {event.seatsRemaining} seats left
+            </Text>
           </View>
         )}
       </View>
@@ -250,14 +388,20 @@ function SearchResultCard({ event }: { event: Event }) {
           {event.title}
         </Text>
         <View style={styles.resultMetaRow}>
-          <Icon name="calendar" size={12} tintColor={colors.light.primary[500]} />
+          <Icon
+            name="calendar"
+            size={12}
+            tintColor={colors.light.primary[500]}
+          />
           <Text style={styles.resultMetaText}>
             {event.date} · {event.time}
           </Text>
         </View>
         <View style={styles.resultMetaRow}>
           <Icon name="mappin" size={12} tintColor={colors.light.primary[500]} />
-          <Text style={styles.resultMetaText}>{event.isVirtual ? 'Virtual' : event.venue}</Text>
+          <Text style={styles.resultMetaText}>
+            {event.isVirtual ? 'Virtual' : event.venue}
+          </Text>
         </View>
       </View>
     </Pressable>
@@ -273,10 +417,20 @@ function SearchEmptyIcon() {
   return (
     <View style={styles.emptyIconWrap}>
       {decorations.map((d, i) => (
-        <Icon key={i} name={d.name} size={10} tintColor={colors.light.primary[200]} style={[styles.emptyIconDecor, d.style]} />
+        <Icon
+          key={i}
+          name={d.name}
+          size={10}
+          tintColor={colors.light.primary[200]}
+          style={[styles.emptyIconDecor, d.style]}
+        />
       ))}
       <View style={styles.emptyIconCircle}>
-        <Icon name="magnifyingglass" size={30} tintColor={colors.light.primary[500]} />
+        <Icon
+          name="magnifyingglass"
+          size={30}
+          tintColor={colors.light.primary[500]}
+        />
       </View>
     </View>
   )

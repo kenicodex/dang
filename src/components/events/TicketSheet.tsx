@@ -15,9 +15,19 @@ interface TicketSheetProps {
   attendeeName: string
 }
 
-export function TicketSheet({ visible, onClose, event, attendeeName }: TicketSheetProps) {
+export function TicketSheet({
+  visible,
+  onClose,
+  event,
+  attendeeName,
+}: TicketSheetProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
         <View style={styles.card}>
@@ -51,11 +61,15 @@ export function TicketSheet({ visible, onClose, event, attendeeName }: TicketShe
             </View>
             <View style={styles.detailFull}>
               <Text style={styles.detailLabel}>Location</Text>
-              <Text style={styles.detailValue}>{event.isVirtual ? 'Virtual' : `${event.venue}, NG`}</Text>
+              <Text style={styles.detailValue}>
+                {event.isVirtual ? 'Virtual' : `${event.venue}, NG`}
+              </Text>
             </View>
           </View>
 
-          <Text style={styles.showAtCheckin}>Show at check-in · {ticketIdFor(event.id)}</Text>
+          <Text style={styles.showAtCheckin}>
+            Show at check-in · {ticketIdFor(event.id)}
+          </Text>
 
           <Button title="Close" onPress={onClose} style={styles.closeButton} />
         </View>

@@ -8,7 +8,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
-import { currentAppVersion, findAppUpdate, type UpdatePrompt } from '@/services/appUpdate'
+import {
+  currentAppVersion,
+  findAppUpdate,
+  type UpdatePrompt,
+} from '@/services/appUpdate'
 import { colors } from '@/theme/colors'
 
 type CheckState =
@@ -32,7 +36,7 @@ export default function UpdatesScreen() {
   useEffect(() => {
     let active = true
     findAppUpdate()
-      .then(update => {
+      .then((update) => {
         if (active) setState({ status: 'done', update })
       })
       .catch(() => {
@@ -53,7 +57,11 @@ export default function UpdatesScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3">App Updates</Text>
@@ -91,18 +99,29 @@ export default function UpdatesScreen() {
 
         {state.status === 'error' && (
           <>
-            <Text style={styles.message}>Could not check for updates. Check your connection and try again.</Text>
-            <Button title="Try again" size="lg" onPress={retry} style={styles.action} />
+            <Text style={styles.message}>
+              Could not check for updates. Check your connection and try again.
+            </Text>
+            <Button
+              title="Try again"
+              size="lg"
+              onPress={retry}
+              style={styles.action}
+            />
           </>
         )}
 
         {state.status === 'done' && !update && (
-          <Text style={styles.message}>You’re on the latest version of Dang.</Text>
+          <Text style={styles.message}>
+            You’re on the latest version of Dang.
+          </Text>
         )}
 
         {update?.kind === 'store' && (
           <>
-            <Text style={styles.message}>A new version of Dang is available in the App Store.</Text>
+            <Text style={styles.message}>
+              A new version of Dang is available in the App Store.
+            </Text>
             <Button
               title="Update in App Store"
               size="lg"
@@ -114,8 +133,15 @@ export default function UpdatesScreen() {
 
         {update?.kind === 'ota' && (
           <>
-            <Text style={styles.message}>An update has been downloaded. Restart Dang to apply it.</Text>
-            <Button title="Restart" size="lg" onPress={() => Updates.reloadAsync()} style={styles.action} />
+            <Text style={styles.message}>
+              An update has been downloaded. Restart Dang to apply it.
+            </Text>
+            <Button
+              title="Restart"
+              size="lg"
+              onPress={() => Updates.reloadAsync()}
+              style={styles.action}
+            />
           </>
         )}
       </View>

@@ -10,12 +10,16 @@ import { colors } from '@/theme/colors'
 export default function CirclesScreen() {
   const router = useRouter()
   const { data: spacesPage, isLoading } = useSpaces()
-  const circles = (spacesPage?.items ?? []).filter(space => space.isPrivate)
+  const circles = (spacesPage?.items ?? []).filter((space) => space.isPrivate)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
@@ -25,21 +29,34 @@ export default function CirclesScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {isLoading && <Text style={styles.empty}>Loading circles…</Text>}
         {!isLoading && circles.length === 0 && (
           <Text style={styles.empty}>No private circles yet.</Text>
         )}
-        {circles.map(circle => (
-          <Pressable key={circle.id} style={styles.row} onPress={() => router.push(`/(circles)/${circle.id}`)}>
+        {circles.map((circle) => (
+          <Pressable
+            key={circle.id}
+            style={styles.row}
+            onPress={() => router.push(`/(circles)/${circle.id}`)}
+          >
             <View style={styles.emojiWrap}>
               <Text style={styles.emoji}>{circle.emoji ?? '🔒'}</Text>
             </View>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>{circle.name}</Text>
-              <Text style={styles.rowSubtitle}>{circle.memberCount} members</Text>
+              <Text style={styles.rowSubtitle}>
+                {circle.memberCount} members
+              </Text>
             </View>
-            <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+            <Icon
+              name="chevron.right"
+              size={14}
+              tintColor={colors.light.textSoft}
+            />
           </Pressable>
         ))}
       </ScrollView>

@@ -1,4 +1,5 @@
-export type RequestStatus = 'in_progress' | 'resolved' | 'not_resolved' | 'requires_action'
+export type RequestStatus =
+  'in_progress' | 'resolved' | 'not_resolved' | 'requires_action'
 
 export interface SupportMessage {
   id: string

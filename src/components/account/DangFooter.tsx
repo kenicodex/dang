@@ -10,7 +10,11 @@ export function DangFooter() {
       end={{ x: 1, y: 0 }}
       style={styles.footer}
     >
-      <Image source={require('@/assets/images/dang-logo-black.svg')} contentFit="contain" style={styles.logo} />
+      <Image
+        source={require('@/assets/images/dang-logo-black.svg')}
+        contentFit="contain"
+        style={styles.logo}
+      />
     </LinearGradient>
   )
 }

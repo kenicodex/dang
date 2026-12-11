@@ -1,7 +1,8 @@
 import type { Auditable, Paginated } from './common'
 import type { SubscriptionTier } from './subscriptions'
 
-export type LessonType = 'video' | 'audio' | 'reading' | 'quiz' | 'live' | 'worksheet'
+export type LessonType =
+  'video' | 'audio' | 'reading' | 'quiz' | 'live' | 'worksheet'
 
 export interface Course extends Auditable {
   title: string
@@ -18,11 +19,13 @@ export interface Course extends Auditable {
   progress?: number
   tags?: string[]
   isLive?: boolean
-  category: 'faith' | 'wellness' | 'career' | 'relationships' | 'business' | 'lifestyle'
+  category:
+    'faith' | 'wellness' | 'career' | 'relationships' | 'business' | 'lifestyle'
   publishedAt?: Date
 }
 
-export type LessonStatus = 'locked' | 'available' | 'current' | 'in_progress' | 'completed'
+export type LessonStatus =
+  'locked' | 'available' | 'current' | 'in_progress' | 'completed'
 
 export interface Lesson extends Auditable {
   id: string

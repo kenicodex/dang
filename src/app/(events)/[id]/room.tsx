@@ -10,26 +10,16 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-import { getEventById } from '@/components/events'
+import { useEvents } from '@/api/hooks'
 import { colors } from '@/theme/colors'
 import type { EventParticipant } from '@/types/events'
 
 type RoomState = 'waiting' | 'live' | 'ended'
 
-const DEFAULT_PARTICIPANTS: EventParticipant[] = [
-  {
-    id: 'p-host',
-    name: 'Host',
-    initials: 'HO',
-    color: '#6EA88B',
-    isHost: true,
-  },
-  { id: 'p-you', name: 'You', initials: 'ME', color: '#8B7FD6' },
-]
-
 export default function EventRoomScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const event = getEventById(id)
+  const eventsQuery = useEvents()
+  const event = eventsQuery.data?.items.find((e) => e.id === id)
   const [state, setState] = useState<RoomState>('waiting')
   const [muted, setMuted] = useState(true)
   const [cameraOn, setCameraOn] = useState(false)
@@ -43,9 +33,10 @@ export default function EventRoomScreen() {
     )
   }
 
-  const participants = event.participants ?? DEFAULT_PARTICIPANTS
-  const host = participants.find((p) => p.isHost) ?? participants[0]
-  const others = participants.filter((p) => p.id !== host.id)
+  // No API endpoint yet for a live participant roster beyond event.participants.
+  const participants = event.participants ?? []
+  const host = participants.find((p) => p.isHost)
+  const others = participants.filter((p) => p.id !== host?.id)
   const joinedCount = participants.length
 
   if (state === 'live') {
@@ -81,7 +72,7 @@ export default function EventRoomScreen() {
         <Text style={styles.liveTitle}>{event.title}</Text>
 
         <View style={styles.grid}>
-          <ParticipantTile participant={host} big />
+          {host && <ParticipantTile participant={host} big />}
           {others.map((p) => (
             <ParticipantTile key={p.id} participant={p} />
           ))}
@@ -154,9 +145,9 @@ export default function EventRoomScreen() {
           <View style={styles.infoCard}>
             <Text style={styles.infoCardLabel}>Host</Text>
             <View style={styles.hostRow}>
-              <Avatar initials={host.initials} size="sm" />
+              <Avatar initials={host?.initials ?? ''} size="sm" />
               <View>
-                <Text style={styles.whiteBold}>{event.host ?? host.name}</Text>
+                <Text style={styles.whiteBold}>{event.host ?? host?.name}</Text>
                 <View style={styles.statusRow}>
                   <View style={styles.endedDot} />
                   <Text style={styles.endedText}>Ended</Text>
@@ -168,9 +159,7 @@ export default function EventRoomScreen() {
           <View style={styles.infoCard}>
             <View style={styles.participantsHeaderRow}>
               <Text style={styles.infoCardLabel}>Participants</Text>
-              <Text style={styles.infoCardValue}>
-                {joinedCount + 12} attended
-              </Text>
+              <Text style={styles.infoCardValue}>{joinedCount} attended</Text>
             </View>
             <ParticipantAvatarRow participants={participants} />
           </View>
@@ -228,9 +217,9 @@ export default function EventRoomScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.infoCardLabel}>Host</Text>
           <View style={styles.hostRow}>
-            <Avatar initials={host.initials} size="sm" />
+            <Avatar initials={host?.initials ?? ''} size="sm" />
             <View>
-              <Text style={styles.whiteBold}>{event.host ?? host.name}</Text>
+              <Text style={styles.whiteBold}>{event.host ?? host?.name}</Text>
               <View style={styles.statusRow}>
                 <View style={styles.liveDotSmall} />
                 <Text style={styles.liveNowText}>Live now</Text>
@@ -242,7 +231,7 @@ export default function EventRoomScreen() {
         <View style={styles.infoCard}>
           <View style={styles.participantsHeaderRow}>
             <Text style={styles.infoCardLabel}>Participants</Text>
-            <Text style={styles.infoCardValue}>{joinedCount + 12} joined</Text>
+            <Text style={styles.infoCardValue}>{joinedCount} joined</Text>
           </View>
           <ParticipantAvatarRow participants={participants} />
         </View>

@@ -40,21 +40,22 @@ export const useUIStore = create<UIState>((set, get) => ({
   colorScheme: 'system',
   isDrawerOpen: false,
   updatePrompt: null,
-  setUpdatePrompt: updatePrompt => set({ updatePrompt }),
+  setUpdatePrompt: (updatePrompt) => set({ updatePrompt }),
   showToast: (message, type = 'info', duration = 3000) => {
     const id = Math.random().toString(36).slice(2)
     set({ toasts: [...get().toasts, { id, message, type, duration }] })
     if (duration > 0) {
       setTimeout(() => {
-        set({ toasts: get().toasts.filter(t => t.id !== id) })
+        set({ toasts: get().toasts.filter((t) => t.id !== id) })
       }, duration)
     }
   },
-  dismissToast: id => set({ toasts: get().toasts.filter(t => t.id !== id) }),
-  openSheet: id => set({ activeSheet: { id, isOpen: true } }),
+  dismissToast: (id) =>
+    set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+  openSheet: (id) => set({ activeSheet: { id, isOpen: true } }),
   closeSheet: () => set({ activeSheet: null }),
-  setOffline: isOffline => set({ isOffline }),
-  setColorScheme: colorScheme => set({ colorScheme }),
+  setOffline: (isOffline) => set({ isOffline }),
+  setColorScheme: (colorScheme) => set({ colorScheme }),
   openDrawer: () => set({ isDrawerOpen: true }),
   closeDrawer: () => set({ isDrawerOpen: false }),
 }))

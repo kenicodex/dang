@@ -1,32 +1,26 @@
-import { Icon } from "@/components/ui/Icon";
-import type { SymbolViewProps } from "expo-symbols";
-import {
-  Pressable,
-  StyleProp,
-  StyleSheet,
-  View,
-  ViewStyle,
-} from "react-native";
+import { Icon } from '@/components/ui/Icon'
+import type { SymbolViewProps } from 'expo-symbols'
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
 
-import { colors } from "@/theme/colors";
-import { Text } from "./Text";
+import { colors } from '@/theme/colors'
+import { Text } from './Text'
 
 export interface TabItem<T extends string> {
-  value: T;
-  label: string;
-  icon?: SymbolViewProps["name"];
-  badge?: number;
+  value: T
+  label: string
+  icon?: SymbolViewProps['name']
+  badge?: number
 }
 
 interface TabsProps<T extends string> {
-  tabs: TabItem<T>[];
-  value: T;
-  onChange: (value: T) => void;
+  tabs: TabItem<T>[]
+  value: T
+  onChange: (value: T) => void
   /** Set false to hug each label's width instead of splitting the row equally. @default true */
-  stretch?: boolean;
+  stretch?: boolean
   /** Color of the active tab's underline. @default colors.light.primary[500] */
-  indicatorColor?: string;
-  style?: StyleProp<ViewStyle>;
+  indicatorColor?: string
+  style?: StyleProp<ViewStyle>
 }
 
 export function Tabs<T extends string>({
@@ -40,7 +34,7 @@ export function Tabs<T extends string>({
   return (
     <View style={[styles.row, style]}>
       {tabs.map((tab) => {
-        const active = tab.value === value;
+        const active = tab.value === value
         return (
           <Pressable
             key={tab.value}
@@ -70,15 +64,15 @@ export function Tabs<T extends string>({
               />
             )}
           </Pressable>
-        );
+        )
       })}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: colors.light.border,
   },
@@ -88,24 +82,24 @@ const styles = StyleSheet.create({
   },
   itemStretch: {
     flex: 1,
-    alignItems: "center",
+    alignItems: 'center',
     paddingBottom: 12,
   },
   labelRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   label: {
     fontSize: 16,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.light.textSoft,
   },
   labelActive: {
     color: colors.light.text,
   },
   indicator: {
-    position: "absolute",
+    position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
@@ -117,13 +111,13 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     paddingHorizontal: 5,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.light.primary[100],
   },
   badgeText: {
     fontSize: 11,
-    fontWeight: "700",
+    fontWeight: '700',
     color: colors.light.primary[600],
   },
-});
+})

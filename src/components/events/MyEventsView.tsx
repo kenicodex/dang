@@ -12,7 +12,8 @@ import { Text } from '@/components/ui/Text'
 import { useAuthStore, useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { EVENTS, PAST_EVENTS, daysRemaining } from './events.data'
+import { useEvents } from '@/api/hooks'
+import { daysRemaining } from './events.data'
 import { TicketSheet } from './TicketSheet'
 import type { Event } from '@/types/events'
 import { initialsOf } from '@/lib/initials'
@@ -39,12 +40,17 @@ export function MyEventsView({
   const toggleReminder = useEventsStore((s) => s.toggleReminder)
   const toggleSave = useEventsStore((s) => s.toggleSave)
 
+  const eventsQuery = useEvents()
+  const pastEventsQuery = useEvents({ past: true })
+  const events = eventsQuery.data?.items ?? []
+  const pastEvents = pastEventsQuery.data?.items ?? []
+
   const [subTab, setSubTab] = useState<MySubTab>('upcoming')
   const [ticketEvent, setTicketEvent] = useState<Event | null>(null)
 
-  const upcoming = EVENTS.filter((e) => rsvpedEventIds.includes(e.id))
-  const saved = EVENTS.filter((e) => savedEventIds.includes(e.id))
-  const cancelled = EVENTS.filter((e) => cancelledEventIds.includes(e.id))
+  const upcoming = events.filter((e) => rsvpedEventIds.includes(e.id))
+  const saved = events.filter((e) => savedEventIds.includes(e.id))
+  const cancelled = events.filter((e) => cancelledEventIds.includes(e.id))
 
   return (
     <View>
@@ -102,8 +108,8 @@ export function MyEventsView({
         ))}
 
       {subTab === 'completed' &&
-        (PAST_EVENTS.length > 0 ? (
-          PAST_EVENTS.map((pe) => (
+        (pastEvents.length > 0 ? (
+          pastEvents.map((pe) => (
             <View key={pe.id} style={styles.completedCard}>
               <Text style={styles.completedEyebrow}>Session Ended</Text>
               <Text style={styles.completedTitle}>{pe.title}</Text>
@@ -119,7 +125,7 @@ export function MyEventsView({
               </View>
               <View style={styles.completedHostRow}>
                 <Avatar
-                  uri={pe.hostAvatarUrl}
+                  uri={undefined}
                   initials={initialsOf(pe.host)}
                   size="xs"
                 />
@@ -172,7 +178,7 @@ export function MyEventsView({
           visible
           onClose={() => setTicketEvent(null)}
           event={ticketEvent}
-          attendeeName={user?.displayName ?? 'Amara Johnson'}
+          attendeeName={user?.displayName ?? ''}
         />
       )}
     </View>

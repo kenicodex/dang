@@ -6,40 +6,51 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { GlassView } from '@/components/ui/GlassView'
-import { FEATURED_DROP, RADIANCE_SET_PRODUCT, formatNaira, discountPercent } from '@/components/commerce'
+import {
+  findDrop,
+  findProduct,
+  formatNaira,
+  discountPercent,
+} from '@/components/commerce'
 import { useCountdown } from '@/hooks/use-countdown'
 import { useLifestyleStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { TesterStatus } from '@/types/commerce'
 
-const TEASER_COPY: Record<TesterStatus, { text: string; href: string | null }> = {
+const teaserCopy = (
+  dropId: string,
+): Record<TesterStatus, { text: string; href: string | null }> => ({
   none: {
     text: 'Prefer to try it free first? Apply to become a tester →',
-    href: `/(lifestyle)/tester/apply?dropId=${FEATURED_DROP.id}`,
+    href: `/(lifestyle)/tester/apply?dropId=${dropId}`,
   },
   pending: {
     text: 'Your tester application is under review →',
-    href: `/(lifestyle)/tester/pending?dropId=${FEATURED_DROP.id}`,
+    href: `/(lifestyle)/tester/pending?dropId=${dropId}`,
   },
   selected: {
     text: "You're testing this set — share your feedback →",
-    href: `/(lifestyle)/tester/feedback?dropId=${FEATURED_DROP.id}`,
+    href: `/(lifestyle)/tester/feedback?dropId=${dropId}`,
   },
   rejected: {
     text: 'Not picked this round — see what boosts your chances →',
-    href: `/(lifestyle)/tester/rejected?dropId=${FEATURED_DROP.id}`,
+    href: `/(lifestyle)/tester/rejected?dropId=${dropId}`,
   },
   completed: {
     text: 'Thanks for testing this set! ✅',
     href: null,
   },
-}
+})
+
+const NO_DROP_TARGET = new Date(0)
 
 function CountdownUnit({ value, label }: { value: number; label: string }) {
   return (
     <View style={styles.countdownUnit}>
-      <Text style={styles.countdownValue}>{String(value).padStart(2, '0')}</Text>
+      <Text style={styles.countdownValue}>
+        {String(value).padStart(2, '0')}
+      </Text>
       <Text style={styles.countdownUnitLabel}>{label}</Text>
     </View>
   )
@@ -48,14 +59,15 @@ function CountdownUnit({ value, label }: { value: number; label: string }) {
 export default function DropDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
-  const testerStatus = useLifestyleStore(s => s.testerStatus[FEATURED_DROP.id] ?? 'none')
+  const showToast = useUIStore((s) => s.showToast)
+  const drop = findDrop(id)
+  const product = findProduct()
+  const testerStatus = useLifestyleStore((s) => s.testerStatus[id] ?? 'none')
+  const { hours, minutes, seconds } = useCountdown(
+    drop?.publicStartsAt ?? NO_DROP_TARGET,
+  )
 
-  const drop = id === FEATURED_DROP.id ? FEATURED_DROP : undefined
-  const product = RADIANCE_SET_PRODUCT
-  const { hours, minutes, seconds } = useCountdown(drop?.publicStartsAt ?? FEATURED_DROP.publicStartsAt)
-
-  if (!drop) {
+  if (!drop || !product) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <Text>Drop not found.</Text>
@@ -63,24 +75,46 @@ export default function DropDetailScreen() {
     )
   }
 
-  const teaser = TEASER_COPY[testerStatus]
+  const teaser = teaserCopy(id)[testerStatus]
   const pct = discountPercent(product.price, product.compareAtPrice)
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.hero}>
-          <Image source={{ uri: drop.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image
+            source={{ uri: drop.coverUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
           <SafeAreaView edges={['top']} style={styles.heroBar}>
-            <GlassView style={styles.circleButtonGlass} radius="full" glassEffectStyle="clear" isInteractive>
-              <Pressable style={styles.circleButtonInner} onPress={() => router.back()}>
-                <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
               </Pressable>
             </GlassView>
           </SafeAreaView>
           <View style={styles.membersOnlyBadge}>
-            <Icon name="lock.fill" size={11} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="lock.fill"
+              size={11}
+              tintColor={colors.light.neutral.white}
+            />
             <Text style={styles.membersOnlyText}>members only</Text>
           </View>
         </View>
@@ -93,7 +127,9 @@ export default function DropDetailScreen() {
           <View style={styles.priceRow}>
             <Text style={styles.price}>{formatNaira(product.price)}</Text>
             {!!product.compareAtPrice && (
-              <Text style={styles.priceStrike}>{formatNaira(product.compareAtPrice)}</Text>
+              <Text style={styles.priceStrike}>
+                {formatNaira(product.compareAtPrice)}
+              </Text>
             )}
             {pct > 0 && <Text style={styles.savePct}>SAVE {pct}%</Text>}
           </View>
@@ -101,7 +137,9 @@ export default function DropDetailScreen() {
           <Text style={styles.description}>{drop.description}</Text>
 
           <View style={styles.countdownCard}>
-            <Text style={styles.countdownLabel}>YOUR EARLY WINDOW CLOSES IN</Text>
+            <Text style={styles.countdownLabel}>
+              YOUR EARLY WINDOW CLOSES IN
+            </Text>
             <View style={styles.countdownRow}>
               <CountdownUnit value={hours} label="hrs" />
               <Text style={styles.countdownColon}>:</Text>
@@ -113,10 +151,16 @@ export default function DropDetailScreen() {
 
           <Pressable
             style={styles.shopButton}
-            onPress={() => showToast('Checkout is coming soon — stay tuned!', 'info')}
+            onPress={() =>
+              showToast('Checkout is coming soon — stay tuned!', 'info')
+            }
           >
             <Text style={styles.shopButtonText}>Shop this drop</Text>
-            <Icon name="arrow.right" size={16} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="arrow.right"
+              size={16}
+              tintColor={colors.light.neutral.white}
+            />
           </Pressable>
 
           <Pressable

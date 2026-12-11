@@ -40,7 +40,12 @@ export function StreakCard({ days, todayIndex, points = 15 }: StreakCardProps) {
               ]}
             >
               {days[i] ? (
-                <Icon name="checkmark" size={13} tintColor={colors.light.neutral.white} weight="bold" />
+                <Icon
+                  name="checkmark"
+                  size={13}
+                  tintColor={colors.light.neutral.white}
+                  weight="bold"
+                />
               ) : (
                 <Text style={styles.dotIndex}>{i + 1}</Text>
               )}

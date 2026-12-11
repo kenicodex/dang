@@ -15,18 +15,25 @@ import { shadows } from '@/theme/shadows'
 type RequestsTab = 'all' | 'resolved'
 
 export default function MyRequestsScreen() {
-  const requests = useSupportStore(s => s.requests)
+  const requests = useSupportStore((s) => s.requests)
   const [tab, setTab] = useState<RequestsTab>('all')
 
   const visibleRequests = useMemo(
-    () => (tab === 'resolved' ? requests.filter(r => r.status === 'resolved') : requests),
+    () =>
+      tab === 'resolved'
+        ? requests.filter((r) => r.status === 'resolved')
+        : requests,
     [requests, tab],
   )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -47,18 +54,29 @@ export default function MyRequestsScreen() {
       />
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {visibleRequests.length > 0 ? (
-          visibleRequests.map(request => (
+          visibleRequests.map((request) => (
             <RequestCard
               key={request.id}
               request={request}
-              onPress={() => router.push(`/(account)/help/request/${request.id}`)}
+              onPress={() =>
+                router.push(`/(account)/help/request/${request.id}`)
+              }
             />
           ))
         ) : (
           <EmptyState
-            icon={<Icon name="bubble.left" size={40} tintColor={colors.light.primary[300]} />}
+            icon={
+              <Icon
+                name="bubble.left"
+                size={40}
+                tintColor={colors.light.primary[300]}
+              />
+            }
             title="Start your message"
             description="Start a conversation with our support team."
             actionLabel="Contact support"
@@ -67,8 +85,15 @@ export default function MyRequestsScreen() {
         )}
       </ScrollView>
 
-      <Pressable style={styles.fab} onPress={() => router.push('/(account)/help/contact')}>
-        <Icon name="bubble.left.and.bubble.right.fill" size={22} tintColor={colors.light.neutral.white} />
+      <Pressable
+        style={styles.fab}
+        onPress={() => router.push('/(account)/help/contact')}
+      >
+        <Icon
+          name="bubble.left.and.bubble.right.fill"
+          size={22}
+          tintColor={colors.light.neutral.white}
+        />
       </Pressable>
     </SafeAreaView>
   )

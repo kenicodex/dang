@@ -14,20 +14,27 @@ import { colors } from '@/theme/colors'
 
 export default function ForgotPasswordScreen() {
   const router = useRouter()
-  const { mutateAsync: requestPasswordReset, isPending: isLoading } = useRequestPasswordResetMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const { mutateAsync: requestPasswordReset, isPending: isLoading } =
+    useRequestPasswordResetMutation()
+  const showToast = useUIStore((s) => s.showToast)
   const [email, setEmail] = useState('')
 
   const handleSubmit = async () => {
     try {
       const { accepted } = await requestPasswordReset({ email: email.trim() })
       if (accepted) {
-        router.push({ pathname: '/(auth)/reset-code', params: { email: email.trim() } })
+        router.push({
+          pathname: '/(auth)/reset-code',
+          params: { email: email.trim() },
+        })
       } else {
         showToast('Could not send a reset code. Please try again.', 'error')
       }
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Something went wrong. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -40,7 +47,8 @@ export default function ForgotPasswordScreen() {
         <Text style={styles.emoji}>🔑</Text>
         <Text variant="h2">Forgot your password?</Text>
         <Text style={styles.subtitle}>
-          Enter the email on your account and we&rsquo;ll send you a code to reset it.
+          Enter the email on your account and we&rsquo;ll send you a code to
+          reset it.
         </Text>
 
         <Input

@@ -10,10 +10,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
-import { findMember } from '@/components/members/members.data'
-import { CALL_LOG, contactDisplayName } from '@/components/chat'
+import { useMemberProfilesByIds } from '@/api/hooks/users.hooks'
+import { contactDisplayName } from '@/components/chat'
 import { colors } from '@/theme/colors'
-import type { CallKind } from '@/types/chat'
+import type { CallKind, CallLogEntry } from '@/types/chat'
 import { initialsOf } from '@/lib/initials'
 
 type CallsTab = 'audio' | 'video'
@@ -32,8 +32,11 @@ function directionIcon(
 export default function CallsScreen() {
   const [tab, setTab] = useState<CallsTab>('audio')
 
-  const entries = CALL_LOG.filter((c) => c.kind === (tab as CallKind))
-  const audioCount = CALL_LOG.filter((c) => c.kind === 'audio').length
+  // No API endpoint yet.
+  const callLog: CallLogEntry[] = []
+  const entries = callLog.filter((c) => c.kind === (tab as CallKind))
+  const audioCount = callLog.filter((c) => c.kind === 'audio').length
+  const memberProfiles = useMemberProfilesByIds(callLog.map((c) => c.memberId))
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -82,7 +85,7 @@ export default function CallsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {entries.map((entry) => {
-          const member = findMember(entry.memberId)
+          const member = memberProfiles.get(entry.memberId)
           const { icon, color } = directionIcon(entry.direction, entry.missed)
           return (
             <View key={entry.id} style={styles.row}>

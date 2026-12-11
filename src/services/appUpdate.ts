@@ -9,8 +9,8 @@ export interface StoreUpdateInfo {
 
 /** Compares dotted version strings like "1.2.10" numerically. Returns >0 if a is newer than b. */
 export function compareVersions(a: string, b: string): number {
-  const pa = a.split('.').map(n => parseInt(n, 10) || 0)
-  const pb = b.split('.').map(n => parseInt(n, 10) || 0)
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0)
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0)
   const length = Math.max(pa.length, pb.length)
   for (let i = 0; i < length; i++) {
     const diff = (pa[i] ?? 0) - (pb[i] ?? 0)
@@ -46,9 +46,13 @@ export async function checkStoreUpdate(): Promise<StoreUpdateInfo | null> {
   const bundleId = Constants.expoConfig?.ios?.bundleIdentifier
   if (!bundleId) return null
 
-  const response = await fetch(`https://itunes.apple.com/lookup?bundleId=${encodeURIComponent(bundleId)}`)
+  const response = await fetch(
+    `https://itunes.apple.com/lookup?bundleId=${encodeURIComponent(bundleId)}`,
+  )
   if (!response.ok) return null
-  const body = (await response.json()) as { results?: { version?: string; trackViewUrl?: string }[] }
+  const body = (await response.json()) as {
+    results?: { version?: string; trackViewUrl?: string }[]
+  }
   const listing = body.results?.[0]
   if (!listing?.version || !listing.trackViewUrl) return null
 
@@ -57,7 +61,8 @@ export async function checkStoreUpdate(): Promise<StoreUpdateInfo | null> {
 }
 
 /** What the update sheet should show. */
-export type UpdatePrompt = { kind: 'ota' } | { kind: 'store'; info: StoreUpdateInfo }
+export type UpdatePrompt =
+  { kind: 'ota' } | { kind: 'store'; info: StoreUpdateInfo }
 
 /** Runs both checks and returns the first update found, or null when the app is current. */
 export async function findAppUpdate(): Promise<UpdatePrompt | null> {

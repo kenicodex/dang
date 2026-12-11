@@ -5,7 +5,14 @@ import type { SymbolViewProps } from 'expo-symbols'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 
-export type TextFormat = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'bullet' | 'numbered' | 'link'
+export type TextFormat =
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strikethrough'
+  | 'bullet'
+  | 'numbered'
+  | 'link'
 
 const PRIMARY_TOOLS: { format: TextFormat; icon: SymbolViewProps['name'] }[] = [
   { format: 'bold', icon: 'bold' },
@@ -25,15 +32,27 @@ interface RichTextToolbarProps {
   onFormat: (format: TextFormat) => void
 }
 
-export function RichTextToolbar({ length, maxLength, onFormat }: RichTextToolbarProps) {
+export function RichTextToolbar({
+  length,
+  maxLength,
+  onFormat,
+}: RichTextToolbarProps) {
   return (
     <View style={styles.row}>
-      {PRIMARY_TOOLS.map(tool => (
-        <ToolButton key={tool.format} icon={tool.icon} onPress={() => onFormat(tool.format)} />
+      {PRIMARY_TOOLS.map((tool) => (
+        <ToolButton
+          key={tool.format}
+          icon={tool.icon}
+          onPress={() => onFormat(tool.format)}
+        />
       ))}
       <View style={styles.divider} />
-      {LIST_TOOLS.map(tool => (
-        <ToolButton key={tool.format} icon={tool.icon} onPress={() => onFormat(tool.format)} />
+      {LIST_TOOLS.map((tool) => (
+        <ToolButton
+          key={tool.format}
+          icon={tool.icon}
+          onPress={() => onFormat(tool.format)}
+        />
       ))}
       <View style={styles.divider} />
       <ToolButton icon="link" onPress={() => onFormat('link')} />
@@ -44,7 +63,13 @@ export function RichTextToolbar({ length, maxLength, onFormat }: RichTextToolbar
   )
 }
 
-function ToolButton({ icon, onPress }: { icon: SymbolViewProps['name']; onPress: () => void }) {
+function ToolButton({
+  icon,
+  onPress,
+}: {
+  icon: SymbolViewProps['name']
+  onPress: () => void
+}) {
   return (
     <Pressable style={styles.toolButton} onPress={onPress} hitSlop={6}>
       <Icon name={icon} size={16} tintColor={colors.light.textAlt} />

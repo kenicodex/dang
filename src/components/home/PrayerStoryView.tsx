@@ -5,7 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
-import { PrayerActions, PrayerBackground, type PrayerContent } from './DailyPrayerCard'
+import {
+  PrayerActions,
+  PrayerBackground,
+  type PrayerContent,
+} from './DailyPrayerCard'
 
 interface PrayerStoryViewProps {
   prayer: PrayerContent
@@ -19,7 +23,11 @@ export function PrayerStoryView({ prayer, onClose }: PrayerStoryViewProps) {
       <SafeAreaView style={styles.safe}>
         <View style={styles.header}>
           <Pressable style={styles.iconButton} onPress={onClose}>
-            <Icon name="xmark" size={16} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="xmark"
+              size={16}
+              tintColor={colors.light.neutral.white}
+            />
           </Pressable>
           <Image
             source={require('@/assets/images/dang-logo-white.svg')}
@@ -35,7 +43,10 @@ export function PrayerStoryView({ prayer, onClose }: PrayerStoryViewProps) {
             <Text style={styles.verseRef}>{prayer.verseRef}</Text>
             <Text style={styles.verse}>{prayer.verse}</Text>
           </View>
-          <PrayerActions likeCount={prayer.likeCount} replyCount={prayer.replyCount} />
+          <PrayerActions
+            likeCount={prayer.likeCount}
+            replyCount={prayer.replyCount}
+          />
         </View>
       </SafeAreaView>
     </View>

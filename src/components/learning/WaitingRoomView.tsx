@@ -16,7 +16,11 @@ interface WaitingRoomViewProps {
   onReady: () => void
 }
 
-export function WaitingRoomView({ session, onLeave, onReady }: WaitingRoomViewProps) {
+export function WaitingRoomView({
+  session,
+  onLeave,
+  onReady,
+}: WaitingRoomViewProps) {
   const target = session.startsAt ?? new Date()
   const { minutes, seconds, isDone } = useCountdown(target)
 
@@ -50,27 +54,42 @@ export function WaitingRoomView({ session, onLeave, onReady }: WaitingRoomViewPr
         <View style={styles.waitingCard}>
           <Text style={styles.waitingLabel}>ALSO WAITING</Text>
           <View style={styles.waitingRow}>
-            {WAITING_ROOM_PREVIEW.map(person =>
+            {WAITING_ROOM_PREVIEW.map((person) =>
               person.avatarUrl ? (
-                <Image key={person.id} source={{ uri: person.avatarUrl }} style={styles.waitingAvatar} />
+                <Image
+                  key={person.id}
+                  source={{ uri: person.avatarUrl }}
+                  style={styles.waitingAvatar}
+                />
               ) : (
-                <View key={person.id} style={[styles.waitingAvatar, styles.waitingAvatarFallback]}>
+                <View
+                  key={person.id}
+                  style={[styles.waitingAvatar, styles.waitingAvatarFallback]}
+                >
                   <Text style={styles.waitingInitials}>{person.initials}</Text>
                 </View>
               ),
             )}
-            <View style={styles.waitingMore}>
-              <Text style={styles.waitingMoreText}>+12</Text>
-            </View>
+            {session.participantCount > WAITING_ROOM_PREVIEW.length && (
+              <View style={styles.waitingMore}>
+                <Text style={styles.waitingMoreText}>
+                  +{session.participantCount - WAITING_ROOM_PREVIEW.length}
+                </Text>
+              </View>
+            )}
             <Text style={styles.waitingNames} numberOfLines={1}>
-              {WAITING_ROOM_PREVIEW.map(p => p.name).join(', ')}
+              {WAITING_ROOM_PREVIEW.map((p) => p.name).join(', ')}
             </Text>
           </View>
         </View>
       </View>
 
       <Pressable style={styles.leaveButton} onPress={onLeave}>
-        <Icon name="phone.down.fill" size={16} tintColor={colors.light.primary[500]} />
+        <Icon
+          name="phone.down.fill"
+          size={16}
+          tintColor={colors.light.primary[500]}
+        />
         <Text style={styles.leaveButtonText}>Leave waiting room</Text>
       </Pressable>
     </SafeAreaView>

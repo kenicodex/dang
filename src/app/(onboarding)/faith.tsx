@@ -20,7 +20,12 @@ type FaithStepParams = {
   industry?: string
 }
 
-const OPTIONS: { key: Faith; emoji: string; title: string; description: string }[] = [
+const OPTIONS: {
+  key: Faith
+  emoji: string
+  title: string
+  description: string
+}[] = [
   {
     key: 'CHRISTIAN',
     emoji: '✝️',
@@ -84,12 +89,21 @@ export default function FaithStepScreen() {
                   <Text style={styles.iconEmoji}>{option.emoji}</Text>
                 </View>
                 <View style={styles.cardText}>
-                  <Text style={[styles.cardTitle, isSelected && styles.cardTitleSelected]}>
+                  <Text
+                    style={[
+                      styles.cardTitle,
+                      isSelected && styles.cardTitleSelected,
+                    ]}
+                  >
                     {option.title}
                   </Text>
-                  <Text style={styles.cardDescription}>{option.description}</Text>
+                  <Text style={styles.cardDescription}>
+                    {option.description}
+                  </Text>
                 </View>
-                <View style={[styles.radio, isSelected && styles.radioSelected]}>
+                <View
+                  style={[styles.radio, isSelected && styles.radioSelected]}
+                >
                   {isSelected && <View style={styles.radioDot} />}
                 </View>
               </Pressable>

@@ -8,10 +8,12 @@ import { StepHeader } from '@/components/flow/StepHeader'
 import { NextFab } from '@/components/flow/NextFab'
 import { OtpInput } from '@/components/flow/OtpInput'
 import { ApiError } from '@/api/client'
-import { useSendOtpMutation, useVerifyOtpMutation } from '@/api/hooks/auth.hooks'
+import {
+  useSendOtpMutation,
+  useVerifyOtpMutation,
+} from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
-import { USE_MOCK_DATA } from '@/constants/env'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 
 const CODE_LENGTH = 6
@@ -26,15 +28,19 @@ export default function VerifyScreen() {
   const { phone = '+234 812 345 6789' } = useLocalSearchParams<{
     phone?: string
   }>()
-  const { mutateAsync: verifyOtp, isPending: isLoading } = useVerifyOtpMutation()
+  const { mutateAsync: verifyOtp, isPending: isLoading } =
+    useVerifyOtpMutation()
   const { mutateAsync: sendOtp } = useSendOtpMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS)
 
   useEffect(() => {
     if (secondsLeft === 0) return
-    const timer = setInterval(() => setSecondsLeft(s => Math.max(s - 1, 0)), 1000)
+    const timer = setInterval(
+      () => setSecondsLeft((s) => Math.max(s - 1, 0)),
+      1000,
+    )
     return () => clearInterval(timer)
   }, [secondsLeft])
 
@@ -43,7 +49,8 @@ export default function VerifyScreen() {
     try {
       await sendOtp({ phone })
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not resend code.'
+      const message =
+        err instanceof ApiError ? err.message : 'Could not resend code.'
       showToast(message, 'error')
     }
   }
@@ -53,7 +60,10 @@ export default function VerifyScreen() {
       await verifyOtp({ phone, code })
       router.push({ pathname: '/(onboarding)/name', params: { phone } })
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'That code didn’t work. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'That code didn’t work. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -61,41 +71,53 @@ export default function VerifyScreen() {
   return (
     <FlowScreen>
       <DismissKeyboardView>
-      <StepHeader onBack={() => router.back()} />
+        <StepHeader onBack={() => router.back()} />
 
-      <View style={styles.container}>
-        <View style={styles.iconRing}>
-          <Text style={styles.emoji}>🔒</Text>
-        </View>
+        <View style={styles.container}>
+          <View style={styles.iconRing}>
+            <Text style={styles.emoji}>🔒</Text>
+          </View>
 
-        <Text variant="h2" style={styles.headline}>Enter your code</Text>
-        <Text style={styles.subtitle}>
-          We sent a {CODE_LENGTH}-digit code to{'\n'}
-          <Text style={styles.subtitleStrong}>{maskPhone(phone)}</Text>
-        </Text>
+          <Text variant="h2" style={styles.headline}>
+            Enter your code
+          </Text>
+          <Text style={styles.subtitle}>
+            We sent a {CODE_LENGTH}-digit code to{'\n'}
+            <Text style={styles.subtitleStrong}>{maskPhone(phone)}</Text>
+          </Text>
 
-        <OtpInput length={CODE_LENGTH} value={code} onChangeText={setCode} autoFocus />
+          <OtpInput
+            length={CODE_LENGTH}
+            value={code}
+            onChangeText={setCode}
+            autoFocus
+          />
 
-        <View style={styles.resendRow}>
-          {secondsLeft > 0 ? (
-            <Text style={styles.resendText}>
-              Didn&rsquo;t get a code? Resend in 0:{secondsLeft.toString().padStart(2, '0')}
-            </Text>
-          ) : (
-            <Pressable onPress={handleResend}>
-              <Text style={styles.resendLink}>Resend code</Text>
+          <View style={styles.resendRow}>
+            {secondsLeft > 0 ? (
+              <Text style={styles.resendText}>
+                Didn&rsquo;t get a code? Resend in 0:
+                {secondsLeft.toString().padStart(2, '0')}
+              </Text>
+            ) : (
+              <Pressable onPress={handleResend}>
+                <Text style={styles.resendLink}>Resend code</Text>
+              </Pressable>
+            )}
+            <Pressable onPress={() => router.back()}>
+              <Text style={styles.altMethod}>or try a different method</Text>
             </Pressable>
-          )}
-          <Pressable onPress={() => router.back()}>
-            <Text style={styles.altMethod}>or try a different method</Text>
-          </Pressable>
+          </View>
         </View>
-      </View>
 
-      <View style={styles.fabRow}>
-        <NextFab onPress={handleNext} disabled={!USE_MOCK_DATA && code.length < CODE_LENGTH} loading={isLoading} />
-      </View>
-          </DismissKeyboardView>
+        <View style={styles.fabRow}>
+          <NextFab
+            onPress={handleNext}
+            disabled={code.length < CODE_LENGTH}
+            loading={isLoading}
+          />
+        </View>
+      </DismissKeyboardView>
     </FlowScreen>
   )
 }

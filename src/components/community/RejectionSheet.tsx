@@ -13,16 +13,29 @@ interface RejectionSheetProps {
   onEdit?: () => void
 }
 
-export function RejectionSheet({ visible, onClose, reason, onDelete, onEdit }: RejectionSheetProps) {
+export function RejectionSheet({
+  visible,
+  onClose,
+  reason,
+  onDelete,
+  onEdit,
+}: RejectionSheetProps) {
   return (
     <Sheet visible={visible} onClose={onClose}>
       <View style={styles.iconCircle}>
-        <Icon name="xmark" size={22} tintColor={colors.light.neutral.white} weight="bold" />
+        <Icon
+          name="xmark"
+          size={22}
+          tintColor={colors.light.neutral.white}
+          weight="bold"
+        />
       </View>
       <Text variant="h2" style={styles.title}>
         Not approved
       </Text>
-      <Text style={styles.subtitle}>Here&apos;s why this post didn&apos;t go through ...</Text>
+      <Text style={styles.subtitle}>
+        Here&apos;s why this post didn&apos;t go through ...
+      </Text>
       <View style={styles.divider} />
       <Text style={styles.reason}>{reason}</Text>
       <View style={styles.buttonRow}>

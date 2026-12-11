@@ -24,12 +24,24 @@ const MIN_BOX_SIZE = 40
 const MAX_GAP = 12
 const MIN_GAP = 6
 
-export function OtpInput({ length = 4, value, onChangeText, autoFocus, horizontalInset = 48 }: OtpInputProps) {
+export function OtpInput({
+  length = 4,
+  value,
+  onChangeText,
+  autoFocus,
+  horizontalInset = 48,
+}: OtpInputProps) {
   const inputs = useRef<Array<TextInput | null>>([])
   const { width: screenWidth } = useWindowDimensions()
 
   const availableWidth = screenWidth - horizontalInset
-  const gap = Math.min(MAX_GAP, Math.max(MIN_GAP, (availableWidth - length * MIN_BOX_SIZE) / Math.max(length - 1, 1)))
+  const gap = Math.min(
+    MAX_GAP,
+    Math.max(
+      MIN_GAP,
+      (availableWidth - length * MIN_BOX_SIZE) / Math.max(length - 1, 1),
+    ),
+  )
   const boxSize = Math.min(
     MAX_BOX_SIZE,
     Math.max(MIN_BOX_SIZE, (availableWidth - gap * (length - 1)) / length),
@@ -44,7 +56,10 @@ export function OtpInput({ length = 4, value, onChangeText, autoFocus, horizonta
     }
   }
 
-  const onKeyPress = (index: number, e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const onKeyPress = (
+    index: number,
+    e: NativeSyntheticEvent<TextInputKeyPressEventData>,
+  ) => {
     if (e.nativeEvent.key === 'Backspace' && !value[index] && index > 0) {
       inputs.current[index - 1]?.focus()
     }
@@ -57,15 +72,19 @@ export function OtpInput({ length = 4, value, onChangeText, autoFocus, horizonta
         return (
           <TextInput
             key={index}
-            ref={ref => { inputs.current[index] = ref }}
+            ref={(ref) => {
+              inputs.current[index] = ref
+            }}
             style={[
               styles.box,
               { width: boxSize, height: boxSize, fontSize: boxSize * 0.4 },
               digit && styles.boxFilled,
             ]}
             value={digit}
-            onChangeText={d => setDigit(index, d.replace(/[^0-9]/g, '').slice(-1))}
-            onKeyPress={e => onKeyPress(index, e)}
+            onChangeText={(d) =>
+              setDigit(index, d.replace(/[^0-9]/g, '').slice(-1))
+            }
+            onKeyPress={(e) => onKeyPress(index, e)}
             keyboardType="number-pad"
             maxLength={1}
             autoFocus={autoFocus && index === 0}

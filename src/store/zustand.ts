@@ -15,12 +15,13 @@ export function create<T extends object>(createStateFn: CreateState<T>) {
   let state: T
   const listeners = new Set<Listener<T>>()
 
-  const setState: SetStateFn<T> = next => {
+  const setState: SetStateFn<T> = (next) => {
     const prev = state
-    const computed = typeof next === 'function' ? (next as (p: T) => Partial<T>)(prev) : next
+    const computed =
+      typeof next === 'function' ? (next as (p: T) => Partial<T>)(prev) : next
     if (Object.is(prev, computed)) return
     state = { ...prev, ...computed } as T
-    listeners.forEach(l => l(state, prev))
+    listeners.forEach((l) => l(state, prev))
   }
 
   const getState = () => state
@@ -36,11 +37,14 @@ export function create<T extends object>(createStateFn: CreateState<T>) {
 
   function useStore(): T
   function useStore<U>(selector: Selector<T, U>, equals?: EqualityFn<U>): U
-  function useStore<U>(selector?: Selector<T, U>, equals: EqualityFn<U> = Object.is): U | T {
+  function useStore<U>(
+    selector?: Selector<T, U>,
+    equals: EqualityFn<U> = Object.is,
+  ): U | T {
     return useSyncExternalStore(
-      cb => {
+      (cb) => {
         let prev: T = state
-        return subscribe(nextState => {
+        return subscribe((nextState) => {
           const prevSlice = selector ? selector(prev) : prev
           const nextSlice = selector ? selector(nextState) : nextState
           if (!equals(prevSlice as U, nextSlice as U)) {

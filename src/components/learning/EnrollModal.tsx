@@ -16,16 +16,29 @@ interface EnrollModalProps {
   onEnroll: () => void
 }
 
-export function EnrollModal({ visible, course, onClose, onEnroll }: EnrollModalProps) {
+export function EnrollModal({
+  visible,
+  course,
+  onClose,
+  onEnroll,
+}: EnrollModalProps) {
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="fullScreen"
+      onRequestClose={onClose}
+    >
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
         <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
           <Icon name="xmark" size={16} tintColor={colors.light.text} />
         </Pressable>
 
         <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.eyebrow}>Enroll in this course</Text>
           <Text variant="h2" style={styles.courseTitle}>
             {course.title}
@@ -33,10 +46,15 @@ export function EnrollModal({ visible, course, onClose, onEnroll }: EnrollModalP
 
           <View style={styles.card}>
             <Text style={styles.cardTitle}>What you&rsquo;ll learn</Text>
-            {course.whatYouLearn.map(item => (
+            {course.whatYouLearn.map((item) => (
               <View key={item} style={styles.row}>
                 <View style={styles.checkBubble}>
-                  <Icon name="checkmark" size={11} tintColor={colors.light.primary[600]} weight="bold" />
+                  <Icon
+                    name="checkmark"
+                    size={11}
+                    tintColor={colors.light.primary[600]}
+                    weight="bold"
+                  />
                 </View>
                 <Text style={styles.rowText}>{item}</Text>
               </View>
@@ -45,7 +63,11 @@ export function EnrollModal({ visible, course, onClose, onEnroll }: EnrollModalP
         </ScrollView>
 
         <View style={styles.footer}>
-          <Button title="Enroll Now" onPress={onEnroll} style={styles.enrollButton} />
+          <Button
+            title="Enroll Now"
+            onPress={onEnroll}
+            style={styles.enrollButton}
+          />
         </View>
       </SafeAreaView>
     </Modal>

@@ -1,5 +1,11 @@
 import React from 'react'
-import { View, Pressable, StyleSheet, FlatList, FlatListProps } from 'react-native'
+import {
+  View,
+  Pressable,
+  StyleSheet,
+  FlatList,
+  FlatListProps,
+} from 'react-native'
 import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -13,9 +19,15 @@ interface CircleMemberItemProps {
 export function CircleMemberItem({ member, onPress }: CircleMemberItemProps) {
   return (
     <Pressable style={styles.item} onPress={onPress}>
-      <Avatar uri={member.profile?.avatarUrl} initials={member.profile?.displayName?.slice(0, 2)} size="md" />
+      <Avatar
+        uri={member.profile?.avatarUrl}
+        initials={member.profile?.displayName?.slice(0, 2)}
+        size="md"
+      />
       <View style={styles.info}>
-        <Text variant="h3" style={styles.name}>{member.profile?.displayName}</Text>
+        <Text variant="h3" style={styles.name}>
+          {member.profile?.displayName}
+        </Text>
         <Text variant="caption">{member.joinedAt.toLocaleDateString()}</Text>
       </View>
       {member.role === 'leader' && <Badge label="Leader" tone="success" />}
@@ -29,11 +41,15 @@ interface CircleMemberListProps extends Partial<FlatListProps<CircleMember>> {
   onMemberPress?: (member: CircleMember) => void
 }
 
-export function CircleMemberList({ data, onMemberPress, ...props }: CircleMemberListProps) {
+export function CircleMemberList({
+  data,
+  onMemberPress,
+  ...props
+}: CircleMemberListProps) {
   return (
     <FlatList
       data={data}
-      keyExtractor={item => item.id}
+      keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
         <CircleMemberItem member={item} onPress={() => onMemberPress?.(item)} />
       )}

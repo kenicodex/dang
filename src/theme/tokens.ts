@@ -12,7 +12,9 @@ export interface DangDesignTokens {
   shadows: typeof shadows
 }
 
-export function getTokens(scheme: 'light' | 'dark' = 'light'): DangDesignTokens {
+export function getTokens(
+  scheme: 'light' | 'dark' = 'light',
+): DangDesignTokens {
   return {
     colors: colors[scheme],
     typography,

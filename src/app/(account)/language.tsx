@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -30,14 +36,20 @@ export default function LanguageScreen() {
   const [selectedCode, setSelectedCode] = useState('UK')
   const [query, setQuery] = useState('')
 
-  const selectedLanguage = LANGUAGES.find(lang => lang.code === selectedCode)
+  const selectedLanguage = LANGUAGES.find((lang) => lang.code === selectedCode)
 
-  const visibleLanguages = LANGUAGES.filter(lang => lang.name.toLowerCase().includes(query.trim().toLowerCase()))
+  const visibleLanguages = LANGUAGES.filter((lang) =>
+    lang.name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -50,11 +62,19 @@ export default function LanguageScreen() {
         <Text style={styles.label}>Choose Language</Text>
         <View style={styles.selectedField}>
           <Text style={styles.selectedText}>{selectedLanguage?.name}</Text>
-          <Icon name="chevron.down" size={14} tintColor={colors.light.textSoft} />
+          <Icon
+            name="chevron.down"
+            size={14}
+            tintColor={colors.light.textSoft}
+          />
         </View>
 
         <View style={styles.searchField}>
-          <Icon name="magnifyingglass" size={15} tintColor={colors.light.textSoft} />
+          <Icon
+            name="magnifyingglass"
+            size={15}
+            tintColor={colors.light.textSoft}
+          />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -65,14 +85,20 @@ export default function LanguageScreen() {
         </View>
 
         <ScrollView
-        keyboardShouldPersistTaps="handled" style={styles.list} showsVerticalScrollIndicator={false}>
-          {visibleLanguages.map(lang => (
+          keyboardShouldPersistTaps="handled"
+          style={styles.list}
+          showsVerticalScrollIndicator={false}
+        >
+          {visibleLanguages.map((lang) => (
             <Pressable
               key={lang.code}
               style={styles.langRow}
               onPress={() => setSelectedCode(lang.code)}
             >
-              <Checkbox checked={selectedCode === lang.code} onChange={() => setSelectedCode(lang.code)} />
+              <Checkbox
+                checked={selectedCode === lang.code}
+                onChange={() => setSelectedCode(lang.code)}
+              />
               <Text style={styles.langFlag}>{lang.flag}</Text>
               <Text style={styles.langName}>{lang.name}</Text>
               <Text style={styles.langCode}>{lang.code}</Text>
@@ -82,7 +108,11 @@ export default function LanguageScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Button title="Save" style={styles.saveButton} onPress={() => router.back()} />
+        <Button
+          title="Save"
+          style={styles.saveButton}
+          onPress={() => router.back()}
+        />
         <Pressable style={styles.cancel} onPress={() => router.back()}>
           <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>

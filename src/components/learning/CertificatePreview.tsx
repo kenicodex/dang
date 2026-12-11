@@ -12,13 +12,22 @@ interface CertificatePreviewProps {
   locked?: boolean
 }
 
-export function CertificatePreview({ courseTitle, recipientName, completedOn, locked }: CertificatePreviewProps) {
+export function CertificatePreview({
+  courseTitle,
+  recipientName,
+  completedOn,
+  locked,
+}: CertificatePreviewProps) {
   return (
     <View style={styles.outer}>
       <View style={styles.inner}>
         <View style={styles.topRow}>
           <View style={styles.brandRow}>
-            <Icon name="rosette" size={16} tintColor={colors.light.primary[600]} />
+            <Icon
+              name="rosette"
+              size={16}
+              tintColor={colors.light.primary[600]}
+            />
             <Text style={styles.brand}>DANG</Text>
           </View>
           <Icon name="qrcode" size={22} tintColor={colors.light.primary[300]} />
@@ -32,7 +41,9 @@ export function CertificatePreview({ courseTitle, recipientName, completedOn, lo
         <Text style={styles.line}>has successfully completed</Text>
         <Text style={styles.course}>{courseTitle}</Text>
 
-        {completedOn && <Text style={styles.completedOn}>Completed on: {completedOn}</Text>}
+        {completedOn && (
+          <Text style={styles.completedOn}>Completed on: {completedOn}</Text>
+        )}
 
         <View style={styles.signRow}>
           <View style={styles.signBlock}>
@@ -48,7 +59,11 @@ export function CertificatePreview({ courseTitle, recipientName, completedOn, lo
 
         {locked && (
           <View style={styles.lockedOverlay}>
-            <Icon name="lock.fill" size={20} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="lock.fill"
+              size={20}
+              tintColor={colors.light.neutral.white}
+            />
             <Text style={styles.lockedText}>Complete the course to unlock</Text>
           </View>
         )}

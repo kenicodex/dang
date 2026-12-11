@@ -19,7 +19,9 @@ export function ChannelCard({ channel, onPress, isActive }: ChannelCardProps) {
     >
       <Text style={styles.emoji}>{channel.emoji || '💬'}</Text>
       <View style={styles.info}>
-        <Text variant="h3" style={styles.name}>{channel.name}</Text>
+        <Text variant="h3" style={styles.name}>
+          {channel.name}
+        </Text>
         <Text variant="caption">{channel.description}</Text>
       </View>
       {channel.unreadCount > 0 && (
@@ -35,10 +37,14 @@ interface ChannelListProps {
   onSelect?: (channel: Channel) => void
 }
 
-export function ChannelList({ channels, activeId, onSelect }: ChannelListProps) {
+export function ChannelList({
+  channels,
+  activeId,
+  onSelect,
+}: ChannelListProps) {
   return (
     <View style={styles.list}>
-      {channels.map(ch => (
+      {channels.map((ch) => (
         <ChannelCard
           key={ch.id}
           channel={ch}

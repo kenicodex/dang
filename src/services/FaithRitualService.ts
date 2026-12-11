@@ -1,16 +1,30 @@
-import type { FaithPost, FaithSchedule, FaithRitualSettings } from '@/types/faith'
+import type {
+  FaithPost,
+  FaithSchedule,
+  FaithRitualSettings,
+} from '@/types/faith'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
 export interface FaithRitualServiceInterface {
-  listPosts(auth: AuthContext, params?: PaginationParams): Promise<Paginated<FaithPost>>
+  listPosts(
+    auth: AuthContext,
+    params?: PaginationParams,
+  ): Promise<Paginated<FaithPost>>
   getTodaysPost(auth: AuthContext): Promise<FaithPost | null>
   getSchedule(auth: AuthContext): Promise<FaithSchedule>
   getSettings(auth: AuthContext): Promise<FaithRitualSettings>
-  updateSettings(auth: AuthContext, patch: Partial<FaithRitualSettings>): Promise<FaithRitualSettings>
+  updateSettings(
+    auth: AuthContext,
+    patch: Partial<FaithRitualSettings>,
+  ): Promise<FaithRitualSettings>
   markPostRead(auth: AuthContext, postId: string): Promise<void>
-  getStreak(auth: AuthContext): Promise<{ current: number; longest: number; lastReadAt?: Date }>
-  triggerNotificationDispatch(scheduledFor: Date): Promise<{ dispatched: number; errors: number }>
+  getStreak(
+    auth: AuthContext,
+  ): Promise<{ current: number; longest: number; lastReadAt?: Date }>
+  triggerNotificationDispatch(
+    scheduledFor: Date,
+  ): Promise<{ dispatched: number; errors: number }>
 }
 
 export const FaithRitualService: FaithRitualServiceInterface = {
@@ -36,6 +50,8 @@ export const FaithRitualService: FaithRitualServiceInterface = {
     throw new Error('FaithRitualService.getStreak not implemented')
   },
   async triggerNotificationDispatch(_scheduledFor) {
-    throw new Error('FaithRitualService.triggerNotificationDispatch not implemented')
+    throw new Error(
+      'FaithRitualService.triggerNotificationDispatch not implemented',
+    )
   },
 }

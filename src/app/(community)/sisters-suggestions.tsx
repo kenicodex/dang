@@ -1,11 +1,12 @@
+import { useRecommendations } from '@/api/hooks/users.hooks'
 import { MemberListScreen } from '@/components/members/MemberListScreen'
-import { getMembersByIds, SISTERHOOD_IDS } from '@/components/members/members.data'
 
 export default function SuggestionsScreen() {
+  const { data: recommendations = [] } = useRecommendations()
   return (
     <MemberListScreen
       title="Suggestions"
-      members={getMembersByIds(SISTERHOOD_IDS)}
+      members={recommendations.map((match) => match.profile)}
       emptyMessage="No suggestions right now."
     />
   )

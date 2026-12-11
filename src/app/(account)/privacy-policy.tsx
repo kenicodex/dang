@@ -34,7 +34,11 @@ export default function PrivacyPolicyScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -44,31 +48,45 @@ export default function PrivacyPolicyScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
             <Text style={styles.heading}>Data Security</Text>
             <Text style={styles.subheading}>
-              We&rsquo;re committed to protecting your personal information and being transparent about how we collect,
-              use, and safeguard your data.
+              We&rsquo;re committed to protecting your personal information and
+              being transparent about how we collect, use, and safeguard your
+              data.
             </Text>
           </View>
           <View style={styles.heroIcon}>
-            <Icon name="lock.shield.fill" size={36} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="lock.shield.fill"
+              size={36}
+              tintColor={colors.light.primary[500]}
+            />
           </View>
         </View>
 
         <View style={styles.docCard}>
           <View style={styles.docBadge}>
-            <Icon name="doc.text.fill" size={18} tintColor={colors.light.neutral.white} />
+            <Icon
+              name="doc.text.fill"
+              size={18}
+              tintColor={colors.light.neutral.white}
+            />
           </View>
           <View style={styles.docText}>
             <Text style={styles.docTitle}>Privacy Policy</Text>
-            <Text style={styles.docSubtitle}>Read the documentation below to familiarize with DANGS policy.</Text>
+            <Text style={styles.docSubtitle}>
+              Read the documentation below to familiarize with DANGS policy.
+            </Text>
           </View>
         </View>
 
-        {SECTIONS.map(section => (
+        {SECTIONS.map((section) => (
           <View key={section.title} style={styles.section}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
             <View style={styles.sectionDivider} />

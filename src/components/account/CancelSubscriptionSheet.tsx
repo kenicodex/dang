@@ -4,7 +4,8 @@ import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
-import { CANCELLATION_LOSSES, CURRENT_PLAN, formatPlanDate } from './billing.data'
+import { CANCELLATION_LOSSES, formatPlanDate } from './billing.data'
+import { useCurrentPlan } from './useCurrentPlan'
 import { useBillingStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -14,42 +15,73 @@ interface CancelSubscriptionSheetProps {
   onPauseInstead: () => void
 }
 
-export function CancelSubscriptionSheet({ visible, onClose, onPauseInstead }: CancelSubscriptionSheetProps) {
-  const cancelSubscription = useBillingStore(s => s.cancelSubscription)
-  const showToast = useUIStore(s => s.showToast)
+export function CancelSubscriptionSheet({
+  visible,
+  onClose,
+  onPauseInstead,
+}: CancelSubscriptionSheetProps) {
+  const cancelSubscription = useBillingStore((s) => s.cancelSubscription)
+  const { plan: currentPlan } = useCurrentPlan()
+  const showToast = useUIStore((s) => s.showToast)
 
   const confirmCancellation = () => {
     cancelSubscription()
     onClose()
-    showToast(`Your subscription will cancel on ${formatPlanDate(CURRENT_PLAN.renewalDate)}.`, 'info')
+    if (currentPlan)
+      showToast(
+        `Your subscription will cancel on ${formatPlanDate(currentPlan.renewalDate)}.`,
+        'info',
+      )
   }
 
   return (
     <Sheet visible={visible} onClose={onClose} snapPoint={560}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <Text variant="h2" style={styles.title}>
           Cancel Subscription?
         </Text>
         <Text style={styles.description}>
-          You&rsquo;ll keep {CURRENT_PLAN.name} access until {formatPlanDate(CURRENT_PLAN.renewalDate)}. After that
-          you&rsquo;ll move to Essential (free tier).
+          You&rsquo;ll keep {currentPlan?.name ?? 'your'} access until{' '}
+          {currentPlan
+            ? formatPlanDate(currentPlan.renewalDate)
+            : 'the end of your billing period'}
+          . After that you&rsquo;ll move to Essential (free tier).
         </Text>
 
         <View style={styles.lossCard}>
           <Text style={styles.lossTitle}>You&rsquo;ll lose access to:</Text>
-          {CANCELLATION_LOSSES.map(item => (
+          {CANCELLATION_LOSSES.map((item) => (
             <View key={item} style={styles.lossRow}>
-              <Icon name="xmark" size={12} tintColor={colors.light.semantic.error} weight="bold" />
+              <Icon
+                name="xmark"
+                size={12}
+                tintColor={colors.light.semantic.error}
+                weight="bold"
+              />
               <Text style={styles.lossText}>{item}</Text>
             </View>
           ))}
         </View>
 
-        <Text style={styles.hint}>Instead of cancelling, you can pause your subscription for 1—3 months.</Text>
+        <Text style={styles.hint}>
+          Instead of cancelling, you can pause your subscription for 1—3 months.
+        </Text>
 
-        <Button title="Pause Instead" onPress={onPauseInstead} style={styles.pauseButton} textStyle={styles.pauseButtonText} />
-        <Button title="Confirm Cancellation" onPress={confirmCancellation} style={styles.cancelButton} textStyle={styles.cancelButtonText} />
+        <Button
+          title="Pause Instead"
+          onPress={onPauseInstead}
+          style={styles.pauseButton}
+          textStyle={styles.pauseButtonText}
+        />
+        <Button
+          title="Confirm Cancellation"
+          onPress={confirmCancellation}
+          style={styles.cancelButton}
+          textStyle={styles.cancelButtonText}
+        />
 
         <Pressable style={styles.keepLink} onPress={onClose}>
           <Text style={styles.keepLinkText}>Keep my subscription</Text>

@@ -5,17 +5,20 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { getCourseDetail, CertificatePreview } from '@/components/learning'
+import { toCourseDetail, CertificatePreview } from '@/components/learning'
+import { useCourses } from '@/api/hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export default function CourseCertificateScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const user = useAuthStore(s => s.user)
-  const showToast = useUIStore(s => s.showToast)
+  const user = useAuthStore((s) => s.user)
+  const showToast = useUIStore((s) => s.showToast)
 
-  const course = getCourseDetail(id)
+  const coursesQuery = useCourses()
+  const listCourse = coursesQuery.data?.items.find((c) => c.id === id)
+  const course = listCourse ? toCourseDetail(listCourse) : undefined
 
   if (!course) {
     return (
@@ -38,16 +41,24 @@ export default function CourseCertificateScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <CertificatePreview
           courseTitle={course.title}
-          recipientName={user?.displayName ?? 'Amy Johnson'}
-          completedOn={new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' })}
+          recipientName={user?.displayName ?? ''}
+          completedOn={new Date().toLocaleDateString('en-US', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })}
         />
 
         <Text style={styles.congrats}>
-          Congratulations on successfully completing the &ldquo;<Text style={styles.congratsBold}>{course.title}</Text>&rdquo;
-          course and earning your certificate!
+          Congratulations on successfully completing the &ldquo;
+          <Text style={styles.congratsBold}>{course.title}</Text>&rdquo; course
+          and earning your certificate!
         </Text>
       </ScrollView>
 
@@ -55,14 +66,26 @@ export default function CourseCertificateScreen() {
         <Button
           title="Download Certificate"
           onPress={() => showToast('Downloading your certificate…', 'success')}
-          icon={<Icon name="arrow.down.circle" size={18} tintColor={colors.light.neutral.white} />}
+          icon={
+            <Icon
+              name="arrow.down.circle"
+              size={18}
+              tintColor={colors.light.neutral.white}
+            />
+          }
           style={styles.downloadButton}
         />
         <Button
           title="Share Certificate"
           variant="ghost"
           onPress={() => showToast('Share sheet coming soon.', 'info')}
-          icon={<Icon name="square.and.arrow.up" size={16} tintColor={colors.light.primary[600]} />}
+          icon={
+            <Icon
+              name="square.and.arrow.up"
+              size={16}
+              tintColor={colors.light.primary[600]}
+            />
+          }
           style={styles.shareButton}
           textStyle={styles.shareButtonText}
         />

@@ -1,15 +1,30 @@
-import type { Event, EventRSVP, LiveRoomState, EventRecording } from '@/types/events'
+import type {
+  Event,
+  EventRSVP,
+  LiveRoomState,
+  EventRecording,
+} from '@/types/events'
 import type { Paginated, PaginationParams } from '@/types/common'
 import type { AuthContext } from '@/types/auth'
 
 export type RSVPStatus = 'yes' | 'no' | 'maybe'
 
 export interface EventServiceInterface {
-  listEvents(auth: AuthContext, params?: PaginationParams & { past?: boolean }): Promise<Paginated<Event>>
+  listEvents(
+    auth: AuthContext,
+    params?: PaginationParams & { past?: boolean },
+  ): Promise<Paginated<Event>>
   getEvent(auth: AuthContext, eventId: string): Promise<Event>
-  setRSVP(auth: AuthContext, eventId: string, status: RSVPStatus): Promise<EventRSVP>
+  setRSVP(
+    auth: AuthContext,
+    eventId: string,
+    status: RSVPStatus,
+  ): Promise<EventRSVP>
   listRSVPs(auth: AuthContext, eventId: string): Promise<EventRSVP[]>
-  joinLiveRoom(auth: AuthContext, eventId: string): Promise<{
+  joinLiveRoom(
+    auth: AuthContext,
+    eventId: string,
+  ): Promise<{
     roomToken: string
     roomUrl: string
     participantId: string
@@ -17,8 +32,14 @@ export interface EventServiceInterface {
   }>
   getLiveRoomState(auth: AuthContext, eventId: string): Promise<LiveRoomState>
   listRecordings(auth: AuthContext, eventId: string): Promise<EventRecording[]>
-  addEventToCalendar(auth: AuthContext, eventId: string): Promise<{ icsUrl?: string }>
-  getWaitlistPosition(auth: AuthContext, eventId: string): Promise<{ position: number | null; capacity: number }>
+  addEventToCalendar(
+    auth: AuthContext,
+    eventId: string,
+  ): Promise<{ icsUrl?: string }>
+  getWaitlistPosition(
+    auth: AuthContext,
+    eventId: string,
+  ): Promise<{ position: number | null; capacity: number }>
 }
 
 export const EventService: EventServiceInterface = {
@@ -35,7 +56,9 @@ export const EventService: EventServiceInterface = {
     throw new Error('EventService.listRSVPs not implemented')
   },
   async joinLiveRoom(_auth, _eventId) {
-    throw new Error('EventService.joinLiveRoom not implemented — live room must run in-platform (FR-H02, no redirects)')
+    throw new Error(
+      'EventService.joinLiveRoom not implemented — live room must run in-platform (FR-H02, no redirects)',
+    )
   },
   async getLiveRoomState(_auth, _eventId) {
     throw new Error('EventService.getLiveRoomState not implemented')

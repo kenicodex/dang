@@ -5,8 +5,20 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { useAuthStore } from '@/store'
-import { RoomChatPanel, RoomControlBar, RoomPeoplePanel, RoomVideoTile, roomColors } from './RoomChrome'
-import { ROOM_ATTENDEE_LIST, ROOM_CHAT, REPLAY_TILES, type SessionEntry } from './liveSession.data'
+import {
+  RoomChatPanel,
+  RoomControlBar,
+  RoomPeoplePanel,
+  RoomVideoTile,
+  roomColors,
+} from './RoomChrome'
+import {
+  ROOM_ATTENDEE_LIST,
+  ROOM_CHAT,
+  REPLAY_TILES,
+  type SessionEntry,
+} from './liveSession.data'
+import { initialsOf } from '@/lib/initials'
 
 interface LiveRoomViewProps {
   session: SessionEntry
@@ -14,17 +26,18 @@ interface LiveRoomViewProps {
 }
 
 export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
-  const user = useAuthStore(s => s.user)
+  const user = useAuthStore((s) => s.user)
   const [micOn, setMicOn] = useState(false)
   const [cameraOn, setCameraOn] = useState(false)
   const [handRaised, setHandRaised] = useState(false)
   const [panel, setPanel] = useState<'chat' | 'people' | null>(null)
 
   const host = ROOM_ATTENDEE_LIST[0]
+  const selfName = user?.displayName ?? 'You'
   const self = {
     id: 'self',
-    name: `${user?.displayName ?? 'Amy Johnson'} (You)`,
-    initials: (user?.displayName ?? 'Amy Johnson').slice(0, 2).toUpperCase(),
+    name: `${selfName} (You)`,
+    initials: initialsOf(user?.displayName, 'ME'),
     micOn,
     cameraOn,
     tileColor: '#5B8C7E',
@@ -51,16 +64,20 @@ export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
       <Text style={styles.sessionTitle}>{session.title}</Text>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" style={styles.grid} contentContainerStyle={styles.gridContent} showsVerticalScrollIndicator={false}>
-        <RoomVideoTile participant={host} size="main" />
+        keyboardShouldPersistTaps="handled"
+        style={styles.grid}
+        contentContainerStyle={styles.gridContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {host && <RoomVideoTile participant={host} size="main" />}
         <View style={styles.gridRow}>
           <RoomVideoTile participant={self} selfLabel={self.name} />
-          {REPLAY_TILES.slice(0, 1).map(p => (
+          {REPLAY_TILES.slice(0, 1).map((p) => (
             <RoomVideoTile key={p.id} participant={p} />
           ))}
         </View>
         <View style={styles.gridRow}>
-          {REPLAY_TILES.slice(1, 3).map(p => (
+          {REPLAY_TILES.slice(1, 3).map((p) => (
             <RoomVideoTile key={p.id} participant={p} />
           ))}
         </View>
@@ -71,16 +88,23 @@ export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
         cameraOn={cameraOn}
         handRaised={handRaised}
         hasUnreadChat
-        onToggleMic={() => setMicOn(v => !v)}
-        onToggleCamera={() => setCameraOn(v => !v)}
-        onToggleHand={() => setHandRaised(v => !v)}
+        onToggleMic={() => setMicOn((v) => !v)}
+        onToggleCamera={() => setCameraOn((v) => !v)}
+        onToggleHand={() => setHandRaised((v) => !v)}
         onOpenChat={() => setPanel('chat')}
         onOpenPeople={() => setPanel('people')}
         onLeave={onLeave}
       />
 
-      {panel === 'chat' && <RoomChatPanel messages={ROOM_CHAT} onClose={() => setPanel(null)} />}
-      {panel === 'people' && <RoomPeoplePanel participants={ROOM_ATTENDEE_LIST} onClose={() => setPanel(null)} />}
+      {panel === 'chat' && (
+        <RoomChatPanel messages={ROOM_CHAT} onClose={() => setPanel(null)} />
+      )}
+      {panel === 'people' && (
+        <RoomPeoplePanel
+          participants={ROOM_ATTENDEE_LIST}
+          onClose={() => setPanel(null)}
+        />
+      )}
     </SafeAreaView>
   )
 }

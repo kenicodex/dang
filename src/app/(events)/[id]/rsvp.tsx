@@ -10,7 +10,8 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ActionSheet } from '@/components/ui/ActionSheet'
-import { getEventById, seatsUrgent, formatNaira } from '@/components/events'
+import { useEvents } from '@/api/hooks'
+import { seatsUrgent, formatNaira } from '@/components/events'
 import { useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -29,9 +30,10 @@ const COUPON_CODE = 'WOMEN10'
 
 export default function EventRSVPScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const event = getEventById(id)
-  const rsvp = useEventsStore(s => s.rsvp)
-  const showToast = useUIStore(s => s.showToast)
+  const eventsQuery = useEvents()
+  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const rsvp = useEventsStore((s) => s.rsvp)
+  const showToast = useUIStore((s) => s.showToast)
 
   const [step, setStep] = useState<RSVPStep>('details')
   const [fullName, setFullName] = useState('')
@@ -63,7 +65,7 @@ export default function EventRSVPScreen() {
         { key: 'details', label: 'Details' },
         { key: 'confirmation', label: 'Confirmation' },
       ]
-  const stepIndex = steps.findIndex(s => s.key === step)
+  const stepIndex = steps.findIndex((s) => s.key === step)
   const urgent = seatsUrgent(event)
 
   const ticketPrice = event.priceAmount ?? 0
@@ -75,7 +77,10 @@ export default function EventRSVPScreen() {
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const canConfirm = fullName.trim().length > 0 && email.trim().length > 0
-  const canPay = cardNumber.trim().length > 0 && expiry.trim().length > 0 && cvv.trim().length > 0
+  const canPay =
+    cardNumber.trim().length > 0 &&
+    expiry.trim().length > 0 &&
+    cvv.trim().length > 0
 
   const goBack = () => {
     if (step === 'payment') setStep('details')
@@ -97,7 +102,12 @@ export default function EventRSVPScreen() {
 
         <View style={styles.successBody}>
           <View style={styles.successIcon}>
-            <Icon name="checkmark" size={30} tintColor={colors.light.semantic.success} weight="bold" />
+            <Icon
+              name="checkmark"
+              size={30}
+              tintColor={colors.light.semantic.success}
+              weight="bold"
+            />
           </View>
           <Text variant="h2" style={styles.successTitle}>
             You&rsquo;re Registered!
@@ -128,19 +138,30 @@ export default function EventRSVPScreen() {
               style={styles.successActionButton}
               onPress={() => showToast('Invite link ready to share.', 'info')}
             >
-              <Icon name="person.badge.plus" size={15} tintColor={colors.light.text} />
+              <Icon
+                name="person.badge.plus"
+                size={15}
+                tintColor={colors.light.text}
+              />
               <Text style={styles.successActionText}>Invite Friends</Text>
             </Pressable>
             <Pressable
               style={styles.successActionButton}
               onPress={() => showToast('Invite shared.', 'info')}
             >
-              <Icon name="square.and.arrow.up" size={15} tintColor={colors.light.text} />
+              <Icon
+                name="square.and.arrow.up"
+                size={15}
+                tintColor={colors.light.text}
+              />
               <Text style={styles.successActionText}>Share Invite</Text>
             </Pressable>
           </View>
 
-          <Pressable style={styles.returnLink} onPress={() => router.push('/(events)')}>
+          <Pressable
+            style={styles.returnLink}
+            onPress={() => router.push('/(events)')}
+          >
             <Text style={styles.returnLinkText}>Return Home</Text>
           </Pressable>
         </View>
@@ -166,14 +187,34 @@ export default function EventRSVPScreen() {
           return (
             <View key={s.key} style={styles.stepGroup}>
               <View style={styles.stepNode}>
-                <View style={[styles.stepCircle, (done || current) && styles.stepCircleDone]}>
+                <View
+                  style={[
+                    styles.stepCircle,
+                    (done || current) && styles.stepCircleDone,
+                  ]}
+                >
                   {done || current ? (
-                    <Icon name="checkmark" size={12} tintColor={colors.light.neutral.white} weight="bold" />
+                    <Icon
+                      name="checkmark"
+                      size={12}
+                      tintColor={colors.light.neutral.white}
+                      weight="bold"
+                    />
                   ) : (
-                    <Text style={styles.stepPendingText}>{String(i + 1).padStart(2, '0')}</Text>
+                    <Text style={styles.stepPendingText}>
+                      {String(i + 1).padStart(2, '0')}
+                    </Text>
                   )}
                 </View>
-                <Text style={done || current ? styles.stepLabelActive : styles.stepLabelPending}>{s.label}</Text>
+                <Text
+                  style={
+                    done || current
+                      ? styles.stepLabelActive
+                      : styles.stepLabelPending
+                  }
+                >
+                  {s.label}
+                </Text>
               </View>
               {i < steps.length - 1 && <View style={styles.stepLine} />}
             </View>
@@ -182,20 +223,36 @@ export default function EventRSVPScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.summaryCard}>
-          <Image source={{ uri: event.coverUrl }} style={styles.summaryImage} contentFit="cover" />
+          <Image
+            source={{ uri: event.coverUrl }}
+            style={styles.summaryImage}
+            contentFit="cover"
+          />
           <View style={styles.summaryInfo}>
             <Text style={styles.summaryTitle} numberOfLines={2}>
               {event.title}
             </Text>
             <View style={styles.summaryDateRow}>
-              <Icon name="calendar" size={12} tintColor={colors.light.primary[500]} />
+              <Icon
+                name="calendar"
+                size={12}
+                tintColor={colors.light.primary[500]}
+              />
               <Text style={styles.summaryDate}>
                 {event.date} · {event.time}
               </Text>
             </View>
-            <Text style={[styles.summaryPrice, event.priceLabel === 'Free' && styles.summaryPriceFree]}>
+            <Text
+              style={[
+                styles.summaryPrice,
+                event.priceLabel === 'Free' && styles.summaryPriceFree,
+              ]}
+            >
               {event.priceLabel ?? 'Free'}
             </Text>
           </View>
@@ -207,13 +264,32 @@ export default function EventRSVPScreen() {
               <Icon
                 name="person.2.fill"
                 size={14}
-                tintColor={urgent ? colors.light.semantic.error : colors.light.semantic.success}
+                tintColor={
+                  urgent
+                    ? colors.light.semantic.error
+                    : colors.light.semantic.success
+                }
               />
-              <Text style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}>{remaining} seats remaining</Text>
+              <Text
+                style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}
+              >
+                {remaining} seats remaining
+              </Text>
             </View>
             <View style={styles.seatsBarRow}>
-              <View style={[styles.seatsBarTrack, urgent && styles.seatsBarTrackUrgent]}>
-                <View style={[styles.seatsBarFill, urgent && styles.seatsBarFillUrgent, { width: `${progress * 100}%` }]} />
+              <View
+                style={[
+                  styles.seatsBarTrack,
+                  urgent && styles.seatsBarTrackUrgent,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.seatsBarFill,
+                    urgent && styles.seatsBarFillUrgent,
+                    { width: `${progress * 100}%` },
+                  ]}
+                />
               </View>
               <Text style={styles.seatsTotal}>{capacity}</Text>
             </View>
@@ -244,11 +320,23 @@ export default function EventRSVPScreen() {
             />
 
             <Text style={styles.fieldLabel}>Do you have any disabilities?</Text>
-            <Pressable style={styles.selectField} onPress={() => setOptionsVisible(true)}>
-              <Text style={[styles.selectFieldText, !disability && styles.selectFieldPlaceholder]}>
+            <Pressable
+              style={styles.selectField}
+              onPress={() => setOptionsVisible(true)}
+            >
+              <Text
+                style={[
+                  styles.selectFieldText,
+                  !disability && styles.selectFieldPlaceholder,
+                ]}
+              >
                 {disability || 'Select an option'}
               </Text>
-              <Icon name="chevron.down" size={14} tintColor={colors.light.textSoft} />
+              <Icon
+                name="chevron.down"
+                size={14}
+                tintColor={colors.light.textSoft}
+              />
             </Pressable>
           </>
         ) : step === 'payment' ? (
@@ -259,7 +347,11 @@ export default function EventRSVPScreen() {
 
             <View style={styles.paymentCard}>
               <View style={styles.paymentFieldLabelRow}>
-                <Icon name="creditcard" size={14} tintColor={colors.light.textMuted} />
+                <Icon
+                  name="creditcard"
+                  size={14}
+                  tintColor={colors.light.textMuted}
+                />
                 <Text style={styles.paymentFieldLabel}>Card Number</Text>
               </View>
               <Input
@@ -290,7 +382,9 @@ export default function EventRSVPScreen() {
             <View style={styles.paymentCard}>
               <View style={styles.paymentFieldLabelRow}>
                 <Icon name="tag" size={14} tintColor={colors.light.textMuted} />
-                <Text style={styles.paymentFieldLabel}>Coupon Code (Optional)</Text>
+                <Text style={styles.paymentFieldLabel}>
+                  Coupon Code (Optional)
+                </Text>
               </View>
               <View style={styles.couponRow}>
                 <Input
@@ -319,16 +413,24 @@ export default function EventRSVPScreen() {
             <View style={styles.priceBreakdownCard}>
               <View style={styles.priceRow}>
                 <Text style={styles.priceRowLabel}>Event ticket</Text>
-                <Text style={styles.priceRowValue}>{formatNaira(ticketPrice)}</Text>
+                <Text style={styles.priceRowValue}>
+                  {formatNaira(ticketPrice)}
+                </Text>
               </View>
               <View style={styles.priceRow}>
                 <Text style={styles.priceRowLabel}>Processing fee</Text>
-                <Text style={styles.priceRowValue}>{formatNaira(processingFee)}</Text>
+                <Text style={styles.priceRowValue}>
+                  {formatNaira(processingFee)}
+                </Text>
               </View>
               {couponApplied && (
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceRowLabel}>Coupon ({COUPON_CODE})</Text>
-                  <Text style={styles.discountValue}>-{formatNaira(discount)}</Text>
+                  <Text style={styles.priceRowLabel}>
+                    Coupon ({COUPON_CODE})
+                  </Text>
+                  <Text style={styles.discountValue}>
+                    -{formatNaira(discount)}
+                  </Text>
                 </View>
               )}
               <View style={styles.priceDivider} />
@@ -341,19 +443,40 @@ export default function EventRSVPScreen() {
         ) : (
           <View style={styles.confirmSection}>
             <View style={styles.confirmIcon}>
-              <Icon name="checkmark" size={26} tintColor={colors.light.semantic.success} weight="bold" />
+              <Icon
+                name="checkmark"
+                size={26}
+                tintColor={colors.light.semantic.success}
+                weight="bold"
+              />
             </View>
             <Text variant="h3" style={styles.confirmTitle}>
               All set!
             </Text>
-            <Text style={styles.confirmSubtitle}>Review your details and confirm your spot.</Text>
+            <Text style={styles.confirmSubtitle}>
+              Review your details and confirm your spot.
+            </Text>
 
             <View style={styles.detailRowsCard}>
               <DetailRow label="Event" value={event.title} />
-              <DetailRow label="Date" value={`${event.date} at ${event.startTime}`} />
-              <DetailRow label="Location" value={event.isVirtual ? 'Virtual' : `${event.venue}, Nigeria`} />
-              <DetailRow label="Type" value={event.isVirtual ? 'Virtual' : 'In Person'} />
-              <DetailRow label="Price" value={isPaid ? formatNaira(total) : event.priceLabel ?? 'Free'} />
+              <DetailRow
+                label="Date"
+                value={`${event.date} at ${event.startTime}`}
+              />
+              <DetailRow
+                label="Location"
+                value={event.isVirtual ? 'Virtual' : `${event.venue}, Nigeria`}
+              />
+              <DetailRow
+                label="Type"
+                value={event.isVirtual ? 'Virtual' : 'In Person'}
+              />
+              <DetailRow
+                label="Price"
+                value={
+                  isPaid ? formatNaira(total) : (event.priceLabel ?? 'Free')
+                }
+              />
             </View>
           </View>
         )}
@@ -368,7 +491,9 @@ export default function EventRSVPScreen() {
               onPress={() => setStep(isPaid ? 'payment' : 'confirmation')}
               style={styles.footerButton}
             />
-            <Text style={styles.footerHint}>A calendar invite &amp; entry QR code will be sent to your email.</Text>
+            <Text style={styles.footerHint}>
+              A calendar invite &amp; entry QR code will be sent to your email.
+            </Text>
           </>
         ) : step === 'payment' ? (
           <>
@@ -378,7 +503,9 @@ export default function EventRSVPScreen() {
               onPress={() => setStep('confirmation')}
               style={styles.footerButton}
             />
-            <Text style={styles.footerHint}>A calendar invite &amp; entry QR code will be sent to your email.</Text>
+            <Text style={styles.footerHint}>
+              A calendar invite &amp; entry QR code will be sent to your email.
+            </Text>
           </>
         ) : (
           <Button
@@ -395,7 +522,10 @@ export default function EventRSVPScreen() {
       <ActionSheet
         visible={optionsVisible}
         onClose={() => setOptionsVisible(false)}
-        actions={DISABILITY_OPTIONS.map(option => ({ label: option, onPress: () => setDisability(option) }))}
+        actions={DISABILITY_OPTIONS.map((option) => ({
+          label: option,
+          onPress: () => setDisability(option),
+        }))}
       />
     </SafeAreaView>
   )

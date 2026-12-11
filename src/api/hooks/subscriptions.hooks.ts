@@ -7,7 +7,8 @@ export const subscriptionsKeys = {
   all: ['subscriptions'] as const,
   tiers: () => [...subscriptionsKeys.all, 'tiers'] as const,
   current: () => [...subscriptionsKeys.all, 'current'] as const,
-  invoices: (params?: PaginationParams) => [...subscriptionsKeys.all, 'invoices', params ?? {}] as const,
+  invoices: (params?: PaginationParams) =>
+    [...subscriptionsKeys.all, 'invoices', params ?? {}] as const,
 }
 
 export function useSubscriptionTiers() {

@@ -24,8 +24,12 @@ export function CourseCard({ course, onPress }: CourseCardProps) {
             {course.tier && <Badge label={course.tier.name} tone="info" />}
             {course.isLive && <Badge label="LIVE" tone="danger" />}
           </View>
-          <Text variant="h3" style={styles.title}>{course.title}</Text>
-          <Text variant="caption" style={styles.instructor}>by {course.instructor}</Text>
+          <Text variant="h3" style={styles.title}>
+            {course.title}
+          </Text>
+          <Text variant="caption" style={styles.instructor}>
+            by {course.instructor}
+          </Text>
           <Text variant="body" style={styles.description} numberOfLines={2}>
             {course.description}
           </Text>

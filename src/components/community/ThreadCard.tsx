@@ -20,7 +20,9 @@ export function ThreadCard({ thread, onPress }: ThreadCardProps) {
           <Badge label={`#${thread.channelName}`} tone="info" />
           {thread.isLocked && <Badge label="🔒 Locked" tone="warning" />}
         </View>
-        <Text variant="h3" style={styles.title}>{thread.title}</Text>
+        <Text variant="h3" style={styles.title}>
+          {thread.title}
+        </Text>
         <Text variant="body" style={styles.preview} numberOfLines={2}>
           {thread.preview}
         </Text>

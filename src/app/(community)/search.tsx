@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
@@ -15,13 +21,15 @@ export default function SpaceSearchScreen() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
 
-  const { data: spacesPage } = useSpaces(category === 'All' ? undefined : { category })
+  const { data: spacesPage } = useSpaces(
+    category === 'All' ? undefined : { category },
+  )
   const spaces = spacesPage?.items ?? []
 
   const results = useMemo(() => {
     const trimmed = query.trim().toLowerCase()
     if (trimmed.length === 0) return spaces
-    return spaces.filter(space => space.name.toLowerCase().includes(trimmed))
+    return spaces.filter((space) => space.name.toLowerCase().includes(trimmed))
   }, [query, spaces])
 
   return (
@@ -31,7 +39,11 @@ export default function SpaceSearchScreen() {
           <Icon name="chevron.left" size={20} tintColor={colors.light.text} />
         </Pressable>
         <View style={styles.searchField}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -49,26 +61,45 @@ export default function SpaceSearchScreen() {
         style={styles.categoryScroll}
         contentContainerStyle={styles.categoryContent}
       >
-        {CATEGORIES.map(c => {
+        {CATEGORIES.map((c) => {
           const isSelected = category === c
           return (
             <Pressable
               key={c}
               onPress={() => setCategory(c)}
-              style={[styles.categoryPill, isSelected && styles.categoryPillSelected]}
+              style={[
+                styles.categoryPill,
+                isSelected && styles.categoryPillSelected,
+              ]}
             >
-              <Text style={[styles.categoryLabel, isSelected && styles.categoryLabelSelected]}>{c}</Text>
+              <Text
+                style={[
+                  styles.categoryLabel,
+                  isSelected && styles.categoryLabelSelected,
+                ]}
+              >
+                {c}
+              </Text>
             </Pressable>
           )
         })}
       </ScrollView>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        {results.map(space => (
-          <SpaceCard key={space.id} space={space} onPress={() => router.push(`/(community)/channel/${space.id}`)} />
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+      >
+        {results.map((space) => (
+          <SpaceCard
+            key={space.id}
+            space={space}
+            onPress={() => router.push(`/(community)/channel/${space.id}`)}
+          />
         ))}
-        {results.length === 0 && <Text style={styles.empty}>No spaces found.</Text>}
+        {results.length === 0 && (
+          <Text style={styles.empty}>No spaces found.</Text>
+        )}
       </ScrollView>
     </SafeAreaView>
   )

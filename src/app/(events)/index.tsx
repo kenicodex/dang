@@ -15,9 +15,9 @@ import {
   EventCard,
   FeaturedEventCard,
   MyEventsView,
-  EVENTS,
   HOME_CATEGORIES,
 } from '@/components/events'
+import { useEvents } from '@/api/hooks'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -25,19 +25,21 @@ import { initialsOf } from '@/lib/initials'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
-const [FEATURED, UPCOMING_1, UPCOMING_2, GRID_1, GRID_2] = EVENTS
-
 export default function EventsScreen() {
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
   const toggleSave = useEventsStore((s) => s.toggleSave)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'Amy'
+  const firstName = user?.displayName?.split(' ')[0] ?? ''
+  const eventsQuery = useEvents()
+  const events = eventsQuery.data?.items ?? []
+  const FEATURED = events.find((e) => e.isFeatured) ?? events[0]
+  const GRID = events.filter((e) => e.id !== FEATURED?.id).slice(0, 2)
 
   const [tab, setTab] = useState<DiscoverTab>('discover')
   const [category, setCategory] = useState('All')
 
-  const upcoming = [UPCOMING_1, UPCOMING_2].filter(
+  const upcoming = events.filter(
     (e) =>
       category === 'All' ||
       e.category?.toLowerCase() === category.replace(/s$/, '').toLowerCase(),
@@ -94,39 +96,41 @@ export default function EventsScreen() {
       >
         {tab === 'discover' ? (
           <>
-            <Pressable
-              style={styles.featuredCard}
-              onPress={() => router.push(`/(events)/${FEATURED.id}`)}
-            >
-              <Image
-                source={{ uri: FEATURED.coverUrl }}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-              />
-              <LinearGradient
-                colors={[
-                  'rgba(15,23,42,0.85)',
-                  'rgba(15,23,42,0.25)',
-                  'rgba(15,23,42,0)',
-                ]}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 0.7, y: 0 }}
-                style={StyleSheet.absoluteFill}
-              />
-              <Text style={styles.featuredEyebrow}>FEATURED</Text>
-              <Text style={styles.featuredTitle}>{FEATURED.title}</Text>
-              <View style={styles.featuredBottomRow}>
-                <Text style={styles.featuredMeta}>
-                  {FEATURED.month} {FEATURED.day} · {FEATURED.venue}.
-                </Text>
-                <Button
-                  title="View"
-                  size="sm"
-                  onPress={() => router.push(`/(events)/${FEATURED.id}`)}
-                  style={styles.featuredButton}
+            {FEATURED && (
+              <Pressable
+                style={styles.featuredCard}
+                onPress={() => router.push(`/(events)/${FEATURED.id}`)}
+              >
+                <Image
+                  source={{ uri: FEATURED.coverUrl }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
                 />
-              </View>
-            </Pressable>
+                <LinearGradient
+                  colors={[
+                    'rgba(15,23,42,0.85)',
+                    'rgba(15,23,42,0.25)',
+                    'rgba(15,23,42,0)',
+                  ]}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 0.7, y: 0 }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <Text style={styles.featuredEyebrow}>FEATURED</Text>
+                <Text style={styles.featuredTitle}>{FEATURED.title}</Text>
+                <View style={styles.featuredBottomRow}>
+                  <Text style={styles.featuredMeta}>
+                    {FEATURED.date} · {FEATURED.venue ?? 'Virtual'}
+                  </Text>
+                  <Button
+                    title="View"
+                    size="sm"
+                    onPress={() => router.push(`/(events)/${FEATURED.id}`)}
+                    style={styles.featuredButton}
+                  />
+                </View>
+              </Pressable>
+            )}
 
             <View style={styles.sectionHeaderRow}>
               <Text variant="h3">Upcoming Events</Text>
@@ -191,14 +195,13 @@ export default function EventsScreen() {
               </Pressable>
             </View>
             <View style={styles.gridRow}>
-              <FeaturedEventCard
-                event={GRID_1}
-                onPress={() => router.push(`/(events)/${GRID_1.id}`)}
-              />
-              <FeaturedEventCard
-                event={GRID_2}
-                onPress={() => router.push(`/(events)/${GRID_2.id}`)}
-              />
+              {GRID.map((event) => (
+                <FeaturedEventCard
+                  key={event.id}
+                  event={event}
+                  onPress={() => router.push(`/(events)/${event.id}`)}
+                />
+              ))}
             </View>
 
             <View style={styles.sectionHeaderRow}>

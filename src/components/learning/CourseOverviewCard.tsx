@@ -16,13 +16,16 @@ export function CourseOverviewCard({ course }: CourseOverviewCardProps) {
     { icon: 'folder' as const, label: `${course.moduleCount} Modules` },
     { icon: 'play.rectangle' as const, label: `${course.lessonCount} lessons` },
     { icon: 'clock' as const, label: `${course.duration} study time` },
-    { icon: 'graduationcap' as const, label: `${course.studentsCount} students` },
+    {
+      icon: 'graduationcap' as const,
+      label: `${course.studentsCount} students`,
+    },
   ]
 
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Course Overview</Text>
-      {stats.map(stat => (
+      {stats.map((stat) => (
         <View key={stat.label} style={styles.row}>
           <Icon name={stat.icon} size={16} tintColor={colors.light.textMuted} />
           <Text style={styles.rowText}>{stat.label}</Text>

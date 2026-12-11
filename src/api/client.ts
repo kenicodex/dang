@@ -1,7 +1,5 @@
 import axios, { AxiosInstance } from 'axios'
 
-import { createMockApiClient } from '@/api/mock/mockApiClient'
-import { USE_MOCK_DATA } from '@/constants/env'
 import { authStorage } from '@/services/authStorage'
 import { useAuthStore } from '@/store/useAuthStore'
 
@@ -198,17 +196,12 @@ export function setUnauthorizedHandler(
   unauthorizedHandler = handler
 }
 
-export const apiClient: ApiClientInterface = USE_MOCK_DATA
-  ? createMockApiClient()
-  : createApiClient({
-      baseUrl:
-        process.env.EXPO_PUBLIC_API_BASE_URL ??
-        'https://dang-g9kj.onrender.com/',
-      // Prefer the in-memory token (set on sign-in and refresh) and only hit secure storage when it is missing.
-      getAuthToken: async () =>
-        useAuthStore.getState().accessToken ??
-        (await authStorage.getAccessToken()),
-      onUnauthorized: () =>
-        unauthorizedHandler?.() ?? Promise.resolve(undefined),
-      onAuthFailure: () => authStorage.clearSession(),
-    })
+export const apiClient: ApiClientInterface = createApiClient({
+  baseUrl:
+    process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://dang-g9kj.onrender.com/',
+  // Prefer the in-memory token (set on sign-in and refresh) and only hit secure storage when it is missing.
+  getAuthToken: async () =>
+    useAuthStore.getState().accessToken ?? (await authStorage.getAccessToken()),
+  onUnauthorized: () => unauthorizedHandler?.() ?? Promise.resolve(undefined),
+  onAuthFailure: () => authStorage.clearSession(),
+})

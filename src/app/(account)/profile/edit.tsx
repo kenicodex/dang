@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/Input'
 import { GlassView } from '@/components/ui/GlassView'
 import { ActionSheet } from '@/components/ui/ActionSheet'
 import {
-  MOCK_PROFILE,
+  NO_PROFILE,
   PROFILE_INTERESTS,
 } from '@/components/account/profile.data'
 import { ApiError } from '@/api/client'
@@ -40,7 +40,7 @@ const FOOTER_SPACE = 80
 
 export default function EditProfileScreen() {
   const authUser = useAuthStore((s) => s.user)
-  const profile = authUser ?? MOCK_PROFILE
+  const profile = authUser ?? NO_PROFILE
   const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: updateProfile, isPending: isSaving } =
     useUpdateProfileMutation()

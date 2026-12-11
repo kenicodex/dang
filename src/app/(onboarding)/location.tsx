@@ -16,14 +16,22 @@ const COUNTRY = 'Nigeria'
 
 export default function LocationStepScreen() {
   const router = useRouter()
-  const params = useLocalSearchParams<{ email?: string; password?: string; phone?: string; name?: string }>()
+  const params = useLocalSearchParams<{
+    email?: string
+    password?: string
+    phone?: string
+    name?: string
+  }>()
   const [state, setState] = useState('')
   const [sheetVisible, setSheetVisible] = useState(false)
 
   const canSubmit = !!state
 
   const goNext = () =>
-    router.push({ pathname: '/(onboarding)/field', params: { ...params, city: state, country: COUNTRY } })
+    router.push({
+      pathname: '/(onboarding)/field',
+      params: { ...params, city: state, country: COUNTRY },
+    })
 
   return (
     <FlowScreen>
@@ -33,28 +41,51 @@ export default function LocationStepScreen() {
         <Text style={styles.emoji}>📍</Text>
         <Text variant="h2">Where are you based?</Text>
         <Text style={styles.subtitle}>
-          We&rsquo;ll connect you with sisters in your state. Your exact location is never shared.
+          We&rsquo;ll connect you with sisters in your state. Your exact
+          location is never shared.
         </Text>
 
-        <Pressable style={styles.selector} onPress={() => setSheetVisible(true)}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
-          <Text style={[styles.selectorText, !state && styles.selectorPlaceholder]}>
+        <Pressable
+          style={styles.selector}
+          onPress={() => setSheetVisible(true)}
+        >
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
+          <Text
+            style={[styles.selectorText, !state && styles.selectorPlaceholder]}
+          >
             {state || 'select your state'}
           </Text>
-          <Icon name="chevron.down" size={12} tintColor={colors.light.textMuted} />
+          <Icon
+            name="chevron.down"
+            size={12}
+            tintColor={colors.light.textMuted}
+          />
         </Pressable>
       </View>
 
       <View style={styles.footer}>
-        <FooterNote icon="lock.shield.fill">Only your state is shown, never your address</FooterNote>
+        <FooterNote icon="lock.shield.fill">
+          Only your state is shown, never your address
+        </FooterNote>
         <View style={styles.fabRow}>
           <NextFab onPress={goNext} disabled={!canSubmit} />
         </View>
       </View>
 
-      <Sheet visible={sheetVisible} onClose={() => setSheetVisible(false)} title="Choose your state">
-        <ScrollView style={styles.stateList} keyboardShouldPersistTaps="handled">
-          {NIGERIA_STATES.map(s => (
+      <Sheet
+        visible={sheetVisible}
+        onClose={() => setSheetVisible(false)}
+        title="Choose your state"
+      >
+        <ScrollView
+          style={styles.stateList}
+          keyboardShouldPersistTaps="handled"
+        >
+          {NIGERIA_STATES.map((s) => (
             <Pressable
               key={s}
               style={styles.stateRow}
@@ -64,7 +95,14 @@ export default function LocationStepScreen() {
               }}
             >
               <Text style={styles.stateRowText}>{s}</Text>
-              {state === s && <Icon name="checkmark" size={16} weight="bold" tintColor={colors.light.primary[500]} />}
+              {state === s && (
+                <Icon
+                  name="checkmark"
+                  size={16}
+                  weight="bold"
+                  tintColor={colors.light.primary[500]}
+                />
+              )}
             </Pressable>
           ))}
         </ScrollView>

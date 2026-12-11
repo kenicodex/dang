@@ -20,7 +20,9 @@ export function ReplayCard({ replay, onPress }: ReplayCardProps) {
           </View>
         </View>
         <View style={styles.body}>
-          <Text variant="h3" style={styles.title}>{replay.title}</Text>
+          <Text variant="h3" style={styles.title}>
+            {replay.title}
+          </Text>
           <Text variant="caption" style={styles.meta}>
             {replay.sessionDate} · {replay.host}
           </Text>

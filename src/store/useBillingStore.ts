@@ -14,14 +14,16 @@ export interface BillingState {
   removePaymentMethod: () => void
 }
 
-export const useBillingStore = create<BillingState>(set => ({
+export const useBillingStore = create<BillingState>((set) => ({
   status: 'active',
   cancelAtPeriodEnd: false,
   pausedUntil: null,
   pauseMonths: null,
   paymentMethodRemoved: false,
-  pauseSubscription: (months, resumesAt) => set({ status: 'paused', pausedUntil: resumesAt, pauseMonths: months }),
-  resumeSubscription: () => set({ status: 'active', pausedUntil: null, pauseMonths: null }),
+  pauseSubscription: (months, resumesAt) =>
+    set({ status: 'paused', pausedUntil: resumesAt, pauseMonths: months }),
+  resumeSubscription: () =>
+    set({ status: 'active', pausedUntil: null, pauseMonths: null }),
   cancelSubscription: () => set({ cancelAtPeriodEnd: true }),
   keepSubscription: () => set({ cancelAtPeriodEnd: false }),
   removePaymentMethod: () => set({ paymentMethodRemoved: true }),

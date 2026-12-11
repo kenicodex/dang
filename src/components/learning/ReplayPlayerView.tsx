@@ -64,7 +64,7 @@ export function ReplayPlayerView({ session, onClose }: ReplayPlayerViewProps) {
       <Text style={styles.sessionTitle}>{session.title}</Text>
 
       <View style={styles.grid}>
-        <RoomVideoTile participant={host} size="main" />
+        {host && <RoomVideoTile participant={host} size="main" />}
         <View style={styles.gridRow}>
           {REPLAY_TILES.slice(0, 2).map((p) => (
             <RoomVideoTile key={p.id} participant={p} />

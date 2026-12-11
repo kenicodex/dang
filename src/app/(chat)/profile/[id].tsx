@@ -8,8 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { findMember } from '@/components/members/members.data'
-import { findThread, GROUP_MEMBERS } from '@/components/chat'
+import type { ChatThreadSummary, GroupMemberEntry } from '@/types/chat'
+import type { MemberProfile } from '@/types/members'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
@@ -70,10 +70,11 @@ const GROUP_MEDIA_ROWS: {
 
 export default function ChatProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const thread = findThread(id)
-  const member = thread?.memberId ? findMember(thread.memberId) : undefined
+  // No API endpoint yet.
+  const thread = undefined as ChatThreadSummary | undefined
+  const member = undefined as MemberProfile | undefined
   const isGroup = thread?.kind === 'group'
-  const roster = thread ? (GROUP_MEMBERS[thread.id] ?? []) : []
+  const roster: GroupMemberEntry[] = []
   const [showAllMembers, setShowAllMembers] = useState(false)
   const visibleRoster = showAllMembers ? roster : roster.slice(0, 5)
   const remainingCount = Math.max(

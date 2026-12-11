@@ -8,12 +8,12 @@ import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
 import { Badge } from '@/components/ui/Badge'
 import {
-  CURRENT_PLAN,
   WALLET_PAYMENT_METHODS,
   formatNaira,
   formatPlanDate,
   type PlanTier,
 } from './billing.data'
+import { useCurrentPlan } from './useCurrentPlan'
 import { colors } from '@/theme/colors'
 
 interface AddedCard {
@@ -40,6 +40,7 @@ export function PlanChangeSheet({
   isCurrentPlan,
   onConfirmed,
 }: PlanChangeSheetProps) {
+  const { plan: currentPlan } = useCurrentPlan()
   const [step, setStep] = useState<'pay' | 'add-card'>('pay')
   const [cards, setCards] = useState<AddedCard[]>([])
   const [selectedId, setSelectedId] = useState('apple-pay')
@@ -108,7 +109,8 @@ export function PlanChangeSheet({
               {cycle === 'yearly'
                 ? formatNaira(amount) + '/yr'
                 : formatNaira(amount) + '/mo'}{' '}
-              • Next cycle: {formatPlanDate(CURRENT_PLAN.renewalDate)}
+              • Next cycle:{' '}
+              {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}
             </Text>
 
             <Text style={styles.sectionLabel}>Pay with</Text>
@@ -163,12 +165,13 @@ export function PlanChangeSheet({
             <Text variant="h3">Add New Card</Text>
             <Text style={styles.subtitle}>
               {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'} • Next
-              cycle: {formatPlanDate(CURRENT_PLAN.renewalDate)}
+              cycle:{' '}
+              {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}
             </Text>
 
             <Input
               label="Cardholder Name"
-              placeholder="Amara Johnson"
+              placeholder="Full name"
               value={cardholderName}
               onChangeText={setCardholderName}
               containerStyle={styles.field}

@@ -6,17 +6,22 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { CURRENT_PLAN, formatNaira, formatPlanDate } from '@/components/account'
+import {
+  formatNaira,
+  formatPlanDate,
+  useCurrentPlan,
+} from '@/components/account'
 import { useBillingStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function SubscriptionScreen() {
   const router = useRouter()
-  const status = useBillingStore(s => s.status)
-  const cancelAtPeriodEnd = useBillingStore(s => s.cancelAtPeriodEnd)
-  const pausedUntil = useBillingStore(s => s.pausedUntil)
-  const resumeSubscription = useBillingStore(s => s.resumeSubscription)
+  const status = useBillingStore((s) => s.status)
+  const cancelAtPeriodEnd = useBillingStore((s) => s.cancelAtPeriodEnd)
+  const pausedUntil = useBillingStore((s) => s.pausedUntil)
+  const resumeSubscription = useBillingStore((s) => s.resumeSubscription)
+  const { plan: currentPlan } = useCurrentPlan()
 
   const isPaused = status === 'paused'
 
@@ -29,15 +34,25 @@ export default function SubscriptionScreen() {
         <Text variant="h3" style={styles.headerTitle}>
           Subscription
         </Text>
-        <Pressable style={styles.iconButton} onPress={() => router.push('/(account)/manage-subscriptions')}>
+        <Pressable
+          style={styles.iconButton}
+          onPress={() => router.push('/(account)/manage-subscriptions')}
+        >
           <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
         </Pressable>
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <LinearGradient
-          colors={[colors.light.primary[900], colors.light.secondary[700], colors.light.primary[500]]}
+          colors={[
+            colors.light.primary[900],
+            colors.light.secondary[700],
+            colors.light.primary[500],
+          ]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.planCard}
@@ -45,10 +60,14 @@ export default function SubscriptionScreen() {
           <View style={styles.planTopRow}>
             <View>
               <Text style={styles.planEyebrow}>CURRENT PLAN</Text>
-              <Text style={styles.planName}>{CURRENT_PLAN.name}</Text>
+              <Text style={styles.planName}>
+                {currentPlan?.name ?? 'No plan'}
+              </Text>
             </View>
             <View style={styles.planPriceWrap}>
-              <Text style={styles.planPrice}>{formatNaira(CURRENT_PLAN.monthlyPrice)}</Text>
+              <Text style={styles.planPrice}>
+                {formatNaira(currentPlan?.monthlyPrice ?? 0)}
+              </Text>
               <Text style={styles.planPriceUnit}>/month</Text>
             </View>
           </View>
@@ -59,14 +78,20 @@ export default function SubscriptionScreen() {
             <Text style={styles.planRenewal}>
               {isPaused && pausedUntil
                 ? `Paused • resumes ${formatPlanDate(pausedUntil)}`
-                : `${cancelAtPeriodEnd ? 'Cancels' : 'Next renewal'} • ${formatPlanDate(CURRENT_PLAN.renewalDate)}`}
+                : `${cancelAtPeriodEnd ? 'Cancels' : 'Next renewal'} • ${currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}`}
             </Text>
             <Pressable
               style={styles.renewButton}
-              onPress={isPaused ? resumeSubscription : () => router.push('/(account)/change-plan')}
+              onPress={
+                isPaused
+                  ? resumeSubscription
+                  : () => router.push('/(account)/change-plan')
+              }
               disabled={!isPaused && cancelAtPeriodEnd}
             >
-              <Text style={styles.renewButtonText}>{isPaused ? 'Resume' : 'Renew'}</Text>
+              <Text style={styles.renewButtonText}>
+                {isPaused ? 'Resume' : 'Renew'}
+              </Text>
             </Pressable>
           </View>
         </LinearGradient>
@@ -75,10 +100,15 @@ export default function SubscriptionScreen() {
           Included features
         </Text>
         <View style={styles.featureList}>
-          {CURRENT_PLAN.features.map(feature => (
+          {(currentPlan?.features ?? []).map((feature) => (
             <View key={feature} style={styles.featureRow}>
               <View style={styles.featureCheck}>
-                <Icon name="checkmark" size={11} tintColor={colors.light.semantic.success} weight="bold" />
+                <Icon
+                  name="checkmark"
+                  size={11}
+                  tintColor={colors.light.semantic.success}
+                  weight="bold"
+                />
               </View>
               <Text style={styles.featureText}>{feature}</Text>
             </View>

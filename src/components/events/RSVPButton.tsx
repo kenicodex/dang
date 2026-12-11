@@ -14,11 +14,11 @@ export function RSVPButton({ status, onChange }: RSVPButtonProps) {
   const options: { key: RSVPStatus; label: string }[] = [
     { key: 'yes', label: '✓ Going' },
     { key: 'maybe', label: '? Maybe' },
-    { key: 'no', label: '✗ Can\'t' },
+    { key: 'no', label: "✗ Can't" },
   ]
   return (
     <View style={styles.row}>
-      {options.map(opt => (
+      {options.map((opt) => (
         <Pressable
           key={opt.key}
           style={[styles.opt, status === opt.key && styles.optActive]}

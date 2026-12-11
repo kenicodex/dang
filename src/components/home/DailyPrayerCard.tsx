@@ -24,7 +24,10 @@ export function DailyPrayerCard({ prayer }: DailyPrayerCardProps) {
         <Text style={styles.eyebrow}>DAILY PRAYER</Text>
         <Text style={styles.verseRef}>{prayer.verseRef}</Text>
         <Text style={styles.verse}>{prayer.verse}</Text>
-        <PrayerActions likeCount={prayer.likeCount} replyCount={prayer.replyCount} />
+        <PrayerActions
+          likeCount={prayer.likeCount}
+          replyCount={prayer.replyCount}
+        />
       </View>
     </View>
   )
@@ -33,20 +36,37 @@ export function DailyPrayerCard({ prayer }: DailyPrayerCardProps) {
 export function PrayerBackground() {
   return (
     <>
-      <LinearGradient colors={['#2f3d33', '#141a15', '#0a0c0a']} style={StyleSheet.absoluteFill} />
+      <LinearGradient
+        colors={['#2f3d33', '#141a15', '#0a0c0a']}
+        style={StyleSheet.absoluteFill}
+      />
       <LinearGradient
         colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0)']}
         start={{ x: 0.05, y: 0 }}
         end={{ x: 0.65, y: 0.55 }}
         style={StyleSheet.absoluteFill}
       />
-      <Icon name="leaf.fill" size={220} tintColor="rgba(255,255,255,0.06)" style={styles.leaf} />
-      <LinearGradient colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.8)']} style={StyleSheet.absoluteFill} />
+      <Icon
+        name="leaf.fill"
+        size={220}
+        tintColor="rgba(255,255,255,0.06)"
+        style={styles.leaf}
+      />
+      <LinearGradient
+        colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.8)']}
+        style={StyleSheet.absoluteFill}
+      />
     </>
   )
 }
 
-export function PrayerActions({ likeCount, replyCount }: { likeCount: number; replyCount: number }) {
+export function PrayerActions({
+  likeCount,
+  replyCount,
+}: {
+  likeCount: number
+  replyCount: number
+}) {
   return (
     <View style={styles.actions}>
       <View style={styles.action}>
@@ -54,15 +74,27 @@ export function PrayerActions({ likeCount, replyCount }: { likeCount: number; re
         <Text style={styles.actionText}>{likeCount}</Text>
       </View>
       <View style={styles.action}>
-        <Icon name="bubble.left" size={16} tintColor={colors.light.neutral.white} />
+        <Icon
+          name="bubble.left"
+          size={16}
+          tintColor={colors.light.neutral.white}
+        />
         <Text style={styles.actionText}>{replyCount}</Text>
       </View>
       <View style={styles.action}>
-        <Icon name="square.and.arrow.up" size={16} tintColor={colors.light.neutral.white} />
+        <Icon
+          name="square.and.arrow.up"
+          size={16}
+          tintColor={colors.light.neutral.white}
+        />
         <Text style={styles.actionText}>Share</Text>
       </View>
       <View style={styles.action}>
-        <Icon name="ellipsis" size={16} tintColor={colors.light.neutral.white} />
+        <Icon
+          name="ellipsis"
+          size={16}
+          tintColor={colors.light.neutral.white}
+        />
         <Text style={styles.actionText}>More</Text>
       </View>
     </View>

@@ -1,5 +1,9 @@
 import { create } from './zustand'
-import type { TesterApplication, TesterFeedback, TesterStatus } from '@/types/commerce'
+import type {
+  TesterApplication,
+  TesterFeedback,
+  TesterStatus,
+} from '@/types/commerce'
 
 const OUTCOMES: TesterStatus[] = ['selected', 'pending', 'rejected']
 
@@ -15,15 +19,18 @@ export const useLifestyleStore = create<LifestyleState>((set, get) => ({
   testerStatus: {},
   applications: {},
   feedback: {},
-  applyForTester: application => {
+  applyForTester: (application) => {
     const outcome = OUTCOMES[Math.floor(Math.random() * OUTCOMES.length)]
     set({
-      applications: { ...get().applications, [application.dropId]: application },
+      applications: {
+        ...get().applications,
+        [application.dropId]: application,
+      },
       testerStatus: { ...get().testerStatus, [application.dropId]: outcome },
     })
     return outcome
   },
-  submitFeedback: feedback => {
+  submitFeedback: (feedback) => {
     set({
       feedback: { ...get().feedback, [feedback.dropId]: feedback },
       testerStatus: { ...get().testerStatus, [feedback.dropId]: 'completed' },

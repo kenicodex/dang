@@ -11,7 +11,10 @@ interface FlowScreenProps {
 
 export function FlowScreen({ children }: FlowScreenProps) {
   return (
-    <LinearGradient colors={[colors.light.primary[50], colors.light.bg]} style={styles.fill}>
+    <LinearGradient
+      colors={[colors.light.primary[50], colors.light.bg]}
+      style={styles.fill}
+    >
       <SafeAreaView style={styles.fill}>{children}</SafeAreaView>
     </LinearGradient>
   )

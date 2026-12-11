@@ -25,12 +25,14 @@ import {
   PinnedSessionBanner,
   HeaderMenu,
   DeleteMessageModal,
-  findThread,
-  findCircleSession,
 } from '@/components/chat'
 import { useAuthStore, useChatStore } from '@/store'
 import { colors } from '@/theme/colors'
-import type { ChatMessage } from '@/types/chat'
+import type {
+  ChatMessage,
+  ChatThreadSummary,
+  CircleSession,
+} from '@/types/chat'
 import { initialsOf } from '@/lib/initials'
 
 function messagePreview(message: ChatMessage): string {
@@ -44,8 +46,9 @@ function messagePreview(message: ChatMessage): string {
 
 export default function ChatThreadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const thread = findThread(id)
-  const session = findCircleSession(id)
+  // No API endpoint yet.
+  const thread = undefined as ChatThreadSummary | undefined
+  const session = undefined as CircleSession | undefined
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
   const isGroup = thread?.kind === 'group'

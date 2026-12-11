@@ -1,7 +1,8 @@
 import type { Auditable } from './common'
 import type { SubscriptionTier } from './subscriptions'
 
-export type FounderContentType = 'devotional' | 'journal' | 'audio' | 'video' | 'letter' | 'behind-the-scenes'
+export type FounderContentType =
+  'devotional' | 'journal' | 'audio' | 'video' | 'letter' | 'behind-the-scenes'
 
 export interface FounderPost extends Auditable {
   title: string

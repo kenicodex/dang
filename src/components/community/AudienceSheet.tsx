@@ -37,17 +37,27 @@ export function AudienceSheet({
         onPress={() => onSelect(ALL_SISTERS)}
         icon={
           <View style={styles.allSistersIcon}>
-            <Icon name="person.2.fill" size={18} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="person.2.fill"
+              size={18}
+              tintColor={colors.light.primary[500]}
+            />
           </View>
         }
         title="All Sisters"
       />
 
       <Text style={styles.sectionLabel}>My Communities</Text>
-      {isLoading && <Text variant="caption" style={styles.stateText}>Loading your communities…</Text>}
+      {isLoading && (
+        <Text variant="caption" style={styles.stateText}>
+          Loading your communities…
+        </Text>
+      )}
       {!isLoading && errorMessage && (
         <View style={styles.stateBlock}>
-          <Text variant="caption" style={styles.stateText}>{errorMessage}</Text>
+          <Text variant="caption" style={styles.stateText}>
+            {errorMessage}
+          </Text>
           {onRetry && (
             <Pressable onPress={onRetry} hitSlop={8}>
               <Text style={styles.retryText}>Try again</Text>
@@ -56,26 +66,39 @@ export function AudienceSheet({
         </View>
       )}
       {!isLoading && !errorMessage && communities.length === 0 && (
-        <Text variant="caption" style={styles.stateText}>You haven&apos;t joined any communities yet.</Text>
+        <Text variant="caption" style={styles.stateText}>
+          You haven&apos;t joined any communities yet.
+        </Text>
       )}
       <ScrollView
-        keyboardShouldPersistTaps="handled" style={styles.list} showsVerticalScrollIndicator={false}>
-        {communities.map(community => (
+        keyboardShouldPersistTaps="handled"
+        style={styles.list}
+        showsVerticalScrollIndicator={false}
+      >
+        {communities.map((community) => (
           <AudienceRow
             key={community.id}
             selected={selectedId === community.id}
             onPress={() => onSelect(community.id)}
             icon={
               community.coverImageUrl ? (
-                <Image source={{ uri: community.coverImageUrl }} style={styles.cover} />
+                <Image
+                  source={{ uri: community.coverImageUrl }}
+                  style={styles.cover}
+                />
               ) : (
                 <View style={styles.coverFallback}>
-                  <Text style={styles.coverEmoji}>{community.emoji || '👥'}</Text>
+                  <Text style={styles.coverEmoji}>
+                    {community.emoji || '👥'}
+                  </Text>
                 </View>
               )
             }
             title={community.name}
-            subtitle={[`${community.memberCount.toLocaleString()} members`, community.category]
+            subtitle={[
+              `${community.memberCount.toLocaleString()} members`,
+              community.category,
+            ]
               .filter(Boolean)
               .join(', ')}
           />
@@ -93,7 +116,13 @@ interface AudienceRowProps {
   onPress: () => void
 }
 
-function AudienceRow({ icon, title, subtitle, selected, onPress }: AudienceRowProps) {
+function AudienceRow({
+  icon,
+  title,
+  subtitle,
+  selected,
+  onPress,
+}: AudienceRowProps) {
   return (
     <Pressable style={styles.row} onPress={onPress}>
       {icon}

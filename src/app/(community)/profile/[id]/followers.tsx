@@ -1,11 +1,14 @@
+import { useLocalSearchParams } from 'expo-router'
+import { useFollowers } from '@/api/hooks/users.hooks'
 import { MemberListScreen } from '@/components/members/MemberListScreen'
-import { getMembersByIds, SISTERHOOD_IDS } from '@/components/members/members.data'
 
 export default function ProfileFollowersScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { data: followers = [] } = useFollowers(id ?? '')
   return (
     <MemberListScreen
       title="Followers"
-      members={getMembersByIds(SISTERHOOD_IDS)}
+      members={followers}
       emptyMessage="No followers yet."
     />
   )

@@ -2,12 +2,18 @@ import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { FEATURED_DROP, RADIANCE_SET_PRODUCT } from '@/components/commerce'
+import { findProduct } from '@/components/commerce'
 import { useLifestyleStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -15,28 +21,51 @@ import type { TesterFeedback } from '@/types/commerce'
 
 const MAX_COMMENT_LENGTH = 150
 
-const WOULD_BUY_OPTIONS: { value: TesterFeedback['wouldBuy']; label: string; emoji: string; tint: string }[] = [
-  { value: 'yes', label: 'Yes', emoji: '💚', tint: colors.light.semantic.success },
-  { value: 'maybe', label: 'Maybe', emoji: '', tint: colors.light.semantic.warning },
+const WOULD_BUY_OPTIONS: {
+  value: TesterFeedback['wouldBuy']
+  label: string
+  emoji: string
+  tint: string
+}[] = [
+  {
+    value: 'yes',
+    label: 'Yes',
+    emoji: '💚',
+    tint: colors.light.semantic.success,
+  },
+  {
+    value: 'maybe',
+    label: 'Maybe',
+    emoji: '',
+    tint: colors.light.semantic.warning,
+  },
   { value: 'no', label: 'No', emoji: '', tint: colors.light.semantic.error },
 ]
 
 export default function TesterFeedbackScreen() {
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const submitFeedback = useLifestyleStore(s => s.submitFeedback)
-  const showToast = useUIStore(s => s.showToast)
+  const submitFeedback = useLifestyleStore((s) => s.submitFeedback)
+  const showToast = useUIStore((s) => s.showToast)
 
-  const resolvedDropId = dropId ?? FEATURED_DROP.id
+  const product = findProduct()
+  const resolvedDropId = dropId ?? ''
   const [rating, setRating] = useState(0)
-  const [wouldBuy, setWouldBuy] = useState<TesterFeedback['wouldBuy'] | null>(null)
+  const [wouldBuy, setWouldBuy] = useState<TesterFeedback['wouldBuy'] | null>(
+    null,
+  )
   const [comment, setComment] = useState('')
 
   const canSubmit = rating > 0 && !!wouldBuy
 
   const submit = () => {
     if (!canSubmit || !wouldBuy) return
-    submitFeedback({ dropId: resolvedDropId, rating, wouldBuy, comment: comment.trim() || undefined })
+    submitFeedback({
+      dropId: resolvedDropId,
+      rating,
+      wouldBuy,
+      comment: comment.trim() || undefined,
+    })
     showToast('Thanks for your feedback!', 'success')
     router.replace('/(tabs)/home/lifestyle')
   }
@@ -54,24 +83,40 @@ export default function TesterFeedbackScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.productRow}>
-          <Image source={{ uri: RADIANCE_SET_PRODUCT.imageUrl }} style={styles.productThumb} contentFit="cover" />
-          <View>
-            <Text style={styles.productName}>{RADIANCE_SET_PRODUCT.name}</Text>
-            <Text style={styles.productMeta}>Tested for 2 weeks</Text>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {product && (
+          <View style={styles.productRow}>
+            <Image
+              source={{ uri: product.imageUrl }}
+              style={styles.productThumb}
+              contentFit="cover"
+            />
+            <View>
+              <Text style={styles.productName}>{product.name}</Text>
+            </View>
           </View>
-        </View>
+        )}
 
         <View style={styles.field}>
           <Text style={styles.label}>How would you rate it?</Text>
           <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map(value => (
-              <Pressable key={value} onPress={() => setRating(value)} hitSlop={6}>
+            {[1, 2, 3, 4, 5].map((value) => (
+              <Pressable
+                key={value}
+                onPress={() => setRating(value)}
+                hitSlop={6}
+              >
                 <Icon
                   name={value <= rating ? 'star.fill' : 'star'}
                   size={30}
-                  tintColor={value <= rating ? colors.light.semantic.warning : colors.light.border}
+                  tintColor={
+                    value <= rating
+                      ? colors.light.semantic.warning
+                      : colors.light.border
+                  }
                 />
               </Pressable>
             ))}
@@ -81,18 +126,23 @@ export default function TesterFeedbackScreen() {
         <View style={styles.field}>
           <Text style={styles.label}>Would you buy it?</Text>
           <View style={styles.chipRow}>
-            {WOULD_BUY_OPTIONS.map(option => {
+            {WOULD_BUY_OPTIONS.map((option) => {
               const active = wouldBuy === option.value
               return (
                 <Pressable
                   key={option.value}
                   style={[
                     styles.chip,
-                    active && { borderColor: option.tint, backgroundColor: `${option.tint}1A` },
+                    active && {
+                      borderColor: option.tint,
+                      backgroundColor: `${option.tint}1A`,
+                    },
                   ]}
                   onPress={() => setWouldBuy(option.value)}
                 >
-                  <Text style={[styles.chipText, active && { color: option.tint }]}>
+                  <Text
+                    style={[styles.chipText, active && { color: option.tint }]}
+                  >
                     {option.label}
                     {active && option.emoji ? ` ${option.emoji}` : ''}
                   </Text>
@@ -108,7 +158,9 @@ export default function TesterFeedbackScreen() {
             <TextInput
               style={styles.textarea}
               value={comment}
-              onChangeText={text => setComment(text.slice(0, MAX_COMMENT_LENGTH))}
+              onChangeText={(text) =>
+                setComment(text.slice(0, MAX_COMMENT_LENGTH))
+              }
               placeholder="what did you love? what would you change?"
               placeholderTextColor={colors.light.textSoft}
               multiline

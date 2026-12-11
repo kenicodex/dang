@@ -15,15 +15,23 @@ import { colors } from '@/theme/colors'
 
 export default function ResetPasswordScreen() {
   const router = useRouter()
-  const { email = '', code = '' } = useLocalSearchParams<{ email?: string; code?: string }>()
-  const { mutateAsync: resetPassword, isPending: isLoading } = useResetPasswordMutation()
-  const showToast = useUIStore(s => s.showToast)
+  const { email = '', code = '' } = useLocalSearchParams<{
+    email?: string
+    code?: string
+  }>()
+  const { mutateAsync: resetPassword, isPending: isLoading } =
+    useResetPasswordMutation()
+  const showToast = useUIStore((s) => s.showToast)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [done, setDone] = useState(false)
 
   const meetsPolicy = useMemo(
-    () => newPassword.length >= 8 && /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword) && /\d/.test(newPassword),
+    () =>
+      newPassword.length >= 8 &&
+      /[a-z]/.test(newPassword) &&
+      /[A-Z]/.test(newPassword) &&
+      /\d/.test(newPassword),
     [newPassword],
   )
   const hasParams = !!email && !!code
@@ -39,7 +47,10 @@ export default function ResetPasswordScreen() {
         showToast('That reset code is invalid or has expired.', 'error')
       }
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Something went wrong. Please try again.'
       showToast(message, 'error')
     }
   }
@@ -52,7 +63,9 @@ export default function ResetPasswordScreen() {
           <Text variant="h2" style={styles.headline}>
             Invalid reset request
           </Text>
-          <Text style={styles.subtitle}>This password reset request is missing details. Please start again.</Text>
+          <Text style={styles.subtitle}>
+            This password reset request is missing details. Please start again.
+          </Text>
           <Button
             title="Start again"
             variant="outline"
@@ -70,12 +83,20 @@ export default function ResetPasswordScreen() {
       <FlowScreen>
         <View style={styles.confirmContainer}>
           <View style={styles.iconRing}>
-            <Icon name="checkmark" size={28} weight="bold" tintColor={colors.light.primary[500]} />
+            <Icon
+              name="checkmark"
+              size={28}
+              weight="bold"
+              tintColor={colors.light.primary[500]}
+            />
           </View>
           <Text variant="h2" style={styles.headline}>
             Password updated
           </Text>
-          <Text style={styles.subtitle}>Your password has been reset. You can now sign in with your new password.</Text>
+          <Text style={styles.subtitle}>
+            Your password has been reset. You can now sign in with your new
+            password.
+          </Text>
           <Button
             title="Sign in"
             size="lg"
@@ -95,7 +116,8 @@ export default function ResetPasswordScreen() {
         <Text style={styles.emoji}>🔒</Text>
         <Text variant="h2">Set a new password</Text>
         <Text style={styles.subtitleLeft}>
-          Your new password must be at least 8 characters and include uppercase, lowercase, and a number.
+          Your new password must be at least 8 characters and include uppercase,
+          lowercase, and a number.
         </Text>
 
         <View style={styles.form}>
@@ -116,7 +138,11 @@ export default function ResetPasswordScreen() {
             showPasswordToggle
             autoCapitalize="none"
             autoCorrect={false}
-            error={confirmPassword && newPassword !== confirmPassword ? 'Passwords do not match' : undefined}
+            error={
+              confirmPassword && newPassword !== confirmPassword
+                ? 'Passwords do not match'
+                : undefined
+            }
           />
         </View>
 

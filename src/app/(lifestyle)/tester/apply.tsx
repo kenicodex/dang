@@ -8,26 +8,29 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
-import { FEATURED_DROP, SKIN_TYPES, TESTER_INTERESTS } from '@/components/commerce'
+import { SKIN_TYPES, TESTER_INTERESTS } from '@/components/commerce'
 import { useLifestyleStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 function toggle(list: string[], value: string) {
-  return list.includes(value) ? list.filter(v => v !== value) : [...list, value]
+  return list.includes(value)
+    ? list.filter((v) => v !== value)
+    : [...list, value]
 }
 
 export default function BecomeATesterScreen() {
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const applyForTester = useLifestyleStore(s => s.applyForTester)
+  const applyForTester = useLifestyleStore((s) => s.applyForTester)
 
-  const resolvedDropId = dropId ?? FEATURED_DROP.id
+  const resolvedDropId = dropId ?? ''
   const [interests, setInterests] = useState<string[]>([])
   const [skinType, setSkinType] = useState('')
   const [address, setAddress] = useState('')
   const [skinTypeSheetVisible, setSkinTypeSheetVisible] = useState(false)
 
-  const canSubmit = interests.length > 0 && !!skinType && address.trim().length > 0
+  const canSubmit =
+    interests.length > 0 && !!skinType && address.trim().length > 0
 
   const submit = () => {
     if (!canSubmit) return
@@ -37,7 +40,9 @@ export default function BecomeATesterScreen() {
       skinType,
       deliveryAddress: address.trim(),
     })
-    router.replace(`/(lifestyle)/tester/${outcome === 'selected' ? 'selected' : outcome}?dropId=${resolvedDropId}` as any)
+    router.replace(
+      `/(lifestyle)/tester/${outcome === 'selected' ? 'selected' : outcome}?dropId=${resolvedDropId}` as any,
+    )
   }
 
   return (
@@ -53,36 +58,55 @@ export default function BecomeATesterScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.introCard}>
-          <Text style={styles.introTitle}>Try it first.{'\n'}Tell us the truth. 🧪</Text>
+          <Text style={styles.introTitle}>
+            Try it first.{'\n'}Tell us the truth. 🧪
+          </Text>
           <Text style={styles.introText}>
-            Selected testers get Dang Lifestyle products free, then share honest feedback right here.
+            Selected testers get Dang Lifestyle products free, then share honest
+            feedback right here.
           </Text>
         </View>
 
         <Text style={styles.label}>What are you into?</Text>
         <View style={styles.chipRow}>
-          {TESTER_INTERESTS.map(interest => {
+          {TESTER_INTERESTS.map((interest) => {
             const active = interests.includes(interest)
             return (
               <Pressable
                 key={interest}
                 style={[styles.chip, active && styles.chipActive]}
-                onPress={() => setInterests(prev => toggle(prev, interest))}
+                onPress={() => setInterests((prev) => toggle(prev, interest))}
               >
-                <Text style={[styles.chipText, active && styles.chipTextActive]}>{interest}</Text>
+                <Text
+                  style={[styles.chipText, active && styles.chipTextActive]}
+                >
+                  {interest}
+                </Text>
               </Pressable>
             )
           })}
         </View>
 
         <Text style={styles.label}>Skin type</Text>
-        <Pressable style={styles.selectField} onPress={() => setSkinTypeSheetVisible(true)}>
-          <Text style={skinType ? styles.selectValue : styles.selectPlaceholder}>
+        <Pressable
+          style={styles.selectField}
+          onPress={() => setSkinTypeSheetVisible(true)}
+        >
+          <Text
+            style={skinType ? styles.selectValue : styles.selectPlaceholder}
+          >
             {skinType || 'select your skin type'}
           </Text>
-          <Icon name="chevron.down" size={14} tintColor={colors.light.textSoft} />
+          <Icon
+            name="chevron.down"
+            size={14}
+            tintColor={colors.light.textSoft}
+          />
         </Pressable>
 
         <Text style={styles.label}>Delivery address</Text>
@@ -103,8 +127,12 @@ export default function BecomeATesterScreen() {
         />
       </View>
 
-      <Sheet visible={skinTypeSheetVisible} onClose={() => setSkinTypeSheetVisible(false)} title="Skin type">
-        {SKIN_TYPES.map(type => {
+      <Sheet
+        visible={skinTypeSheetVisible}
+        onClose={() => setSkinTypeSheetVisible(false)}
+        title="Skin type"
+      >
+        {SKIN_TYPES.map((type) => {
           const selected = skinType === type
           return (
             <Pressable

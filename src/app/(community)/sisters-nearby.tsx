@@ -1,11 +1,14 @@
 import { MemberListScreen } from '@/components/members/MemberListScreen'
-import { getMembersByIds, SISTERHOOD_IDS } from '@/components/members/members.data'
+import type { MemberProfile } from '@/types/members'
+
+// No API endpoint yet for members nearby the current user.
+const nearbyMembers: MemberProfile[] = []
 
 export default function SistersNearbyScreen() {
   return (
     <MemberListScreen
       title="Sisters nearby"
-      members={getMembersByIds(SISTERHOOD_IDS)}
+      members={nearbyMembers}
       showLocation
       emptyMessage="No one nearby right now."
     />

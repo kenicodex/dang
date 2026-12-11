@@ -1,5 +1,5 @@
-import { Icon } from "@/components/ui/Icon";
-import { ReactNode, useState } from "react";
+import { Icon } from '@/components/ui/Icon'
+import { ReactNode, useState } from 'react'
 import {
   Pressable,
   StyleSheet,
@@ -9,19 +9,19 @@ import {
   View,
   ViewStyle,
   StyleProp,
-} from "react-native";
+} from 'react-native'
 
-import { colors } from "@/theme/colors";
+import { colors } from '@/theme/colors'
 
 interface InputProps extends TextInputProps {
-  label?: string;
-  required?: boolean;
-  error?: string;
-  helperText?: string;
-  containerStyle?: StyleProp<ViewStyle>;
-  leftIcon?: ReactNode;
+  label?: string
+  required?: boolean
+  error?: string
+  helperText?: string
+  containerStyle?: StyleProp<ViewStyle>
+  leftIcon?: ReactNode
   /** Renders an eye / eye-slash toggle inside the field; pairs with secureTextEntry. */
-  showPasswordToggle?: boolean;
+  showPasswordToggle?: boolean
 }
 
 export function Input({
@@ -38,8 +38,8 @@ export function Input({
   secureTextEntry,
   ...props
 }: InputProps) {
-  const [isFocused, setIsFocused] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [isFocused, setIsFocused] = useState(false)
+  const [revealed, setRevealed] = useState(false)
 
   return (
     <View style={containerStyle}>
@@ -62,12 +62,12 @@ export function Input({
           placeholderTextColor={colors.light.textSoft}
           secureTextEntry={showPasswordToggle ? !revealed : secureTextEntry}
           onFocus={(e) => {
-            setIsFocused(true);
-            onFocus?.(e);
+            setIsFocused(true)
+            onFocus?.(e)
           }}
           onBlur={(e) => {
-            setIsFocused(false);
-            onBlur?.(e);
+            setIsFocused(false)
+            onBlur?.(e)
           }}
           {...props}
         />
@@ -78,7 +78,7 @@ export function Input({
             style={styles.toggle}
           >
             <Icon
-              name={revealed ? "eye.slash" : "eye"}
+              name={revealed ? 'eye.slash' : 'eye'}
               size={18}
               tintColor={colors.light.textSoft}
             />
@@ -91,13 +91,13 @@ export function Input({
         </Text>
       )}
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   label: {
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: '600',
     color: colors.light.textAlt,
     marginBottom: 8,
   },
@@ -105,8 +105,8 @@ const styles = StyleSheet.create({
     color: colors.light.danger,
   },
   field: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1.5,
     borderColor: colors.light.border,
     borderRadius: 16,
@@ -142,4 +142,4 @@ const styles = StyleSheet.create({
   errorText: {
     color: colors.light.danger,
   },
-});
+})

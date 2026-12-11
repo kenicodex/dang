@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -9,7 +15,13 @@ import { Button } from '@/components/ui/Button'
 import { DangFooter } from '@/components/account/DangFooter'
 import { colors } from '@/theme/colors'
 
-const REASONS = ['Bug/crash', 'Inappropriate content', 'Account issues', 'Payment problems', 'Other']
+const REASONS = [
+  'Bug/crash',
+  'Inappropriate content',
+  'Account issues',
+  'Payment problems',
+  'Other',
+]
 
 export default function ReportProblemScreen() {
   const [reason, setReason] = useState<string | null>(null)
@@ -20,7 +32,11 @@ export default function ReportProblemScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
@@ -30,17 +46,31 @@ export default function ReportProblemScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.heading}>Report a Problem</Text>
-        <Text style={styles.subheading}>Help us improve Dang. Tell us what went wrong.</Text>
+        <Text style={styles.subheading}>
+          Help us improve Dang. Tell us what went wrong.
+        </Text>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Reason for Reporting</Text>
-          {REASONS.map(item => {
+          {REASONS.map((item) => {
             const selected = reason === item
             return (
-              <Pressable key={item} style={styles.radioRow} onPress={() => setReason(item)}>
-                <View style={[styles.radioOuter, selected && styles.radioOuterSelected]}>
+              <Pressable
+                key={item}
+                style={styles.radioRow}
+                onPress={() => setReason(item)}
+              >
+                <View
+                  style={[
+                    styles.radioOuter,
+                    selected && styles.radioOuterSelected,
+                  ]}
+                >
                   {selected && <View style={styles.radioInner} />}
                 </View>
                 <Text style={styles.radioLabel}>{item}</Text>
@@ -59,7 +89,12 @@ export default function ReportProblemScreen() {
           style={styles.textarea}
         />
 
-        <Button title="Report" disabled={!canSubmit} style={styles.reportButton} onPress={() => router.back()} />
+        <Button
+          title="Report"
+          disabled={!canSubmit}
+          style={styles.reportButton}
+          onPress={() => router.back()}
+        />
         <Pressable style={styles.cancel} onPress={() => router.back()}>
           <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>

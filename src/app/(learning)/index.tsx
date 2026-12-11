@@ -10,13 +10,13 @@ import { Text } from '@/components/ui/Text'
 import { FilterChips, Tabs } from '@/components/ui'
 import {
   CATEGORIES,
-  DISCOVER_COURSES,
-  FEATURED_COURSE,
   FeaturedCourseCard,
   CourseListCard,
-  MY_COURSES,
   MY_COURSES_FILTERS,
+  type CourseListItem,
 } from '@/components/learning'
+import { useCourses } from '@/api/hooks'
+import { useLearningStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 type HubTab = 'discover' | 'myCourses'
@@ -27,22 +27,31 @@ export default function LearningHubScreen() {
   const [category, setCategory] = useState(CATEGORIES[0])
   const [myCoursesFilter, setMyCoursesFilter] = useState(MY_COURSES_FILTERS[0])
 
+  const coursesQuery = useCourses()
+  const enrolledCourseIds = useLearningStore((s) => s.enrolledCourseIds)
+  const allCourses: CourseListItem[] = (coursesQuery.data?.items ?? []).map(
+    (course) => ({ ...course, coverUrl: course.coverUrl ?? '' }),
+  )
+  const featuredCourse = allCourses[0]
+
   const discoverCourses = useMemo(
     () =>
-      DISCOVER_COURSES.filter(
+      allCourses.filter(
         (course) => category === 'All' || course.category === category,
       ),
-    [category],
+    [allCourses, category],
   )
 
   const myCourses = useMemo(
     () =>
-      MY_COURSES.filter((course) => {
-        if (myCoursesFilter === 'Ongoing') return (course.progress ?? 0) < 100
-        if (myCoursesFilter === 'Completed') return course.progress === 100
-        return true
-      }),
-    [myCoursesFilter],
+      allCourses
+        .filter((course) => enrolledCourseIds.includes(course.id))
+        .filter((course) => {
+          if (myCoursesFilter === 'Ongoing') return (course.progress ?? 0) < 100
+          if (myCoursesFilter === 'Completed') return course.progress === 100
+          return true
+        }),
+    [allCourses, enrolledCourseIds, myCoursesFilter],
   )
 
   const goToCourse = (id: string) => router.push(`/(learning)/course/${id}`)
@@ -85,10 +94,12 @@ export default function LearningHubScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <FeaturedCourseCard
-            course={FEATURED_COURSE}
-            onPress={() => goToCourse(FEATURED_COURSE.id)}
-          />
+          {featuredCourse && (
+            <FeaturedCourseCard
+              course={featuredCourse}
+              onPress={() => goToCourse(featuredCourse.id)}
+            />
+          )}
 
           <FilterChips
             chips={CATEGORIES.map((c) => ({ value: c, label: c }))}

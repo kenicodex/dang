@@ -15,8 +15,8 @@ import { Tabs } from '@/components/ui/Tabs'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
-import { MOCK_PROFILE } from '@/components/account/profile.data'
-import { useMe } from '@/api/hooks/users.hooks'
+import { NO_PROFILE } from '@/components/account/profile.data'
+import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
@@ -45,7 +45,9 @@ function formatJoined(date: Date | undefined) {
 export default function ProfileScreen() {
   useMe()
   const authUser = useAuthStore((s) => s.user)
-  const profile = authUser ?? MOCK_PROFILE
+  const profile = authUser ?? NO_PROFILE
+  const { data: followers = [] } = useFollowers(profile.id)
+  const { data: following = [] } = useFollowing(profile.id)
   const [tab, setTab] = useState<ProfileTab>('posts')
 
   const { data: postsPage } = useUserPosts(profile.id, { tab: 'posts' })
@@ -141,16 +143,19 @@ export default function ProfileScreen() {
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <View style={styles.statAvatars}>
-                <Avatar
-                  uri={`https://picsum.photos/seed/${profile.id}-following-1/80/80`}
-                  size="xs"
-                  style={styles.statAvatar}
-                />
-                <Avatar
-                  uri={`https://picsum.photos/seed/${profile.id}-following-2/80/80`}
-                  size="xs"
-                  style={[styles.statAvatar, styles.statAvatarOverlap]}
-                />
+                {following.slice(0, 2).map((member, i) => (
+                  <Avatar
+                    key={member.id}
+                    uri={member.avatarUrl}
+                    initials={initialsOf(member.displayName)}
+                    size="xs"
+                    style={
+                      i === 0
+                        ? styles.statAvatar
+                        : [styles.statAvatar, styles.statAvatarOverlap]
+                    }
+                  />
+                ))}
               </View>
               <Text style={styles.statText}>
                 <Text style={styles.statNumber}>
@@ -161,16 +166,19 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.statItem}>
               <View style={styles.statAvatars}>
-                <Avatar
-                  uri={`https://picsum.photos/seed/${profile.id}-follower-1/80/80`}
-                  size="xs"
-                  style={styles.statAvatar}
-                />
-                <Avatar
-                  uri={`https://picsum.photos/seed/${profile.id}-follower-2/80/80`}
-                  size="xs"
-                  style={[styles.statAvatar, styles.statAvatarOverlap]}
-                />
+                {followers.slice(0, 2).map((member, i) => (
+                  <Avatar
+                    key={member.id}
+                    uri={member.avatarUrl}
+                    initials={initialsOf(member.displayName)}
+                    size="xs"
+                    style={
+                      i === 0
+                        ? styles.statAvatar
+                        : [styles.statAvatar, styles.statAvatarOverlap]
+                    }
+                  />
+                ))}
               </View>
               <Text style={styles.statText}>
                 <Text style={styles.statNumber}>

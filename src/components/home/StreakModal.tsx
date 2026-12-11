@@ -23,7 +23,12 @@ export function StreakModal({
   completedDays = [true, true, true, true, false, false, false],
 }: StreakModalProps) {
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
       <View style={styles.wrap}>
         <View style={styles.panel}>
           <View style={styles.rayField} pointerEvents="none">
@@ -33,7 +38,10 @@ export function StreakModal({
                 style={[
                   styles.ray,
                   {
-                    backgroundColor: i % 2 === 0 ? 'rgba(255,255,255,0.35)' : 'rgba(102,96,224,0.18)',
+                    backgroundColor:
+                      i % 2 === 0
+                        ? 'rgba(255,255,255,0.35)'
+                        : 'rgba(102,96,224,0.18)',
                     transform: [{ rotate: `${(360 / RAY_COUNT) * i}deg` }],
                   },
                 ]}
@@ -42,7 +50,11 @@ export function StreakModal({
           </View>
 
           <SafeAreaView edges={['top', 'bottom']} style={styles.content}>
-            <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
+            <Pressable
+              style={styles.closeButton}
+              onPress={onClose}
+              hitSlop={12}
+            >
               <Icon name="xmark" size={16} tintColor={colors.light.text} />
             </Pressable>
 
