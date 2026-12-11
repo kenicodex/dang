@@ -4,7 +4,10 @@ type Variant = 'development' | 'preview' | 'production'
 
 const VARIANT = (process.env.APP_VARIANT as Variant | undefined) ?? 'production'
 
-const VARIANT_CONFIG: Record<Variant, { name: string; iosBundleId: string; androidPackage: string; scheme: string }> = {
+const VARIANT_CONFIG: Record<
+  Variant,
+  { name: string; iosBundleId: string; androidPackage: string; scheme: string }
+> = {
   development: {
     name: 'dang (Dev)',
     iosBundleId: 'com.danglifestyle.dev',
@@ -77,17 +80,29 @@ const config: ExpoConfig = {
       },
     ],
     'expo-secure-store',
+    // Uploads source maps for readable crash stacks. Needs SENTRY_AUTH_TOKEN at build time.
+    [
+      '@sentry/react-native/expo',
+      { url: 'https://sentry.io/', organization: 'kenny-dev', project: 'dang' },
+    ],
     'expo-apple-authentication',
     [
       'expo-image-picker',
       {
-        photosPermission: 'Allow $(PRODUCT_NAME) to access your photos so you can set a profile picture.',
-        cameraPermission: 'Allow $(PRODUCT_NAME) to access your camera so you can take a profile picture.',
+        photosPermission:
+          'Allow $(PRODUCT_NAME) to access your photos so you can set a profile picture.',
+        cameraPermission:
+          'Allow $(PRODUCT_NAME) to access your camera so you can take a profile picture.',
       },
     ],
     // Reversed iOS OAuth client ID from Google Cloud Console, e.g. "com.googleusercontent.apps.1234567890-abcdef".
     ...(googleIosUrlScheme
-      ? [['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }] as [string, Record<string, unknown>]]
+      ? [
+          [
+            '@react-native-google-signin/google-signin',
+            { iosUrlScheme: googleIosUrlScheme },
+          ] as [string, Record<string, unknown>],
+        ]
       : []),
   ],
   experiments: {

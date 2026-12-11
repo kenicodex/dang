@@ -12,11 +12,14 @@ import { AppSideDrawer } from '@/components/home/AppSideDrawer'
 import { AppUpdatePrompt } from '@/components/home/AppUpdatePrompt'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
-import { reportError } from '@/lib/errorReporting'
+import { initErrorReporting, reportError } from '@/lib/errorReporting'
+import * as Sentry from '@sentry/react-native'
+
+initErrorReporting()
 
 SplashScreen.preventAutoHideAsync()
 
-export default function RootLayout() {
+function RootLayout() {
   const colorScheme = useColorScheme()
   useEffect(() => {
     restoreSession().catch((error) =>
@@ -58,3 +61,5 @@ export default function RootLayout() {
     </QueryClientProvider>
   )
 }
+
+export default Sentry.wrap(RootLayout)

@@ -6,6 +6,8 @@
  * app still runs in builds that have no reporter configured.
  */
 
+import * as Sentry from '@sentry/react-native'
+
 type ErrorContext = Record<string, unknown>
 
 let reporter: ((error: unknown, context?: ErrorContext) => void) | null = null
@@ -14,6 +16,25 @@ export function setErrorReporter(
   fn: (error: unknown, context?: ErrorContext) => void,
 ) {
   reporter = fn
+}
+
+/**
+ * Starts Sentry when EXPO_PUBLIC_SENTRY_DSN is set. Without a DSN (local dev, CI) nothing
+ * is sent. Session Replay and PII are off: replays record screen contents, and this app
+ * shows chats and account details.
+ */
+export function initErrorReporting() {
+  const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN
+  if (!dsn) return
+  Sentry.init({
+    dsn,
+    sendDefaultPii: false,
+    enabled: !__DEV__,
+    tracesSampleRate: 0.2,
+  })
+  setErrorReporter((error, context) => {
+    Sentry.captureException(error, context ? { extra: context } : undefined)
+  })
 }
 
 export function reportError(error: unknown, context?: ErrorContext) {
