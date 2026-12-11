@@ -36,6 +36,7 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import type { AuthSessionInfo } from '@/types/auth'
+import { initialsOf } from '@/lib/initials'
 
 type RowTone = 'default' | 'warning' | 'danger'
 
@@ -314,7 +315,7 @@ export default function SettingsScreen() {
         >
           <Avatar
             uri={profile.avatarUrl}
-            initials={profile.displayName.slice(0, 2).toUpperCase()}
+            initials={initialsOf(profile.displayName)}
             size="md"
           />
           <View style={styles.profileBannerText}>
@@ -674,7 +675,7 @@ export default function SettingsScreen() {
               <View key={account.id} style={styles.sessionRow}>
                 <Avatar
                   uri={account.avatarUrl}
-                  initials={account.displayName.slice(0, 2).toUpperCase()}
+                  initials={initialsOf(account.displayName)}
                   size="sm"
                 />
                 <View style={styles.rowText}>

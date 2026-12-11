@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 import type { ChatMessage } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 interface GroupMessageBubbleProps {
   message: ChatMessage
@@ -44,7 +45,7 @@ function GroupMessageBubbleBase({
       )}
 
       <View style={[styles.row, fromMe && styles.rowReverse]}>
-        <Avatar uri={avatarUrl} initials={name.slice(0, 2)} size="xs" />
+        <Avatar uri={avatarUrl} initials={initialsOf(name)} size="xs" />
 
         <View style={[styles.column, fromMe && styles.columnEnd]}>
           <View style={[styles.headerRow, fromMe && styles.headerRowReverse]}>

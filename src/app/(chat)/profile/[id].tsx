@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/Text'
 import { findMember } from '@/components/members/members.data'
 import { findThread, GROUP_MEMBERS } from '@/components/chat'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 function formatJoined(date: Date) {
   return new Intl.DateTimeFormat('en-US', {
@@ -174,7 +175,7 @@ export default function ChatProfileScreen() {
           ) : (
             <Avatar
               uri={thread.avatarUrl}
-              initials={thread.title.slice(0, 2)}
+              initials={initialsOf(thread.title)}
               size="xl"
             />
           )}
@@ -272,7 +273,7 @@ export default function ChatProfileScreen() {
                   >
                     <Avatar
                       uri={entry.avatarUrl}
-                      initials={entry.name.slice(0, 2)}
+                      initials={initialsOf(entry.name)}
                       size="md"
                     />
                     <View style={styles.rowInfo}>

@@ -18,6 +18,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
+import { initialsOf } from '@/lib/initials'
 
 type HomeTab = 'forYou' | 'following'
 
@@ -89,7 +90,7 @@ export default function HomeScreen() {
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
             uri={user?.avatarUrl}
-            initials={firstName.slice(0, 2).toUpperCase()}
+            initials={initialsOf(firstName)}
             size="sm"
           />
         </Pressable>

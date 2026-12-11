@@ -15,6 +15,7 @@ import { shadows } from '@/theme/shadows'
 import { EVENTS, PAST_EVENTS, daysRemaining } from './events.data'
 import { TicketSheet } from './TicketSheet'
 import type { Event } from '@/types/events'
+import { initialsOf } from '@/lib/initials'
 
 type MySubTab = 'upcoming' | 'saved' | 'completed' | 'cancelled'
 
@@ -119,7 +120,7 @@ export function MyEventsView({
               <View style={styles.completedHostRow}>
                 <Avatar
                   uri={pe.hostAvatarUrl}
-                  initials={pe.host.slice(0, 2).toUpperCase()}
+                  initials={initialsOf(pe.host)}
                   size="xs"
                 />
                 <Text style={styles.completedHostText}>

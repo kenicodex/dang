@@ -19,6 +19,7 @@ import {
 import type { SpaceMemberRole } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 const ROLE_LABEL: Record<SpaceMemberRole, string> = {
   LEADER: 'Leader',
@@ -27,28 +28,34 @@ const ROLE_LABEL: Record<SpaceMemberRole, string> = {
 }
 
 function initialsFor(name: string) {
-  return name.trim().slice(0, 2).toUpperCase() || '??'
+  return initialsOf(name)
 }
 
 export default function CircleMembersScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const showToast = useUIStore(s => s.showToast)
+  const showToast = useUIStore((s) => s.showToast)
 
   const { data: members = [] } = useSpaceMembers(id ?? '')
   const { data: applications = [] } = useSpaceApplications(id ?? '')
-  const { mutateAsync: approveApplication } = useApproveSpaceApplicationMutation()
+  const { mutateAsync: approveApplication } =
+    useApproveSpaceApplicationMutation()
   const { mutateAsync: rejectApplication } = useRejectSpaceApplicationMutation()
   const { mutateAsync: assignRole } = useAssignSpaceMemberRoleMutation()
 
-  const [roleSheetMemberId, setRoleSheetMemberId] = useState<string | null>(null)
+  const [roleSheetMemberId, setRoleSheetMemberId] = useState<string | null>(
+    null,
+  )
 
   const handleApprove = async (memberId: string) => {
     if (!id) return
     try {
       await approveApplication({ id, memberId })
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not approve this application.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not approve this application.'
       showToast(message, 'error')
     }
   }
@@ -58,7 +65,10 @@ export default function CircleMembersScreen() {
     try {
       await rejectApplication({ id, memberId })
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not reject this application.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not reject this application.'
       showToast(message, 'error')
     }
   }
@@ -68,7 +78,10 @@ export default function CircleMembersScreen() {
     try {
       await assignRole({ id, memberId, role })
     } catch (err) {
-      const message = err instanceof ApiError ? err.message : 'Could not update this member’s role.'
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : 'Could not update this member’s role.'
       showToast(message, 'error')
     }
   }
@@ -76,7 +89,11 @@ export default function CircleMembersScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
@@ -86,11 +103,14 @@ export default function CircleMembersScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {applications.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Pending applications</Text>
-            {applications.map(application => {
+            {applications.map((application) => {
               const displayName = application.profile?.displayName ?? 'Member'
               return (
                 <View key={application.memberId} style={styles.row}>
@@ -98,7 +118,9 @@ export default function CircleMembersScreen() {
                   <View style={styles.rowText}>
                     <Text style={styles.rowTitle}>{displayName}</Text>
                     {!!application.profile?.handle && (
-                      <Text style={styles.rowSubtitle}>@{application.profile.handle}</Text>
+                      <Text style={styles.rowSubtitle}>
+                        @{application.profile.handle}
+                      </Text>
                     )}
                   </View>
                   <View style={styles.applicationActions}>
@@ -123,8 +145,10 @@ export default function CircleMembersScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Members</Text>
-          {members.length === 0 && <Text style={styles.empty}>No members yet.</Text>}
-          {members.map(member => {
+          {members.length === 0 && (
+            <Text style={styles.empty}>No members yet.</Text>
+          )}
+          {members.map((member) => {
             const displayName = member.profile?.displayName ?? 'Member'
             return (
               <Pressable
@@ -135,10 +159,16 @@ export default function CircleMembersScreen() {
                 <Avatar initials={initialsFor(displayName)} size="md" />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{displayName}</Text>
-                  {!!member.profile?.handle && <Text style={styles.rowSubtitle}>@{member.profile.handle}</Text>}
+                  {!!member.profile?.handle && (
+                    <Text style={styles.rowSubtitle}>
+                      @{member.profile.handle}
+                    </Text>
+                  )}
                 </View>
                 <View style={styles.roleBadge}>
-                  <Text style={styles.roleBadgeText}>{ROLE_LABEL[member.role]}</Text>
+                  <Text style={styles.roleBadgeText}>
+                    {ROLE_LABEL[member.role]}
+                  </Text>
                 </View>
               </Pressable>
             )
@@ -149,12 +179,14 @@ export default function CircleMembersScreen() {
       <ActionSheet
         visible={!!roleSheetMemberId}
         onClose={() => setRoleSheetMemberId(null)}
-        actions={(['LEADER', 'MODERATOR', 'MEMBER'] as SpaceMemberRole[]).map(role => ({
-          label: `Make ${ROLE_LABEL[role]}`,
-          onPress: () => {
-            if (roleSheetMemberId) handleAssignRole(roleSheetMemberId, role)
-          },
-        }))}
+        actions={(['LEADER', 'MODERATOR', 'MEMBER'] as SpaceMemberRole[]).map(
+          (role) => ({
+            label: `Make ${ROLE_LABEL[role]}`,
+            onPress: () => {
+              if (roleSheetMemberId) handleAssignRole(roleSheetMemberId, role)
+            },
+          }),
+        )}
       />
     </SafeAreaView>
   )

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import type { CircleSession } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 interface PinnedSessionBannerProps {
   session: CircleSession
@@ -38,7 +39,11 @@ export function PinnedSessionBanner({
     <View>
       <View style={styles.pinnedBar}>
         <View style={styles.pinnedLabel}>
-          <Icon name="pin.fill" size={11} tintColor={colors.light.semantic.error} />
+          <Icon
+            name="pin.fill"
+            size={11}
+            tintColor={colors.light.semantic.error}
+          />
           <Text style={styles.pinnedLabelText}>Pinned</Text>
         </View>
         <Pressable onPress={expanded ? onClose : onPress} hitSlop={8}>
@@ -52,14 +57,24 @@ export function PinnedSessionBanner({
       >
         <View style={styles.headerRow}>
           <View style={[styles.iconCircle, isLive && styles.iconCircleLive]}>
-            <Icon name="phone.fill" size={16} tintColor={isLive ? colors.light.neutral.white : colors.light.primary[600]} />
+            <Icon
+              name="phone.fill"
+              size={16}
+              tintColor={
+                isLive ? colors.light.neutral.white : colors.light.primary[600]
+              }
+            />
           </View>
           <View style={styles.headerText}>
             <View style={styles.statusRow}>
               {session.status !== 'upcoming' && (
-                <View style={[styles.statusDot, isLive && styles.statusDotLive]} />
+                <View
+                  style={[styles.statusDot, isLive && styles.statusDotLive]}
+                />
               )}
-              <Text style={[styles.statusLabel, isLive && styles.statusLabelLive]}>
+              <Text
+                style={[styles.statusLabel, isLive && styles.statusLabelLive]}
+              >
                 {STATUS_COPY[session.status]}
               </Text>
             </View>
@@ -73,7 +88,11 @@ export function PinnedSessionBanner({
           <>
             {session.status === 'upcoming' && (
               <View style={styles.metaRow}>
-                <Icon name="calendar" size={13} tintColor={colors.light.textMuted} />
+                <Icon
+                  name="calendar"
+                  size={13}
+                  tintColor={colors.light.textMuted}
+                />
                 <Text style={styles.metaText}>
                   {session.date} · {session.time}
                 </Text>
@@ -81,14 +100,24 @@ export function PinnedSessionBanner({
             )}
             {session.status === 'starting_soon' && (
               <View style={styles.metaRow}>
-                <Icon name="clock" size={13} tintColor={colors.light.textMuted} />
+                <Icon
+                  name="clock"
+                  size={13}
+                  tintColor={colors.light.textMuted}
+                />
                 <Text style={styles.metaText}>{session.startsInLabel}</Text>
               </View>
             )}
             {session.status !== 'live' && (
               <View style={styles.metaRow}>
-                <Avatar uri={session.host.avatarUrl} initials={session.host.name.slice(0, 2)} size="xs" />
-                <Text style={styles.metaText}>Hosted by {session.host.name}</Text>
+                <Avatar
+                  uri={session.host.avatarUrl}
+                  initials={initialsOf(session.host.name)}
+                  size="xs"
+                />
+                <Text style={styles.metaText}>
+                  Hosted by {session.host.name}
+                </Text>
               </View>
             )}
 
@@ -97,16 +126,32 @@ export function PinnedSessionBanner({
                 <View style={styles.metaRow}>
                   <View style={styles.avatarStack}>
                     {session.attendeeAvatars?.slice(0, 2).map((uri, i) => (
-                      <Avatar key={uri + i} uri={uri} size="xs" style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]} />
+                      <Avatar
+                        key={uri + i}
+                        uri={uri}
+                        size="xs"
+                        style={[
+                          styles.stackAvatar,
+                          i > 0 && styles.stackAvatarOverlap,
+                        ]}
+                      />
                     ))}
                   </View>
-                  <Text style={styles.metaText}>{session.attendeeCount} members attending</Text>
+                  <Text style={styles.metaText}>
+                    {session.attendeeCount} members attending
+                  </Text>
                 </View>
                 <View style={styles.actionsRow}>
                   <Button
                     title="Going"
                     size="sm"
-                    icon={<Icon name="hand.thumbsup.fill" size={13} tintColor={colors.light.neutral.white} />}
+                    icon={
+                      <Icon
+                        name="hand.thumbsup.fill"
+                        size={13}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    }
                     onPress={onGoing}
                     style={styles.goingButton}
                   />
@@ -114,7 +159,13 @@ export function PinnedSessionBanner({
                     title="Add to calendar"
                     size="sm"
                     variant="secondary"
-                    icon={<Icon name="calendar.badge.plus" size={13} tintColor={colors.light.primary[500]} />}
+                    icon={
+                      <Icon
+                        name="calendar.badge.plus"
+                        size={13}
+                        tintColor={colors.light.primary[500]}
+                      />
+                    }
                     onPress={onAddToCalendar}
                     style={styles.calendarButton}
                   />
@@ -127,12 +178,24 @@ export function PinnedSessionBanner({
                 <View style={styles.metaRow}>
                   <View style={styles.avatarStack}>
                     {session.liveAvatars?.slice(0, 2).map((uri, i) => (
-                      <Avatar key={uri + i} uri={uri} size="xs" style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]} />
+                      <Avatar
+                        key={uri + i}
+                        uri={uri}
+                        size="xs"
+                        style={[
+                          styles.stackAvatar,
+                          i > 0 && styles.stackAvatarOverlap,
+                        ]}
+                      />
                     ))}
                   </View>
                   <Text style={styles.metaText}>{session.liveLabel}</Text>
                 </View>
-                <Button title="Join Now" onPress={onJoin} style={styles.joinButton} />
+                <Button
+                  title="Join Now"
+                  onPress={onJoin}
+                  style={styles.joinButton}
+                />
               </>
             )}
           </>

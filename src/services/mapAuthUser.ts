@@ -16,13 +16,15 @@ function parseDate(value: string | undefined): Date | undefined {
 
 export function mapAuthApiUser(apiUser: AuthApiUser): AuthUser {
   const { profile } = apiUser
-  const location = [profile.city, profile.country].filter(Boolean).join(', ') || undefined
+  const location =
+    [profile.city, profile.country].filter(Boolean).join(', ') || undefined
 
   return {
     id: apiUser.id,
-    displayName: profile.displayName,
-    handle: profile.handle ?? apiUser.email.split('@')[0],
-    email: apiUser.email,
+    // Apple sign-ins can arrive without an email (private relay or repeat login) or a name.
+    displayName: profile.displayName ?? '',
+    handle: profile.handle ?? apiUser.email?.split('@')[0] ?? apiUser.id,
+    email: apiUser.email ?? '',
     avatarUrl: profile.avatarUrl,
     coverImageUrl: profile.coverImageUrl,
     bio: profile.bio,

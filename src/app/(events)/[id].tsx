@@ -14,13 +14,14 @@ import { getEventById, seatsUrgent } from '@/components/events'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { initialsOf } from '@/lib/initials'
 
 type DetailTab = 'about' | 'agenda' | 'speakers' | 'requirements' | 'faq'
 
 export default function EventDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const event = getEventById(id)
-  const rsvpedEventIds = useEventsStore(s => s.rsvpedEventIds)
+  const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const [tab, setTab] = useState<DetailTab>('about')
 
   if (!event) {
@@ -40,12 +41,22 @@ export default function EventDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
-        keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.hero}>
-          <Image source={{ uri: event.coverUrl }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image
+            source={{ uri: event.coverUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
           <SafeAreaView edges={['top']} style={styles.heroTopBar}>
             <Pressable style={styles.backButton} onPress={() => router.back()}>
-              <Icon name="chevron.left" size={18} tintColor={colors.light.neutral.white} />
+              <Icon
+                name="chevron.left"
+                size={18}
+                tintColor={colors.light.neutral.white}
+              />
             </Pressable>
           </SafeAreaView>
           <View style={styles.heroBottomBar}>
@@ -60,12 +71,18 @@ export default function EventDetailScreen() {
                 size={11}
                 tintColor={colors.light.neutral.white}
               />
-              <Text style={styles.heroBadgeText}>{event.isVirtual ? 'Virtual' : 'In-person'}</Text>
+              <Text style={styles.heroBadgeText}>
+                {event.isVirtual ? 'Virtual' : 'In-person'}
+              </Text>
             </View>
             <View style={styles.heroSpacer} />
             {event.goingLabel && (
               <View style={styles.goingBadge}>
-                <Icon name="person.2.fill" size={11} tintColor={colors.light.primary[500]} />
+                <Icon
+                  name="person.2.fill"
+                  size={11}
+                  tintColor={colors.light.primary[500]}
+                />
                 <Text style={styles.goingBadgeText}>{event.goingLabel}</Text>
               </View>
             )}
@@ -85,10 +102,26 @@ export default function EventDetailScreen() {
           <View style={styles.detailGrid}>
             <DetailPill icon="calendar" label="Date" value={event.date} />
             <DetailPill icon="clock" label="Time" value={event.startTime} />
-            <DetailPill icon="clock" label="Duration" value={event.durationLabel ?? '—'} />
-            <DetailPill icon="person.2" label="Capacity" value={capacity ? `${capacity} total` : '—'} />
-            <DetailPill icon="mappin" label="Location" value={event.isVirtual ? 'Virtual' : event.venue ?? '—'} />
-            <DetailPill icon="dollarsign" label="Price" value={event.priceLabel ?? 'Free'} />
+            <DetailPill
+              icon="clock"
+              label="Duration"
+              value={event.durationLabel ?? '—'}
+            />
+            <DetailPill
+              icon="person.2"
+              label="Capacity"
+              value={capacity ? `${capacity} total` : '—'}
+            />
+            <DetailPill
+              icon="mappin"
+              label="Location"
+              value={event.isVirtual ? 'Virtual' : (event.venue ?? '—')}
+            />
+            <DetailPill
+              icon="dollarsign"
+              label="Price"
+              value={event.priceLabel ?? 'Free'}
+            />
           </View>
 
           {capacity > 0 && (
@@ -97,13 +130,32 @@ export default function EventDetailScreen() {
                 <Icon
                   name="person.2.fill"
                   size={14}
-                  tintColor={urgent ? colors.light.semantic.error : colors.light.semantic.success}
+                  tintColor={
+                    urgent
+                      ? colors.light.semantic.error
+                      : colors.light.semantic.success
+                  }
                 />
-                <Text style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}>{remaining} seats remaining</Text>
+                <Text
+                  style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}
+                >
+                  {remaining} seats remaining
+                </Text>
               </View>
               <View style={styles.seatsBarRow}>
-                <View style={[styles.seatsBarTrack, urgent && styles.seatsBarTrackUrgent]}>
-                  <View style={[styles.seatsBarFill, urgent && styles.seatsBarFillUrgent, { width: `${progress * 100}%` }]} />
+                <View
+                  style={[
+                    styles.seatsBarTrack,
+                    urgent && styles.seatsBarTrackUrgent,
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.seatsBarFill,
+                      urgent && styles.seatsBarFillUrgent,
+                      { width: `${progress * 100}%` },
+                    ]}
+                  />
                 </View>
                 <Text style={styles.seatsTotal}>{capacity}</Text>
               </View>
@@ -112,9 +164,13 @@ export default function EventDetailScreen() {
 
           {!!event.tags?.length && (
             <View style={styles.tagRow}>
-              {event.tags.map(tag => (
+              {event.tags.map((tag) => (
                 <View key={tag} style={styles.tagChip}>
-                  <Icon name="tag" size={11} tintColor={colors.light.primary[500]} />
+                  <Icon
+                    name="tag"
+                    size={11}
+                    tintColor={colors.light.primary[500]}
+                  />
                   <Text style={styles.tagText}>{tag}</Text>
                 </View>
               ))}
@@ -122,13 +178,26 @@ export default function EventDetailScreen() {
           )}
 
           <ScrollView
-        keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
+            keyboardShouldPersistTaps="handled"
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.tabsScroll}
+          >
             <Tabs
               tabs={[
                 { value: 'about', label: 'About' },
-                { value: 'agenda', label: `Agenda ${event.agenda?.length ?? 0}` },
-                { value: 'speakers', label: `Speakers ${event.speakers?.length ?? 0}` },
-                { value: 'requirements', label: `Requirements ${event.requirements?.length ?? 0}` },
+                {
+                  value: 'agenda',
+                  label: `Agenda ${event.agenda?.length ?? 0}`,
+                },
+                {
+                  value: 'speakers',
+                  label: `Speakers ${event.speakers?.length ?? 0}`,
+                },
+                {
+                  value: 'requirements',
+                  label: `Requirements ${event.requirements?.length ?? 0}`,
+                },
                 { value: 'faq', label: `FAQ ${event.faqs?.length ?? 0}` },
               ]}
               value={tab}
@@ -138,7 +207,9 @@ export default function EventDetailScreen() {
           </ScrollView>
 
           <View style={styles.tabContent}>
-            {tab === 'about' && <Text style={styles.description}>{event.description}</Text>}
+            {tab === 'about' && (
+              <Text style={styles.description}>{event.description}</Text>
+            )}
 
             {tab === 'agenda' &&
               (event.agenda ?? []).map((item, i) => (
@@ -153,9 +224,9 @@ export default function EventDetailScreen() {
               ))}
 
             {tab === 'speakers' &&
-              (event.speakers ?? []).map(speaker => (
+              (event.speakers ?? []).map((speaker) => (
                 <View key={speaker.name} style={styles.speakerRow}>
-                  <Avatar initials={speaker.name.slice(0, 2).toUpperCase()} size="sm" />
+                  <Avatar initials={initialsOf(speaker.name)} size="sm" />
                   <View>
                     <Text style={styles.speakerName}>{speaker.name}</Text>
                     <Text style={styles.speakerRole}>{speaker.role}</Text>
@@ -165,18 +236,25 @@ export default function EventDetailScreen() {
 
             {tab === 'requirements' &&
               (event.requirements && event.requirements.length > 0 ? (
-                event.requirements.map(req => (
+                event.requirements.map((req) => (
                   <View key={req} style={styles.listRow}>
-                    <Icon name="checkmark" size={14} tintColor={colors.light.semantic.success} weight="bold" />
+                    <Icon
+                      name="checkmark"
+                      size={14}
+                      tintColor={colors.light.semantic.success}
+                      weight="bold"
+                    />
                     <Text style={styles.listRowText}>{req}</Text>
                   </View>
                 ))
               ) : (
-                <Text style={styles.description}>No requirements — just show up!</Text>
+                <Text style={styles.description}>
+                  No requirements — just show up!
+                </Text>
               ))}
 
             {tab === 'faq' &&
-              (event.faqs ?? []).map(faq => (
+              (event.faqs ?? []).map((faq) => (
                 <View key={faq.question} style={styles.faqCard}>
                   <Text style={styles.faqQuestion}>{faq.question}</Text>
                   <Text style={styles.faqAnswer}>{faq.answer}</Text>
@@ -196,7 +274,11 @@ export default function EventDetailScreen() {
         <Pressable
           style={styles.locationButton}
           onPress={() =>
-            router.push(event.isVirtual ? `/(events)/${event.id}/room` : `/(events)/${event.id}/venue`)
+            router.push(
+              event.isVirtual
+                ? `/(events)/${event.id}/room`
+                : `/(events)/${event.id}/venue`,
+            )
           }
         >
           <Icon
@@ -210,7 +292,15 @@ export default function EventDetailScreen() {
   )
 }
 
-function DetailPill({ icon, label, value }: { icon: SymbolViewProps['name']; label: string; value: string }) {
+function DetailPill({
+  icon,
+  label,
+  value,
+}: {
+  icon: SymbolViewProps['name']
+  label: string
+  value: string
+}) {
   return (
     <View style={styles.detailPill}>
       <Icon name={icon} size={14} tintColor={colors.light.primary[500]} />

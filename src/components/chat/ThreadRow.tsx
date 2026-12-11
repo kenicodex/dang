@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import type { ChatThreadSummary } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 interface ThreadRowProps {
   thread: ChatThreadSummary
@@ -39,7 +40,7 @@ function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
         ) : (
           <Avatar
             uri={thread.avatarUrl}
-            initials={thread.title.slice(0, 2)}
+            initials={initialsOf(thread.title)}
             size="lg"
           />
         )}
@@ -89,7 +90,7 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
       ) : (
         <Avatar
           uri={thread.avatarUrl}
-          initials={thread.title.slice(0, 2)}
+          initials={initialsOf(thread.title)}
           size="lg"
         />
       )}

@@ -28,6 +28,7 @@ import {
 import { useAuthStore, useLearningStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { initialsOf } from '@/lib/initials'
 
 type UnenrolledTab = 'information' | 'content'
 type EnrolledTab = 'content' | 'live' | 'resources' | 'information'
@@ -156,7 +157,7 @@ export default function CourseDetailScreen() {
         <View style={styles.instructorRow}>
           <Avatar
             uri={course.instructorAvatarUrl}
-            initials={course.instructor.slice(0, 2)}
+            initials={initialsOf(course.instructor)}
             size="md"
           />
           <Text style={styles.instructorName}>{course.instructor}</Text>

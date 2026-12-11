@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { MemberProfile } from '@/types/members'
+import { initialsOf } from '@/lib/initials'
 
 interface NearbyMemberCardProps {
   member: MemberProfile
@@ -17,22 +18,40 @@ interface NearbyMemberCardProps {
   onToggleFollow?: () => void
 }
 
-export function NearbyMemberCard({ member, onPress, onDismiss, onToggleFollow }: NearbyMemberCardProps) {
+export function NearbyMemberCard({
+  member,
+  onPress,
+  onDismiss,
+  onToggleFollow,
+}: NearbyMemberCardProps) {
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.coverWrap}>
         {member.coverImageUrl ? (
-          <Image source={{ uri: member.coverImageUrl }} style={styles.cover} contentFit="cover" />
+          <Image
+            source={{ uri: member.coverImageUrl }}
+            style={styles.cover}
+            contentFit="cover"
+          />
         ) : (
           <View style={[styles.cover, styles.coverFallback]} />
         )}
         <Pressable style={styles.dismissButton} onPress={onDismiss} hitSlop={6}>
-          <Icon name="xmark" size={11} tintColor={colors.light.neutral.white} weight="bold" />
+          <Icon
+            name="xmark"
+            size={11}
+            tintColor={colors.light.neutral.white}
+            weight="bold"
+          />
         </Pressable>
       </View>
 
       <View style={styles.avatarRing}>
-        <Avatar uri={member.avatarUrl} initials={member.displayName.slice(0, 2)} size="lg" />
+        <Avatar
+          uri={member.avatarUrl}
+          initials={initialsOf(member.displayName)}
+          size="lg"
+        />
       </View>
 
       <View style={styles.info}>
@@ -46,7 +65,11 @@ export function NearbyMemberCard({ member, onPress, onDismiss, onToggleFollow }:
         )}
         {member.location && (
           <View style={styles.locationPill}>
-            <Icon name="mappin" size={10} tintColor={colors.light.primary[600]} />
+            <Icon
+              name="mappin"
+              size={10}
+              tintColor={colors.light.primary[600]}
+            />
             <Text style={styles.locationText}>{member.location}</Text>
           </View>
         )}
@@ -56,7 +79,10 @@ export function NearbyMemberCard({ member, onPress, onDismiss, onToggleFollow }:
           size="sm"
           variant={member.isFollowing ? 'outline' : 'primary'}
           onPress={onToggleFollow}
-          style={[styles.followButtonBase, !member.isFollowing && styles.followButtonActive]}
+          style={[
+            styles.followButtonBase,
+            !member.isFollowing && styles.followButtonActive,
+          ]}
         />
       </View>
     </Pressable>

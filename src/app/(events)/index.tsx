@@ -21,6 +21,7 @@ import {
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { initialsOf } from '@/lib/initials'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
@@ -48,7 +49,7 @@ export default function EventsScreen() {
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
             uri={user?.avatarUrl}
-            initials={firstName.slice(0, 2).toUpperCase()}
+            initials={initialsOf(firstName)}
             size="sm"
           />
         </Pressable>

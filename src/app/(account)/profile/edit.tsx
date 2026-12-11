@@ -32,6 +32,7 @@ import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 const COVER_HEIGHT = 240
 const AVATAR_BOX = 104
@@ -193,7 +194,7 @@ export default function EditProfileScreen() {
             <View style={styles.avatarWrap}>
               <Avatar
                 uri={photoUri ?? profile.avatarUrl}
-                initials={profile.displayName.slice(0, 2).toUpperCase()}
+                initials={initialsOf(profile.displayName)}
                 size="xl"
               />
               <Pressable

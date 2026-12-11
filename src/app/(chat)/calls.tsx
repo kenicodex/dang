@@ -14,6 +14,7 @@ import { findMember } from '@/components/members/members.data'
 import { CALL_LOG, contactDisplayName } from '@/components/chat'
 import { colors } from '@/theme/colors'
 import type { CallKind } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 type CallsTab = 'audio' | 'video'
 
@@ -88,7 +89,7 @@ export default function CallsScreen() {
               <View style={styles.avatarWrap}>
                 <Avatar
                   uri={member?.avatarUrl}
-                  initials={member?.displayName.slice(0, 2) ?? '??'}
+                  initials={initialsOf(member?.displayName) ?? '??'}
                   size="lg"
                 />
                 <View style={styles.onlineDot} />

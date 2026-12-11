@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { MemberProfile } from '@/types/members'
+import { initialsOf } from '@/lib/initials'
 
 interface SuggestedMemberCardProps {
   member: MemberProfile
@@ -17,20 +18,38 @@ interface SuggestedMemberCardProps {
   onToggleFollow?: () => void
 }
 
-export function SuggestedMemberCard({ member, onPress, onDismiss, onToggleFollow }: SuggestedMemberCardProps) {
+export function SuggestedMemberCard({
+  member,
+  onPress,
+  onDismiss,
+  onToggleFollow,
+}: SuggestedMemberCardProps) {
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.coverWrap}>
         {member.coverImageUrl ? (
-          <Image source={{ uri: member.coverImageUrl }} style={styles.cover} contentFit="cover" />
+          <Image
+            source={{ uri: member.coverImageUrl }}
+            style={styles.cover}
+            contentFit="cover"
+          />
         ) : (
           <View style={[styles.cover, styles.coverFallback]} />
         )}
         <Pressable style={styles.dismissButton} onPress={onDismiss} hitSlop={6}>
-          <Icon name="xmark" size={11} tintColor={colors.light.neutral.white} weight="bold" />
+          <Icon
+            name="xmark"
+            size={11}
+            tintColor={colors.light.neutral.white}
+            weight="bold"
+          />
         </Pressable>
         <View style={styles.avatarRing}>
-          <Avatar uri={member.avatarUrl} initials={member.displayName.slice(0, 2)} size="md" />
+          <Avatar
+            uri={member.avatarUrl}
+            initials={initialsOf(member.displayName)}
+            size="md"
+          />
         </View>
       </View>
 
@@ -45,7 +64,11 @@ export function SuggestedMemberCard({ member, onPress, onDismiss, onToggleFollow
         )}
         {member.location && (
           <View style={styles.locationRow}>
-            <Icon name="mappin" size={11} tintColor={colors.light.primary[500]} />
+            <Icon
+              name="mappin"
+              size={11}
+              tintColor={colors.light.primary[500]}
+            />
             <Text style={styles.locationText} numberOfLines={1}>
               {member.location}
             </Text>
@@ -56,7 +79,12 @@ export function SuggestedMemberCard({ member, onPress, onDismiss, onToggleFollow
           <View style={styles.mutualRow}>
             <View style={styles.mutualAvatars}>
               {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
-                <Avatar key={uri + i} uri={uri} size="xs" style={styles.mutualAvatar} />
+                <Avatar
+                  key={uri + i}
+                  uri={uri}
+                  size="xs"
+                  style={styles.mutualAvatar}
+                />
               ))}
             </View>
             <Text style={styles.mutualText} numberOfLines={2}>
@@ -70,7 +98,10 @@ export function SuggestedMemberCard({ member, onPress, onDismiss, onToggleFollow
           size="sm"
           variant={member.isFollowing ? 'primary' : 'secondary'}
           onPress={onToggleFollow}
-          style={[styles.followButtonBase, member.isFollowing && styles.followButtonActive]}
+          style={[
+            styles.followButtonBase,
+            member.isFollowing && styles.followButtonActive,
+          ]}
         />
       </View>
     </Pressable>

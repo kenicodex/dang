@@ -5,19 +5,26 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import type { LeaderboardEntry } from './leaderboard.data'
+import { initialsOf } from '@/lib/initials'
 
 interface LeaderboardRowProps {
   entry: LeaderboardEntry
   rank: number
 }
 
-const RANK_STYLE: Record<number, { gradient: [string, string]; ring: string; medal: string }> = {
+const RANK_STYLE: Record<
+  number,
+  { gradient: [string, string]; ring: string; medal: string }
+> = {
   1: { gradient: ['#D9A94F', '#8A661F'], ring: '#F2C86B', medal: '🥇' },
   2: { gradient: ['#6B7684', '#374151'], ring: '#C7CDD6', medal: '🥈' },
   3: { gradient: ['#2E7C7A', '#1D3E56'], ring: '#5FBFB4', medal: '🥉' },
 }
 
-const DEFAULT_STYLE = { gradient: ['#6B7280', '#4B5563'] as [string, string], ring: '#9CA3AF' }
+const DEFAULT_STYLE = {
+  gradient: ['#6B7280', '#4B5563'] as [string, string],
+  ring: '#9CA3AF',
+}
 
 export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
   const style = RANK_STYLE[rank] ?? DEFAULT_STYLE
@@ -30,7 +37,11 @@ export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
       style={styles.row}
     >
       <View style={[styles.avatarRing, { borderColor: style.ring }]}>
-        <Avatar uri={entry.avatarUrl} initials={entry.displayName.slice(0, 2)} size="md" />
+        <Avatar
+          uri={entry.avatarUrl}
+          initials={initialsOf(entry.displayName)}
+          size="md"
+        />
         <View style={styles.pointsBadge}>
           <Text style={styles.pointsBadgeText}>{entry.points}</Text>
         </View>

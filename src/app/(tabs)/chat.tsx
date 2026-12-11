@@ -16,6 +16,7 @@ import {
 } from '@/components/chat'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 type MessagesTab = 'personal' | 'group'
 
@@ -37,7 +38,7 @@ export default function MessagesScreen() {
       <View style={styles.headerRow}>
         <Avatar
           uri={user?.avatarUrl}
-          initials={firstName.slice(0, 2).toUpperCase()}
+          initials={initialsOf(firstName)}
           size="sm"
         />
         <Text variant="h3" style={styles.title}>

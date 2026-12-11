@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native'
 import { Text } from '@/components/ui/Text'
 import { Badge } from '@/components/ui/Badge'
 import { Avatar } from '@/components/ui/Avatar'
+import { initialsOf } from '@/lib/initials'
 
 interface LiveRoomHeaderProps {
   title: string
@@ -27,17 +28,26 @@ export function LiveRoomHeader({
             <Badge label="🔴 LIVE" tone="danger" />
             {isRecording && <Badge label="● REC" tone="warning" />}
           </View>
-          <Text variant="h2" style={styles.title}>{title}</Text>
+          <Text variant="h2" style={styles.title}>
+            {title}
+          </Text>
         </View>
         <View style={styles.participants}>
           <Badge label={`👥 ${participantCount}`} tone="info" />
         </View>
       </View>
       <View style={styles.hostRow}>
-        <Avatar uri={hostAvatar} initials={hostName.slice(0, 2)} size="sm" ring />
+        <Avatar
+          uri={hostAvatar}
+          initials={initialsOf(hostName)}
+          size="sm"
+          ring
+        />
         <View>
           <Text variant="caption">Host</Text>
-          <Text variant="h3" style={styles.hostName}>{hostName}</Text>
+          <Text variant="h3" style={styles.hostName}>
+            {hostName}
+          </Text>
         </View>
       </View>
     </View>

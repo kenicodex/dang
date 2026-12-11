@@ -23,6 +23,7 @@ import { SPACES } from '@/components/community/spaces.data'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 type ProfileTab = 'posts' | 'replies' | 'media' | 'reposts'
 
@@ -130,7 +131,7 @@ export default function ProfileScreen() {
           <View style={styles.avatarWrap}>
             <Avatar
               uri={member.avatarUrl}
-              initials={member.displayName.slice(0, 2)}
+              initials={initialsOf(member.displayName)}
               size="xl"
               ring
             />

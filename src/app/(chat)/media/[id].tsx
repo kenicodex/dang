@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/Text'
 import { MEDIA_ITEMS, findCircleSession } from '@/components/chat'
 import { colors } from '@/theme/colors'
 import type { MediaItem } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 type MediaTab = 'gallery' | 'docs' | 'links' | 'events'
 
@@ -222,7 +223,7 @@ export default function ChatMediaScreen() {
                     <View style={styles.recordingHeaderRow}>
                       <Avatar
                         uri={rec.hostAvatarUrl}
-                        initials={rec.hostName.slice(0, 2)}
+                        initials={initialsOf(rec.hostName)}
                         size="md"
                       />
                       <View style={styles.recordingInfo}>

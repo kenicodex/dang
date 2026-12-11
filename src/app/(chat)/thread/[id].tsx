@@ -31,6 +31,7 @@ import {
 import { useAuthStore, useChatStore } from '@/store'
 import { colors } from '@/theme/colors'
 import type { ChatMessage } from '@/types/chat'
+import { initialsOf } from '@/lib/initials'
 
 function messagePreview(message: ChatMessage): string {
   if (message.content) return message.content
@@ -146,7 +147,7 @@ export default function ChatThreadScreen() {
           ) : (
             <Avatar
               uri={thread.avatarUrl}
-              initials={thread.title.slice(0, 2)}
+              initials={initialsOf(thread.title)}
               size="sm"
             />
           )}

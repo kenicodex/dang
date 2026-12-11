@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react'
 import { router } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -9,18 +15,23 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { SuggestedMemberCard } from '@/components/members/SuggestedMemberCard'
 import { MemberListRow } from '@/components/members/MemberListRow'
-import { MEMBERS, SEARCH_SUGGESTED_IDS, getMembersByIds } from '@/components/members/members.data'
+import {
+  MEMBERS,
+  SEARCH_SUGGESTED_IDS,
+  getMembersByIds,
+} from '@/components/members/members.data'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 export default function SearchSistersScreen() {
   const [query, setQuery] = useState('')
-  const recentSearchIds = useMembersStore(s => s.recentSearchIds)
-  const removeRecentSearch = useMembersStore(s => s.removeRecentSearch)
-  const clearRecentSearches = useMembersStore(s => s.clearRecentSearches)
-  const followingIds = useMembersStore(s => s.followingIds)
-  const toggleFollow = useMembersStore(s => s.toggleFollow)
-  const addRecentSearch = useMembersStore(s => s.addRecentSearch)
+  const recentSearchIds = useMembersStore((s) => s.recentSearchIds)
+  const removeRecentSearch = useMembersStore((s) => s.removeRecentSearch)
+  const clearRecentSearches = useMembersStore((s) => s.clearRecentSearches)
+  const followingIds = useMembersStore((s) => s.followingIds)
+  const toggleFollow = useMembersStore((s) => s.toggleFollow)
+  const addRecentSearch = useMembersStore((s) => s.addRecentSearch)
 
   const recents = getMembersByIds(recentSearchIds)
   const suggested = getMembersByIds(SEARCH_SUGGESTED_IDS)
@@ -29,7 +40,9 @@ export default function SearchSistersScreen() {
     const q = query.trim().toLowerCase()
     if (!q) return []
     return MEMBERS.filter(
-      m => m.displayName.toLowerCase().includes(q) || m.handle.toLowerCase().includes(q),
+      (m) =>
+        (m.displayName ?? '').toLowerCase().includes(q) ||
+        (m.handle ?? '').toLowerCase().includes(q),
     )
   }, [query])
 
@@ -41,11 +54,19 @@ export default function SearchSistersScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.searchRow}>
-        <Pressable style={styles.backButton} onPress={() => router.back()} hitSlop={8}>
+        <Pressable
+          style={styles.backButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+        >
           <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
         </Pressable>
         <View style={styles.searchField}>
-          <Icon name="magnifyingglass" size={16} tintColor={colors.light.textSoft} />
+          <Icon
+            name="magnifyingglass"
+            size={16}
+            tintColor={colors.light.textSoft}
+          />
           <TextInput
             value={query}
             onChangeText={setQuery}
@@ -58,10 +79,13 @@ export default function SearchSistersScreen() {
       </View>
 
       <ScrollView
-        keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {query.trim() ? (
           results.length > 0 ? (
-            results.map(member => (
+            results.map((member) => (
               <MemberListRow
                 key={member.id}
                 member={member}
@@ -71,7 +95,9 @@ export default function SearchSistersScreen() {
               />
             ))
           ) : (
-            <Text style={styles.empty}>No sisters found for &ldquo;{query}&rdquo;</Text>
+            <Text style={styles.empty}>
+              No sisters found for &ldquo;{query}&rdquo;
+            </Text>
           )
         ) : (
           <>
@@ -85,11 +111,21 @@ export default function SearchSistersScreen() {
                     <Text style={styles.clearAll}>clear all</Text>
                   </Pressable>
                 </View>
-                {recents.map(member => (
-                  <Pressable key={member.id} style={styles.recentRow} onPress={() => openProfile(member.id)}>
-                    <Avatar uri={member.avatarUrl} initials={member.displayName.slice(0, 2)} size="md" />
+                {recents.map((member) => (
+                  <Pressable
+                    key={member.id}
+                    style={styles.recentRow}
+                    onPress={() => openProfile(member.id)}
+                  >
+                    <Avatar
+                      uri={member.avatarUrl}
+                      initials={initialsOf(member.displayName)}
+                      size="md"
+                    />
                     <View style={styles.recentInfo}>
-                      <Text style={styles.recentName}>{member.displayName}</Text>
+                      <Text style={styles.recentName}>
+                        {member.displayName}
+                      </Text>
                       <Text style={styles.recentHandle}>{member.handle}</Text>
                     </View>
                     <Pressable
@@ -97,14 +133,21 @@ export default function SearchSistersScreen() {
                       onPress={() => removeRecentSearch(member.id)}
                       hitSlop={8}
                     >
-                      <Icon name="xmark" size={16} tintColor={colors.light.text} />
+                      <Icon
+                        name="xmark"
+                        size={16}
+                        tintColor={colors.light.text}
+                      />
                     </Pressable>
                   </Pressable>
                 ))}
               </>
             )}
 
-            <Text variant="label" style={[styles.sectionLabel, styles.suggestedLabel]}>
+            <Text
+              variant="label"
+              style={[styles.sectionLabel, styles.suggestedLabel]}
+            >
               Suggested
             </Text>
             <ScrollView
@@ -113,10 +156,13 @@ export default function SearchSistersScreen() {
               style={{ flexGrow: 0 }}
               contentContainerStyle={styles.suggestedContent}
             >
-              {suggested.map(member => (
+              {suggested.map((member) => (
                 <View key={member.id} style={styles.suggestedCard}>
                   <SuggestedMemberCard
-                    member={{ ...member, isFollowing: followingIds.includes(member.id) }}
+                    member={{
+                      ...member,
+                      isFollowing: followingIds.includes(member.id),
+                    }}
                     onPress={() => openProfile(member.id)}
                     onToggleFollow={() => toggleFollow(member.id)}
                   />

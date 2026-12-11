@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import type { MemberProfile } from '@/types/members'
+import { initialsOf } from '@/lib/initials'
 
 interface MemberListRowProps {
   member: MemberProfile
@@ -27,7 +28,7 @@ function MemberListRowBase({
     <Pressable style={styles.row} onPress={onPress}>
       <Avatar
         uri={member.avatarUrl}
-        initials={member.displayName.slice(0, 2)}
+        initials={initialsOf(member.displayName)}
         size="lg"
       />
 

@@ -11,6 +11,7 @@ import {
   TOTAL_MEMBERS,
 } from '@/components/leaderboard'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 const PODIUM_ORDER = [
   { rank: 3, ringColor: '#F9D6DE' },
@@ -48,7 +49,7 @@ export default function LeaderboardScreen() {
                 >
                   <Avatar
                     uri={entry.avatarUrl}
-                    initials={entry.displayName.slice(0, 2)}
+                    initials={initialsOf(entry.displayName)}
                     size="lg"
                   />
                 </View>

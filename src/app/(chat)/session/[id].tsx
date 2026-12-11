@@ -11,6 +11,7 @@ import { GlassView } from '@/components/ui/GlassView'
 import { Text } from '@/components/ui/Text'
 import { findCircleSession } from '@/components/chat'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 export default function CircleSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -102,7 +103,7 @@ export default function CircleSessionScreen() {
           <View style={styles.hostRow}>
             <Avatar
               uri={session.host.avatarUrl}
-              initials={session.host.name.slice(0, 2)}
+              initials={initialsOf(session.host.name)}
               size="md"
             />
             <View>

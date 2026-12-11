@@ -18,6 +18,7 @@ import { useAuthStore, useLifestyleStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { TesterStatus } from '@/types/commerce'
+import { initialsOf } from '@/lib/initials'
 
 const PERK_IMAGE_URL = 'https://picsum.photos/seed/dang-lifestyle-perk/800/900'
 
@@ -50,7 +51,7 @@ export default function LifestyleScreen() {
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
             uri={user?.avatarUrl}
-            initials={firstName.slice(0, 2).toUpperCase()}
+            initials={initialsOf(firstName)}
             size="md"
           />
         </Pressable>

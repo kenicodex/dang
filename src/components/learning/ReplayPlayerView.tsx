@@ -5,8 +5,20 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
-import { RoomChatPanel, RoomControlButton, RoomPeoplePanel, RoomVideoTile, roomColors } from './RoomChrome'
-import { ROOM_ATTENDEE_LIST, ROOM_CHAT, REPLAY_TILES, type SessionEntry } from './liveSession.data'
+import {
+  RoomChatPanel,
+  RoomControlButton,
+  RoomPeoplePanel,
+  RoomVideoTile,
+  roomColors,
+} from './RoomChrome'
+import {
+  ROOM_ATTENDEE_LIST,
+  ROOM_CHAT,
+  REPLAY_TILES,
+  type SessionEntry,
+} from './liveSession.data'
+import { initialsOf } from '@/lib/initials'
 
 function parseDurationSeconds(duration?: string) {
   const minutes = parseInt(duration ?? '0', 10)
@@ -54,7 +66,7 @@ export function ReplayPlayerView({ session, onClose }: ReplayPlayerViewProps) {
       <View style={styles.grid}>
         <RoomVideoTile participant={host} size="main" />
         <View style={styles.gridRow}>
-          {REPLAY_TILES.slice(0, 2).map(p => (
+          {REPLAY_TILES.slice(0, 2).map((p) => (
             <RoomVideoTile key={p.id} participant={p} />
           ))}
         </View>
@@ -66,20 +78,50 @@ export function ReplayPlayerView({ session, onClose }: ReplayPlayerViewProps) {
           <View style={[styles.trackFill, { width: `${progress * 100}%` }]} />
           <View style={[styles.scrubDot, { left: `${progress * 100}%` }]} />
         </View>
-        <Text style={styles.timeText}>{session.duration ?? formatTime(totalSeconds)}</Text>
+        <Text style={styles.timeText}>
+          {session.duration ?? formatTime(totalSeconds)}
+        </Text>
       </View>
 
       <View style={styles.controlBar}>
-        <RoomControlButton icon="gobackward.15" label="-15s" onPress={() => setElapsed(v => Math.max(0, v - 15))} />
-        <RoomControlButton icon={playing ? 'pause.fill' : 'play.fill'} label={playing ? 'Pause' : 'Play'} active={playing} onPress={() => setPlaying(v => !v)} />
-        <RoomControlButton icon="goforward.15" label="+15s" onPress={() => setElapsed(v => Math.min(totalSeconds, v + 15))} />
+        <RoomControlButton
+          icon="gobackward.15"
+          label="-15s"
+          onPress={() => setElapsed((v) => Math.max(0, v - 15))}
+        />
+        <RoomControlButton
+          icon={playing ? 'pause.fill' : 'play.fill'}
+          label={playing ? 'Pause' : 'Play'}
+          active={playing}
+          onPress={() => setPlaying((v) => !v)}
+        />
+        <RoomControlButton
+          icon="goforward.15"
+          label="+15s"
+          onPress={() => setElapsed((v) => Math.min(totalSeconds, v + 15))}
+        />
         <RoomControlButton icon="speedometer" label="Speed" />
-        <RoomControlButton icon="bubble.left.fill" label="Chat" onPress={() => setPanel('chat')} />
-        <RoomControlButton icon="person.2.fill" label="People" onPress={() => setPanel('people')} />
+        <RoomControlButton
+          icon="bubble.left.fill"
+          label="Chat"
+          onPress={() => setPanel('chat')}
+        />
+        <RoomControlButton
+          icon="person.2.fill"
+          label="People"
+          onPress={() => setPanel('people')}
+        />
       </View>
 
-      {panel === 'chat' && <RoomChatPanel messages={ROOM_CHAT} onClose={() => setPanel(null)} />}
-      {panel === 'people' && <RoomPeoplePanel participants={ROOM_ATTENDEE_LIST} onClose={() => setPanel(null)} />}
+      {panel === 'chat' && (
+        <RoomChatPanel messages={ROOM_CHAT} onClose={() => setPanel(null)} />
+      )}
+      {panel === 'people' && (
+        <RoomPeoplePanel
+          participants={ROOM_ATTENDEE_LIST}
+          onClose={() => setPanel(null)}
+        />
+      )}
     </SafeAreaView>
   )
 }

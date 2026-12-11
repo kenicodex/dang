@@ -32,6 +32,7 @@ import {
 import type { SpaceMember } from '@/api/services/spaces.service'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { initialsOf } from '@/lib/initials'
 
 type DetailTab = 'trending' | 'media' | 'about'
 
@@ -41,7 +42,7 @@ function formatMemberCount(count: number) {
 }
 
 function initialsFor(name: string) {
-  return name.trim().slice(0, 2).toUpperCase() || '??'
+  return initialsOf(name)
 }
 
 function MemberRow({ member }: { member: SpaceMember }) {

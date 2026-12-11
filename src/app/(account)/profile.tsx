@@ -22,6 +22,7 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
+import { initialsOf } from '@/lib/initials'
 
 type ProfileTab = 'posts' | 'reposts' | 'media'
 
@@ -125,7 +126,7 @@ export default function ProfileScreen() {
           <View style={styles.avatarWrap}>
             <Avatar
               uri={profile.avatarUrl}
-              initials={profile.displayName.slice(0, 2).toUpperCase()}
+              initials={initialsOf(profile.displayName)}
               size="xl"
             />
           </View>

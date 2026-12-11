@@ -4,6 +4,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { initialsOf } from '@/lib/initials'
 
 interface DeleteMessageModalProps {
   visible: boolean
@@ -25,17 +26,28 @@ export function DeleteMessageModal({
   preview,
 }: DeleteMessageModalProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <Pressable style={styles.overlay} onPress={onClose}>
         <Pressable style={styles.card} onPress={() => {}}>
           <Text variant="h3" style={styles.title}>
             Delete Message
           </Text>
           <View style={styles.divider} />
-          <Text style={styles.subtitle}>Are you sure want to delete this message?</Text>
+          <Text style={styles.subtitle}>
+            Are you sure want to delete this message?
+          </Text>
 
           <View style={styles.previewRow}>
-            <Avatar uri={authorAvatarUrl} initials={authorName.slice(0, 2)} size="sm" />
+            <Avatar
+              uri={authorAvatarUrl}
+              initials={initialsOf(authorName)}
+              size="sm"
+            />
             <View style={styles.previewInfo}>
               <View style={styles.previewNameRow}>
                 <Text style={styles.previewName}>{authorName}</Text>
