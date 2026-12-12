@@ -88,6 +88,7 @@ const ANDROID_ICON_MAP: Record<string, string> = {
   'lock.fill': 'lock',
   'lock.shield.fill': 'security',
   magnifyingglass: 'search',
+  tray: 'inbox',
   mappin: 'location_on',
   message: 'chat_bubble_outline',
   'message.fill': 'chat_bubble',

@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -21,7 +26,12 @@ export default function CircleDetailScreen() {
   const showToast = useUIStore((s) => s.showToast)
   const currentUserId = useAuthStore((s) => s.user?.id)
 
-  const { data: space, isLoading } = useSpace(id ?? '')
+  const {
+    data: space,
+    isLoading,
+    isError,
+    refetch: refetchSpace,
+  } = useSpace(id ?? '')
   const { data: members = [] } = useSpaceMembers(id ?? '')
   const { mutateAsync: applyToSpace, isPending: isApplying } =
     useApplyToSpaceMutation()
@@ -46,19 +56,17 @@ export default function CircleDetailScreen() {
     }
   }
 
-  if (isLoading) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.empty}>Loading circle…</Text>
-      </SafeAreaView>
-    )
-  }
+  if (isLoading) return <PageLoading />
+  if (isError) return <PageError onRetry={() => refetchSpace()} />
 
   if (!space) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.empty}>Circle not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Circle not found"
+        description="This circle may have been removed, or it may be private."
+        browseHref="/(circles)"
+        browseLabel="Browse circles"
+      />
     )
   }
 

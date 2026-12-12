@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -20,11 +25,16 @@ export default function CourseCertificateScreen() {
   const listCourse = coursesQuery.data?.items.find((c) => c.id === id)
   const course = listCourse ? toCourseDetail(listCourse) : undefined
 
+  if (coursesQuery.isPending) return <PageLoading />
+  if (coursesQuery.isError) {
+    return <PageError onRetry={() => coursesQuery.refetch()} />
+  }
   if (!course) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.notFound}>Certificate not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Certificate not found"
+        description="This certificate may not exist or belong to another account."
+      />
     )
   }
 

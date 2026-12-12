@@ -2,26 +2,50 @@ import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Text } from './Text'
 import { Button } from './Button'
+import { Icon } from './Icon'
+import { colors } from '@/theme/colors'
 
 interface EmptyStateProps {
   title: string
   description?: string
+  /** Custom artwork. Defaults to a tray icon in a tinted circle. */
   icon?: React.ReactNode
   actionLabel?: string
   onAction?: () => void
+  /** Tighter spacing for use inside cards, sheets and short lists. */
+  compact?: boolean
 }
 
+/**
+ * Empty state shown only after a successful load with nothing to display.
+ * Pair it with ContentState or a loading state so it never appears while data is still loading.
+ */
 export function EmptyState({
   title,
   description,
   icon,
   actionLabel,
   onAction,
+  compact = false,
 }: EmptyStateProps) {
   return (
-    <View style={styles.container}>
-      {icon && <View style={styles.iconWrap}>{icon}</View>}
-      <Text variant="h3" style={styles.title}>
+    <View
+      style={[styles.container, compact && styles.containerCompact]}
+      accessibilityRole="text"
+    >
+      <View style={[styles.iconWrap, compact && styles.iconWrapCompact]}>
+        {icon ?? (
+          <Icon
+            name="tray"
+            size={compact ? 22 : 30}
+            tintColor={colors.light.primary[500]}
+          />
+        )}
+      </View>
+      <Text
+        variant={compact ? 'body' : 'h3'}
+        style={[styles.title, compact && styles.titleCompact]}
+      >
         {title}
       </Text>
       {description && (
@@ -40,23 +64,46 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   container: {
-    padding: 32,
+    paddingVertical: 40,
+    paddingHorizontal: 32,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  containerCompact: {
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+  },
   iconWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.light.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 16,
-    opacity: 0.5,
+  },
+  iconWrapCompact: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    marginBottom: 10,
   },
   title: {
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
+  },
+  titleCompact: {
+    fontWeight: '600',
   },
   description: {
     textAlign: 'center',
-    marginBottom: 24,
+    maxWidth: 280,
+    lineHeight: 20,
+    color: colors.light.textMuted,
+    marginBottom: 20,
   },
   actionWrap: {
     minWidth: 200,
+    marginTop: 4,
   },
 })

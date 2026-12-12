@@ -1,3 +1,4 @@
+import { PageNotFound } from '@/components/ui/PageStates'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -69,9 +70,10 @@ export default function DropDetailScreen() {
 
   if (!drop || !product) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text>Drop not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Drop not found"
+        description="This drop may have ended or been removed."
+      />
     )
   }
 

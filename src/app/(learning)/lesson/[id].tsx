@@ -1,3 +1,4 @@
+import { PageNotFound } from '@/components/ui/PageStates'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -36,9 +37,10 @@ export default function LessonPlayerScreen() {
 
   if (!context) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.notFound}>Lesson not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Lesson not found"
+        description="This lesson may have moved or been removed."
+      />
     )
   }
 

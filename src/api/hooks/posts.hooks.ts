@@ -123,12 +123,22 @@ export function useCreatePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: CreatePostInput) => postsApi.createPost(input),
-    onSuccess: (post) => {
-      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'mine'] })
+    // Use the input's spaceId: the response shape isn't guaranteed to include it.
+    // refetchType 'all' also refreshes lists kept mounted under the create screen.
+    onSuccess: (_post, input) => {
+      const refetchType = 'all' as const
       queryClient.invalidateQueries({
-        queryKey: [...postsKeys.all, 'space', post.spaceId],
+        queryKey: [...postsKeys.all, 'mine'],
+        refetchType,
       })
-      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'feed'] })
+      queryClient.invalidateQueries({
+        queryKey: [...postsKeys.all, 'space', input.spaceId],
+        refetchType,
+      })
+      queryClient.invalidateQueries({
+        queryKey: [...postsKeys.all, 'feed'],
+        refetchType,
+      })
     },
   })
 }

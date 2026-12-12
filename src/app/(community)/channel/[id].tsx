@@ -1,22 +1,17 @@
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useMemo, useState } from 'react'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Icon } from '@/components/ui/Icon'
+import { LinearGradient } from 'expo-linear-gradient'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
-import { Avatar } from '@/components/ui/Avatar'
-import { GlassView } from '@/components/ui/GlassView'
-import { Tabs } from '@/components/ui/Tabs'
-import { PostCard } from '@/components/community/PostCard'
-import { JoinSpaceModal } from '@/components/community/JoinSpaceModal'
-import { LeaveSpaceSheet } from '@/components/community/LeaveSpaceSheet'
-import { CATEGORY_STYLE } from '@/components/community/spaces.data'
-import { toLegacyPost } from '@/components/community/postAdapters'
 import { ApiError } from '@/api/client'
+import {
+  useAddReactionMutation,
+  useRemoveReactionMutation,
+  useSpacePosts,
+} from '@/api/hooks/posts.hooks'
 import {
   useApplyToSpaceMutation,
   useJoinSpaceMutation,
@@ -24,15 +19,22 @@ import {
   useSpace,
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
-import {
-  useAddReactionMutation,
-  useRemoveReactionMutation,
-  useSpacePosts,
-} from '@/api/hooks/posts.hooks'
 import type { SpaceMember } from '@/api/services/spaces.service'
+import { JoinSpaceModal } from '@/components/community/JoinSpaceModal'
+import { LeaveSpaceSheet } from '@/components/community/LeaveSpaceSheet'
+import { toLegacyPost } from '@/components/community/postAdapters'
+import { PostCard } from '@/components/community/PostCard'
+import { CATEGORY_STYLE } from '@/components/community/spaces.data'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { LoadingState } from '@/components/ui/ContentState'
+import { GlassView } from '@/components/ui/GlassView'
+import { NotFoundState } from '@/components/ui/NotFoundState'
+import { Tabs } from '@/components/ui/Tabs'
+import { Text } from '@/components/ui/Text'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
-import { initialsOf } from '@/lib/initials'
 
 type DetailTab = 'trending' | 'media' | 'about'
 
@@ -83,7 +85,12 @@ export default function SpaceDetailScreen() {
   const showToast = useUIStore((s) => s.showToast)
   const currentUserId = useAuthStore((s) => s.user?.id)
 
-  const { data: space, isLoading: isSpaceLoading } = useSpace(id ?? '')
+  const {
+    data: space,
+    isLoading: isSpaceLoading,
+    isError: isSpaceError,
+    refetch: refetchSpace,
+  } = useSpace(id ?? '')
   const { data: members = [] } = useSpaceMembers(id ?? '')
   const { mutateAsync: joinSpace, isPending: isJoining } =
     useJoinSpaceMutation()
@@ -148,16 +155,38 @@ export default function SpaceDetailScreen() {
 
   if (isSpaceLoading) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.empty}>Loading space…</Text>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <LoadingState variant="detail" />
+      </SafeAreaView>
+    )
+  }
+
+  if (isSpaceError) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <NotFoundState
+          icon="exclamationmark.circle"
+          title="Couldn't load this space"
+          description="Check your connection and try again."
+          primaryAction={{ label: 'Try again', onPress: () => refetchSpace() }}
+          secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
+        />
       </SafeAreaView>
     )
   }
 
   if (!space) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text>Space not found.</Text>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+        <NotFoundState
+          title="Space not found"
+          description="This space may have been removed, or it may be private."
+          primaryAction={{
+            label: 'Browse spaces',
+            onPress: () => router.replace('/(community)/channels'),
+          }}
+          secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
+        />
       </SafeAreaView>
     )
   }

@@ -81,7 +81,6 @@ export default function CreatePostScreen() {
   const handlePost = async () => {
     if (communityId === ALL_SISTERS) return
     try {
-      console.log('creating post')
       await createPost({
         spaceId: communityId,
         contentType: 'TEXT',
@@ -90,7 +89,6 @@ export default function CreatePostScreen() {
       })
       router.back()
     } catch (err) {
-      console.log(err)
       const message =
         err instanceof ApiError
           ? err.message

@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -46,11 +51,18 @@ export default function EventRSVPScreen() {
   const [couponCode, setCouponCode] = useState('')
   const [couponApplied, setCouponApplied] = useState(false)
 
+  if (eventsQuery.isPending) return <PageLoading />
+  if (eventsQuery.isError) {
+    return <PageError onRetry={() => eventsQuery.refetch()} />
+  }
   if (!event) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text>Event not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Event not found"
+        description="This event may have been cancelled or removed."
+        browseHref="/(events)"
+        browseLabel="Browse events"
+      />
     )
   }
 

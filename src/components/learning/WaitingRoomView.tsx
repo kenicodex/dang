@@ -192,6 +192,9 @@ const styles = StyleSheet.create({
   waitingInitials: {
     color: roomColors.text,
     fontSize: 10,
+    lineHeight: 14,
+    textAlign: 'center',
+    includeFontPadding: false,
     fontWeight: '700',
   },
   waitingMore: {

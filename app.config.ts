@@ -41,6 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
+    buildNumber: '16',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.

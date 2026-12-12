@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Image } from 'expo-image'
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -17,11 +22,18 @@ export default function EventVenueScreen() {
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
 
+  if (eventsQuery.isPending) return <PageLoading />
+  if (eventsQuery.isError) {
+    return <PageError onRetry={() => eventsQuery.refetch()} />
+  }
   if (!event) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text>Event not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Event not found"
+        description="This event may have been cancelled or removed."
+        browseHref="/(events)"
+        browseLabel="Browse events"
+      />
     )
   }
 

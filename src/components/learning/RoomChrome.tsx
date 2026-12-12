@@ -352,6 +352,9 @@ const styles = StyleSheet.create({
   tileInitials: {
     color: roomColors.text,
     fontSize: 18,
+    lineHeight: 22,
+    textAlign: 'center',
+    includeFontPadding: false,
     fontWeight: '800',
   },
   tileLabelRow: {

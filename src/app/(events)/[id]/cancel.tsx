@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -25,11 +30,18 @@ export default function CancelRSVPScreen() {
   const cancelRsvp = useEventsStore((s) => s.cancelRsvp)
   const [reason, setReason] = useState<string | null>(null)
 
+  if (eventsQuery.isPending) return <PageLoading />
+  if (eventsQuery.isError) {
+    return <PageError onRetry={() => eventsQuery.refetch()} />
+  }
   if (!event) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text>Event not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Event not found"
+        description="This event may have been cancelled or removed."
+        browseHref="/(events)"
+        browseLabel="Browse events"
+      />
     )
   }
 

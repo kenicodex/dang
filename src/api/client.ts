@@ -146,9 +146,8 @@ export function createApiClient(config: ApiClientConfig): ApiClientInterface {
             const freshToken = await config.onUnauthorized()
             if (freshToken) return requestInternal<T>(path, options, 1, true)
           }
-          if (status === 401 && config.onAuthFailure) {
-            await config.onAuthFailure()
-          }
+          // A 401 here does not end the session by itself. Only a refresh the server rejects
+          // (handled in refreshAccessToken) clears it, so a temporary failure keeps the user signed in.
           const data = err.response.data
           const errData: ApiErrorData =
             typeof data === 'object' && data !== null && 'message' in data
@@ -207,5 +206,4 @@ export const apiClient: ApiClientInterface = createApiClient({
   getAuthToken: async () =>
     useAuthStore.getState().accessToken ?? (await authStorage.getAccessToken()),
   onUnauthorized: () => unauthorizedHandler?.() ?? Promise.resolve(undefined),
-  onAuthFailure: () => authStorage.clearSession(),
 })

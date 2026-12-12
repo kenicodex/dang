@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -36,7 +41,12 @@ export default function PostDetailScreen() {
   const user = useAuthStore((s) => s.user)
   const showToast = useUIStore((s) => s.showToast)
 
-  const { data: thread, refetch } = usePostThread(id ?? '')
+  const {
+    data: thread,
+    isPending: threadPending,
+    isError: threadError,
+    refetch,
+  } = usePostThread(id ?? '')
   const { mutate: addReaction } = useAddReactionMutation()
   const { mutate: removeReaction } = useRemoveReactionMutation()
   const { mutateAsync: createPost } = useCreatePostMutation()
@@ -54,20 +64,16 @@ export default function PostDetailScreen() {
     [thread, likedIds],
   )
 
+  if (threadPending) return <PageLoading />
+  if (threadError) return <PageError onRetry={() => refetch()} />
   if (!post || !thread) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <Pressable style={styles.iconButton} onPress={() => router.back()}>
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
-          </Pressable>
-          <Text variant="h3" style={styles.headerTitle}>
-            Post
-          </Text>
-          <View style={styles.iconButton} />
-        </View>
-        <Text style={styles.empty}>This post is no longer available.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="This post is no longer available"
+        description="It may have been deleted, or it may be hidden."
+        browseHref="/(community)/feed"
+        browseLabel="Back to the feed"
+      />
     )
   }
 

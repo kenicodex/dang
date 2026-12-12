@@ -1,13 +1,15 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
 import {
   LiveRoomView,
   WaitingRoomView,
   ReplayPlayerView,
-  roomColors,
   toSessionEntry,
 } from '@/components/learning'
 import { useLiveSessions } from '@/api/hooks'
@@ -21,13 +23,18 @@ export default function LiveSessionScreen() {
   const listSession = sessionsQuery.data?.find((s) => s.id === id)
   const session = listSession ? toSessionEntry(listSession) : undefined
 
+  if (sessionsQuery.isPending) return <PageLoading />
+  if (sessionsQuery.isError) {
+    return <PageError onRetry={() => sessionsQuery.refetch()} />
+  }
   if (!session) {
     return (
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: roomColors.bg, padding: 20 }}
-      >
-        <Text style={{ color: roomColors.text }}>Session not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Session not found"
+        description="This session may have ended or been removed."
+        browseHref="/(learning)/sessions"
+        browseLabel="Browse sessions"
+      />
     )
   }
 

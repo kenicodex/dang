@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -25,11 +30,18 @@ export default function EventRoomScreen() {
   const [cameraOn, setCameraOn] = useState(false)
   const [handRaised, setHandRaised] = useState(false)
 
+  if (eventsQuery.isPending) return <PageLoading />
+  if (eventsQuery.isError) {
+    return <PageError onRetry={() => eventsQuery.refetch()} />
+  }
   if (!event) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.whiteText}>Event not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Event not found"
+        description="This event may have been cancelled or removed."
+        browseHref="/(events)"
+        browseLabel="Browse events"
+      />
     )
   }
 
@@ -479,6 +491,9 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
+    includeFontPadding: false,
     fontWeight: '700',
     color: colors.light.neutral.white,
   },
@@ -589,6 +604,9 @@ const styles = StyleSheet.create({
   },
   tileInitials: {
     fontSize: 28,
+    lineHeight: 34,
+    textAlign: 'center',
+    includeFontPadding: false,
     fontWeight: '800',
     color: colors.light.neutral.white,
   },

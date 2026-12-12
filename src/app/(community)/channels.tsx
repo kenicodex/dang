@@ -1,3 +1,4 @@
+import { EmptyState, LoadingState } from '@/components/ui'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { useMemo, useState } from 'react'
@@ -115,13 +116,20 @@ export default function SpacesScreen() {
             onPress={() => router.push(`/(community)/channel/${space.id}`)}
           />
         ))}
-        {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
+        {isLoading && <LoadingState variant="card" count={3} />}
         {!isLoading && visibleSpaces.length === 0 && (
-          <Text style={styles.empty}>
-            {tab === 'mine'
-              ? "You haven't joined any spaces yet."
-              : 'No spaces in this category yet.'}
-          </Text>
+          <EmptyState
+            title={
+              tab === 'mine'
+                ? "You haven't joined any spaces yet"
+                : 'No spaces in this category yet'
+            }
+            description={
+              tab === 'mine'
+                ? 'Join a space to see its posts and events here.'
+                : 'Try another category.'
+            }
+          />
         )}
       </ScrollView>
     </SafeAreaView>

@@ -1,3 +1,4 @@
+import { EmptyState, LoadingState } from '@/components/ui'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -179,10 +180,13 @@ export default function EventsScreen() {
                 onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
               />
             ))}
-            {upcoming.length === 0 && (
-              <Text style={styles.emptyText}>
-                No events in this category yet.
-              </Text>
+            {eventsQuery.isPending && <LoadingState variant="card" count={2} />}
+            {!eventsQuery.isPending && upcoming.length === 0 && (
+              <EmptyState
+                compact
+                title="No events in this category yet"
+                description="Check back soon, or try another category."
+              />
             )}
 
             <View style={styles.sectionHeaderRow}>

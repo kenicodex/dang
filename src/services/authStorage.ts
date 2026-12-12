@@ -1,5 +1,6 @@
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 const ACCESS_TOKEN_KEY = 'dang.auth.accessToken'
 const REFRESH_TOKEN_KEY = 'dang.auth.refreshToken'
@@ -41,6 +42,16 @@ const nativeStorage = {
 
 const storage = Platform.OS === 'web' ? webStorage : nativeStorage
 
+/**
+ * The cached user is profile data, not a credential, so it lives in AsyncStorage.
+ * Tokens stay in secure storage.
+ */
+const userStorage = {
+  get: (key: string) => AsyncStorage.getItem(key),
+  set: (key: string, value: string) => AsyncStorage.setItem(key, value),
+  remove: (key: string) => AsyncStorage.removeItem(key),
+}
+
 export const authStorage = {
   async getAccessToken(): Promise<string | undefined> {
     return (await storage.get(ACCESS_TOKEN_KEY)) ?? undefined
@@ -53,7 +64,7 @@ export const authStorage = {
     await storage.set(REFRESH_TOKEN_KEY, refreshToken)
   },
   async getCachedUser(): Promise<CachedUser | undefined> {
-    const raw = await storage.get(CACHED_USER_KEY)
+    const raw = await userStorage.get(CACHED_USER_KEY)
     if (!raw) return undefined
     try {
       return JSON.parse(raw) as CachedUser
@@ -62,11 +73,13 @@ export const authStorage = {
     }
   },
   async setCachedUser(user: CachedUser): Promise<void> {
-    await storage.set(CACHED_USER_KEY, JSON.stringify(user))
+    await userStorage.set(CACHED_USER_KEY, JSON.stringify(user))
   },
   async clearSession(): Promise<void> {
     await storage.remove(ACCESS_TOKEN_KEY)
     await storage.remove(REFRESH_TOKEN_KEY)
+    await userStorage.remove(CACHED_USER_KEY)
+    // Older builds kept the cached user in secure storage; clear that copy too.
     await storage.remove(CACHED_USER_KEY)
   },
 }

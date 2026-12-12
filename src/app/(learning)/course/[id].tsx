@@ -1,3 +1,8 @@
+import {
+  PageError,
+  PageLoading,
+  PageNotFound,
+} from '@/components/ui/PageStates'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -73,11 +78,18 @@ export default function CourseDetailScreen() {
     justCompleted === '1',
   )
 
+  if (coursesQuery.isPending) return <PageLoading />
+  if (coursesQuery.isError) {
+    return <PageError onRetry={() => coursesQuery.refetch()} />
+  }
   if (!course) {
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <Text style={styles.notFound}>Course not found.</Text>
-      </SafeAreaView>
+      <PageNotFound
+        title="Course not found"
+        description="This course may have been removed."
+        browseHref="/(learning)/courses"
+        browseLabel="Browse courses"
+      />
     )
   }
 

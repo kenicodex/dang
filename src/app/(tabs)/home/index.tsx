@@ -1,24 +1,24 @@
+import { EmptyState, LoadingState, Tabs } from '@/components/ui'
+import { Icon } from '@/components/ui/Icon'
 import { FlashList } from '@shopify/flash-list'
+import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui'
-import { PostCard } from '@/components/community'
-import { StreakModal } from '@/components/home'
-import { toLegacyPost } from '@/components/community/postAdapters'
 import { useFeed } from '@/api/hooks/posts.hooks'
 import { useFollowing, useMemberProfilesByIds } from '@/api/hooks/users.hooks'
+import { PostCard } from '@/components/community'
+import { toLegacyPost } from '@/components/community/postAdapters'
+import { StreakModal } from '@/components/home'
+import { Avatar } from '@/components/ui/Avatar'
+import { Text } from '@/components/ui/Text'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
-import { initialsOf } from '@/lib/initials'
 
 type HomeTab = 'forYou' | 'following'
 
@@ -38,7 +38,7 @@ export default function HomeScreen() {
     isFetchingNextPage,
   } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
-
+  console.log({ following })
   const authorIds = useMemo(
     () =>
       (feedPage?.items ?? [])
@@ -143,13 +143,20 @@ export default function HomeScreen() {
         }
         ListEmptyComponent={
           feedLoading ? (
-            <Text style={styles.emptyText}>Loading posts…</Text>
+            <LoadingState variant="card" count={3} />
           ) : (
-            <Text style={styles.emptyText}>
-              {tab === 'forYou'
-                ? 'No posts yet.'
-                : 'Follow members to see their posts here.'}
-            </Text>
+            <EmptyState
+              title={
+                tab === 'forYou'
+                  ? 'No posts yet'
+                  : 'Nothing from people you follow'
+              }
+              description={
+                tab === 'forYou'
+                  ? 'Be the first to share something with the community.'
+                  : 'Follow members to see their posts here.'
+              }
+            />
           )
         }
       />

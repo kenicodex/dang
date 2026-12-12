@@ -1,3 +1,4 @@
+import { EmptyState, LoadingState } from '@/components/ui'
 import { FlashList } from '@shopify/flash-list'
 import { BackButton } from '@/components/ui/BackButton'
 import { Icon } from '@/components/ui/Icon'
@@ -52,11 +53,12 @@ export default function FeedScreen() {
 
   const {
     data: feedPage,
+    isPending: feedPending,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
   } = useFeed({ sort: 'NEW' })
-  const { data: myApiPosts = [] } = useMyPosts(
+  const { data: myApiPosts = [], isPending: myPending } = useMyPosts(
     statusFilter === 'all' ? undefined : STATUS_TO_API[statusFilter],
   )
   const { mutate: addReaction } = useAddReactionMutation()
@@ -156,6 +158,22 @@ export default function FeedScreen() {
               onChange={setStatusFilter}
             />
           ) : null
+        }
+        ListEmptyComponent={
+          (tab === 'forYou' ? feedPending : myPending) ? (
+            <LoadingState variant="card" count={3} />
+          ) : (
+            <EmptyState
+              title={
+                tab === 'forYou' ? 'No posts yet' : 'You have no posts yet'
+              }
+              description={
+                tab === 'forYou'
+                  ? 'Be the first to share something with the community.'
+                  : 'Posts you create will show up here.'
+              }
+            />
+          )
         }
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

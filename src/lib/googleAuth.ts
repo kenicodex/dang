@@ -1,6 +1,4 @@
 import { Platform } from 'react-native'
-import { GoogleSignin } from '@react-native-google-signin/google-signin'
-
 let configured = false
 
 export class GoogleSignInNotConfiguredError extends Error {}
@@ -10,7 +8,17 @@ export class GoogleSignInNotConfiguredError extends Error {}
  * the EAS environment variables (the `.env` file is not uploaded) must fail with a
  * normal error instead.
  */
-function ensureConfigured() {
+/**
+ * Loaded on first use, not at import. A missing native module (for example a build that
+ * predates the package) then only fails Google sign-in, instead of crashing every screen
+ * that imports this file.
+ */
+async function loadGoogleSignin() {
+  const mod = await import('@react-native-google-signin/google-signin')
+  return mod.GoogleSignin
+}
+
+async function ensureConfigured() {
   if (configured) return
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
   const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
@@ -19,13 +27,15 @@ function ensureConfigured() {
       'Google sign-in is not set up for this build yet.',
     )
   }
+  const GoogleSignin = await loadGoogleSignin()
   GoogleSignin.configure({ webClientId, iosClientId })
   configured = true
 }
 
 /** Resolves with a Google ID token, or null if the user cancelled. Throws on a real failure. */
 export async function signInWithGoogle(): Promise<string | null> {
-  ensureConfigured()
+  await ensureConfigured()
+  const GoogleSignin = await loadGoogleSignin()
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true })
   const response = await GoogleSignin.signIn()
   if (response.type !== 'success') return null
