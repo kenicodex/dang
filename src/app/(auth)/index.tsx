@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text'
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { useOAuthSignIn } from '@/hooks/use-oauth-sign-in'
 import { colors } from '@/theme/colors'
+import { GOOGLE_SIGN_IN_ENABLED } from '@/constants/features'
 
 export default function SignInChooserScreen() {
   const router = useRouter()
@@ -78,20 +79,22 @@ export default function SignInChooserScreen() {
               onPress={handleAppleSignIn}
             />
           )}
-          <Button
-            title="Continue with Google"
-            variant="outline"
-            size="lg"
-            loading={isLoading}
-            icon={
-              <Image
-                source={require('@/assets/images/google-logo.svg')}
-                style={styles.googleIcon}
-                contentFit="contain"
-              />
-            }
-            onPress={handleGoogleSignIn}
-          />
+          {GOOGLE_SIGN_IN_ENABLED && (
+            <Button
+              title="Continue with Google"
+              variant="outline"
+              size="lg"
+              loading={isLoading}
+              icon={
+                <Image
+                  source={require('@/assets/images/google-logo.svg')}
+                  style={styles.googleIcon}
+                  contentFit="contain"
+                />
+              }
+              onPress={handleGoogleSignIn}
+            />
+          )}
         </View>
 
         <Text style={styles.legal}>
@@ -114,6 +117,7 @@ export default function SignInChooserScreen() {
 }
 
 const styles = StyleSheet.create({
+  googleIcon: { width: 18, height: 18 },
   container: {
     flex: 1,
     paddingHorizontal: 24,
@@ -155,10 +159,6 @@ const styles = StyleSheet.create({
   dividerText: {
     color: colors.light.textSoft,
     fontSize: 13,
-  },
-  googleIcon: {
-    width: 18,
-    height: 18,
   },
   legal: {
     textAlign: 'center',

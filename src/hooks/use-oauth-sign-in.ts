@@ -10,7 +10,7 @@ import {
 import { signInWithGoogle } from '@/lib/googleAuth'
 import { useUIStore } from '@/store'
 
-/** Shared Apple / Google OAuth sign-in-or-register handlers for the auth chooser screens. */
+/** Shared Apple / Google sign-in-or-register handlers for the auth chooser screens. */
 export function useOAuthSignIn() {
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)

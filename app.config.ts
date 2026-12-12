@@ -30,10 +30,6 @@ const VARIANT_CONFIG: Record<
 
 const variant = VARIANT_CONFIG[VARIANT]
 
-// The Google Sign-In plugin hard-fails prebuild without a real reversed iOS client
-// ID, so only include it once that's actually been configured.
-const googleIosUrlScheme = process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME
-
 const config: ExpoConfig = {
   name: variant.name,
   slug: 'dang',
@@ -86,6 +82,15 @@ const config: ExpoConfig = {
       { url: 'https://sentry.io/', organization: 'kenny-dev', project: 'dang' },
     ],
     'expo-apple-authentication',
+    // Google sign-in plugin: only added once the reversed iOS client ID is set in EAS.
+    ...(process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME
+      ? [
+          [
+            '@react-native-google-signin/google-signin',
+            { iosUrlScheme: process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME },
+          ] as [string, Record<string, unknown>],
+        ]
+      : []),
     [
       'expo-image-picker',
       {
@@ -95,15 +100,6 @@ const config: ExpoConfig = {
           'Allow $(PRODUCT_NAME) to access your camera so you can take a profile picture.',
       },
     ],
-    // Reversed iOS OAuth client ID from Google Cloud Console, e.g. "com.googleusercontent.apps.1234567890-abcdef".
-    ...(googleIosUrlScheme
-      ? [
-          [
-            '@react-native-google-signin/google-signin',
-            { iosUrlScheme: googleIosUrlScheme },
-          ] as [string, Record<string, unknown>],
-        ]
-      : []),
   ],
   experiments: {
     typedRoutes: true,
