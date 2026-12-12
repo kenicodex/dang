@@ -1,13 +1,15 @@
 import { Image } from 'expo-image'
 import * as SplashScreen from 'expo-splash-screen'
 import { useState } from 'react'
-import { Dimensions, StyleSheet, View, useColorScheme } from 'react-native'
+import { StyleSheet, View, useColorScheme } from 'react-native'
 import Animated, { Easing, Keyframe } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { colors } from '@/theme/colors'
 
-const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90
+// Fixed start scale. Previously derived from Dimensions at module load, which
+// can read a bad value before the native window is laid out.
+const INITIAL_SCALE_FACTOR = 10
 const DURATION = 600
 
 const logoSource = {

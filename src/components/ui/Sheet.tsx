@@ -5,13 +5,11 @@ import {
   ModalProps,
   Pressable,
   StyleSheet,
-  Dimensions,
   Platform,
+  useWindowDimensions,
 } from 'react-native'
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
-
-const { height: SCREEN_HEIGHT } = Dimensions.get('window')
 
 interface SheetProps extends Omit<ModalProps, 'animationType' | 'transparent'> {
   visible: boolean
@@ -26,9 +24,12 @@ export function Sheet({
   onClose,
   title,
   children,
-  snapPoint = SCREEN_HEIGHT * 0.6,
+  snapPoint,
   ...props
 }: SheetProps) {
+  // Read the live window height (not at module load), so rotation and early launch are handled.
+  const { height: windowHeight } = useWindowDimensions()
+  const maxHeight = Math.max(0, snapPoint ?? windowHeight * 0.6)
   return (
     <Modal
       visible={visible}
@@ -38,7 +39,7 @@ export function Sheet({
       {...props}
     >
       <Pressable style={styles.overlay} onPress={onClose}>
-        <View style={[styles.sheet, { maxHeight: snapPoint }]}>
+        <View style={[styles.sheet, { maxHeight }]}>
           <View style={styles.handle} />
           {title && (
             <View style={styles.header}>

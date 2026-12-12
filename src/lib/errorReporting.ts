@@ -26,15 +26,20 @@ export function setErrorReporter(
 export function initErrorReporting() {
   const dsn = process.env.EXPO_PUBLIC_SENTRY_DSN
   if (!dsn) return
-  Sentry.init({
-    dsn,
-    sendDefaultPii: false,
-    enabled: !__DEV__,
-    tracesSampleRate: 0.2,
-  })
-  setErrorReporter((error, context) => {
-    Sentry.captureException(error, context ? { extra: context } : undefined)
-  })
+  try {
+    Sentry.init({
+      dsn,
+      sendDefaultPii: false,
+      enabled: !__DEV__,
+      tracesSampleRate: 0.2,
+    })
+    setErrorReporter((error, context) => {
+      Sentry.captureException(error, context ? { extra: context } : undefined)
+    })
+  } catch (err) {
+    // A binary without the Sentry native module must still launch; reporting just stays off.
+    console.warn('[error] Sentry could not start', err)
+  }
 }
 
 export function reportError(error: unknown, context?: ErrorContext) {

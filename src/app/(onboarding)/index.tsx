@@ -2,17 +2,15 @@ import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import {
-  Dimensions,
   DimensionValue,
   ScrollView,
   StyleSheet,
   View,
+  useWindowDimensions,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window')
 
 interface FloatingEmoji {
   emoji: string
@@ -59,6 +57,8 @@ const SLIDES: Slide[] = [
 
 export default function OnboardingScreen() {
   const router = useRouter()
+  // Read the live width inside the component (not at module load).
+  const { width: screenWidth } = useWindowDimensions()
 
   return (
     <View style={styles.container}>
@@ -69,7 +69,7 @@ export default function OnboardingScreen() {
         style={styles.pager}
       >
         {SLIDES.map((slide) => (
-          <View key={slide.key} style={styles.slide}>
+          <View key={slide.key} style={[styles.slide, { width: screenWidth }]}>
             <Image
               source={require('@/assets/images/onboarding/sky-bg.jpg')}
               style={styles.background}
@@ -156,7 +156,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   slide: {
-    width: SCREEN_WIDTH,
     flex: 1,
   },
   background: {

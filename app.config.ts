@@ -45,6 +45,12 @@ const config: ExpoConfig = {
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
       ITSAppUsesNonExemptEncryption: false,
+      // iOS requires the UIScene lifecycle. Without this manifest the app hits
+      // UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption and RCTFatal on launch.
+      UIApplicationSceneManifest: {
+        UIApplicationSupportsMultipleScenes: false,
+        UISceneConfigurations: {},
+      },
     },
   },
   android: {

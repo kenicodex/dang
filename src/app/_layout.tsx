@@ -62,4 +62,14 @@ function RootLayout() {
   )
 }
 
-export default Sentry.wrap(RootLayout)
+// Sentry.wrap needs the native module. Fall back to the plain layout if it can't load,
+// so the app still starts on binaries built before Sentry was added.
+function safeWrap(component: typeof RootLayout) {
+  try {
+    return Sentry.wrap(component)
+  } catch {
+    return component
+  }
+}
+
+export default safeWrap(RootLayout)

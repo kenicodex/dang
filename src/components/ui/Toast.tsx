@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Dimensions, Platform } from 'react-native'
+import { View, Text, StyleSheet, Platform } from 'react-native'
 
 import { useUIStore } from '@/store/useUIStore'
 
@@ -19,15 +19,13 @@ export function ToastHost() {
   )
 }
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window')
-
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
     top: 100,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
+    left: 16,
+    right: 16,
+    alignItems: 'stretch',
     zIndex: 9999,
   },
   toast: {
@@ -35,7 +33,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
     marginBottom: 8,
-    width: SCREEN_WIDTH - 32,
     ...Platform.select({
       web: {
         boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
