@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -34,6 +35,7 @@ function PostCardBase({
   onShare,
   onMore,
 }: PostCardProps) {
+  const theme = useTheme()
   const tag = post.tags?.[0]
   const hasEngagement = (post.replyCount || 0) > 0 || (post.likeCount || 0) > 0
 
@@ -79,7 +81,7 @@ function PostCardBase({
             accessibilityRole="button"
             accessibilityLabel="More options"
           >
-            <Icon name="ellipsis" size={18} tintColor={colors.light.textSoft} />
+            <Icon name="ellipsis" size={18} tintColor={theme.textSoft} />
           </Pressable>
         </View>
 
@@ -93,7 +95,13 @@ function PostCardBase({
         </View>
 
         {post.attachments?.[0]?.type === 'image' && (
-          <View style={styles.mediaPlaceholder} />
+          <View
+            style={[
+              styles.mediaPlaceholder,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          />
         )}
 
         {post.attachments?.[0]?.type === 'video' && (
@@ -108,7 +116,7 @@ function PostCardBase({
           </View>
         )}
 
-        <View style={styles.actions}>
+        <View style={[styles.actions, { borderTopColor: theme.border }]}>
           <View style={styles.actionsLeft}>
             <Pressable
               style={styles.action}
@@ -121,11 +129,7 @@ function PostCardBase({
               <Icon
                 name={post.hasLiked ? 'heart.fill' : 'heart'}
                 size={18}
-                tintColor={
-                  post.hasLiked
-                    ? colors.light.semantic.error
-                    : colors.light.textMuted
-                }
+                tintColor={post.hasLiked ? theme.danger : theme.textMuted}
               />
             </Pressable>
             <Pressable
@@ -135,11 +139,7 @@ function PostCardBase({
               accessibilityRole="button"
               accessibilityLabel="Reply"
             >
-              <Icon
-                name="bubble.left"
-                size={18}
-                tintColor={colors.light.textMuted}
-              />
+              <Icon name="bubble.left" size={18} tintColor={theme.textMuted} />
             </Pressable>
             <Pressable
               style={styles.action}
@@ -151,7 +151,7 @@ function PostCardBase({
               <Icon
                 name="arrow.2.squarepath"
                 size={18}
-                tintColor={colors.light.textMuted}
+                tintColor={theme.textMuted}
               />
             </Pressable>
           </View>
@@ -171,7 +171,7 @@ function PostCardBase({
                 tintColor={
                   post.hasBookmarked
                     ? colors.light.primary[500]
-                    : colors.light.textMuted
+                    : theme.textMuted
                 }
               />
             </Pressable>
@@ -182,11 +182,7 @@ function PostCardBase({
               accessibilityRole="button"
               accessibilityLabel="Share"
             >
-              <Icon
-                name="paperplane"
-                size={18}
-                tintColor={colors.light.textMuted}
-              />
+              <Icon name="paperplane" size={18} tintColor={theme.textMuted} />
             </Pressable>
           </View>
         </View>
@@ -199,7 +195,7 @@ function PostCardBase({
                   key={i}
                   uri={uri}
                   size="xs"
-                  style={styles.stackAvatar}
+                  style={[styles.stackAvatar, { borderColor: theme.surface }]}
                 />
               ))}
             </View>
@@ -257,7 +253,6 @@ const styles = StyleSheet.create({
   mediaPlaceholder: {
     height: 140,
     borderRadius: 12,
-    backgroundColor: colors.light.surfaceAlt,
     marginBottom: 12,
   },
   videoPlaceholder: {
@@ -281,7 +276,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
     paddingTop: 12,
   },
   actionsLeft: {
@@ -308,7 +302,6 @@ const styles = StyleSheet.create({
   stackAvatar: {
     marginLeft: -6,
     borderWidth: 2,
-    borderColor: colors.light.surface,
   },
 })
 

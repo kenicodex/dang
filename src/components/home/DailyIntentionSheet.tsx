@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/Button'
@@ -41,6 +42,7 @@ export function DailyIntentionSheet({
   visible,
   onDone,
 }: DailyIntentionSheetProps) {
+  const theme = useTheme()
   const [selected, setSelected] = useState<string[]>([])
 
   const toggle = (key: string) =>
@@ -56,19 +58,31 @@ export function DailyIntentionSheet({
       onRequestClose={() => onDone([])}
     >
       <View style={styles.overlay}>
-        <View style={styles.sheet}>
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: theme.bgAlt },
+            { backgroundColor: theme.bgAlt },
+          ]}
+        >
           <Pressable
-            style={styles.close}
+            style={[
+              styles.close,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => onDone([])}
             accessibilityRole="button"
             accessibilityLabel="Close"
           >
-            <Icon name="xmark" size={14} tintColor={colors.light.text} />
+            <Icon name="xmark" size={14} tintColor={theme.text} />
           </Pressable>
           <ScrollView contentContainerStyle={styles.body}>
             <Text style={styles.kicker}>DAILY INTENTION</Text>
-            <Text style={styles.title}>What do you need today?</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, { color: theme.text }]}>
+              What do you need today?
+            </Text>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               Choose everything that feels right — there are no wrong answers.
             </Text>
 
@@ -81,7 +95,16 @@ export function DailyIntentionSheet({
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isOn }}
                     onPress={() => toggle(item.key)}
-                    style={[styles.tile, isOn && styles.tileOn]}
+                    style={[
+                      [
+                        styles.tile,
+                        {
+                          backgroundColor: theme.surface,
+                          borderColor: theme.border,
+                        },
+                      ],
+                      isOn && styles.tileOn,
+                    ]}
                   >
                     {isOn && (
                       <View style={styles.check}>
@@ -95,11 +118,16 @@ export function DailyIntentionSheet({
                     )}
                     <Text style={styles.tileEmoji}>{item.emoji}</Text>
                     <Text
-                      style={[styles.tileTitle, isOn && styles.tileTitleOn]}
+                      style={[
+                        [styles.tileTitle, { color: theme.text }],
+                        isOn && styles.tileTitleOn,
+                      ]}
                     >
                       {item.title}
                     </Text>
-                    <Text style={styles.tileSub}>{item.subtitle}</Text>
+                    <Text style={[styles.tileSub, { color: theme.textMuted }]}>
+                      {item.subtitle}
+                    </Text>
                   </Pressable>
                 )
               })}
@@ -112,7 +140,9 @@ export function DailyIntentionSheet({
               style={styles.cta}
             />
             <Pressable onPress={() => onDone([])} hitSlop={8}>
-              <Text style={styles.notToday}>Not today</Text>
+              <Text style={[styles.notToday, { color: theme.textMuted }]}>
+                Not today
+              </Text>
             </Pressable>
           </ScrollView>
         </View>
@@ -131,7 +161,6 @@ const styles = StyleSheet.create({
     maxHeight: '92%',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    backgroundColor: colors.light.bgAlt,
     paddingTop: 16,
   },
   close: {
@@ -139,7 +168,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -158,10 +186,8 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: '700',
-    color: colors.light.text,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginBottom: 14,
   },
   grid: {
@@ -173,9 +199,7 @@ const styles = StyleSheet.create({
     width: '48%',
     padding: 16,
     borderRadius: 18,
-    backgroundColor: colors.light.neutral.white,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     gap: 4,
   },
   tileOn: {
@@ -200,21 +224,18 @@ const styles = StyleSheet.create({
   tileTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.text,
   },
   tileTitleOn: {
     color: colors.light.primary[500],
   },
   tileSub: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   cta: {
     marginTop: 18,
   },
   notToday: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 12,
   },
 })

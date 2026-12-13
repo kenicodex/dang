@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import {
   Pressable,
   ScrollView,
@@ -33,6 +34,7 @@ const LANGUAGES: LanguageOption[] = [
 ]
 
 export default function LanguageScreen() {
+  const theme = useTheme()
   const [selectedCode, setSelectedCode] = useState('UK')
   const [query, setQuery] = useState('')
 
@@ -43,14 +45,25 @@ export default function LanguageScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Language
@@ -59,28 +72,36 @@ export default function LanguageScreen() {
       </View>
 
       <View style={styles.body}>
-        <Text style={styles.label}>Choose Language</Text>
-        <View style={styles.selectedField}>
-          <Text style={styles.selectedText}>{selectedLanguage?.name}</Text>
-          <Icon
-            name="chevron.down"
-            size={14}
-            tintColor={colors.light.textSoft}
-          />
+        <Text style={[styles.label, { color: theme.textAlt }]}>
+          Choose Language
+        </Text>
+        <View
+          style={[
+            [styles.selectedField, { borderColor: theme.border }],
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
+          <Text style={[styles.selectedText, { color: theme.text }]}>
+            {selectedLanguage?.name}
+          </Text>
+          <Icon name="chevron.down" size={14} tintColor={theme.textSoft} />
         </View>
 
-        <View style={styles.searchField}>
-          <Icon
-            name="magnifyingglass"
-            size={15}
-            tintColor={colors.light.textSoft}
-          />
+        <View
+          style={[
+            styles.searchField,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
+          <Icon name="magnifyingglass" size={15} tintColor={theme.textSoft} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search"
-            placeholderTextColor={colors.light.textSoft}
-            style={styles.searchInput}
+            placeholderTextColor={theme.textSoft}
+            style={[styles.searchInput, { color: theme.text }]}
           />
         </View>
 
@@ -92,7 +113,7 @@ export default function LanguageScreen() {
           {visibleLanguages.map((lang) => (
             <Pressable
               key={lang.code}
-              style={styles.langRow}
+              style={[styles.langRow, { borderBottomColor: theme.border }]}
               onPress={() => setSelectedCode(lang.code)}
             >
               <Checkbox
@@ -100,8 +121,12 @@ export default function LanguageScreen() {
                 onChange={() => setSelectedCode(lang.code)}
               />
               <Text style={styles.langFlag}>{lang.flag}</Text>
-              <Text style={styles.langName}>{lang.name}</Text>
-              <Text style={styles.langCode}>{lang.code}</Text>
+              <Text style={[styles.langName, { color: theme.text }]}>
+                {lang.name}
+              </Text>
+              <Text style={[styles.langCode, { color: theme.textSoft }]}>
+                {lang.code}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -114,7 +139,9 @@ export default function LanguageScreen() {
           onPress={() => router.back()}
         />
         <Pressable style={styles.cancel} onPress={() => router.back()}>
-          <Text style={styles.cancelText}>Cancel</Text>
+          <Text style={[styles.cancelText, { color: theme.textMuted }]}>
+            Cancel
+          </Text>
         </Pressable>
       </View>
     </SafeAreaView>
@@ -124,7 +151,6 @@ export default function LanguageScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -137,7 +163,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -155,7 +180,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
   selectedField: {
@@ -163,22 +187,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 999,
-    backgroundColor: colors.light.bg,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 16,
   },
   selectedText: {
     fontSize: 15,
-    color: colors.light.text,
   },
   searchField: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.bg,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -187,7 +207,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   list: {
     flex: 1,
@@ -198,7 +217,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.light.border,
   },
   langFlag: {
     fontSize: 20,
@@ -207,11 +225,9 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   langCode: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
   footer: {
     paddingHorizontal: 20,
@@ -228,6 +244,5 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

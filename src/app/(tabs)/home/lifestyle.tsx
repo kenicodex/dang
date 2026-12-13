@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/ui/BackButton'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -39,6 +40,7 @@ function formatCountdown(hours: number, minutes: number, seconds: number) {
 }
 
 export default function LifestyleScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
@@ -54,7 +56,14 @@ export default function LifestyleScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <BackButton />
         <Pressable onPress={openDrawer} hitSlop={8}>
@@ -64,7 +73,9 @@ export default function LifestyleScreen() {
             size="md"
           />
         </Pressable>
-        <Text style={styles.headerTitle}>Dang Lifestyle</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>
+          Dang Lifestyle
+        </Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -108,7 +119,11 @@ export default function LifestyleScreen() {
 
         {drop && product && (
           <Pressable
-            style={styles.dropCard}
+            style={[
+              styles.dropCard,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => router.push(`/(lifestyle)/drop/${dropId}`)}
           >
             <View style={styles.dropImageWrap}>
@@ -133,13 +148,17 @@ export default function LifestyleScreen() {
             </View>
 
             <View style={styles.dropBody}>
-              <Text style={styles.dropName}>{product.name}</Text>
+              <Text style={[styles.dropName, { color: theme.text }]}>
+                {product.name}
+              </Text>
               <View style={styles.dropPriceRow}>
-                <Text style={styles.dropPrice}>
+                <Text style={[styles.dropPrice, { color: theme.text }]}>
                   {formatNaira(product.price)}
                 </Text>
                 {!!product.compareAtPrice && (
-                  <Text style={styles.dropPriceStrike}>
+                  <Text
+                    style={[styles.dropPriceStrike, { color: theme.textSoft }]}
+                  >
                     {formatNaira(product.compareAtPrice)}
                   </Text>
                 )}
@@ -165,11 +184,15 @@ export default function LifestyleScreen() {
             style={[styles.moreCard, styles.moreCardPurple]}
             onPress={() => router.push(`/(lifestyle)/drop/${dropId}`)}
           >
-            <View style={styles.moreIconBadge}>
+            <View
+              style={[styles.moreIconBadge, { backgroundColor: theme.surface }]}
+            >
               <Text style={styles.moreIconEmoji}>🛍️</Text>
             </View>
             <View>
-              <Text style={styles.moreCardTitle}>Shop now</Text>
+              <Text style={[styles.moreCardTitle, { color: theme.text }]}>
+                Shop now
+              </Text>
               <View style={styles.moreCardFooterRow}>
                 <Text style={styles.moreCardSubtitlePurple}>
                   Discount already on
@@ -189,11 +212,15 @@ export default function LifestyleScreen() {
               router.push(testerCardHref(testerStatus, dropId) as any)
             }
           >
-            <View style={styles.moreIconBadge}>
+            <View
+              style={[styles.moreIconBadge, { backgroundColor: theme.surface }]}
+            >
               <Text style={styles.moreIconEmoji}>🧪</Text>
             </View>
             <View style={styles.moreCardTitleRow}>
-              <Text style={styles.moreCardTitle}>Become{'\n'}a tester</Text>
+              <Text style={[styles.moreCardTitle, { color: theme.text }]}>
+                Become{'\n'}a tester
+              </Text>
               <Icon
                 name="arrow.right"
                 size={14}
@@ -210,7 +237,6 @@ export default function LifestyleScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -223,7 +249,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 24,
     fontWeight: '600',
-    color: colors.light.text,
   },
   headerSpacer: {
     width: 44,
@@ -279,7 +304,6 @@ const styles = StyleSheet.create({
   dropCard: {
     borderRadius: 24,
     overflow: 'hidden',
-    backgroundColor: colors.light.surface,
     ...shadows.sm,
   },
   dropImageWrap: {
@@ -321,7 +345,6 @@ const styles = StyleSheet.create({
   dropName: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     marginBottom: 8,
   },
   dropPriceRow: {
@@ -333,11 +356,9 @@ const styles = StyleSheet.create({
   dropPrice: {
     fontSize: 17,
     fontWeight: '800',
-    color: colors.light.text,
   },
   dropPriceStrike: {
     fontSize: 14,
-    color: colors.light.textSoft,
     textDecorationLine: 'line-through',
   },
   dropLinkRow: {
@@ -373,7 +394,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: colors.light.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -383,7 +403,6 @@ const styles = StyleSheet.create({
   moreCardTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     lineHeight: 24,
   },
   moreCardTitleRow: {

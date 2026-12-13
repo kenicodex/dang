@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
     fontWeight: '700',
-    color: colors.light.primary[500],
   },
   initials_sm: {
     fontSize: 12,
@@ -106,7 +105,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
     fontWeight: '700',
-    color: colors.light.primary[500],
   },
   initials_md: {
     fontSize: 16,
@@ -114,7 +112,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
     fontWeight: '700',
-    color: colors.light.primary[500],
   },
   initials_lg: {
     fontSize: 24,
@@ -122,7 +119,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
     fontWeight: '800',
-    color: colors.light.primary[500],
   },
   initials_xl: {
     fontSize: 36,
@@ -130,6 +126,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     includeFontPadding: false,
     fontWeight: '900',
-    color: colors.light.primary[500],
   },
 })

@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -12,12 +13,12 @@ import { ThreadRow, ChatEmptyState } from '@/components/chat'
 import type { ChatThreadSummary } from '@/types/chat'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
-import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
 type MessagesTab = 'personal' | 'group'
 
 export default function MessagesScreen() {
+  const theme = useTheme()
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
@@ -35,7 +36,14 @@ export default function MessagesScreen() {
   const openThread = (id: string) => router.push(`/(chat)/thread/${id}`)
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <Pressable
           onPress={openDrawer}
@@ -52,26 +60,24 @@ export default function MessagesScreen() {
         <Text variant="h3" style={styles.title}>
           Messages
         </Text>
-        <View style={styles.headerActions}>
+        <View
+          style={[
+            styles.headerActions,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Pressable
             style={styles.headerButton}
             onPress={() => router.push('/(chat)/new')}
           >
-            <Icon
-              name="square.and.pencil"
-              size={17}
-              tintColor={colors.light.text}
-            />
+            <Icon name="square.and.pencil" size={17} tintColor={theme.text} />
           </Pressable>
           <Pressable
             style={styles.headerButton}
             onPress={() => router.push('/(chat)/new')}
           >
-            <Icon
-              name="magnifyingglass"
-              size={17}
-              tintColor={colors.light.text}
-            />
+            <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -119,7 +125,6 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerRow: {
     flexDirection: 'row',
@@ -135,7 +140,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     padding: 4,
   },

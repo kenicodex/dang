@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 
@@ -33,6 +34,7 @@ const OPTIONS: {
 ]
 
 export default function BusinessStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     firstName?: string
@@ -52,7 +54,7 @@ export default function BusinessStepScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>🪧</Text>
         <Text variant="h2">Do you run a business?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           If you do, we&rsquo;ll set you up with a DANG business card your
           sisters can save and share.
         </Text>
@@ -66,18 +68,33 @@ export default function BusinessStepScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 onPress={() => setChoice(option.key)}
-                style={[styles.card, selected && styles.cardSelected]}
+                style={[
+                  [styles.card, { borderColor: theme.border }],
+                  { backgroundColor: theme.surface },
+                  selected && styles.cardSelected,
+                ]}
               >
-                <View style={styles.iconBox}>
+                <View
+                  style={[styles.iconBox, { backgroundColor: theme.surface }]}
+                >
                   <Text style={styles.optionEmoji}>{option.emoji}</Text>
                 </View>
                 <View style={styles.cardText}>
-                  <Text style={styles.cardTitle}>{option.title}</Text>
-                  <Text style={styles.cardDescription}>
+                  <Text style={[styles.cardTitle, { color: theme.text }]}>
+                    {option.title}
+                  </Text>
+                  <Text
+                    style={[styles.cardDescription, { color: theme.textMuted }]}
+                  >
                     {option.description}
                   </Text>
                 </View>
-                <View style={[styles.radio, selected && styles.radioSelected]}>
+                <View
+                  style={[
+                    [styles.radio, { borderColor: theme.border }],
+                    selected && styles.radioSelected,
+                  ]}
+                >
                   {selected && <View style={styles.radioDot} />}
                 </View>
               </Pressable>
@@ -118,7 +135,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
@@ -131,9 +147,7 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 16,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   cardSelected: {
     borderColor: colors.light.primary[500],
@@ -143,7 +157,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 14,
-    backgroundColor: colors.light.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -157,18 +170,15 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.text,
   },
   cardDescription: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

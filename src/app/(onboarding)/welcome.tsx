@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -27,6 +28,7 @@ const NEXT_STEPS = [
 ]
 
 export default function WelcomeStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{ firstName?: string; plan?: string }>()
   const user = useAuthStore((s) => s.user)
@@ -62,7 +64,12 @@ export default function WelcomeStepScreen() {
               </Text>
             </View>
           </View>
-          <View style={styles.verifiedBadge}>
+          <View
+            style={[
+              styles.verifiedBadge,
+              { backgroundColor: theme.success, borderColor: theme.bg },
+            ]}
+          >
             <Icon
               name="checkmark"
               size={12}
@@ -72,9 +79,11 @@ export default function WelcomeStepScreen() {
           </View>
         </View>
 
-        <Text style={styles.welcomeText}>welcome,</Text>
+        <Text style={[styles.welcomeText, { color: theme.text }]}>
+          welcome,
+        </Text>
         <Text style={styles.welcomeName}>{firstName}</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           You&rsquo;re officially in. Your sisters are waiting, and your first
           prayer is already live
         </Text>
@@ -84,13 +93,19 @@ export default function WelcomeStepScreen() {
           <Text style={styles.membershipText}>{membership}</Text>
         </View>
 
-        <Text style={styles.sectionLabel}>START WITH ONE OF THESE</Text>
+        <Text style={[styles.sectionLabel, { color: theme.textSoft }]}>
+          START WITH ONE OF THESE
+        </Text>
 
         <View style={styles.list}>
           {NEXT_STEPS.map((step) => (
             <Pressable
               key={step.key}
-              style={styles.row}
+              style={[
+                [styles.row, { borderColor: theme.border }],
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               accessibilityRole="button"
               onPress={() => comingSoon(step.title)}
             >
@@ -99,20 +114,27 @@ export default function WelcomeStepScreen() {
               </View>
               <View style={styles.rowText}>
                 <View style={styles.rowTitleLine}>
-                  <Text style={styles.rowTitle}>{step.title}</Text>
+                  <Text style={[styles.rowTitle, { color: theme.text }]}>
+                    {step.title}
+                  </Text>
                   {step.recommended && (
                     <View style={styles.recommendedBadge}>
-                      <Text style={styles.recommendedText}>recommended</Text>
+                      <Text
+                        style={[
+                          styles.recommendedText,
+                          { color: theme.success },
+                        ]}
+                      >
+                        recommended
+                      </Text>
                     </View>
                   )}
                 </View>
-                <Text style={styles.rowSubtitle}>{step.subtitle}</Text>
+                <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
+                  {step.subtitle}
+                </Text>
               </View>
-              <Icon
-                name="chevron.right"
-                size={16}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="chevron.right" size={16} tintColor={theme.textSoft} />
             </Pressable>
           ))}
         </View>
@@ -170,15 +192,12 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.light.semantic.success,
     borderWidth: 3,
-    borderColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   welcomeText: {
     fontSize: 30,
-    color: colors.light.text,
     textAlign: 'center',
   },
   welcomeName: {
@@ -189,7 +208,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 10,
     paddingHorizontal: 8,
   },
@@ -214,7 +232,6 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     fontSize: 12,
     letterSpacing: 0.5,
-    color: colors.light.textSoft,
     marginTop: 28,
     marginBottom: 10,
   },
@@ -228,9 +245,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 16,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
   },
   rowIcon: {
     width: 44,
@@ -255,7 +270,6 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   recommendedBadge: {
     paddingHorizontal: 6,
@@ -265,11 +279,9 @@ const styles = StyleSheet.create({
   },
   recommendedText: {
     fontSize: 10,
-    color: colors.light.semantic.success,
   },
   rowSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   footer: {
     paddingHorizontal: 24,

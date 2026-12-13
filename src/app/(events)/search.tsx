@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -73,6 +74,7 @@ function daysUntil(event: Event) {
 }
 
 export default function EventSearchScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('All')
@@ -115,22 +117,34 @@ export default function EventSearchScreen() {
     setExpandedSection((prev) => (prev === key ? null : key))
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.circleButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[styles.circleButton, { backgroundColor: theme.surface }]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
 
-        <View style={styles.searchBar}>
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.textSoft}
-          />
+        <View
+          style={[
+            styles.searchBar,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Icon name="magnifyingglass" size={16} tintColor={theme.textSoft} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: theme.text }]}
             placeholder="search events, hangouts.."
-            placeholderTextColor={colors.light.textSoft}
+            placeholderTextColor={theme.textSoft}
             value={query}
             onChangeText={setQuery}
             autoFocus
@@ -139,7 +153,7 @@ export default function EventSearchScreen() {
 
         <Pressable
           style={[
-            styles.circleButton,
+            [styles.circleButton, { backgroundColor: theme.surface }],
             filtersVisible && styles.circleButtonActive,
           ]}
           onPress={() => setFiltersVisible((v) => !v)}
@@ -147,9 +161,7 @@ export default function EventSearchScreen() {
           <Icon
             name="line.3.horizontal.decrease"
             size={16}
-            tintColor={
-              filtersVisible ? colors.light.neutral.white : colors.light.text
-            }
+            tintColor={filtersVisible ? colors.light.neutral.white : theme.text}
           />
         </Pressable>
       </View>
@@ -166,12 +178,20 @@ export default function EventSearchScreen() {
           </Text>
 
           {FILTER_SECTIONS.length >= 0 && (
-            <View style={styles.accordionCard}>
+            <View
+              style={[
+                styles.accordionCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
               <Pressable
                 style={styles.accordionHeader}
                 onPress={() => toggleSection('category')}
               >
-                <Text style={styles.accordionTitle}>Category</Text>
+                <Text style={[styles.accordionTitle, { color: theme.text }]}>
+                  Category
+                </Text>
                 <View style={styles.accordionHeaderRight}>
                   {category && (
                     <View style={styles.selectedPill}>
@@ -185,17 +205,19 @@ export default function EventSearchScreen() {
                         : 'chevron.down'
                     }
                     size={13}
-                    tintColor={colors.light.textSoft}
+                    tintColor={theme.textSoft}
                   />
                 </View>
               </Pressable>
               {expandedSection === 'category' && (
-                <View style={styles.chipWrap}>
+                <View
+                  style={[styles.chipWrap, { borderTopColor: theme.border }]}
+                >
                   {FILTER_CATEGORIES.map((c) => (
                     <Pressable
                       key={c}
                       style={[
-                        styles.filterChip,
+                        [styles.filterChip, { backgroundColor: theme.bgAlt }],
                         category === c && styles.filterChipActive,
                       ]}
                       onPress={() =>
@@ -204,7 +226,7 @@ export default function EventSearchScreen() {
                     >
                       <Text
                         style={[
-                          styles.filterChipText,
+                          [styles.filterChipText, { color: theme.textAlt }],
                           category === c && styles.filterChipTextActive,
                         ]}
                       >
@@ -218,12 +240,21 @@ export default function EventSearchScreen() {
           )}
 
           {FILTER_SECTIONS.map((section) => (
-            <View key={section.key} style={styles.accordionCard}>
+            <View
+              key={section.key}
+              style={[
+                styles.accordionCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
               <Pressable
                 style={styles.accordionHeader}
                 onPress={() => toggleSection(section.key)}
               >
-                <Text style={styles.accordionTitle}>{section.label}</Text>
+                <Text style={[styles.accordionTitle, { color: theme.text }]}>
+                  {section.label}
+                </Text>
                 <View style={styles.accordionHeaderRight}>
                   {sectionValues[section.key] && (
                     <View style={styles.selectedPill}>
@@ -239,19 +270,21 @@ export default function EventSearchScreen() {
                         : 'chevron.down'
                     }
                     size={13}
-                    tintColor={colors.light.textSoft}
+                    tintColor={theme.textSoft}
                   />
                 </View>
               </Pressable>
               {expandedSection === section.key && (
-                <View style={styles.chipWrap}>
+                <View
+                  style={[styles.chipWrap, { borderTopColor: theme.border }]}
+                >
                   {section.options.map((option) => {
                     const active = sectionValues[section.key] === option
                     return (
                       <Pressable
                         key={option}
                         style={[
-                          styles.filterChip,
+                          [styles.filterChip, { backgroundColor: theme.bgAlt }],
                           active && styles.filterChipActive,
                         ]}
                         onPress={() =>
@@ -264,7 +297,7 @@ export default function EventSearchScreen() {
                       >
                         <Text
                           style={[
-                            styles.filterChipText,
+                            [styles.filterChipText, { color: theme.textAlt }],
                             active && styles.filterChipTextActive,
                           ]}
                         >
@@ -281,17 +314,25 @@ export default function EventSearchScreen() {
           <Text variant="label" style={styles.filterByLabel}>
             Popular searches
           </Text>
-          <View style={styles.chipWrap}>
+          <View style={[styles.chipWrap, { borderTopColor: theme.border }]}>
             {POPULAR_SEARCHES.map((term) => (
               <Pressable
                 key={term}
-                style={styles.popularChip}
+                style={[
+                  styles.popularChip,
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
                 onPress={() => {
                   setQuery(term)
                   setFiltersVisible(false)
                 }}
               >
-                <Text style={styles.popularChipText}>{term}</Text>
+                <Text
+                  style={[styles.popularChipText, { color: theme.textAlt }]}
+                >
+                  {term}
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -308,14 +349,14 @@ export default function EventSearchScreen() {
               <Pressable
                 key={f}
                 style={[
-                  styles.quickChip,
+                  [styles.quickChip, { backgroundColor: theme.surface }],
                   quickFilter === f && styles.quickChipActive,
                 ]}
                 onPress={() => setQuickFilter(f)}
               >
                 <Text
                   style={[
-                    styles.quickChipText,
+                    [styles.quickChipText, { color: theme.textAlt }],
                     quickFilter === f && styles.quickChipTextActive,
                   ]}
                 >
@@ -326,7 +367,9 @@ export default function EventSearchScreen() {
           </ScrollView>
 
           <View style={styles.resultsHeaderRow}>
-            <Text style={styles.resultsLabel}>Search Results</Text>
+            <Text style={[styles.resultsLabel, { color: theme.textMuted }]}>
+              Search Results
+            </Text>
             <Text style={styles.resultsCount}>{results.length} Found</Text>
           </View>
 
@@ -357,10 +400,15 @@ export default function EventSearchScreen() {
 }
 
 function SearchResultCard({ event }: { event: Event }) {
+  const theme = useTheme()
   const urgent = seatsUrgent(event)
   return (
     <Pressable
-      style={styles.resultCard}
+      style={[
+        styles.resultCard,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={() => router.push(`/(events)/${event.id}`)}
     >
       <View style={styles.resultImageWrap}>
@@ -391,7 +439,10 @@ function SearchResultCard({ event }: { event: Event }) {
         )}
       </View>
       <View style={styles.resultBody}>
-        <Text style={styles.resultTitle} numberOfLines={2}>
+        <Text
+          style={[styles.resultTitle, { color: theme.text }]}
+          numberOfLines={2}
+        >
           {event.title}
         </Text>
         <View style={styles.resultMetaRow}>
@@ -400,13 +451,13 @@ function SearchResultCard({ event }: { event: Event }) {
             size={12}
             tintColor={colors.light.primary[500]}
           />
-          <Text style={styles.resultMetaText}>
+          <Text style={[styles.resultMetaText, { color: theme.textMuted }]}>
             {event.date} · {event.time}
           </Text>
         </View>
         <View style={styles.resultMetaRow}>
           <Icon name="mappin" size={12} tintColor={colors.light.primary[500]} />
-          <Text style={styles.resultMetaText}>
+          <Text style={[styles.resultMetaText, { color: theme.textMuted }]}>
             {event.isVirtual ? 'Virtual' : event.venue}
           </Text>
         </View>
@@ -446,7 +497,6 @@ function SearchEmptyIcon() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -460,7 +510,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -472,7 +521,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     paddingHorizontal: 16,
     height: 40,
@@ -480,7 +528,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   content: {
     paddingHorizontal: 20,
@@ -491,7 +538,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   accordionCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     marginBottom: 12,
     overflow: 'hidden',
@@ -506,7 +552,6 @@ const styles = StyleSheet.create({
   accordionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   accordionHeaderRight: {
     flexDirection: 'row',
@@ -531,14 +576,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 16,
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
     paddingTop: 14,
   },
   filterChip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.bgAlt,
   },
   filterChipActive: {
     backgroundColor: colors.light.primary[500],
@@ -546,7 +589,6 @@ const styles = StyleSheet.create({
   filterChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   filterChipTextActive: {
     color: colors.light.neutral.white,
@@ -555,12 +597,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
   },
   popularChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   quickFilterScroll: {
     flexGrow: 0,
@@ -572,7 +612,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     marginRight: 8,
   },
   quickChipActive: {
@@ -581,7 +620,6 @@ const styles = StyleSheet.create({
   quickChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   quickChipTextActive: {
     color: colors.light.neutral.white,
@@ -595,7 +633,6 @@ const styles = StyleSheet.create({
   },
   resultsLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   resultsCount: {
     fontSize: 13,
@@ -609,7 +646,6 @@ const styles = StyleSheet.create({
   },
   resultCard: {
     flexDirection: 'row',
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     overflow: 'hidden',
     ...shadows.sm,
@@ -655,7 +691,6 @@ const styles = StyleSheet.create({
   resultTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   resultMetaRow: {
     flexDirection: 'row',
@@ -664,7 +699,6 @@ const styles = StyleSheet.create({
   },
   resultMetaText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   emptyIconWrap: {
     width: 100,

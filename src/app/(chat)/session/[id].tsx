@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -14,14 +15,22 @@ import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
 export default function CircleSessionScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   // No API endpoint yet.
   const session = undefined as CircleSession | undefined
 
   if (!session) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
+        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
           This session is no longer available.
         </Text>
       </SafeAreaView>
@@ -29,7 +38,14 @@ export default function CircleSessionScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['bottom']}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -62,7 +78,13 @@ export default function CircleSessionScreen() {
           </View>
         </LinearGradient>
 
-        <View style={styles.body}>
+        <View
+          style={[
+            styles.body,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
           {!!session.privateTag && (
             <View style={styles.privateTag}>
               <Icon
@@ -75,32 +97,54 @@ export default function CircleSessionScreen() {
           )}
 
           <View style={styles.cardsRow}>
-            <View style={styles.infoCard}>
-              <Text style={styles.infoLabel}>Date</Text>
+            <View
+              style={[
+                styles.infoCard,
+                { backgroundColor: theme.surfaceAlt },
+                { backgroundColor: theme.surfaceAlt },
+              ]}
+            >
+              <Text style={[styles.infoLabel, { color: theme.textMuted }]}>
+                Date
+              </Text>
               <View style={styles.infoValueRow}>
                 <Icon
                   name="calendar"
                   size={13}
                   tintColor={colors.light.primary[500]}
                 />
-                <Text style={styles.infoValue}>{session.date}</Text>
+                <Text style={[styles.infoValue, { color: theme.text }]}>
+                  {session.date}
+                </Text>
               </View>
             </View>
-            <View style={styles.infoCard}>
-              <Text style={styles.infoLabel}>Time</Text>
+            <View
+              style={[
+                styles.infoCard,
+                { backgroundColor: theme.surfaceAlt },
+                { backgroundColor: theme.surfaceAlt },
+              ]}
+            >
+              <Text style={[styles.infoLabel, { color: theme.textMuted }]}>
+                Time
+              </Text>
               <View style={styles.infoValueRow}>
                 <Icon
                   name="clock"
                   size={13}
                   tintColor={colors.light.primary[500]}
                 />
-                <Text style={styles.infoValue}>{session.time}</Text>
+                <Text style={[styles.infoValue, { color: theme.text }]}>
+                  {session.time}
+                </Text>
               </View>
             </View>
           </View>
 
           <View style={styles.divider} />
-          <Text style={styles.sectionHeading}>Hosted by</Text>
+          <Text style={[styles.sectionHeading, { color: theme.text }]}>
+            Hosted by
+          </Text>
           <View style={styles.hostRow}>
             <Avatar
               uri={session.host.avatarUrl}
@@ -108,9 +152,13 @@ export default function CircleSessionScreen() {
               size="md"
             />
             <View>
-              <Text style={styles.hostName}>{session.host.name}</Text>
+              <Text style={[styles.hostName, { color: theme.text }]}>
+                {session.host.name}
+              </Text>
               {!!session.host.title && (
-                <Text style={styles.hostTitle}>{session.host.title}</Text>
+                <Text style={[styles.hostTitle, { color: theme.textMuted }]}>
+                  {session.host.title}
+                </Text>
               )}
             </View>
           </View>
@@ -118,13 +166,17 @@ export default function CircleSessionScreen() {
           {!!session.description && (
             <>
               <View style={styles.divider} />
-              <Text style={styles.sectionHeading}>About this session</Text>
-              <Text style={styles.description}>{session.description}</Text>
+              <Text style={[styles.sectionHeading, { color: theme.text }]}>
+                About this session
+              </Text>
+              <Text style={[styles.description, { color: theme.textMuted }]}>
+                {session.description}
+              </Text>
             </>
           )}
 
           <View style={styles.divider} />
-          <Text style={styles.sectionHeading}>
+          <Text style={[styles.sectionHeading, { color: theme.text }]}>
             {session.attendeeCount} Going
           </Text>
           <View style={styles.avatarStack}>
@@ -133,13 +185,16 @@ export default function CircleSessionScreen() {
                 key={uri + i}
                 uri={uri}
                 size="sm"
-                style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+                style={[
+                  [styles.stackAvatar, { borderColor: theme.bg }],
+                  i > 0 && styles.stackAvatarOverlap,
+                ]}
               />
             ))}
             {session.attendeeCount > (session.attendeeAvatars?.length ?? 0) && (
               <View
                 style={[
-                  styles.stackAvatar,
+                  [styles.stackAvatar, { borderColor: theme.bg }],
                   styles.stackAvatarOverlap,
                   styles.overflowBadge,
                 ]}
@@ -156,26 +211,28 @@ export default function CircleSessionScreen() {
           {!!session.reminderLabel && (
             <>
               <View style={styles.divider} />
-              <Text style={styles.sectionHeading}>Reminder</Text>
+              <Text style={[styles.sectionHeading, { color: theme.text }]}>
+                Reminder
+              </Text>
               <Pressable
-                style={styles.reminderRow}
+                style={[
+                  styles.reminderRow,
+                  { backgroundColor: theme.surfaceAlt },
+                  { backgroundColor: theme.surfaceAlt },
+                ]}
                 accessibilityRole="button"
                 onPress={() => comingSoon('Reminders')}
               >
                 <View style={styles.reminderLeft}>
-                  <Icon
-                    name="alarm"
-                    size={15}
-                    tintColor={colors.light.textMuted}
-                  />
-                  <Text style={styles.reminderText}>
+                  <Icon name="alarm" size={15} tintColor={theme.textMuted} />
+                  <Text style={[styles.reminderText, { color: theme.textAlt }]}>
                     {session.reminderLabel}
                   </Text>
                 </View>
                 <Icon
                   name="chevron.right"
                   size={14}
-                  tintColor={colors.light.textSoft}
+                  tintColor={theme.textSoft}
                 />
               </Pressable>
             </>
@@ -183,7 +240,7 @@ export default function CircleSessionScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { borderTopColor: theme.border }]}>
         <Button
           title={session.isGoing ? 'Going' : 'RSVP'}
           onPress={() => comingSoon('RSVP')}
@@ -217,11 +274,9 @@ export default function CircleSessionScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   emptyRoute: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   scrollContent: {
     paddingBottom: 20,
@@ -265,7 +320,6 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 20,
     paddingTop: 20,
-    backgroundColor: colors.light.bg,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -20,
@@ -292,14 +346,12 @@ const styles = StyleSheet.create({
   },
   infoCard: {
     flex: 1,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 14,
     padding: 14,
     gap: 6,
   },
   infoLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   infoValueRow: {
     flexDirection: 'row',
@@ -309,7 +361,6 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   divider: {
     height: 1,
@@ -319,7 +370,6 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   hostRow: {
@@ -330,24 +380,20 @@ const styles = StyleSheet.create({
   hostName: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   hostTitle: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 1,
   },
   description: {
     fontSize: 14,
     lineHeight: 21,
-    color: colors.light.textMuted,
   },
   avatarStack: {
     flexDirection: 'row',
   },
   stackAvatar: {
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   stackAvatarOverlap: {
     marginLeft: -10,
@@ -369,7 +415,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 14,
     padding: 14,
   },
@@ -380,7 +425,6 @@ const styles = StyleSheet.create({
   },
   reminderText: {
     fontSize: 14,
-    color: colors.light.textAlt,
   },
   footer: {
     flexDirection: 'row',
@@ -389,7 +433,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
   },
   goingButton: {
     flex: 1,

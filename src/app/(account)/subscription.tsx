@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router'
+import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Icon } from '@/components/ui/Icon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -16,6 +17,7 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function SubscriptionScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const status = useBillingStore((s) => s.status)
   const cancelAtPeriodEnd = useBillingStore((s) => s.cancelAtPeriodEnd)
@@ -26,19 +28,37 @@ export default function SubscriptionScreen() {
   const isPaused = status === 'paused'
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Subscription
         </Text>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.push('/(account)/manage-subscriptions')}
         >
-          <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
+          <Icon name="ellipsis" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -81,7 +101,7 @@ export default function SubscriptionScreen() {
                 : `${cancelAtPeriodEnd ? 'Cancels' : 'Next renewal'} • ${currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}`}
             </Text>
             <Pressable
-              style={styles.renewButton}
+              style={[styles.renewButton, { backgroundColor: theme.surface }]}
               onPress={
                 isPaused
                   ? resumeSubscription
@@ -101,16 +121,30 @@ export default function SubscriptionScreen() {
         </Text>
         <View style={styles.featureList}>
           {(currentPlan?.features ?? []).map((feature) => (
-            <View key={feature} style={styles.featureRow}>
-              <View style={styles.featureCheck}>
+            <View
+              key={feature}
+              style={[
+                styles.featureRow,
+                { backgroundColor: theme.surfaceAlt },
+                { backgroundColor: theme.surfaceAlt },
+              ]}
+            >
+              <View
+                style={[
+                  styles.featureCheck,
+                  { backgroundColor: theme.successSoft },
+                ]}
+              >
                 <Icon
                   name="checkmark"
                   size={11}
-                  tintColor={colors.light.semantic.success}
+                  tintColor={theme.success}
                   weight="bold"
                 />
               </View>
-              <Text style={styles.featureText}>{feature}</Text>
+              <Text style={[styles.featureText, { color: theme.text }]}>
+                {feature}
+              </Text>
             </View>
           ))}
         </View>
@@ -140,7 +174,6 @@ export default function SubscriptionScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -154,7 +187,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -216,7 +248,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   renewButton: {
-    backgroundColor: colors.light.neutral.white,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
@@ -237,7 +268,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 999,
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -246,13 +276,11 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: colors.light.semantic.successBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   featureText: {
     fontSize: 14,
-    color: colors.light.text,
     flex: 1,
   },
   upgradeButton: {

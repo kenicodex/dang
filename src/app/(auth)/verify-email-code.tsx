@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useRef, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -21,6 +22,7 @@ const RESEND_SECONDS = 30
 
 /** Reached right after register() succeeds, since verifying email requires an authenticated session. */
 export default function VerifyEmailCodeScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: verifyEmail, isPending } = useVerifyEmailMutation()
@@ -100,7 +102,7 @@ export default function VerifyEmailCodeScreen() {
           <Text variant="h2" style={styles.headline}>
             Check your email
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             We sent a {CODE_LENGTH}-digit code to your email address to confirm
             it&rsquo;s you.
           </Text>
@@ -114,7 +116,7 @@ export default function VerifyEmailCodeScreen() {
 
           <View style={styles.resendRow}>
             {secondsLeft > 0 ? (
-              <Text style={styles.resendText}>
+              <Text style={[styles.resendText, { color: theme.textMuted }]}>
                 Didn&rsquo;t get a code? Resend in 0:
                 {secondsLeft.toString().padStart(2, '0')}
               </Text>
@@ -126,7 +128,9 @@ export default function VerifyEmailCodeScreen() {
           </View>
 
           <Pressable onPress={goNext} style={styles.skip}>
-            <Text style={styles.skipText}>Skip for now, verify later</Text>
+            <Text style={[styles.skipText, { color: theme.textSoft }]}>
+              Skip for now, verify later
+            </Text>
           </Pressable>
         </View>
 
@@ -169,7 +173,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
     lineHeight: 20,
@@ -178,7 +181,6 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   resendText: {
-    color: colors.light.textMuted,
     fontSize: 13,
   },
   resendLink: {
@@ -190,7 +192,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   skipText: {
-    color: colors.light.textSoft,
     fontSize: 13,
     fontWeight: '600',
   },

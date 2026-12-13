@@ -1,4 +1,5 @@
 import { Image } from 'expo-image'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
@@ -17,8 +18,12 @@ export function FeaturedEventCard({
   onPress,
   style,
 }: FeaturedEventCardProps) {
+  const theme = useTheme()
   return (
-    <Pressable style={[styles.card, style]} onPress={onPress}>
+    <Pressable
+      style={[styles.card, { backgroundColor: theme.surface }, style]}
+      onPress={onPress}
+    >
       <View style={styles.imageWrap}>
         <Image
           source={{ uri: event.coverUrl }}
@@ -32,10 +37,10 @@ export function FeaturedEventCard({
         )}
       </View>
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
           {event.title}
         </Text>
-        <Text style={styles.date}>
+        <Text style={[styles.date, { color: theme.textMuted }]}>
           {event.date} · {event.time}
         </Text>
       </View>
@@ -46,7 +51,6 @@ export function FeaturedEventCard({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     overflow: 'hidden',
     ...shadows.sm,
@@ -74,11 +78,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 4,
   },
   date: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
 })

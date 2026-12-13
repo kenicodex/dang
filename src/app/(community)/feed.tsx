@@ -1,4 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
+import { useTheme } from '@/hooks/use-theme'
 import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { EmptyState, LoadingState } from '@/components/ui'
 import { FlashList } from '@shopify/flash-list'
@@ -48,6 +49,7 @@ const STATUS_TO_API: Record<PostModerationStatus, ApiPostModerationStatus> = {
 }
 
 export default function FeedScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const showToast = useUIStore((s) => s.showToast)
   const openDrawer = useUIStore((s) => s.openDrawer)
@@ -103,7 +105,14 @@ export default function FeedScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <Pressable
           onPress={openDrawer}
@@ -119,12 +128,16 @@ export default function FeedScreen() {
         </Pressable>
         <Text style={styles.streakEmoji}>🔥</Text>
         <Pressable
-          style={styles.bellButton}
+          style={[
+            styles.bellButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Notifications"
           onPress={() => router.push('/(tabs)/home/notifications')}
         >
-          <Icon name="bell" size={18} tintColor={colors.light.text} />
+          <Icon name="bell" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -228,7 +241,6 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerRow: {
     flexDirection: 'row',
@@ -244,7 +256,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

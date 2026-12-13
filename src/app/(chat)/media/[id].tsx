@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -32,6 +33,7 @@ const FILE_ICONS: Record<string, SymbolViewProps['name']> = {
 }
 
 export default function ChatMediaScreen() {
+  const theme = useTheme()
   const { id, tab: initialTab } = useLocalSearchParams<{
     id: string
     tab?: string
@@ -52,30 +54,41 @@ export default function ChatMediaScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
           Media
         </Text>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Search media"
           onPress={() => comingSoon('Search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={17}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -154,23 +167,31 @@ export default function ChatMediaScreen() {
                 <Text variant="label" style={styles.groupLabel}>
                   Upcoming
                 </Text>
-                <View style={styles.upcomingCard}>
+                <View
+                  style={[
+                    styles.upcomingCard,
+                    { backgroundColor: theme.surfaceAlt },
+                    { backgroundColor: theme.surfaceAlt },
+                  ]}
+                >
                   <Avatar
                     uri={session.upcomingEvent.hostAvatarUrl}
                     initials="EV"
                     size="md"
                   />
                   <View style={styles.upcomingInfo}>
-                    <Text style={styles.upcomingTitle}>
+                    <Text style={[styles.upcomingTitle, { color: theme.text }]}>
                       {session.upcomingEvent.title}
                     </Text>
                     <View style={styles.upcomingDateRow}>
                       <Icon
                         name="calendar"
                         size={11}
-                        tintColor={colors.light.textSoft}
+                        tintColor={theme.textSoft}
                       />
-                      <Text style={styles.upcomingDate}>
+                      <Text
+                        style={[styles.upcomingDate, { color: theme.textSoft }]}
+                      >
                         {session.upcomingEvent.date}
                       </Text>
                     </View>
@@ -189,17 +210,16 @@ export default function ChatMediaScreen() {
                     style={styles.upcomingGoingButton}
                   />
                   <Pressable
-                    style={styles.upcomingCancelButton}
+                    style={[
+                      styles.upcomingCancelButton,
+                      { backgroundColor: theme.dangerSoft },
+                    ]}
                     hitSlop={6}
                     accessibilityRole="button"
                     accessibilityLabel="Cancel RSVP"
                     onPress={() => comingSoon('Cancelling RSVPs')}
                   >
-                    <Icon
-                      name="xmark"
-                      size={13}
-                      tintColor={colors.light.semantic.error}
-                    />
+                    <Icon name="xmark" size={13} tintColor={theme.danger} />
                   </Pressable>
                 </View>
               </>
@@ -214,7 +234,7 @@ export default function ChatMediaScreen() {
                   <Icon
                     name="chevron.right"
                     size={13}
-                    tintColor={colors.light.textSoft}
+                    tintColor={theme.textSoft}
                   />
                 </View>
                 {session.pastRecordings.map((rec) => (
@@ -227,22 +247,48 @@ export default function ChatMediaScreen() {
                         size="md"
                       />
                       <View style={styles.recordingInfo}>
-                        <Text style={styles.recordingTitle}>{rec.title}</Text>
+                        <Text
+                          style={[styles.recordingTitle, { color: theme.text }]}
+                        >
+                          {rec.title}
+                        </Text>
                         <View style={styles.upcomingDateRow}>
                           <Icon
                             name="calendar"
                             size={11}
-                            tintColor={colors.light.textSoft}
+                            tintColor={theme.textSoft}
                           />
-                          <Text style={styles.upcomingDate}>{rec.date}</Text>
+                          <Text
+                            style={[
+                              styles.upcomingDate,
+                              { color: theme.textSoft },
+                            ]}
+                          >
+                            {rec.date}
+                          </Text>
                         </View>
-                        <Text style={styles.recordingHost}>
+                        <Text
+                          style={[
+                            styles.recordingHost,
+                            { color: theme.textMuted },
+                          ]}
+                        >
                           Hosted by{' '}
-                          <Text style={styles.recordingHostBold}>
+                          <Text
+                            style={[
+                              styles.recordingHostBold,
+                              { color: theme.textAlt },
+                            ]}
+                          >
                             {rec.hostName}
                           </Text>
                         </Text>
-                        <Text style={styles.recordingAttendees}>
+                        <Text
+                          style={[
+                            styles.recordingAttendees,
+                            { color: theme.textMuted },
+                          ]}
+                        >
                           {rec.attendeeCount} members attended
                         </Text>
                       </View>
@@ -250,7 +296,11 @@ export default function ChatMediaScreen() {
                     <Button
                       title="Watch Recording"
                       variant="secondary"
-                      style={styles.watchButton}
+                      style={[
+                        styles.watchButton,
+                        { backgroundColor: theme.bg },
+                        { backgroundColor: theme.bg },
+                      ]}
                       onPress={() => comingSoon('Recordings')}
                     />
                   </View>
@@ -265,8 +315,15 @@ export default function ChatMediaScreen() {
 }
 
 function FileRow({ item }: { item: MediaItem }) {
+  const theme = useTheme()
   return (
-    <View style={[styles.fileRow, !item.fromMe && styles.fileRowFilled]}>
+    <View
+      style={[
+        styles.fileRow,
+        { backgroundColor: theme.surfaceAlt },
+        !item.fromMe && styles.fileRowFilled,
+      ]}
+    >
       <View style={styles.fileRowTop}>
         <Icon
           name={FILE_ICONS[item.kind] ?? 'doc.text.fill'}
@@ -277,13 +334,19 @@ function FileRow({ item }: { item: MediaItem }) {
         />
         <View style={styles.fileInfo}>
           <Text
-            style={item.fromMe ? styles.fileTitle : styles.fileTitleInverse}
+            style={
+              item.fromMe
+                ? [styles.fileTitle, { color: theme.text }]
+                : styles.fileTitleInverse
+            }
           >
             {item.title}
           </Text>
           <Text
             style={
-              item.fromMe ? styles.fileSubtitle : styles.fileSubtitleInverse
+              item.fromMe
+                ? [styles.fileSubtitle, { color: theme.textMuted }]
+                : styles.fileSubtitleInverse
             }
           >
             {item.subtitle ?? item.sizeLabel}
@@ -293,9 +356,7 @@ function FileRow({ item }: { item: MediaItem }) {
           <Icon
             name="arrow.down.circle"
             size={16}
-            tintColor={
-              item.fromMe ? colors.light.textMuted : 'rgba(255,255,255,0.8)'
-            }
+            tintColor={item.fromMe ? theme.textMuted : 'rgba(255,255,255,0.8)'}
           />
         )}
       </View>
@@ -309,16 +370,18 @@ function FileRow({ item }: { item: MediaItem }) {
       )}
       <View style={styles.fileFooterRow}>
         <Text
-          style={item.fromMe ? styles.fileSender : styles.fileSenderInverse}
+          style={
+            item.fromMe
+              ? [styles.fileSender, { color: theme.textSoft }]
+              : styles.fileSenderInverse
+          }
         >
           {item.senderName}
         </Text>
         <Icon
           name="checkmark"
           size={11}
-          tintColor={
-            item.fromMe ? colors.light.textSoft : 'rgba(255,255,255,0.7)'
-          }
+          tintColor={item.fromMe ? theme.textSoft : 'rgba(255,255,255,0.7)'}
         />
       </View>
     </View>
@@ -326,14 +389,23 @@ function FileRow({ item }: { item: MediaItem }) {
 }
 
 function LinkPreviewCard({ item }: { item: MediaItem }) {
+  const theme = useTheme()
   return (
-    <View style={styles.linkPreviewCard}>
+    <View
+      style={[
+        styles.linkPreviewCard,
+        { backgroundColor: theme.surfaceAlt },
+        { backgroundColor: theme.surfaceAlt },
+      ]}
+    >
       <Image
         source={{ uri: item.imageUrl }}
         style={styles.linkPreviewImage}
         contentFit="cover"
       />
-      <Text style={styles.fileTitle}>{item.title}</Text>
+      <Text style={[styles.fileTitle, { color: theme.text }]}>
+        {item.title}
+      </Text>
       <Text style={styles.fileUrl}>{item.url}</Text>
     </View>
   )
@@ -342,7 +414,6 @@ function LinkPreviewCard({ item }: { item: MediaItem }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -358,7 +429,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -406,7 +476,6 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   fileRow: {
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 14,
     padding: 12,
     marginBottom: 8,
@@ -426,7 +495,6 @@ const styles = StyleSheet.create({
   fileTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   fileTitleInverse: {
     fontSize: 14,
@@ -435,7 +503,6 @@ const styles = StyleSheet.create({
   },
   fileSubtitle: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   fileSubtitleInverse: {
     fontSize: 12,
@@ -460,14 +527,12 @@ const styles = StyleSheet.create({
   },
   fileSender: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   fileSenderInverse: {
     fontSize: 11,
     color: 'rgba(255,255,255,0.75)',
   },
   linkPreviewCard: {
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 14,
     padding: 12,
     marginBottom: 8,
@@ -483,7 +548,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 14,
     padding: 12,
   },
@@ -494,7 +558,6 @@ const styles = StyleSheet.create({
   upcomingTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
   upcomingDateRow: {
     flexDirection: 'row',
@@ -503,7 +566,6 @@ const styles = StyleSheet.create({
   },
   upcomingDate: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   upcomingGoingButton: {
     borderRadius: 999,
@@ -512,7 +574,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.light.semantic.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -549,23 +610,18 @@ const styles = StyleSheet.create({
   recordingTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   recordingHost: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   recordingHostBold: {
     fontWeight: '700',
-    color: colors.light.textAlt,
   },
   recordingAttendees: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   watchButton: {
     borderRadius: 999,
-    backgroundColor: colors.light.bg,
   },
 })

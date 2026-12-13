@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -56,6 +57,7 @@ function BulletList({ items }: { items: string[] }) {
 }
 
 export default function TermsScreen() {
+  const theme = useTheme()
   const [agreed, setAgreed] = useState(false)
 
   return (
@@ -81,7 +83,13 @@ export default function TermsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.titleCard}>
+        <View
+          style={[
+            styles.titleCard,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
           <Text style={styles.titleCardHeading}>TERMS OF SERVICE</Text>
           <Text style={styles.titleCardSubtitle}>LAST UPDATE: AUGUST 2026</Text>
         </View>
@@ -166,7 +174,7 @@ export default function TermsScreen() {
             title="Continue"
             variant="outline"
             disabled={!agreed}
-            style={styles.continueButton}
+            style={[styles.continueButton, { backgroundColor: theme.surface }]}
             onPress={() => router.back()}
           />
 
@@ -217,7 +225,6 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   titleCard: {
-    backgroundColor: colors.light.bg,
     borderRadius: 18,
     padding: 18,
     marginBottom: 12,
@@ -292,7 +299,6 @@ const styles = StyleSheet.create({
   },
   continueButton: {
     borderRadius: 999,
-    backgroundColor: colors.light.neutral.white,
   },
   logoWrap: {
     alignItems: 'center',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -10,9 +11,9 @@ import { Input } from '@/components/ui/Input'
 import { ApiError } from '@/api/client'
 import { useInviteToSpaceMutation } from '@/api/hooks/spaces.hooks'
 import { useUIStore } from '@/store'
-import { colors } from '@/theme/colors'
 
 export default function CircleInviteScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -35,14 +36,25 @@ export default function CircleInviteScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
           Invite to Circle
@@ -76,7 +88,6 @@ export default function CircleInviteScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -89,7 +100,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

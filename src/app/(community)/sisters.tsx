@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -26,9 +27,10 @@ function Section({
   title: string
   onSeeAll?: () => void
 }) {
+  const theme = useTheme()
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>{title}</Text>
       {onSeeAll && (
         <Text style={styles.seeAll} onPress={onSeeAll}>
           see all
@@ -39,6 +41,7 @@ function Section({
 }
 
 export default function SistersNearYouScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const followingIds = useMembersStore((s) => s.followingIds)
@@ -56,21 +59,28 @@ export default function SistersNearYouScreen() {
     .filter((member) => !dismissedIds.includes(member.id))
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <BackButton />
         <Text variant="h3" style={styles.title}>
           Sisters near you
         </Text>
         <Pressable
-          style={styles.searchButton}
+          style={[
+            styles.searchButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.push('/(community)/sisters-search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -87,13 +97,13 @@ export default function SistersNearYouScreen() {
               key={c}
               onPress={() => setCategory(c)}
               style={[
-                styles.categoryPill,
+                [styles.categoryPill, { backgroundColor: theme.surface }],
                 isSelected && styles.categoryPillSelected,
               ]}
             >
               <Text
                 style={[
-                  styles.categoryLabel,
+                  [styles.categoryLabel, { color: theme.text }],
                   isSelected && styles.categoryLabelSelected,
                 ]}
               >
@@ -169,7 +179,6 @@ export default function SistersNearYouScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -186,7 +195,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -203,7 +211,6 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 16,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -214,7 +221,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 18,
-    color: colors.light.text,
   },
   categoryLabelSelected: {
     color: colors.light.neutral.white,
@@ -233,7 +239,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   seeAll: {
     color: colors.light.primary[500],
@@ -254,7 +259,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   empty: {
-    color: colors.light.textMuted,
     paddingHorizontal: 4,
   },
 })

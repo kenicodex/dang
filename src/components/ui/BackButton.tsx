@@ -1,10 +1,10 @@
 import { ReactNode } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 
 import { Icon } from './Icon'
 import { Text } from './Text'
-import { colors } from '@/theme/colors'
 
 interface BackButtonProps {
   /** Overrides the default: go back in the stack, or fall back to the home tab when there is no history. */
@@ -17,15 +17,20 @@ export function goBack() {
 }
 
 export function BackButton({ onPress }: BackButtonProps) {
+  const theme = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Go back"
-      style={styles.button}
+      style={[
+        styles.button,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={onPress ?? goBack}
       hitSlop={8}
     >
-      <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+      <Icon name="chevron.left" size={18} tintColor={theme.text} />
     </Pressable>
   )
 }
@@ -58,7 +63,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

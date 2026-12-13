@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -24,8 +25,16 @@ export function SuggestedMemberCard({
   onDismiss,
   onToggleFollow,
 }: SuggestedMemberCardProps) {
+  const theme = useTheme()
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+      onPress={onPress}
+    >
       <View style={styles.coverWrap}>
         {member.coverImageUrl ? (
           <Image
@@ -44,7 +53,13 @@ export function SuggestedMemberCard({
             weight="bold"
           />
         </Pressable>
-        <View style={styles.avatarRing}>
+        <View
+          style={[
+            styles.avatarRing,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Avatar
             uri={member.avatarUrl}
             initials={initialsOf(member.displayName)}
@@ -54,11 +69,14 @@ export function SuggestedMemberCard({
       </View>
 
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
           {member.displayName}
         </Text>
         {member.occupation && (
-          <Text style={styles.occupation} numberOfLines={1}>
+          <Text
+            style={[styles.occupation, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
             {member.occupation}
           </Text>
         )}
@@ -83,11 +101,14 @@ export function SuggestedMemberCard({
                   key={uri + i}
                   uri={uri}
                   size="xs"
-                  style={styles.mutualAvatar}
+                  style={[styles.mutualAvatar, { borderColor: theme.surface }]}
                 />
               ))}
             </View>
-            <Text style={styles.mutualText} numberOfLines={2}>
+            <Text
+              style={[styles.mutualText, { color: theme.textMuted }]}
+              numberOfLines={2}
+            >
               {member.mutualFriendCount} mutual friends
             </Text>
           </View>
@@ -115,7 +136,6 @@ const styles = StyleSheet.create({
   card: {
     flexBasis: '48%',
     flexGrow: 1,
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     ...shadows.sm,
   },
@@ -150,7 +170,6 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -163,11 +182,9 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   occupation: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   locationRow: {
     flexDirection: 'row',
@@ -193,13 +210,11 @@ const styles = StyleSheet.create({
   mutualAvatar: {
     marginLeft: -6,
     borderWidth: 1.5,
-    borderColor: colors.light.surface,
   },
   mutualText: {
     flex: 1,
     fontSize: 10.5,
     lineHeight: 13,
-    color: colors.light.textMuted,
   },
   followButtonBase: {
     alignSelf: 'stretch',

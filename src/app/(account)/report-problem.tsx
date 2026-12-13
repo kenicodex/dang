@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import {
   Pressable,
   ScrollView,
@@ -24,20 +25,32 @@ const REASONS = [
 ]
 
 export default function ReportProblemScreen() {
+  const theme = useTheme()
   const [reason, setReason] = useState<string | null>(null)
   const [details, setDetails] = useState('')
 
   const canSubmit = !!reason
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Report a Problem
@@ -50,13 +63,23 @@ export default function ReportProblemScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.heading}>Report a Problem</Text>
-        <Text style={styles.subheading}>
+        <Text style={[styles.heading, { color: theme.text }]}>
+          Report a Problem
+        </Text>
+        <Text style={[styles.subheading, { color: theme.textMuted }]}>
           Help us improve Dang. Tell us what went wrong.
         </Text>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Reason for Reporting</Text>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
+          <Text style={[styles.cardTitle, { color: theme.text }]}>
+            Reason for Reporting
+          </Text>
           {REASONS.map((item) => {
             const selected = reason === item
             return (
@@ -73,7 +96,9 @@ export default function ReportProblemScreen() {
                 >
                   {selected && <View style={styles.radioInner} />}
                 </View>
-                <Text style={styles.radioLabel}>{item}</Text>
+                <Text style={[styles.radioLabel, { color: theme.textAlt }]}>
+                  {item}
+                </Text>
               </Pressable>
             )
           })}
@@ -83,10 +108,10 @@ export default function ReportProblemScreen() {
           value={details}
           onChangeText={setDetails}
           placeholder="Describe the issue in detail..."
-          placeholderTextColor={colors.light.textSoft}
+          placeholderTextColor={theme.textSoft}
           multiline
           textAlignVertical="top"
-          style={styles.textarea}
+          style={[styles.textarea, { color: theme.text }]}
         />
 
         <Button
@@ -96,7 +121,9 @@ export default function ReportProblemScreen() {
           onPress={() => router.back()}
         />
         <Pressable style={styles.cancel} onPress={() => router.back()}>
-          <Text style={styles.cancelText}>Cancel</Text>
+          <Text style={[styles.cancelText, { color: theme.textMuted }]}>
+            Cancel
+          </Text>
         </Pressable>
 
         <DangFooter />
@@ -108,7 +135,6 @@ export default function ReportProblemScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -121,7 +147,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -139,16 +164,13 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     marginBottom: 4,
   },
   subheading: {
     fontSize: 14,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   card: {
-    backgroundColor: colors.light.bg,
     borderRadius: 18,
     padding: 16,
     marginBottom: 18,
@@ -156,7 +178,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   radioRow: {
@@ -190,7 +211,6 @@ const styles = StyleSheet.create({
   radioLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   textarea: {
     height: 120,
@@ -199,7 +219,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 14,
-    color: colors.light.text,
     marginBottom: 18,
   },
   reportButton: {
@@ -213,6 +232,5 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

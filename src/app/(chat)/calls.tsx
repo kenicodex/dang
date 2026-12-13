@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -20,16 +21,17 @@ type CallsTab = 'audio' | 'video'
 
 function directionIcon(
   direction: 'incoming' | 'outgoing',
-  missed?: boolean,
+  missed: boolean | undefined,
+  theme: ReturnType<typeof useTheme>,
 ): { icon: SymbolViewProps['name']; color: string } {
-  if (missed)
-    return { icon: 'arrow.down.left', color: colors.light.semantic.error }
+  if (missed) return { icon: 'arrow.down.left', color: theme.danger }
   if (direction === 'incoming')
-    return { icon: 'arrow.down.left', color: colors.light.semantic.success }
-  return { icon: 'arrow.up.right', color: colors.light.textMuted }
+    return { icon: 'arrow.down.left', color: theme.success }
+  return { icon: 'arrow.up.right', color: theme.textMuted }
 }
 
 export default function CallsScreen() {
+  const theme = useTheme()
   const [tab, setTab] = useState<CallsTab>('audio')
 
   // No API endpoint yet.
@@ -39,32 +41,37 @@ export default function CallsScreen() {
   const memberProfiles = useMemberProfilesByIds(callLog.map((c) => c.memberId))
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <BackButton />
         <Text variant="h3" style={styles.title}>
           Calls
         </Text>
-        <View style={styles.headerActions}>
+        <View
+          style={[
+            styles.headerActions,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Pressable
             style={styles.headerButton}
             onPress={() => router.push('/(chat)/new')}
           >
-            <Icon
-              name="square.and.pencil"
-              size={17}
-              tintColor={colors.light.text}
-            />
+            <Icon name="square.and.pencil" size={17} tintColor={theme.text} />
           </Pressable>
           <Pressable
             style={styles.headerButton}
             onPress={() => router.push('/(chat)/new')}
           >
-            <Icon
-              name="magnifyingglass"
-              size={17}
-              tintColor={colors.light.text}
-            />
+            <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -86,20 +93,32 @@ export default function CallsScreen() {
       >
         {entries.map((entry) => {
           const member = memberProfiles.get(entry.memberId)
-          const { icon, color } = directionIcon(entry.direction, entry.missed)
+          const { icon, color } = directionIcon(
+            entry.direction,
+            entry.missed,
+            theme,
+          )
           return (
-            <View key={entry.id} style={styles.row}>
+            <View
+              key={entry.id}
+              style={[styles.row, { borderBottomColor: theme.borderAlt }]}
+            >
               <View style={styles.avatarWrap}>
                 <Avatar
                   uri={member?.avatarUrl}
                   initials={initialsOf(member?.displayName) ?? '??'}
                   size="lg"
                 />
-                <View style={styles.onlineDot} />
+                <View
+                  style={[
+                    styles.onlineDot,
+                    { backgroundColor: theme.success, borderColor: theme.bg },
+                  ]}
+                />
               </View>
 
               <View style={styles.info}>
-                <Text style={styles.name}>
+                <Text style={[styles.name, { color: theme.text }]}>
                   {member
                     ? contactDisplayName(member.id, member.displayName)
                     : ''}
@@ -108,8 +127,11 @@ export default function CallsScreen() {
                   <Icon name={icon} size={11} tintColor={color} />
                   <Text
                     style={[
-                      styles.timeAgo,
-                      entry.missed && styles.timeAgoMissed,
+                      [styles.timeAgo, { color: theme.textSoft }],
+                      entry.missed && [
+                        styles.timeAgoMissed,
+                        { color: theme.danger },
+                      ],
                     ]}
                   >
                     {entry.timeAgo}
@@ -118,7 +140,9 @@ export default function CallsScreen() {
               </View>
 
               <View style={styles.right}>
-                <Text style={styles.duration}>{entry.duration}</Text>
+                <Text style={[styles.duration, { color: theme.textSoft }]}>
+                  {entry.duration}
+                </Text>
                 <Pressable
                   hitSlop={8}
                   accessibilityRole="button"
@@ -143,7 +167,6 @@ export default function CallsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerRow: {
     flexDirection: 'row',
@@ -159,7 +182,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     padding: 4,
   },
@@ -185,7 +207,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.borderAlt,
   },
   avatarWrap: {
     position: 'relative',
@@ -197,9 +218,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: colors.light.semantic.success,
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   info: {
     flex: 1,
@@ -208,7 +227,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   metaRow: {
     flexDirection: 'row',
@@ -217,17 +235,13 @@ const styles = StyleSheet.create({
   },
   timeAgo: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
-  timeAgoMissed: {
-    color: colors.light.semantic.error,
-  },
+  timeAgoMissed: {},
   right: {
     alignItems: 'flex-end',
     gap: 6,
   },
   duration: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
 })

@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -24,6 +25,7 @@ function MemberListRowBase({
   onPress,
   onToggleFollow,
 }: MemberListRowProps) {
+  const theme = useTheme()
   return (
     <Pressable style={styles.row} onPress={onPress}>
       <Avatar
@@ -34,7 +36,7 @@ function MemberListRowBase({
 
       <View style={styles.info}>
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
             {member.displayName}
           </Text>
           <Text style={styles.handle} numberOfLines={1}>
@@ -42,7 +44,9 @@ function MemberListRowBase({
           </Text>
         </View>
         {!!member.occupation && (
-          <Text style={styles.occupation}>{member.occupation}</Text>
+          <Text style={[styles.occupation, { color: theme.textMuted }]}>
+            {member.occupation}
+          </Text>
         )}
         {showLocation && !!member.location && (
           <View style={styles.locationRow}>
@@ -62,11 +66,11 @@ function MemberListRowBase({
                   key={uri + i}
                   uri={uri}
                   size="xs"
-                  style={styles.mutualAvatar}
+                  style={[styles.mutualAvatar, { borderColor: theme.surface }]}
                 />
               ))}
             </View>
-            <Text style={styles.mutualText}>
+            <Text style={[styles.mutualText, { color: theme.textMuted }]}>
               {member.mutualFriendCount} mutual friends
             </Text>
           </View>
@@ -103,7 +107,6 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   handle: {
     fontSize: 13,
@@ -112,7 +115,6 @@ const styles = StyleSheet.create({
   },
   occupation: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   locationRow: {
     flexDirection: 'row',
@@ -136,11 +138,9 @@ const styles = StyleSheet.create({
   mutualAvatar: {
     marginLeft: -6,
     borderWidth: 1.5,
-    borderColor: colors.light.surface,
   },
   mutualText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   followButton: {
     borderRadius: 999,

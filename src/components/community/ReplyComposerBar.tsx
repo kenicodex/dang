@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import React, { useRef, useState } from 'react'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -24,6 +25,7 @@ export function ReplyComposerBar({
   userAvatarUri,
   userInitials = 'ME',
 }: ReplyComposerBarProps) {
+  const theme = useTheme()
   const [content, setContent] = useState('')
   const [isFocused, setIsFocused] = useState(false)
   const inputRef = useRef<TextInput>(null)
@@ -40,7 +42,13 @@ export function ReplyComposerBar({
   }
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom + 10 }]}>
+    <View
+      style={[
+        [styles.container, { borderTopColor: theme.border }],
+        { backgroundColor: theme.bg },
+        { paddingBottom: insets.bottom + 10 },
+      ]}
+    >
       {expanded && replyingToName && (
         <View style={styles.replyingRow}>
           <Text variant="caption">
@@ -48,7 +56,7 @@ export function ReplyComposerBar({
             <Text style={styles.replyingName}>{replyingToName}</Text>
           </Text>
           <Pressable hitSlop={8} onPress={onCancelReplyTo}>
-            <Icon name="xmark" size={12} tintColor={colors.light.textSoft} />
+            <Icon name="xmark" size={12} tintColor={theme.textSoft} />
           </Pressable>
         </View>
       )}
@@ -59,16 +67,16 @@ export function ReplyComposerBar({
           style={styles.fieldWrap}
           radius="2xl"
           glassEffectStyle="clear"
-          tintColor={colors.light.surfaceAlt}
+          tintColor={theme.surfaceAlt}
         >
           <Pressable onPress={() => inputRef.current?.focus()}>
             <TextInput
               ref={inputRef}
-              style={styles.input}
+              style={[styles.input, { color: theme.text }]}
               value={content}
               onChangeText={setContent}
               placeholder="Join the conversation"
-              placeholderTextColor={colors.light.textSoft}
+              placeholderTextColor={theme.textSoft}
               multiline
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
@@ -77,11 +85,7 @@ export function ReplyComposerBar({
         </GlassView>
         {!expanded && (
           <Pressable hitSlop={8} onPress={() => inputRef.current?.focus()}>
-            <Icon
-              name="paperplane"
-              size={20}
-              tintColor={colors.light.textSoft}
-            />
+            <Icon name="paperplane" size={20} tintColor={theme.textSoft} />
           </Pressable>
         )}
       </View>
@@ -95,7 +99,7 @@ export function ReplyComposerBar({
               accessibilityLabel="Add photo"
               onPress={() => comingSoon('Photo uploads')}
             >
-              <Icon name="photo" size={18} tintColor={colors.light.textAlt} />
+              <Icon name="photo" size={18} tintColor={theme.textAlt} />
             </Pressable>
             <Pressable
               hitSlop={6}
@@ -103,10 +107,10 @@ export function ReplyComposerBar({
               accessibilityLabel="Take photo"
               onPress={() => comingSoon('Camera')}
             >
-              <Icon name="camera" size={18} tintColor={colors.light.textAlt} />
+              <Icon name="camera" size={18} tintColor={theme.textAlt} />
             </Pressable>
             <Pressable hitSlop={6} onPress={() => setContent((c) => `${c}@`)}>
-              <Icon name="at" size={18} tintColor={colors.light.textAlt} />
+              <Icon name="at" size={18} tintColor={theme.textAlt} />
             </Pressable>
           </View>
           <Pressable
@@ -128,8 +132,6 @@ export function ReplyComposerBar({
 const styles = StyleSheet.create({
   container: {
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
-    backgroundColor: colors.light.bg,
     paddingHorizontal: 16,
     paddingTop: 10,
     gap: 10,
@@ -156,7 +158,6 @@ const styles = StyleSheet.create({
   },
   input: {
     fontSize: 15,
-    color: colors.light.text,
     padding: 0,
   },
   toolRow: {

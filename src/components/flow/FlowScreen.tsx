@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
 import { StyleSheet } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -10,11 +11,9 @@ interface FlowScreenProps {
 }
 
 export function FlowScreen({ children }: FlowScreenProps) {
+  const theme = useTheme()
   return (
-    <LinearGradient
-      colors={[colors.light.primary[50], colors.light.bg]}
-      style={styles.fill}
-    >
+    <LinearGradient colors={[theme.brandSoft, theme.bg]} style={styles.fill}>
       <SafeAreaView style={styles.fill}>{children}</SafeAreaView>
     </LinearGradient>
   )

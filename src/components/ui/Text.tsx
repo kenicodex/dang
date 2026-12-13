@@ -7,7 +7,7 @@ import {
   StyleSheet,
 } from 'react-native'
 
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 
 type Variant = 'h1' | 'h2' | 'h3' | 'body' | 'caption' | 'label'
 
@@ -31,10 +31,13 @@ export function fallbackLineHeight(
 
 export function Text({ variant = 'body', style, ...props }: TypographyProps) {
   const lineHeight = fallbackLineHeight(style)
+  const theme = useTheme()
+  const muted = variant === 'caption' || variant === 'label'
   return (
     <RNText
       style={[
         styles.base,
+        { color: muted ? theme.textMuted : theme.text },
         styles[variant],
         lineHeight !== undefined && { lineHeight },
         style,
@@ -45,9 +48,7 @@ export function Text({ variant = 'body', style, ...props }: TypographyProps) {
 }
 
 const styles = StyleSheet.create({
-  base: {
-    color: colors.light.text,
-  },
+  base: {},
   h1: {
     fontSize: 32,
     fontWeight: '900',
@@ -74,13 +75,11 @@ const styles = StyleSheet.create({
   caption: {
     fontSize: 13,
     fontWeight: '400',
-    color: colors.light.textMuted,
     lineHeight: 18,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },

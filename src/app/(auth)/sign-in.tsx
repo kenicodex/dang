@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 
 export default function SignInScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { mutateAsync: login, isPending: isLoading } = useLoginMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -41,7 +42,9 @@ export default function SignInScreen() {
 
       <View style={styles.container}>
         <Text variant="h2">Sign In</Text>
-        <Text style={styles.subtitle}>Good to see you again</Text>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+          Good to see you again
+        </Text>
 
         <View style={styles.form}>
           <Input
@@ -57,11 +60,15 @@ export default function SignInScreen() {
 
           <View>
             <View style={styles.passwordLabelRow}>
-              <Text style={styles.passwordLabel}>
-                Password<Text style={styles.required}> *</Text>
+              <Text style={[styles.passwordLabel, { color: theme.textAlt }]}>
+                Password
+                <Text style={[styles.required, { color: theme.danger }]}>
+                  {' '}
+                  *
+                </Text>
               </Text>
               <Text
-                style={styles.forgotLink}
+                style={[styles.forgotLink, { color: theme.brandText }]}
                 onPress={() => router.push('/(auth)/forgot-password')}
               >
                 forgot password?
@@ -88,10 +95,10 @@ export default function SignInScreen() {
           onPress={handleSignIn}
         />
 
-        <Text style={styles.signUpRow}>
+        <Text style={[styles.signUpRow, { color: theme.textMuted }]}>
           new here?{' '}
           <Text
-            style={styles.signUpLink}
+            style={[styles.signUpLink, { color: theme.brandText }]}
             onPress={() => router.push('/(auth)/sign-up')}
           >
             create account
@@ -109,7 +116,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 6,
     marginBottom: 28,
   },
@@ -125,26 +131,20 @@ const styles = StyleSheet.create({
   passwordLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
-  required: {
-    color: colors.light.semantic.error,
-  },
+  required: {},
   forgotLink: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.primary[500],
   },
   submit: {
     marginTop: 32,
   },
   signUpRow: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 20,
   },
   signUpLink: {
-    color: colors.light.primary[500],
     fontWeight: '700',
   },
 })

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -18,8 +19,15 @@ export function CertificatePreview({
   completedOn,
   locked,
 }: CertificatePreviewProps) {
+  const theme = useTheme()
   return (
-    <View style={styles.outer}>
+    <View
+      style={[
+        styles.outer,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
       <View style={styles.inner}>
         <View style={styles.topRow}>
           <View style={styles.brandRow}>
@@ -34,26 +42,42 @@ export function CertificatePreview({
         </View>
 
         <Text style={styles.certificateLabel}>CERTIFICATE</Text>
-        <Text style={styles.ofCompletion}>OF COMPLETION</Text>
+        <Text style={[styles.ofCompletion, { color: theme.textSoft }]}>
+          OF COMPLETION
+        </Text>
 
-        <Text style={styles.line}>This is to certify that</Text>
-        <Text style={styles.recipient}>{recipientName}</Text>
-        <Text style={styles.line}>has successfully completed</Text>
-        <Text style={styles.course}>{courseTitle}</Text>
+        <Text style={[styles.line, { color: theme.textMuted }]}>
+          This is to certify that
+        </Text>
+        <Text style={[styles.recipient, { color: theme.text }]}>
+          {recipientName}
+        </Text>
+        <Text style={[styles.line, { color: theme.textMuted }]}>
+          has successfully completed
+        </Text>
+        <Text style={[styles.course, { color: theme.text }]}>
+          {courseTitle}
+        </Text>
 
         {completedOn && (
-          <Text style={styles.completedOn}>Completed on: {completedOn}</Text>
+          <Text style={[styles.completedOn, { color: theme.textSoft }]}>
+            Completed on: {completedOn}
+          </Text>
         )}
 
         <View style={styles.signRow}>
           <View style={styles.signBlock}>
             <View style={styles.signLine} />
-            <Text style={styles.signLabel}>Course Instructor</Text>
+            <Text style={[styles.signLabel, { color: theme.textSoft }]}>
+              Course Instructor
+            </Text>
           </View>
           <Icon name="seal" size={26} tintColor={colors.light.primary[400]} />
           <View style={styles.signBlock}>
             <View style={styles.signLine} />
-            <Text style={styles.signLabel}>DANG Team</Text>
+            <Text style={[styles.signLabel, { color: theme.textSoft }]}>
+              DANG Team
+            </Text>
           </View>
         </View>
 
@@ -78,7 +102,6 @@ const styles = StyleSheet.create({
     borderColor: colors.light.primary[200],
     borderRadius: 16,
     padding: 6,
-    backgroundColor: colors.light.surface,
   },
   inner: {
     borderWidth: 1,
@@ -115,30 +138,25 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 3,
-    color: colors.light.textSoft,
     marginBottom: 16,
   },
   line: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   recipient: {
     fontSize: 20,
     fontStyle: 'italic',
     fontWeight: '700',
-    color: colors.light.text,
     marginVertical: 6,
   },
   course: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     textAlign: 'center',
     marginTop: 4,
   },
   completedOn: {
     fontSize: 11,
-    color: colors.light.textSoft,
     marginTop: 14,
   },
   signRow: {
@@ -159,7 +177,6 @@ const styles = StyleSheet.create({
   },
   signLabel: {
     fontSize: 9,
-    color: colors.light.textSoft,
   },
   lockedOverlay: {
     ...StyleSheet.absoluteFill,

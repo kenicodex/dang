@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -22,6 +23,7 @@ import { colors } from '@/theme/colors'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function CircleDetailScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -73,14 +75,25 @@ export default function CircleDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.title} numberOfLines={1}>
           {space.name}
@@ -95,22 +108,38 @@ export default function CircleDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.emoji}>{space.emoji ?? '🔒'}</Text>
-        <Text style={styles.description}>{space.description}</Text>
-        <Text style={styles.memberCount}>{space.memberCount} members</Text>
+        <Text style={[styles.description, { color: theme.textAlt }]}>
+          {space.description}
+        </Text>
+        <Text style={[styles.memberCount, { color: theme.textMuted }]}>
+          {space.memberCount} members
+        </Text>
 
         {isMember ? (
           <View style={styles.linksRow}>
             <Pressable
-              style={styles.linkButton}
+              style={[
+                styles.linkButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => router.push(`/(circles)/${id}/members`)}
             >
-              <Text style={styles.linkButtonText}>Members</Text>
+              <Text style={[styles.linkButtonText, { color: theme.text }]}>
+                Members
+              </Text>
             </Pressable>
             <Pressable
-              style={styles.linkButton}
+              style={[
+                styles.linkButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => router.push(`/(circles)/${id}/invite`)}
             >
-              <Text style={styles.linkButtonText}>Invite</Text>
+              <Text style={[styles.linkButtonText, { color: theme.text }]}>
+                Invite
+              </Text>
             </Pressable>
           </View>
         ) : (
@@ -130,7 +159,6 @@ export default function CircleDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -143,7 +171,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -167,13 +194,11 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 15,
-    color: colors.light.textAlt,
     textAlign: 'center',
     lineHeight: 22,
   },
   memberCount: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 8,
   },
   applyButton: {
@@ -190,17 +215,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
   },
   linkButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

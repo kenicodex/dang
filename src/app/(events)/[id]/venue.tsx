@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -19,6 +20,7 @@ import { shadows } from '@/theme/shadows'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function EventVenueScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
@@ -48,7 +50,14 @@ export default function EventVenueScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <ScrollView
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
@@ -86,17 +95,20 @@ export default function EventVenueScreen() {
             </View>
           </View>
 
-          <Pressable style={styles.backButton} onPress={() => router.back()}>
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Pressable
+            style={[styles.backButton, { backgroundColor: theme.surface }]}
+            onPress={() => router.back()}
+          >
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
           </Pressable>
 
-          <View style={styles.mapPill}>
+          <View style={[styles.mapPill, { backgroundColor: theme.surface }]}>
             <Icon
               name="mappin"
               size={12}
               tintColor={colors.light.primary[600]}
             />
-            <Text style={styles.mapPillText}>
+            <Text style={[styles.mapPillText, { color: theme.text }]}>
               {event.venue ?? 'Lagos, Nigeria'}
             </Text>
           </View>
@@ -126,15 +138,27 @@ export default function EventVenueScreen() {
             />
           </View>
 
-          <View style={styles.qrCard}>
-            <Text style={styles.qrTitle}>Check-In QR Code</Text>
+          <View
+            style={[
+              styles.qrCard,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.qrTitle, { color: theme.text }]}>
+              Check-In QR Code
+            </Text>
             <View style={styles.qrRow}>
-              <View style={styles.qrBox}>
-                <Icon name="qrcode" size={64} tintColor={colors.light.text} />
+              <View style={[styles.qrBox, { borderColor: theme.border }]}>
+                <Icon name="qrcode" size={64} tintColor={theme.text} />
               </View>
               <View style={styles.qrInfo}>
-                <Text style={styles.qrHint}>Show this at the entrance</Text>
-                <Text style={styles.qrTicketId}>Ticket ID: {ticketId}</Text>
+                <Text style={[styles.qrHint, { color: theme.textMuted }]}>
+                  Show this at the entrance
+                </Text>
+                <Text style={[styles.qrTicketId, { color: theme.text }]}>
+                  Ticket ID: {ticketId}
+                </Text>
               </View>
             </View>
           </View>
@@ -186,12 +210,21 @@ function DetailPill({
   label: string
   value: string
 }) {
+  const theme = useTheme()
   return (
-    <View style={styles.detailPill}>
+    <View
+      style={[
+        styles.detailPill,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
       <Icon name={icon} size={14} tintColor={colors.light.primary[500]} />
       <View>
-        <Text style={styles.detailLabel}>{label}</Text>
-        <Text style={styles.detailValue}>{value}</Text>
+        <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+          {label}
+        </Text>
+        <Text style={[styles.detailValue, { color: theme.text }]}>{value}</Text>
       </View>
     </View>
   )
@@ -206,11 +239,20 @@ function ContactRow({
   name: string
   phone?: string
 }) {
+  const theme = useTheme()
   return (
-    <View style={styles.contactRow}>
+    <View
+      style={[
+        styles.contactRow,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
       <View>
-        <Text style={styles.contactLabel}>{label}</Text>
-        <Text style={styles.contactName}>{name}</Text>
+        <Text style={[styles.contactLabel, { color: theme.textSoft }]}>
+          {label}
+        </Text>
+        <Text style={[styles.contactName, { color: theme.text }]}>{name}</Text>
         {phone && <Text style={styles.contactPhone}>{phone}</Text>}
       </View>
       <Pressable
@@ -232,7 +274,6 @@ function ContactRow({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   mapCard: {
     height: 260,
@@ -267,7 +308,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
     ...shadows.sm,
@@ -279,7 +319,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.light.neutral.white,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
@@ -288,7 +327,6 @@ const styles = StyleSheet.create({
   mapPillText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
   openMapsButton: {
     position: 'absolute',
@@ -320,23 +358,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
   detailLabel: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   detailValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
     marginTop: 1,
   },
   qrCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -344,7 +378,6 @@ const styles = StyleSheet.create({
   qrTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   qrRow: {
@@ -357,7 +390,6 @@ const styles = StyleSheet.create({
     height: 88,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -366,13 +398,11 @@ const styles = StyleSheet.create({
   },
   qrHint: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginBottom: 4,
   },
   qrTicketId: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
   photoRow: {
     flexGrow: 0,
@@ -388,19 +418,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 14,
     marginBottom: 10,
   },
   contactLabel: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   contactName: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     marginTop: 2,
   },
   contactPhone: {

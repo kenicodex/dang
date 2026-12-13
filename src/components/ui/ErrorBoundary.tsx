@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useAppearanceStore } from '@/store/useAppearanceStore'
+import { resolveScheme, themes } from '@/theme/themes'
+import { Appearance, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { reportError } from '@/lib/errorReporting'
 
@@ -41,8 +43,19 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children
     if (this.props.variant === 'silent') return null
 
+    // Class components cannot call hooks, so read the current scheme directly.
+    const theme =
+      themes[
+        resolveScheme(
+          useAppearanceStore.getState().preference,
+          Appearance.getColorScheme(),
+        )
+      ]
     return (
-      <View style={styles.container} accessibilityRole="alert">
+      <View
+        style={[styles.container, { backgroundColor: theme.surface }]}
+        accessibilityRole="alert"
+      >
         <Text style={styles.title}>Something went wrong</Text>
         <Text style={styles.body}>
           The app hit an unexpected problem. Try again, and if it keeps
@@ -72,7 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
     gap: 12,
-    backgroundColor: '#FFFFFF',
   },
   title: {
     fontSize: 20,

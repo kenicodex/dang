@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { ReactNode, useState } from 'react'
 import {
@@ -38,28 +39,38 @@ export function Input({
   secureTextEntry,
   ...props
 }: InputProps) {
+  const theme = useTheme()
   const [isFocused, setIsFocused] = useState(false)
   const [revealed, setRevealed] = useState(false)
 
   return (
     <View style={containerStyle}>
       {label && (
-        <Text style={styles.label}>
+        <Text style={[styles.label, { color: theme.textAlt }]}>
           {label}
-          {required && <Text style={styles.required}> *</Text>}
+          {required && (
+            <Text style={[styles.required, { color: theme.danger }]}> *</Text>
+          )}
         </Text>
       )}
       <View
         style={[
-          styles.field,
+          [
+            styles.field,
+            { borderColor: theme.border, backgroundColor: theme.surface },
+          ],
           isFocused && styles.fieldFocused,
           !!error && styles.fieldError,
         ]}
       >
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
-          style={[styles.input, !!leftIcon && styles.inputWithLeftIcon, style]}
-          placeholderTextColor={colors.light.textSoft}
+          style={[
+            [styles.input, { color: theme.text }],
+            !!leftIcon && styles.inputWithLeftIcon,
+            style,
+          ]}
+          placeholderTextColor={theme.textSoft}
           secureTextEntry={showPasswordToggle ? !revealed : secureTextEntry}
           onFocus={(e) => {
             setIsFocused(true)
@@ -80,13 +91,18 @@ export function Input({
             <Icon
               name={revealed ? 'eye.slash' : 'eye'}
               size={18}
-              tintColor={colors.light.textSoft}
+              tintColor={theme.textSoft}
             />
           </Pressable>
         )}
       </View>
       {(error || helperText) && (
-        <Text style={[styles.helperText, !!error && styles.errorText]}>
+        <Text
+          style={[
+            [styles.helperText, { color: theme.textMuted }],
+            !!error && [styles.errorText, { color: theme.danger }],
+          ]}
+        >
           {error || helperText}
         </Text>
       )}
@@ -98,19 +114,14 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
-  required: {
-    color: colors.light.danger,
-  },
+  required: {},
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
   },
   fieldFocused: {
     borderColor: colors.light.primary[500],
@@ -126,7 +137,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    color: colors.light.text,
   },
   inputWithLeftIcon: {
     paddingLeft: 10,
@@ -136,10 +146,7 @@ const styles = StyleSheet.create({
   },
   helperText: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 6,
   },
-  errorText: {
-    color: colors.light.danger,
-  },
+  errorText: {},
 })

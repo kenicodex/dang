@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Text } from './Text'
@@ -35,6 +36,7 @@ export function NotFoundState({
   primaryAction,
   secondaryAction,
 }: NotFoundStateProps) {
+  const theme = useTheme()
   return (
     <View style={styles.container} accessibilityRole="summary">
       <View style={styles.iconWrap}>
@@ -44,7 +46,13 @@ export function NotFoundState({
         {title}
       </Text>
       {description && (
-        <Text variant="body" style={[styles.centered, styles.description]}>
+        <Text
+          variant="body"
+          style={[
+            styles.centered,
+            [styles.description, { color: theme.textMuted }],
+          ]}
+        >
           {description}
         </Text>
       )}
@@ -88,7 +96,6 @@ const styles = StyleSheet.create({
   description: {
     marginTop: 8,
     marginBottom: 24,
-    color: colors.light.textMuted,
   },
   action: {
     minWidth: 200,

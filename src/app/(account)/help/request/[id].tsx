@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -13,26 +14,40 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function RequestDetailsScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
 
   if (!request) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bgAlt },
+          { backgroundColor: theme.bgAlt },
+        ]}
+        edges={['top']}
+      >
         <View style={styles.header}>
           <Pressable
-            style={styles.backButton}
+            style={[
+              styles.backButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => router.back()}
             hitSlop={8}
           >
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
           </Pressable>
           <Text variant="h3" style={styles.headerTitle}>
             Request details
           </Text>
           <View style={styles.headerSpacer} />
         </View>
-        <Text style={styles.empty}>This request is no longer available.</Text>
+        <Text style={[styles.empty, { color: theme.textMuted }]}>
+          This request is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
@@ -72,14 +87,25 @@ export default function RequestDetailsScreen() {
   ]
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Request details
@@ -100,18 +126,28 @@ export default function RequestDetailsScreen() {
           />
         </View>
 
-        <Text style={styles.id}>#{request.id}</Text>
+        <Text style={[styles.id, { color: theme.textSoft }]}>
+          #{request.id}
+        </Text>
         <View style={styles.statusWrap}>
           <Badge label={status.label} tone={status.tone} />
         </View>
-        <Text style={styles.subject}>{request.subject}</Text>
+        <Text style={[styles.subject, { color: theme.text }]}>
+          {request.subject}
+        </Text>
 
-        <View style={styles.card}>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           {infoRows.map((row, index) => (
             <View
               key={row.label}
               style={[
-                styles.infoRow,
+                [styles.infoRow, { borderBottomColor: theme.borderAlt }],
                 index === infoRows.length - 1 && styles.infoRowLast,
               ]}
             >
@@ -123,9 +159,13 @@ export default function RequestDetailsScreen() {
                 />
               </View>
               <View style={styles.infoText}>
-                <Text style={styles.infoLabel}>{row.label}</Text>
+                <Text style={[styles.infoLabel, { color: theme.textMuted }]}>
+                  {row.label}
+                </Text>
                 {typeof row.value === 'string' ? (
-                  <Text style={styles.infoValue}>{row.value}</Text>
+                  <Text style={[styles.infoValue, { color: theme.text }]}>
+                    {row.value}
+                  </Text>
                 ) : (
                   row.value
                 )}
@@ -137,8 +177,16 @@ export default function RequestDetailsScreen() {
         <Text variant="label" style={styles.sectionLabel}>
           What you submitted
         </Text>
-        <View style={styles.messageCard}>
-          <Text style={styles.messageText}>{request.message}</Text>
+        <View
+          style={[
+            styles.messageCard,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Text style={[styles.messageText, { color: theme.textAlt }]}>
+            {request.message}
+          </Text>
         </View>
       </ScrollView>
 
@@ -159,7 +207,6 @@ export default function RequestDetailsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -172,7 +219,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -204,7 +250,6 @@ const styles = StyleSheet.create({
   id: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.textSoft,
     marginBottom: 8,
   },
   statusWrap: {
@@ -213,13 +258,11 @@ const styles = StyleSheet.create({
   subject: {
     fontSize: 19,
     fontWeight: '800',
-    color: colors.light.text,
     textAlign: 'center',
     marginBottom: 24,
   },
   card: {
     width: '100%',
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     marginBottom: 24,
   },
@@ -230,7 +273,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.borderAlt,
   },
   infoRowLast: {
     borderBottomWidth: 0,
@@ -248,12 +290,10 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   infoValue: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   sectionLabel: {
     alignSelf: 'flex-start',
@@ -261,14 +301,12 @@ const styles = StyleSheet.create({
   },
   messageCard: {
     width: '100%',
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 18,
   },
   messageText: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textAlt,
   },
   fab: {
     position: 'absolute',
@@ -284,7 +322,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

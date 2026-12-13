@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -26,6 +27,7 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 type DetailTab = 'about' | 'agenda' | 'speakers' | 'requirements' | 'faq'
 
 export default function EventDetailScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
@@ -55,7 +57,14 @@ export default function EventDetailScreen() {
   const urgent = seatsUrgent(event)
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['bottom']}
+    >
       <ScrollView
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
@@ -100,7 +109,9 @@ export default function EventDetailScreen() {
                   size={11}
                   tintColor={colors.light.primary[500]}
                 />
-                <Text style={styles.goingBadgeText}>{event.goingLabel}</Text>
+                <Text style={[styles.goingBadgeText, { color: theme.text }]}>
+                  {event.goingLabel}
+                </Text>
               </View>
             )}
           </View>
@@ -111,7 +122,7 @@ export default function EventDetailScreen() {
             {event.title}
           </Text>
           {event.host && (
-            <Text style={styles.hostText}>
+            <Text style={[styles.hostText, { color: theme.textMuted }]}>
               Hosted by <Text style={styles.hostName}>{event.host}</Text>
             </Text>
           )}
@@ -142,19 +153,29 @@ export default function EventDetailScreen() {
           </View>
 
           {capacity > 0 && (
-            <View style={[styles.seatsCard, urgent && styles.seatsCardUrgent]}>
+            <View
+              style={[
+                [styles.seatsCard, { backgroundColor: theme.successSoft }],
+                urgent && [
+                  styles.seatsCardUrgent,
+                  { backgroundColor: theme.dangerSoft },
+                ],
+              ]}
+            >
               <View style={styles.seatsRow}>
                 <Icon
                   name="person.2.fill"
                   size={14}
-                  tintColor={
-                    urgent
-                      ? colors.light.semantic.error
-                      : colors.light.semantic.success
-                  }
+                  tintColor={urgent ? theme.danger : theme.success}
                 />
                 <Text
-                  style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}
+                  style={[
+                    [styles.seatsLabel, { color: theme.success }],
+                    urgent && [
+                      styles.seatsLabelUrgent,
+                      { color: theme.danger },
+                    ],
+                  ]}
                 >
                   {remaining} seats remaining
                 </Text>
@@ -168,13 +189,18 @@ export default function EventDetailScreen() {
                 >
                   <View
                     style={[
-                      styles.seatsBarFill,
-                      urgent && styles.seatsBarFillUrgent,
+                      [styles.seatsBarFill, { backgroundColor: theme.success }],
+                      urgent && [
+                        styles.seatsBarFillUrgent,
+                        { backgroundColor: theme.danger },
+                      ],
                       { width: `${progress * 100}%` },
                     ]}
                   />
                 </View>
-                <Text style={styles.seatsTotal}>{capacity}</Text>
+                <Text style={[styles.seatsTotal, { color: theme.textMuted }]}>
+                  {capacity}
+                </Text>
               </View>
             </View>
           )}
@@ -225,16 +251,25 @@ export default function EventDetailScreen() {
 
           <View style={styles.tabContent}>
             {tab === 'about' && (
-              <Text style={styles.description}>{event.description}</Text>
+              <Text style={[styles.description, { color: theme.textAlt }]}>
+                {event.description}
+              </Text>
             )}
 
             {tab === 'agenda' &&
               (event.agenda ?? []).map((item, i) => (
-                <View key={item.time + i} style={styles.listRow}>
+                <View
+                  key={item.time + i}
+                  style={[
+                    styles.listRow,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
                   <View style={styles.stepBubble}>
                     <Text style={styles.stepBubbleText}>{i + 1}</Text>
                   </View>
-                  <Text style={styles.listRowText}>
+                  <Text style={[styles.listRowText, { color: theme.textAlt }]}>
                     {item.time} — {item.label}
                   </Text>
                 </View>
@@ -242,11 +277,24 @@ export default function EventDetailScreen() {
 
             {tab === 'speakers' &&
               (event.speakers ?? []).map((speaker) => (
-                <View key={speaker.name} style={styles.speakerRow}>
+                <View
+                  key={speaker.name}
+                  style={[
+                    styles.speakerRow,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
                   <Avatar initials={initialsOf(speaker.name)} size="sm" />
                   <View>
-                    <Text style={styles.speakerName}>{speaker.name}</Text>
-                    <Text style={styles.speakerRole}>{speaker.role}</Text>
+                    <Text style={[styles.speakerName, { color: theme.text }]}>
+                      {speaker.name}
+                    </Text>
+                    <Text
+                      style={[styles.speakerRole, { color: theme.textMuted }]}
+                    >
+                      {speaker.role}
+                    </Text>
                   </View>
                 </View>
               ))}
@@ -254,34 +302,62 @@ export default function EventDetailScreen() {
             {tab === 'requirements' &&
               (event.requirements && event.requirements.length > 0 ? (
                 event.requirements.map((req) => (
-                  <View key={req} style={styles.listRow}>
+                  <View
+                    key={req}
+                    style={[
+                      styles.listRow,
+                      { backgroundColor: theme.surface },
+                      { backgroundColor: theme.surface },
+                    ]}
+                  >
                     <Icon
                       name="checkmark"
                       size={14}
-                      tintColor={colors.light.semantic.success}
+                      tintColor={theme.success}
                       weight="bold"
                     />
-                    <Text style={styles.listRowText}>{req}</Text>
+                    <Text
+                      style={[styles.listRowText, { color: theme.textAlt }]}
+                    >
+                      {req}
+                    </Text>
                   </View>
                 ))
               ) : (
-                <Text style={styles.description}>
+                <Text style={[styles.description, { color: theme.textAlt }]}>
                   No requirements — just show up!
                 </Text>
               ))}
 
             {tab === 'faq' &&
               (event.faqs ?? []).map((faq) => (
-                <View key={faq.question} style={styles.faqCard}>
-                  <Text style={styles.faqQuestion}>{faq.question}</Text>
-                  <Text style={styles.faqAnswer}>{faq.answer}</Text>
+                <View
+                  key={faq.question}
+                  style={[
+                    styles.faqCard,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text style={[styles.faqQuestion, { color: theme.text }]}>
+                    {faq.question}
+                  </Text>
+                  <Text style={[styles.faqAnswer, { color: theme.textMuted }]}>
+                    {faq.answer}
+                  </Text>
                 </View>
               ))}
           </View>
         </View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View
+        style={[
+          [styles.footer, { borderTopColor: theme.border }],
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+      >
         <Button
           title={isGoing ? "✓ You're Going" : 'RSVP Now'}
           variant={isGoing ? 'outline' : 'primary'}
@@ -318,12 +394,21 @@ function DetailPill({
   label: string
   value: string
 }) {
+  const theme = useTheme()
   return (
-    <View style={styles.detailPill}>
+    <View
+      style={[
+        styles.detailPill,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
       <Icon name={icon} size={14} tintColor={colors.light.primary[500]} />
       <View>
-        <Text style={styles.detailLabel}>{label}</Text>
-        <Text style={styles.detailValue}>{value}</Text>
+        <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+          {label}
+        </Text>
+        <Text style={[styles.detailValue, { color: theme.text }]}>{value}</Text>
       </View>
     </View>
   )
@@ -332,7 +417,6 @@ function DetailPill({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   hero: {
     height: 280,
@@ -388,7 +472,6 @@ const styles = StyleSheet.create({
   goingBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.text,
   },
   body: {
     paddingHorizontal: 20,
@@ -399,7 +482,6 @@ const styles = StyleSheet.create({
   },
   hostText: {
     fontSize: 14,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   hostName: {
@@ -417,30 +499,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
   detailLabel: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   detailValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
     marginTop: 1,
   },
   seatsCard: {
-    backgroundColor: colors.light.semantic.successBg,
     borderRadius: 16,
     padding: 14,
     marginBottom: 16,
   },
-  seatsCardUrgent: {
-    backgroundColor: colors.light.semantic.errorBg,
-  },
+  seatsCardUrgent: {},
   seatsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -450,11 +526,8 @@ const styles = StyleSheet.create({
   seatsLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
-  seatsLabelUrgent: {
-    color: colors.light.semantic.error,
-  },
+  seatsLabelUrgent: {},
   seatsBarRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -472,15 +545,11 @@ const styles = StyleSheet.create({
   },
   seatsBarFill: {
     height: '100%',
-    backgroundColor: colors.light.semantic.success,
     borderRadius: 3,
   },
-  seatsBarFillUrgent: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  seatsBarFillUrgent: {},
   seatsTotal: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   tagRow: {
     flexDirection: 'row',
@@ -512,13 +581,11 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 15,
     lineHeight: 22,
-    color: colors.light.textAlt,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     paddingVertical: 12,
     paddingHorizontal: 14,
@@ -539,40 +606,33 @@ const styles = StyleSheet.create({
   listRowText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
   },
   speakerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     padding: 12,
   },
   speakerName: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   speakerRole: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 1,
   },
   faqCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     padding: 14,
   },
   faqQuestion: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 4,
   },
   faqAnswer: {
     fontSize: 13,
-    color: colors.light.textMuted,
     lineHeight: 19,
   },
   footer: {
@@ -581,9 +641,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 14,
-    backgroundColor: colors.light.bg,
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
   },
   footerButton: {
     flex: 1,

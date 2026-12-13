@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -24,6 +25,7 @@ export function CourseCompleteSheet({
   onViewCertificate,
   onClose,
 }: CourseCompleteSheetProps) {
+  const theme = useTheme()
   return (
     <Sheet visible={visible} onClose={onClose} snapPoint={480}>
       <View style={styles.container}>
@@ -31,13 +33,13 @@ export function CourseCompleteSheet({
           <Icon
             name="star.fill"
             size={9}
-            tintColor={colors.light.semantic.warning}
+            tintColor={theme.warning}
             style={styles.starTopLeft}
           />
           <Icon
             name="star.fill"
             size={9}
-            tintColor={colors.light.semantic.warning}
+            tintColor={theme.warning}
             style={styles.starTopRight}
           />
           <View style={styles.badgeCircle}>
@@ -53,21 +55,31 @@ export function CourseCompleteSheet({
         <Text variant="h2" style={styles.title}>
           You did it! 🎉
         </Text>
-        <Text style={styles.description}>
+        <Text style={[styles.description, { color: theme.textMuted }]}>
           You&rsquo;ve completed{' '}
-          <Text style={styles.courseTitle}>{courseTitle}</Text>. Your progress
-          has been saved.
+          <Text style={[styles.courseTitle, { color: theme.text }]}>
+            {courseTitle}
+          </Text>
+          . Your progress has been saved.
         </Text>
 
         <View style={styles.statsRow}>
           <View style={styles.statBlock}>
-            <Text style={styles.statValue}>{lessonsCount}</Text>
-            <Text style={styles.statLabel}>Lessons</Text>
+            <Text style={[styles.statValue, { color: theme.text }]}>
+              {lessonsCount}
+            </Text>
+            <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+              Lessons
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statBlock}>
-            <Text style={styles.statValue}>{totalTime}</Text>
-            <Text style={styles.statLabel}>Total time</Text>
+            <Text style={[styles.statValue, { color: theme.text }]}>
+              {totalTime}
+            </Text>
+            <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+              Total time
+            </Text>
           </View>
         </View>
 
@@ -134,12 +146,10 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     textAlign: 'center',
     maxWidth: 300,
   },
   courseTitle: {
-    color: colors.light.text,
     fontWeight: '700',
   },
   statsRow: {
@@ -155,11 +165,9 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: '800',
-    color: colors.light.text,
   },
   statLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   statDivider: {

@@ -1,3 +1,5 @@
+import { darkTheme, lightTheme } from './themes'
+
 export const primary = {
   50: '#EFEEFC',
   100: '#DAD9F8',
@@ -51,38 +53,10 @@ const semantic = {
   info: '#3B82F6',
 }
 
-const light = {
-  bg: '#FFFFFF',
-  bgAlt: '#F9FAFB',
-  bgElevated: '#FFFFFF',
-  bgSoft: '#F3F4F6',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F9FAFB',
-  border: '#E5E7EB',
-  borderAlt: '#F3F4F6',
-  text: '#111827',
-  textAlt: '#374151',
-  textMuted: '#6B7280',
-  textSoft: '#9CA3AF',
-  textInverse: '#FFFFFF',
-}
-
-const dark = {
-  bg: '#0B1220',
-  bgAlt: '#0F172A',
-  bgElevated: '#1E293B',
-  bgSoft: '#1E293B',
-  surface: '#111827',
-  surfaceAlt: '#1E293B',
-  border: '#334155',
-  borderAlt: '#1E293B',
-  text: '#F9FAFB',
-  textAlt: '#E5E7EB',
-  textMuted: '#94A3B8',
-  textSoft: '#64748B',
-  textInverse: '#0B1220',
-}
-
+/**
+ * Per-scheme tokens. Role tokens come from `theme/themes.ts`, so `colors.light.text`
+ * and `colors.dark.text` are the same values `useTheme()` returns for each scheme.
+ */
 export const colors = {
   light: {
     primary,
@@ -90,8 +64,8 @@ export const colors = {
     tertiary,
     neutral,
     semantic,
-    danger: semantic.error,
-    ...light,
+    ...lightTheme,
+    danger: lightTheme.danger,
   },
   dark: {
     primary,
@@ -99,8 +73,8 @@ export const colors = {
     tertiary,
     neutral,
     semantic,
-    danger: semantic.error,
-    ...dark,
+    ...darkTheme,
+    danger: darkTheme.danger,
   },
 }
 

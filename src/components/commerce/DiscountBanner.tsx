@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, StyleSheet, Pressable } from 'react-native'
 import { Text } from '@/components/ui/Text'
@@ -18,10 +19,19 @@ export function DiscountBanner({
   shopNow,
   message,
 }: DiscountBannerProps) {
+  const theme = useTheme()
   if (!active) {
     return (
-      <View style={[styles.banner, styles.inactive]}>
-        <Text variant="caption" style={styles.inactiveText}>
+      <View
+        style={[
+          styles.banner,
+          [styles.inactive, { backgroundColor: theme.surfaceAlt }],
+        ]}
+      >
+        <Text
+          variant="caption"
+          style={[styles.inactiveText, { color: theme.textMuted }]}
+        >
           🔒 Subscribe to unlock Dang Lifestyle discount
         </Text>
       </View>
@@ -55,12 +65,8 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 12,
   },
-  inactive: {
-    backgroundColor: '#F3F4F6',
-  },
-  inactiveText: {
-    color: '#6B7280',
-  },
+  inactive: {},
+  inactiveText: {},
   badgeWrap: {
     width: 52,
     height: 52,

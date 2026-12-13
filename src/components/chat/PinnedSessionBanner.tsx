@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -33,30 +34,42 @@ export function PinnedSessionBanner({
   onAddToCalendar,
   onJoin,
 }: PinnedSessionBannerProps) {
+  const theme = useTheme()
   const isLive = session.status === 'live'
 
   return (
     <View>
       <View style={styles.pinnedBar}>
         <View style={styles.pinnedLabel}>
-          <Icon
-            name="pin.fill"
-            size={11}
-            tintColor={colors.light.semantic.error}
-          />
-          <Text style={styles.pinnedLabelText}>Pinned</Text>
+          <Icon name="pin.fill" size={11} tintColor={theme.danger} />
+          <Text style={[styles.pinnedLabelText, { color: theme.danger }]}>
+            Pinned
+          </Text>
         </View>
         <Pressable onPress={expanded ? onClose : onPress} hitSlop={8}>
-          <Text style={styles.pinnedAction}>{expanded ? 'close' : 'View'}</Text>
+          <Text style={[styles.pinnedAction, { color: theme.textMuted }]}>
+            {expanded ? 'close' : 'View'}
+          </Text>
         </Pressable>
       </View>
 
       <Pressable
-        style={[styles.card, isLive && styles.cardLive]}
+        style={[
+          styles.card,
+          isLive && [styles.cardLive, { backgroundColor: theme.dangerSoft }],
+        ]}
         onPress={expanded ? undefined : onPress}
       >
         <View style={styles.headerRow}>
-          <View style={[styles.iconCircle, isLive && styles.iconCircleLive]}>
+          <View
+            style={[
+              styles.iconCircle,
+              isLive && [
+                styles.iconCircleLive,
+                { backgroundColor: theme.danger },
+              ],
+            ]}
+          >
             <Icon
               name="phone.fill"
               size={16}
@@ -69,16 +82,28 @@ export function PinnedSessionBanner({
             <View style={styles.statusRow}>
               {session.status !== 'upcoming' && (
                 <View
-                  style={[styles.statusDot, isLive && styles.statusDotLive]}
+                  style={[
+                    styles.statusDot,
+                    isLive && [
+                      styles.statusDotLive,
+                      { backgroundColor: theme.danger },
+                    ],
+                  ]}
                 />
               )}
               <Text
-                style={[styles.statusLabel, isLive && styles.statusLabelLive]}
+                style={[
+                  styles.statusLabel,
+                  isLive && [styles.statusLabelLive, { color: theme.danger }],
+                ]}
               >
                 {STATUS_COPY[session.status]}
               </Text>
             </View>
-            <Text style={styles.title} numberOfLines={expanded ? 2 : 1}>
+            <Text
+              style={[styles.title, { color: theme.text }]}
+              numberOfLines={expanded ? 2 : 1}
+            >
               {session.title}
             </Text>
           </View>
@@ -88,24 +113,18 @@ export function PinnedSessionBanner({
           <>
             {session.status === 'upcoming' && (
               <View style={styles.metaRow}>
-                <Icon
-                  name="calendar"
-                  size={13}
-                  tintColor={colors.light.textMuted}
-                />
-                <Text style={styles.metaText}>
+                <Icon name="calendar" size={13} tintColor={theme.textMuted} />
+                <Text style={[styles.metaText, { color: theme.textMuted }]}>
                   {session.date} · {session.time}
                 </Text>
               </View>
             )}
             {session.status === 'starting_soon' && (
               <View style={styles.metaRow}>
-                <Icon
-                  name="clock"
-                  size={13}
-                  tintColor={colors.light.textMuted}
-                />
-                <Text style={styles.metaText}>{session.startsInLabel}</Text>
+                <Icon name="clock" size={13} tintColor={theme.textMuted} />
+                <Text style={[styles.metaText, { color: theme.textMuted }]}>
+                  {session.startsInLabel}
+                </Text>
               </View>
             )}
             {session.status !== 'live' && (
@@ -115,7 +134,7 @@ export function PinnedSessionBanner({
                   initials={initialsOf(session.host.name)}
                   size="xs"
                 />
-                <Text style={styles.metaText}>
+                <Text style={[styles.metaText, { color: theme.textMuted }]}>
                   Hosted by {session.host.name}
                 </Text>
               </View>
@@ -137,7 +156,7 @@ export function PinnedSessionBanner({
                       />
                     ))}
                   </View>
-                  <Text style={styles.metaText}>
+                  <Text style={[styles.metaText, { color: theme.textMuted }]}>
                     {session.attendeeCount} members attending
                   </Text>
                 </View>
@@ -189,12 +208,14 @@ export function PinnedSessionBanner({
                       />
                     ))}
                   </View>
-                  <Text style={styles.metaText}>{session.liveLabel}</Text>
+                  <Text style={[styles.metaText, { color: theme.textMuted }]}>
+                    {session.liveLabel}
+                  </Text>
                 </View>
                 <Button
                   title="Join Now"
                   onPress={onJoin}
-                  style={styles.joinButton}
+                  style={[styles.joinButton, { backgroundColor: theme.danger }]}
                 />
               </>
             )}
@@ -221,12 +242,10 @@ const styles = StyleSheet.create({
   pinnedLabelText: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
   pinnedAction: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
   card: {
     marginHorizontal: 16,
@@ -236,7 +255,6 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   cardLive: {
-    backgroundColor: colors.light.semantic.errorBg,
     borderWidth: 1,
     borderColor: 'rgba(239,68,68,0.3)',
   },
@@ -252,9 +270,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconCircleLive: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  iconCircleLive: {},
   headerText: {
     flex: 1,
     gap: 2,
@@ -270,22 +286,17 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: colors.light.primary[500],
   },
-  statusDotLive: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  statusDotLive: {},
   statusLabel: {
     fontSize: 11,
     fontWeight: '700',
     color: colors.light.primary[600],
     letterSpacing: 0.4,
   },
-  statusLabelLive: {
-    color: colors.light.semantic.error,
-  },
+  statusLabelLive: {},
   title: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   metaRow: {
     flexDirection: 'row',
@@ -295,7 +306,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: colors.light.textMuted,
     flexShrink: 1,
   },
   avatarStack: {
@@ -324,6 +334,5 @@ const styles = StyleSheet.create({
   joinButton: {
     marginTop: 14,
     borderRadius: 999,
-    backgroundColor: colors.light.semantic.error,
   },
 })

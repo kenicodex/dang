@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -22,6 +23,7 @@ export function StreakModal({
   streakCount = 4,
   completedDays = [true, true, true, true, false, false, false],
 }: StreakModalProps) {
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -55,7 +57,7 @@ export function StreakModal({
               onPress={onClose}
               hitSlop={12}
             >
-              <Icon name="xmark" size={16} tintColor={colors.light.text} />
+              <Icon name="xmark" size={16} tintColor={theme.text} />
             </Pressable>
 
             <View style={styles.body}>
@@ -63,8 +65,12 @@ export function StreakModal({
                 <Text style={styles.mascotEmoji}>🔥</Text>
               </View>
 
-              <Text style={styles.count}>{streakCount}</Text>
-              <Text style={styles.countLabel}>Days Streak!</Text>
+              <Text style={[styles.count, { color: theme.text }]}>
+                {streakCount}
+              </Text>
+              <Text style={[styles.countLabel, { color: theme.text }]}>
+                Days Streak!
+              </Text>
 
               <View style={styles.daysRow}>
                 {DAY_LABELS.map((label, i) =>
@@ -73,7 +79,10 @@ export function StreakModal({
                       <Text style={styles.dayFlameEmoji}>🔥</Text>
                     </View>
                   ) : (
-                    <Text key={i} style={styles.dayLetter}>
+                    <Text
+                      key={i}
+                      style={[styles.dayLetter, { color: theme.text }]}
+                    >
                       {label}
                     </Text>
                   ),
@@ -159,13 +168,11 @@ const styles = StyleSheet.create({
   count: {
     fontSize: 56,
     fontWeight: '900',
-    color: colors.light.text,
     letterSpacing: -1,
   },
   countLabel: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     marginTop: 2,
     marginBottom: 24,
   },
@@ -188,7 +195,6 @@ const styles = StyleSheet.create({
   dayLetter: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.light.text,
     width: 44,
     textAlign: 'center',
   },

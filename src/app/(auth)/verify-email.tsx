@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
@@ -13,6 +14,7 @@ type Status = 'checking' | 'verified' | 'failed'
 
 /** Deep-link landing screen for confirming an email *change* (Settings → Email Address). */
 export default function ConfirmEmailChangeScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { token } = useLocalSearchParams<{ token?: string }>()
   const { mutateAsync: confirmEmailChange } = useConfirmEmailChangeMutation()
@@ -63,7 +65,7 @@ export default function ConfirmEmailChangeScreen() {
             <Text variant="h2" style={styles.headline}>
               Email updated
             </Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               Your new email address is now confirmed.
             </Text>
             <Button
@@ -77,18 +79,23 @@ export default function ConfirmEmailChangeScreen() {
 
         {status === 'failed' && (
           <>
-            <View style={[styles.iconRing, styles.iconRingError]}>
+            <View
+              style={[
+                styles.iconRing,
+                [styles.iconRingError, { backgroundColor: theme.dangerSoft }],
+              ]}
+            >
               <Icon
                 name="xmark"
                 size={24}
                 weight="bold"
-                tintColor={colors.light.semantic.error}
+                tintColor={theme.danger}
               />
             </View>
             <Text variant="h2" style={styles.headline}>
               Verification failed
             </Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               This link is invalid or has expired.
             </Text>
             <Button
@@ -126,14 +133,12 @@ const styles = StyleSheet.create({
   },
   iconRingError: {
     borderColor: colors.light.semantic.errorBg,
-    backgroundColor: colors.light.semantic.errorBg,
   },
   headline: {
     textAlign: 'center',
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginBottom: 16,
     lineHeight: 20,
   },

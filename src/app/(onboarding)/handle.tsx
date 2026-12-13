@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StyleSheet, TextInput, View } from 'react-native'
 
@@ -16,6 +17,7 @@ function normalizeHandle(value: string): string {
 }
 
 export default function HandleStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     firstName?: string
@@ -35,17 +37,23 @@ export default function HandleStepScreen() {
       <View style={styles.container}>
         <Text style={styles.at}>@</Text>
         <Text variant="h2">Pick your handle</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           This is your tag in the community. It&rsquo;s how sisters find you and
           mention you in Spaces.
         </Text>
 
-        <View style={[styles.field, showError && styles.fieldError]}>
-          <Text style={styles.prefix}>@</Text>
+        <View
+          style={[
+            [styles.field, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            showError && styles.fieldError,
+          ]}
+        >
+          <Text style={[styles.prefix, { color: theme.textSoft }]}>@</Text>
           <TextInputField value={raw} onChangeText={setRaw} />
         </View>
         {showError && (
-          <Text style={styles.error}>
+          <Text style={[styles.error, { color: theme.danger }]}>
             Use 3 to 20 letters, numbers or underscores.
           </Text>
         )}
@@ -73,16 +81,17 @@ function TextInputField({
   value: string
   onChangeText: (value: string) => void
 }) {
+  const theme = useTheme()
   return (
     <TextInput
       value={value}
       onChangeText={onChangeText}
       placeholder="yourhandle"
-      placeholderTextColor={colors.light.textSoft}
+      placeholderTextColor={theme.textSoft}
       autoCapitalize="none"
       autoCorrect={false}
       maxLength={21}
-      style={styles.input}
+      style={[styles.input, { color: theme.text }]}
     />
   )
 }
@@ -100,7 +109,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
@@ -110,25 +118,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     height: 52,
     borderRadius: 14,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
   },
   fieldError: {
     borderColor: colors.light.danger,
   },
   prefix: {
     fontSize: 16,
-    color: colors.light.textSoft,
     marginRight: 4,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    color: colors.light.text,
   },
   error: {
-    color: colors.light.danger,
     fontSize: 13,
     marginTop: 8,
   },

@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -14,6 +15,7 @@ import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export default function PhotoStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     email?: string
@@ -58,7 +60,7 @@ export default function PhotoStepScreen() {
         progress={2 / 5}
         rightSlot={
           <Pressable onPress={goNext}>
-            <Text style={styles.skip}>Skip</Text>
+            <Text style={[styles.skip, { color: theme.textMuted }]}>Skip</Text>
           </Pressable>
         }
       />
@@ -66,7 +68,7 @@ export default function PhotoStepScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>📸</Text>
         <Text variant="h2">Show us that beautiful face</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Your photo helps sisters recognise you. You can always change it
           later.
         </Text>
@@ -92,7 +94,7 @@ export default function PhotoStepScreen() {
             )}
           </Pressable>
           <Pressable
-            style={styles.addBadge}
+            style={[styles.addBadge, { borderColor: theme.bg }]}
             onPress={() => setSheetVisible(true)}
           >
             <Icon
@@ -104,7 +106,7 @@ export default function PhotoStepScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.hint}>
+        <Text style={[styles.hint, { color: theme.textSoft }]}>
           Choose a clear photo where your face is visible. No logos or group
           shots.
         </Text>
@@ -143,7 +145,6 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   skip: {
-    color: colors.light.textMuted,
     fontWeight: '600',
   },
   emoji: {
@@ -153,7 +154,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 40,
     paddingHorizontal: 8,
@@ -204,12 +204,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: colors.light.bg,
   },
   hint: {
     textAlign: 'center',
     fontSize: 13,
-    color: colors.light.textSoft,
     marginTop: 24,
     paddingHorizontal: 24,
   },

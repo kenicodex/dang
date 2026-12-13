@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React, { useEffect, useState } from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Text } from '@/components/ui/Text'
@@ -25,6 +26,7 @@ export function DropCountdown({
   targetDate,
   onPhaseChange,
 }: DropCountdownProps) {
+  const theme = useTheme()
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -49,7 +51,7 @@ export function DropCountdown({
         : '✅ Drop Ended'
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.surface }]}>
       <View style={styles.header}>
         <Badge label={phaseLabel} tone={tone as any} />
       </View>
@@ -85,7 +87,6 @@ function TimeBox({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 18,
     borderWidth: 1,

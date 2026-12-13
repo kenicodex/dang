@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native'
 import { Text } from './Text'
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 
 interface SheetProps extends Omit<ModalProps, 'animationType' | 'transparent'> {
   visible: boolean
@@ -30,6 +30,7 @@ export function Sheet({
   // Read the live window height (not at module load), so rotation and early launch are handled.
   const { height: windowHeight } = useWindowDimensions()
   const maxHeight = Math.max(0, snapPoint ?? windowHeight * 0.6)
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -38,11 +39,16 @@ export function Sheet({
       onRequestClose={onClose}
       {...props}
     >
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <View style={[styles.sheet, { maxHeight }]}>
-          <View style={styles.handle} />
+      <Pressable
+        style={[styles.overlay, { backgroundColor: theme.overlay }]}
+        onPress={onClose}
+      >
+        <View
+          style={[styles.sheet, { maxHeight, backgroundColor: theme.surface }]}
+        >
+          <View style={[styles.handle, { backgroundColor: theme.border }]} />
           {title && (
-            <View style={styles.header}>
+            <View style={[styles.header, { borderBottomColor: theme.border }]}>
               <Text variant="h3">{title}</Text>
             </View>
           )}
@@ -58,11 +64,9 @@ export function Sheet({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: colors.light.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingTop: 8,
@@ -84,14 +88,12 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.light.border,
     marginVertical: 8,
   },
   header: {
     paddingHorizontal: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.border,
   },
   content: {
     padding: 20,

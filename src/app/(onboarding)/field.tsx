@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 
@@ -24,6 +25,7 @@ const FIELDS = [
 ]
 
 export default function FieldStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     email?: string
@@ -65,7 +67,7 @@ export default function FieldStepScreen() {
               })
             }
           >
-            <Text style={styles.skip}>Skip</Text>
+            <Text style={[styles.skip, { color: theme.textMuted }]}>Skip</Text>
           </Pressable>
         }
       />
@@ -73,7 +75,7 @@ export default function FieldStepScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>💼</Text>
         <Text variant="h2">What&rsquo;s your world?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Pick every field that describes what you do. We&rsquo;ll match you
           with women building in the same spaces.
         </Text>
@@ -87,12 +89,16 @@ export default function FieldStepScreen() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isSelected }}
                 onPress={() => toggle(field.key)}
-                style={[styles.pill, isSelected && styles.pillSelected]}
+                style={[
+                  [styles.pill, { borderColor: theme.border }],
+                  { backgroundColor: theme.surface },
+                  isSelected && styles.pillSelected,
+                ]}
               >
                 <Text style={styles.pillEmoji}>{field.emoji}</Text>
                 <Text
                   style={[
-                    styles.pillLabel,
+                    [styles.pillLabel, { color: theme.text }],
                     isSelected && styles.pillLabelSelected,
                   ]}
                 >
@@ -118,7 +124,6 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   skip: {
-    color: colors.light.textMuted,
     fontWeight: '600',
   },
   emoji: {
@@ -127,7 +132,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
@@ -143,9 +147,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   pillSelected: {
     backgroundColor: colors.light.primary[50],
@@ -157,7 +159,6 @@ const styles = StyleSheet.create({
   pillLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   pillLabelSelected: {
     color: colors.light.primary[500],

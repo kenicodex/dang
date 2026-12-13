@@ -1,10 +1,10 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Card } from '@/components/ui/Card'
 import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
-import { colors } from '@/theme/colors'
 import type { Thread } from '@/types/community'
 
 interface ThreadCardProps {
@@ -13,6 +13,7 @@ interface ThreadCardProps {
 }
 
 export function ThreadCard({ thread, onPress }: ThreadCardProps) {
+  const theme = useTheme()
   return (
     <Pressable onPress={onPress}>
       <Card style={styles.card}>
@@ -23,16 +24,31 @@ export function ThreadCard({ thread, onPress }: ThreadCardProps) {
         <Text variant="h3" style={styles.title}>
           {thread.title}
         </Text>
-        <Text variant="body" style={styles.preview} numberOfLines={2}>
+        <Text
+          variant="body"
+          style={[styles.preview, { color: theme.textMuted }]}
+          numberOfLines={2}
+        >
           {thread.preview}
         </Text>
         <View style={styles.footer}>
           <View style={styles.participants}>
             {thread.participantAvatars?.slice(0, 3).map((uri, i) => (
-              <Avatar key={i} uri={uri} size="xs" style={styles.stackAvatar} />
+              <Avatar
+                key={i}
+                uri={uri}
+                size="xs"
+                style={[styles.stackAvatar, { borderColor: theme.surface }]}
+              />
             ))}
             {thread.participantCount > 3 && (
-              <View style={styles.moreCount}>
+              <View
+                style={[
+                  styles.moreCount,
+                  { backgroundColor: theme.surfaceAlt },
+                  { backgroundColor: theme.surfaceAlt },
+                ]}
+              >
                 <Text variant="caption">+{thread.participantCount - 3}</Text>
               </View>
             )}
@@ -60,7 +76,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   preview: {
-    color: colors.light.textMuted,
     marginBottom: 12,
   },
   footer: {
@@ -75,11 +90,9 @@ const styles = StyleSheet.create({
   stackAvatar: {
     marginLeft: -6,
     borderWidth: 2,
-    borderColor: colors.light.surface,
   },
   moreCount: {
     marginLeft: 4,
-    backgroundColor: colors.light.surfaceAlt,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,

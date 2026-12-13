@@ -1,4 +1,5 @@
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -14,9 +15,9 @@ import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
 import { COUNTRIES, DEFAULT_COUNTRY } from '@/constants/countries'
-import { colors } from '@/theme/colors'
 
 export default function PhoneSignUpScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { mutateAsync: sendOtp, isPending: isLoading } = useSendOtpMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -45,26 +46,29 @@ export default function PhoneSignUpScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>📱</Text>
         <Text variant="h2">What&rsquo;s your number?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           We&rsquo;ll text you a code to verify. We never share this with
           anyone.
         </Text>
 
-        <Text style={styles.label}>
-          Phone number<Text style={styles.required}> *</Text>
+        <Text style={[styles.label, { color: theme.textAlt }]}>
+          Phone number
+          <Text style={[styles.required, { color: theme.danger }]}> *</Text>
         </Text>
         <View style={styles.row}>
           <Pressable
-            style={styles.countryPill}
+            style={[
+              [styles.countryPill, { borderColor: theme.border }],
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => setPickerVisible(true)}
           >
             <Text style={styles.flag}>{country.flag}</Text>
-            <Text style={styles.countryCode}>{country.dialCode}</Text>
-            <Icon
-              name="chevron.down"
-              size={12}
-              tintColor={colors.light.textMuted}
-            />
+            <Text style={[styles.countryCode, { color: theme.text }]}>
+              {country.dialCode}
+            </Text>
+            <Icon name="chevron.down" size={12} tintColor={theme.textMuted} />
           </Pressable>
           <Input
             containerStyle={styles.numberField}
@@ -108,8 +112,12 @@ export default function PhoneSignUpScreen() {
               }}
             >
               <Text style={styles.flag}>{c.flag}</Text>
-              <Text style={styles.countryName}>{c.name}</Text>
-              <Text style={styles.countryCode}>{c.dialCode}</Text>
+              <Text style={[styles.countryName, { color: theme.text }]}>
+                {c.name}
+              </Text>
+              <Text style={[styles.countryCode, { color: theme.text }]}>
+                {c.dialCode}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -130,19 +138,15 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
-  required: {
-    color: colors.light.semantic.error,
-  },
+  required: {},
   row: {
     flexDirection: 'row',
     gap: 10,
@@ -153,16 +157,13 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
   },
   flag: {
     fontSize: 18,
   },
   countryCode: {
     fontSize: 15,
-    color: colors.light.text,
     fontWeight: '600',
   },
   numberField: {
@@ -188,6 +189,5 @@ const styles = StyleSheet.create({
   countryName: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
 })

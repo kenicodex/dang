@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
@@ -21,6 +22,7 @@ import { useSupportStore } from '@/store/useSupportStore'
 import { colors } from '@/theme/colors'
 
 export default function ContactSupportScreen() {
+  const theme = useTheme()
   const params = useLocalSearchParams<{ category?: string }>()
   const [category, setCategory] = useState(params.category ?? '')
   const [subject, setSubject] = useState('')
@@ -37,14 +39,25 @@ export default function ContactSupportScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Contact Support
@@ -64,27 +77,37 @@ export default function ContactSupportScreen() {
             tintColor={colors.light.primary[500]}
           />
         </View>
-        <Text style={styles.heading}>We’re Here To Help!</Text>
-        <Text style={styles.subheading}>
+        <Text style={[styles.heading, { color: theme.text }]}>
+          We’re Here To Help!
+        </Text>
+        <Text style={[styles.subheading, { color: theme.textMuted }]}>
           Tell us what is going on and we will get back to you as soon as
           possible.
         </Text>
 
-        <Text style={styles.fieldLabel}>Category</Text>
+        <Text style={[styles.fieldLabel, { color: theme.textAlt }]}>
+          Category
+        </Text>
         <Pressable
-          style={styles.selectField}
+          style={[
+            [styles.selectField, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => setCategorySheetVisible(true)}
         >
           <Text
-            style={[styles.selectValue, !category && styles.selectPlaceholder]}
+            style={[
+              [styles.selectValue, { color: theme.text }],
+              !category && [
+                styles.selectPlaceholder,
+                { color: theme.textSoft },
+              ],
+            ]}
           >
             {category || 'Select a category'}
           </Text>
-          <Icon
-            name="chevron.down"
-            size={16}
-            tintColor={colors.light.textSoft}
-          />
+          <Icon name="chevron.down" size={16} tintColor={theme.textSoft} />
         </Pressable>
 
         <Input
@@ -95,26 +118,40 @@ export default function ContactSupportScreen() {
           containerStyle={styles.field}
         />
 
-        <Text style={styles.fieldLabel}>Tell us more (Optional)</Text>
+        <Text style={[styles.fieldLabel, { color: theme.textAlt }]}>
+          Tell us more (Optional)
+        </Text>
         <TextInput
           value={message}
           onChangeText={setMessage}
           placeholder="Describe what's happening..."
-          placeholderTextColor={colors.light.textSoft}
+          placeholderTextColor={theme.textSoft}
           multiline
           textAlignVertical="top"
-          style={styles.textarea}
+          style={[
+            [styles.textarea, { borderColor: theme.border, color: theme.text }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
         />
 
-        <Text style={styles.fieldLabel}>Attachments (Optional)</Text>
+        <Text style={[styles.fieldLabel, { color: theme.textAlt }]}>
+          Attachments (Optional)
+        </Text>
         <Pressable
-          style={styles.selectField}
+          style={[
+            [styles.selectField, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Add attachment"
           onPress={() => comingSoon('Attachments')}
         >
-          <Icon name="paperclip" size={16} tintColor={colors.light.textSoft} />
-          <Text style={styles.attachmentPlaceholder}>
+          <Icon name="paperclip" size={16} tintColor={theme.textSoft} />
+          <Text
+            style={[styles.attachmentPlaceholder, { color: theme.textSoft }]}
+          >
             Upload a screenshot or file
           </Text>
         </Pressable>
@@ -144,7 +181,6 @@ export default function ContactSupportScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -157,7 +193,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -190,21 +225,18 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 19,
     fontWeight: '800',
-    color: colors.light.text,
     textAlign: 'center',
     marginBottom: 6,
   },
   subheading: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textMuted,
     textAlign: 'center',
     marginBottom: 24,
   },
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
   selectField: {
@@ -212,9 +244,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 18,
@@ -222,14 +252,10 @@ const styles = StyleSheet.create({
   selectValue: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
-  selectPlaceholder: {
-    color: colors.light.textSoft,
-  },
+  selectPlaceholder: {},
   attachmentPlaceholder: {
     fontSize: 15,
-    color: colors.light.textSoft,
   },
   field: {
     marginBottom: 18,
@@ -237,13 +263,10 @@ const styles = StyleSheet.create({
   textarea: {
     height: 110,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
-    color: colors.light.text,
     marginBottom: 18,
   },
   submitButton: {

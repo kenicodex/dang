@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -10,7 +11,6 @@ import { DangFooter } from '@/components/account/DangFooter'
 import { ApiError } from '@/api/client'
 import { useDeleteAccountMutation } from '@/api/hooks/users.hooks'
 import { useUIStore } from '@/store/useUIStore'
-import { colors } from '@/theme/colors'
 
 const DELETED_ITEMS = [
   'Your profile and personal information',
@@ -22,6 +22,7 @@ const DELETED_ITEMS = [
 ]
 
 export default function DeleteAccountScreen() {
+  const theme = useTheme()
   const { mutateAsync: deleteAccount, isPending: isDeleting } =
     useDeleteAccountMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -41,14 +42,25 @@ export default function DeleteAccountScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Delete Account
@@ -61,16 +73,20 @@ export default function DeleteAccountScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.warningBanner}>
+        <View
+          style={[styles.warningBanner, { backgroundColor: theme.dangerSoft }]}
+        >
           <View style={styles.warningTitleRow}>
             <Icon
               name="exclamationmark.circle.fill"
               size={16}
-              tintColor={colors.light.semantic.error}
+              tintColor={theme.danger}
             />
-            <Text style={styles.warningTitle}>Permanent Action Warning</Text>
+            <Text style={[styles.warningTitle, { color: theme.danger }]}>
+              Permanent Action Warning
+            </Text>
           </View>
-          <Text style={styles.warningBody}>
+          <Text style={[styles.warningBody, { color: theme.textAlt }]}>
             Deleting your account is permanent and cannot be undone. Once your
             account is deleted, you will lose access to your profile, courses,
             community activity, event registrations, saved content, and
@@ -79,45 +95,53 @@ export default function DeleteAccountScreen() {
           </Text>
         </View>
 
-        <Text style={styles.sectionTitle}>What Will Be Deleted</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          What Will Be Deleted
+        </Text>
         <View style={styles.list}>
           {DELETED_ITEMS.map((item) => (
             <View key={item} style={styles.listRow}>
               <Icon
                 name="checkmark.circle.fill"
                 size={16}
-                tintColor={colors.light.semantic.success}
+                tintColor={theme.success}
               />
-              <Text style={styles.listText}>{item}</Text>
+              <Text style={[styles.listText, { color: theme.textAlt }]}>
+                {item}
+              </Text>
             </View>
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Confirmation Checkbox</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          Confirmation Checkbox
+        </Text>
         <Pressable
           style={styles.confirmRow}
           onPress={() => setConfirmed((v) => !v)}
         >
           <Checkbox checked={confirmed} onChange={setConfirmed} />
-          <Text style={styles.confirmText}>
+          <Text style={[styles.confirmText, { color: theme.textAlt }]}>
             I understand that deleting my account is permanent and cannot be
             undone.
           </Text>
         </Pressable>
 
         <Pressable style={styles.keepAccount} onPress={() => router.back()}>
-          <Text style={styles.keepAccountText}>Keep My Account</Text>
+          <Text style={[styles.keepAccountText, { color: theme.textSoft }]}>
+            Keep My Account
+          </Text>
         </Pressable>
 
         <Pressable
           style={[
-            styles.deleteButton,
+            [styles.deleteButton, { backgroundColor: theme.dangerSoft }],
             (!confirmed || isDeleting) && styles.deleteButtonDisabled,
           ]}
           disabled={!confirmed || isDeleting}
           onPress={handleDelete}
         >
-          <Text style={styles.deleteButtonText}>
+          <Text style={[styles.deleteButtonText, { color: theme.danger }]}>
             {isDeleting ? 'Deleting…' : 'Yes, Delete My Account'}
           </Text>
         </Pressable>
@@ -131,7 +155,6 @@ export default function DeleteAccountScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -144,7 +167,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -160,7 +182,6 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   warningBanner: {
-    backgroundColor: colors.light.semantic.errorBg,
     borderRadius: 18,
     padding: 16,
     marginBottom: 24,
@@ -174,17 +195,14 @@ const styles = StyleSheet.create({
   warningTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
   warningBody: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textAlt,
   },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   list: {
@@ -199,7 +217,6 @@ const styles = StyleSheet.create({
   listText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
   },
   confirmRow: {
     flexDirection: 'row',
@@ -211,7 +228,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textAlt,
   },
   keepAccount: {
     alignItems: 'center',
@@ -220,10 +236,8 @@ const styles = StyleSheet.create({
   keepAccountText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textSoft,
   },
   deleteButton: {
-    backgroundColor: colors.light.semantic.errorBg,
     borderRadius: 999,
     paddingVertical: 16,
     alignItems: 'center',
@@ -234,6 +248,5 @@ const styles = StyleSheet.create({
   deleteButtonText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
 })

@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -34,6 +35,7 @@ export function MyEventsView({
 }: {
   onBrowseEvents: () => void
 }) {
+  const theme = useTheme()
   const user = useAuthStore((s) => s.user)
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
@@ -62,11 +64,18 @@ export function MyEventsView({
           return (
             <Pressable
               key={t.value}
-              style={[styles.subTabChip, active && styles.subTabChipActive]}
+              style={[
+                styles.subTabChip,
+                { backgroundColor: theme.surface },
+                active && styles.subTabChipActive,
+              ]}
               onPress={() => setSubTab(t.value)}
             >
               <Text
-                style={[styles.subTabText, active && styles.subTabTextActive]}
+                style={[
+                  [styles.subTabText, { color: theme.textAlt }],
+                  active && styles.subTabTextActive,
+                ]}
               >
                 {t.label}
               </Text>
@@ -120,14 +129,18 @@ export function MyEventsView({
           pastEvents.map((pe) => (
             <View key={pe.id} style={styles.completedCard}>
               <Text style={styles.completedEyebrow}>Session Ended</Text>
-              <Text style={styles.completedTitle}>{pe.title}</Text>
+              <Text style={[styles.completedTitle, { color: theme.text }]}>
+                {pe.title}
+              </Text>
               <View style={styles.completedMetaRow}>
                 <Icon
                   name="calendar"
                   size={12}
                   tintColor={colors.light.primary[500]}
                 />
-                <Text style={styles.completedMetaText}>
+                <Text
+                  style={[styles.completedMetaText, { color: theme.textMuted }]}
+                >
                   {pe.date} · {pe.time}
                 </Text>
               </View>
@@ -137,7 +150,9 @@ export function MyEventsView({
                   initials={initialsOf(pe.host)}
                   size="xs"
                 />
-                <Text style={styles.completedHostText}>
+                <Text
+                  style={[styles.completedHostText, { color: theme.textAlt }]}
+                >
                   Hosted by {pe.host}
                 </Text>
               </View>
@@ -145,9 +160,11 @@ export function MyEventsView({
                 <Icon
                   name="person.2.fill"
                   size={12}
-                  tintColor={colors.light.textMuted}
+                  tintColor={theme.textMuted}
                 />
-                <Text style={styles.completedMetaText}>
+                <Text
+                  style={[styles.completedMetaText, { color: theme.textMuted }]}
+                >
                   {pe.attendeeCount} members attended
                 </Text>
               </View>
@@ -155,7 +172,10 @@ export function MyEventsView({
                 <Button
                   title="Watch Recording"
                   variant="outline"
-                  style={styles.watchButton}
+                  style={[
+                    styles.watchButton,
+                    { backgroundColor: theme.surface },
+                  ]}
                   onPress={() => comingSoon('Recordings')}
                 />
               )}
@@ -204,16 +224,25 @@ function UpcomingCard({
   onToggleReminder: () => void
   onViewTicket: () => void
 }) {
+  const theme = useTheme()
   const remaining = daysRemaining(event)
   return (
-    <View style={styles.upcomingCard}>
+    <View
+      style={[
+        styles.upcomingCard,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
       <View style={styles.upcomingImageWrap}>
         <Image
           source={{ uri: event.coverUrl }}
           style={styles.upcomingImage}
           contentFit="cover"
         />
-        <View style={styles.registeredBadge}>
+        <View
+          style={[styles.registeredBadge, { backgroundColor: theme.success }]}
+        >
           <Icon
             name="checkmark"
             size={10}
@@ -231,7 +260,10 @@ function UpcomingCard({
       </View>
 
       <View style={styles.upcomingBody}>
-        <Text style={styles.upcomingTitle} numberOfLines={2}>
+        <Text
+          style={[styles.upcomingTitle, { color: theme.text }]}
+          numberOfLines={2}
+        >
           {event.title}
         </Text>
         <View style={styles.upcomingMetaRow}>
@@ -240,7 +272,7 @@ function UpcomingCard({
             size={13}
             tintColor={colors.light.primary[500]}
           />
-          <Text style={styles.upcomingMetaText}>
+          <Text style={[styles.upcomingMetaText, { color: theme.textMuted }]}>
             {event.date} · {event.time}
           </Text>
         </View>
@@ -249,34 +281,31 @@ function UpcomingCard({
           <Icon
             name={reminderOn ? 'bell.fill' : 'bell.slash'}
             size={12}
-            tintColor={
-              reminderOn ? colors.light.semantic.success : colors.light.textSoft
-            }
+            tintColor={reminderOn ? theme.success : theme.textSoft}
           />
-          <Text style={styles.reminderText}>
+          <Text style={[styles.reminderText, { color: theme.textMuted }]}>
             {reminderOn ? 'Reminder set · 24h before' : 'Reminder off'}
           </Text>
         </Pressable>
 
         <View style={styles.upcomingActionsRow}>
-          <Pressable style={styles.ticketButton} onPress={onViewTicket}>
-            <Icon
-              name="square.grid.2x2"
-              size={13}
-              tintColor={colors.light.text}
-            />
-            <Text style={styles.ticketButtonText}>View Ticket</Text>
+          <Pressable
+            style={[styles.ticketButton, { borderColor: theme.border }]}
+            onPress={onViewTicket}
+          >
+            <Icon name="square.grid.2x2" size={13} tintColor={theme.text} />
+            <Text style={[styles.ticketButtonText, { color: theme.text }]}>
+              View Ticket
+            </Text>
           </Pressable>
           <Pressable
-            style={styles.cancelButton}
+            style={[styles.cancelButton, { backgroundColor: theme.dangerSoft }]}
             onPress={() => router.push(`/(events)/${event.id}/cancel`)}
           >
-            <Icon
-              name="xmark"
-              size={12}
-              tintColor={colors.light.semantic.error}
-            />
-            <Text style={styles.cancelButtonText}>Cancel RSVP</Text>
+            <Icon name="xmark" size={12} tintColor={theme.danger} />
+            <Text style={[styles.cancelButtonText, { color: theme.danger }]}>
+              Cancel RSVP
+            </Text>
           </Pressable>
         </View>
       </View>
@@ -291,9 +320,14 @@ function SavedCard({
   event: Event
   onRemove?: () => void
 }) {
+  const theme = useTheme()
   return (
     <Pressable
-      style={styles.savedCard}
+      style={[
+        styles.savedCard,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={() => router.push(`/(events)/${event.id}`)}
     >
       <Image
@@ -302,7 +336,10 @@ function SavedCard({
         contentFit="cover"
       />
       <View style={styles.savedInfo}>
-        <Text style={styles.savedTitle} numberOfLines={1}>
+        <Text
+          style={[styles.savedTitle, { color: theme.text }]}
+          numberOfLines={1}
+        >
           {event.title}
         </Text>
         <View style={styles.savedMetaRow}>
@@ -311,14 +348,17 @@ function SavedCard({
             size={11}
             tintColor={colors.light.primary[500]}
           />
-          <Text style={styles.savedMetaText}>
+          <Text style={[styles.savedMetaText, { color: theme.textMuted }]}>
             {event.date} · {event.time}
           </Text>
         </View>
         <Text
           style={[
-            styles.savedPrice,
-            event.priceLabel === 'Free' && styles.savedPriceFree,
+            [styles.savedPrice, { color: theme.text }],
+            event.priceLabel === 'Free' && [
+              styles.savedPriceFree,
+              { color: theme.success },
+            ],
           ]}
         >
           {event.priceLabel ?? 'Free'}
@@ -332,12 +372,14 @@ function SavedCard({
           <Text style={styles.savedRsvpButtonText}>RSVP</Text>
         </Pressable>
         {onRemove && (
-          <Pressable style={styles.savedRemoveButton} onPress={onRemove}>
-            <Icon
-              name="xmark"
-              size={12}
-              tintColor={colors.light.semantic.error}
-            />
+          <Pressable
+            style={[
+              styles.savedRemoveButton,
+              { backgroundColor: theme.dangerSoft },
+            ]}
+            onPress={onRemove}
+          >
+            <Icon name="xmark" size={12} tintColor={theme.danger} />
           </Pressable>
         )}
       </View>
@@ -352,10 +394,19 @@ function EmptyBlock({
   icon: SymbolViewProps['name']
   text: string
 }) {
+  const theme = useTheme()
   return (
-    <View style={styles.pastEmptyCard}>
-      <Icon name={icon} size={26} tintColor={colors.light.textSoft} />
-      <Text style={styles.pastEmptyText}>{text}</Text>
+    <View
+      style={[
+        styles.pastEmptyCard,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
+      <Icon name={icon} size={26} tintColor={theme.textSoft} />
+      <Text style={[styles.pastEmptyText, { color: theme.textSoft }]}>
+        {text}
+      </Text>
     </View>
   )
 }
@@ -390,7 +441,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
   },
   subTabChipActive: {
     backgroundColor: colors.light.primary[500],
@@ -398,13 +448,11 @@ const styles = StyleSheet.create({
   subTabText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   subTabTextActive: {
     color: colors.light.neutral.white,
   },
   upcomingCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     overflow: 'hidden',
     marginBottom: 16,
@@ -423,7 +471,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.light.semantic.success,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -456,7 +503,6 @@ const styles = StyleSheet.create({
   upcomingTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 8,
   },
   upcomingMetaRow: {
@@ -467,7 +513,6 @@ const styles = StyleSheet.create({
   },
   upcomingMetaText: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   reminderRow: {
     flexDirection: 'row',
@@ -477,7 +522,6 @@ const styles = StyleSheet.create({
   },
   reminderText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   upcomingActionsRow: {
     flexDirection: 'row',
@@ -490,14 +534,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 999,
     paddingVertical: 11,
   },
   ticketButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.text,
   },
   cancelButton: {
     flex: 1,
@@ -505,19 +547,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: colors.light.semantic.errorBg,
     borderRadius: 999,
     paddingVertical: 11,
   },
   cancelButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.semantic.error,
   },
   savedCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     overflow: 'hidden',
     marginBottom: 12,
@@ -535,7 +574,6 @@ const styles = StyleSheet.create({
   savedTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   savedMetaRow: {
     flexDirection: 'row',
@@ -544,16 +582,12 @@ const styles = StyleSheet.create({
   },
   savedMetaText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   savedPrice: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
-  savedPriceFree: {
-    color: colors.light.semantic.success,
-  },
+  savedPriceFree: {},
   savedActions: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -575,7 +609,6 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: colors.light.semantic.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -596,7 +629,6 @@ const styles = StyleSheet.create({
   completedTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 8,
   },
   completedMetaRow: {
@@ -607,7 +639,6 @@ const styles = StyleSheet.create({
   },
   completedMetaText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   completedHostRow: {
     flexDirection: 'row',
@@ -617,7 +648,6 @@ const styles = StyleSheet.create({
   },
   completedHostText: {
     fontSize: 12,
-    color: colors.light.textAlt,
   },
   completedAttendeesRow: {
     flexDirection: 'row',
@@ -627,10 +657,8 @@ const styles = StyleSheet.create({
   },
   watchButton: {
     borderRadius: 999,
-    backgroundColor: colors.light.neutral.white,
   },
   pastEmptyCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     paddingVertical: 32,
     alignItems: 'center',
@@ -638,7 +666,6 @@ const styles = StyleSheet.create({
   },
   pastEmptyText: {
     fontSize: 13,
-    color: colors.light.textSoft,
     textAlign: 'center',
     paddingHorizontal: 20,
   },
@@ -667,7 +694,6 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   browseLink: {
     fontSize: 13,

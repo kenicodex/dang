@@ -1,9 +1,9 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
-import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { CourseDetail } from './courseDetail.data'
 
@@ -12,6 +12,7 @@ interface CourseOverviewCardProps {
 }
 
 export function CourseOverviewCard({ course }: CourseOverviewCardProps) {
+  const theme = useTheme()
   const stats = [
     { icon: 'folder' as const, label: `${course.moduleCount} Modules` },
     { icon: 'play.rectangle' as const, label: `${course.lessonCount} lessons` },
@@ -23,12 +24,20 @@ export function CourseOverviewCard({ course }: CourseOverviewCardProps) {
   ]
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>Course Overview</Text>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
+      <Text style={[styles.title, { color: theme.text }]}>Course Overview</Text>
       {stats.map((stat) => (
         <View key={stat.label} style={styles.row}>
-          <Icon name={stat.icon} size={16} tintColor={colors.light.textMuted} />
-          <Text style={styles.rowText}>{stat.label}</Text>
+          <Icon name={stat.icon} size={16} tintColor={theme.textMuted} />
+          <Text style={[styles.rowText, { color: theme.textAlt }]}>
+            {stat.label}
+          </Text>
         </View>
       ))}
     </View>
@@ -37,7 +46,6 @@ export function CourseOverviewCard({ course }: CourseOverviewCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     padding: 18,
     gap: 12,
@@ -46,7 +54,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 2,
   },
   row: {
@@ -56,6 +63,5 @@ const styles = StyleSheet.create({
   },
   rowText: {
     fontSize: 14,
-    color: colors.light.textAlt,
   },
 })

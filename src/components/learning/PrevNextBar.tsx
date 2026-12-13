@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
@@ -16,16 +17,21 @@ export function PrevNextBar({
   onNext,
   nextLabel = 'Next',
 }: PrevNextBarProps) {
+  const theme = useTheme()
   if (!onPrevious && !onNext) return null
 
   return (
     <View style={styles.wrap}>
       <Pressable
-        style={[styles.half, styles.prev, !onPrevious && styles.disabled]}
+        style={[
+          styles.half,
+          [styles.prev, { backgroundColor: theme.surfaceAlt }],
+          !onPrevious && styles.disabled,
+        ]}
         onPress={onPrevious}
         disabled={!onPrevious}
       >
-        <Text style={styles.prevText}>Previous</Text>
+        <Text style={[styles.prevText, { color: theme.text }]}>Previous</Text>
       </Pressable>
       <Pressable
         style={[styles.half, styles.next, !onNext && styles.disabled]}
@@ -51,9 +57,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 14,
   },
-  prev: {
-    backgroundColor: colors.light.surfaceAlt,
-  },
+  prev: {},
   next: {
     backgroundColor: colors.light.primary[500],
   },
@@ -63,7 +67,6 @@ const styles = StyleSheet.create({
   prevText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   nextText: {
     fontSize: 15,

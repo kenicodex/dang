@@ -1,4 +1,5 @@
 import { ScrollView, Pressable, StyleSheet } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
@@ -19,6 +20,7 @@ export function FilterChips<T extends string>({
   value,
   onChange,
 }: FilterChipsProps<T>) {
+  const theme = useTheme()
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -31,10 +33,19 @@ export function FilterChips<T extends string>({
         return (
           <Pressable
             key={chip.value}
-            style={[styles.chip, active && styles.chipActive]}
+            style={[
+              styles.chip,
+              { backgroundColor: theme.surface },
+              active && styles.chipActive,
+            ]}
             onPress={() => onChange(chip.value)}
           >
-            <Text style={[styles.label, active && styles.labelActive]}>
+            <Text
+              style={[
+                [styles.label, { color: theme.textAlt }],
+                active && styles.labelActive,
+              ]}
+            >
               {chip.label}
             </Text>
           </Pressable>
@@ -52,7 +63,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     marginRight: 8,
   },
   chipActive: {
@@ -61,7 +71,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   labelActive: {
     color: colors.light.neutral.white,

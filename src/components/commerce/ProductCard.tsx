@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
@@ -17,13 +18,14 @@ export function ProductCard({
   onPress,
   memberDiscount = 0,
 }: ProductCardProps) {
+  const theme = useTheme()
   const finalPrice = memberDiscount
     ? product.price * (1 - memberDiscount / 100)
     : product.price
   return (
     <Pressable onPress={onPress}>
       <Card style={styles.card}>
-        <View style={styles.imageWrap}>
+        <View style={[styles.imageWrap, { backgroundColor: theme.surfaceAlt }]}>
           {product.imageUrl ? (
             <Image
               source={{ uri: product.imageUrl }}
@@ -51,14 +53,18 @@ export function ProductCard({
           <View style={styles.priceRow}>
             {memberDiscount > 0 ? (
               <>
-                <Text style={styles.price}>₦{finalPrice.toFixed(0)}</Text>
+                <Text style={[styles.price, { color: theme.text }]}>
+                  ₦{finalPrice.toFixed(0)}
+                </Text>
                 <Text style={styles.priceStrike}>
                   ₦{product.price.toFixed(0)}
                 </Text>
                 <Badge label={`-${memberDiscount}%`} tone="success" />
               </>
             ) : (
-              <Text style={styles.price}>₦{product.price.toFixed(0)}</Text>
+              <Text style={[styles.price, { color: theme.text }]}>
+                ₦{product.price.toFixed(0)}
+              </Text>
             )}
           </View>
         </View>
@@ -75,7 +81,6 @@ const styles = StyleSheet.create({
   },
   imageWrap: {
     height: 180,
-    backgroundColor: '#F3F4F6',
     position: 'relative',
   },
   image: {
@@ -110,7 +115,6 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 17,
     fontWeight: '900',
-    color: '#111827',
   },
   priceStrike: {
     fontSize: 13,

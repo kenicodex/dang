@@ -30,38 +30,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  tone_default: {
-    backgroundColor: colors.light.surfaceAlt,
-  },
-  tone_success: {
-    backgroundColor: colors.light.semantic.successBg,
-  },
-  tone_warning: {
-    backgroundColor: colors.light.semantic.warningBg,
-  },
-  tone_danger: {
-    backgroundColor: colors.light.semantic.errorBg,
-  },
-  tone_info: {
-    backgroundColor: colors.light.semantic.infoBg,
-  },
+  tone_default: {},
+  tone_success: {},
+  tone_warning: {},
+  tone_danger: {},
+  tone_info: {},
   text: {
     fontSize: 12,
     fontWeight: '600',
   },
-  text_default: {
-    color: colors.light.textAlt,
-  },
-  text_success: {
-    color: colors.light.semantic.success,
-  },
-  text_warning: {
-    color: colors.light.semantic.warning,
-  },
-  text_danger: {
-    color: colors.light.semantic.error,
-  },
-  text_info: {
-    color: colors.light.semantic.info,
-  },
+  text_default: {},
+  text_success: {},
+  text_warning: {},
+  text_danger: {},
+  text_info: {},
 })

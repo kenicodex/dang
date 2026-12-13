@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -19,6 +20,7 @@ function toggle(list: string[], value: string) {
 }
 
 export default function BecomeATesterScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
   const applyForTester = useLifestyleStore((s) => s.applyForTester)
@@ -46,15 +48,35 @@ export default function BecomeATesterScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Become a Tester
         </Text>
-        <View style={styles.iconButton} />
+        <View
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        />
       </View>
 
       <ScrollView
@@ -72,18 +94,27 @@ export default function BecomeATesterScreen() {
           </Text>
         </View>
 
-        <Text style={styles.label}>What are you into?</Text>
+        <Text style={[styles.label, { color: theme.text }]}>
+          What are you into?
+        </Text>
         <View style={styles.chipRow}>
           {TESTER_INTERESTS.map((interest) => {
             const active = interests.includes(interest)
             return (
               <Pressable
                 key={interest}
-                style={[styles.chip, active && styles.chipActive]}
+                style={[
+                  [styles.chip, { borderColor: theme.border }],
+                  { backgroundColor: theme.surface },
+                  active && styles.chipActive,
+                ]}
                 onPress={() => setInterests((prev) => toggle(prev, interest))}
               >
                 <Text
-                  style={[styles.chipText, active && styles.chipTextActive]}
+                  style={[
+                    [styles.chipText, { color: theme.textAlt }],
+                    active && styles.chipTextActive,
+                  ]}
                 >
                   {interest}
                 </Text>
@@ -92,24 +123,30 @@ export default function BecomeATesterScreen() {
           })}
         </View>
 
-        <Text style={styles.label}>Skin type</Text>
+        <Text style={[styles.label, { color: theme.text }]}>Skin type</Text>
         <Pressable
-          style={styles.selectField}
+          style={[
+            [styles.selectField, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => setSkinTypeSheetVisible(true)}
         >
           <Text
-            style={skinType ? styles.selectValue : styles.selectPlaceholder}
+            style={
+              skinType
+                ? [styles.selectValue, { color: theme.text }]
+                : [styles.selectPlaceholder, { color: theme.textSoft }]
+            }
           >
             {skinType || 'select your skin type'}
           </Text>
-          <Icon
-            name="chevron.down"
-            size={14}
-            tintColor={colors.light.textSoft}
-          />
+          <Icon name="chevron.down" size={14} tintColor={theme.textSoft} />
         </Pressable>
 
-        <Text style={styles.label}>Delivery address</Text>
+        <Text style={[styles.label, { color: theme.text }]}>
+          Delivery address
+        </Text>
         <Input
           value={address}
           onChangeText={setAddress}
@@ -143,8 +180,15 @@ export default function BecomeATesterScreen() {
                 setSkinTypeSheetVisible(false)
               }}
             >
-              <Text style={styles.skinTypeRowText}>{type}</Text>
-              <View style={[styles.radio, selected && styles.radioSelected]}>
+              <Text style={[styles.skinTypeRowText, { color: theme.text }]}>
+                {type}
+              </Text>
+              <View
+                style={[
+                  [styles.radio, { borderColor: theme.border }],
+                  selected && styles.radioSelected,
+                ]}
+              >
                 {selected && <View style={styles.radioDot} />}
               </View>
             </Pressable>
@@ -158,7 +202,6 @@ export default function BecomeATesterScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -172,7 +215,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -207,7 +249,6 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
     marginBottom: -8,
   },
   chipRow: {
@@ -220,8 +261,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
   },
   chipActive: {
     borderColor: colors.light.primary[500],
@@ -230,7 +269,6 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   chipTextActive: {
     color: colors.light.primary[600],
@@ -240,19 +278,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   selectValue: {
     fontSize: 16,
-    color: colors.light.text,
   },
   selectPlaceholder: {
     fontSize: 16,
-    color: colors.light.textSoft,
   },
   footer: {
     paddingHorizontal: 20,
@@ -271,14 +305,12 @@ const styles = StyleSheet.create({
   },
   skinTypeRowText: {
     fontSize: 16,
-    color: colors.light.text,
   },
   radio: {
     width: 22,
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

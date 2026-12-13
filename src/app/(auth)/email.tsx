@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
@@ -14,6 +15,7 @@ import { colors } from '@/theme/colors'
 
 /** Sign-up form: first name, last name, email and password. */
 export default function SignUpFormScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{ phone?: string }>()
 
@@ -74,7 +76,7 @@ export default function SignUpFormScreen() {
 
       <View style={styles.container}>
         <Text variant="h2">Welcome to DANG!</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Let&rsquo;s start by getting to know you.
         </Text>
 
@@ -135,15 +137,20 @@ export default function SignUpFormScreen() {
                 name={rule.met ? 'checkmark.circle.fill' : 'circle'}
                 size={14}
                 tintColor={
-                  rule.met ? colors.light.primary[500] : colors.light.textSoft
+                  rule.met ? colors.light.primary[500] : theme.textSoft
                 }
               />
-              <Text style={[styles.ruleText, rule.met && styles.ruleTextMet]}>
+              <Text
+                style={[
+                  [styles.ruleText, { color: theme.textSoft }],
+                  rule.met && [styles.ruleTextMet, { color: theme.text }],
+                ]}
+              >
                 {rule.label}
               </Text>
             </View>
           ))}
-          <Text style={styles.recommended}>
+          <Text style={[styles.recommended, { color: theme.textMuted }]}>
             Recommended: three words with a number, like Sister-Rise-2026
           </Text>
         </View>
@@ -165,7 +172,11 @@ export default function SignUpFormScreen() {
       </View>
 
       <View style={styles.footer}>
-        {missing && <Text style={styles.missing}>{missing}</Text>}
+        {missing && (
+          <Text style={[styles.missing, { color: theme.danger }]}>
+            {missing}
+          </Text>
+        )}
         <FooterNote icon="lock.fill">
           Your data is encrypted and secure
         </FooterNote>
@@ -184,7 +195,6 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 6,
     marginBottom: 20,
   },
@@ -210,18 +220,13 @@ const styles = StyleSheet.create({
   },
   ruleText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
-  ruleTextMet: {
-    color: colors.light.text,
-  },
+  ruleTextMet: {},
   recommended: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   missing: {
-    color: colors.light.danger,
     fontSize: 13,
     marginBottom: 8,
     paddingHorizontal: 24,

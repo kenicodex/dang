@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -24,6 +25,7 @@ function maskPhone(phone: string) {
 }
 
 export default function VerifyScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { phone = '+234 812 345 6789' } = useLocalSearchParams<{
     phone?: string
@@ -81,9 +83,11 @@ export default function VerifyScreen() {
           <Text variant="h2" style={styles.headline}>
             Enter your code
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             We sent a {CODE_LENGTH}-digit code to{'\n'}
-            <Text style={styles.subtitleStrong}>{maskPhone(phone)}</Text>
+            <Text style={[styles.subtitleStrong, { color: theme.text }]}>
+              {maskPhone(phone)}
+            </Text>
           </Text>
 
           <OtpInput
@@ -95,7 +99,7 @@ export default function VerifyScreen() {
 
           <View style={styles.resendRow}>
             {secondsLeft > 0 ? (
-              <Text style={styles.resendText}>
+              <Text style={[styles.resendText, { color: theme.textMuted }]}>
                 Didn&rsquo;t get a code? Resend in 0:
                 {secondsLeft.toString().padStart(2, '0')}
               </Text>
@@ -105,7 +109,9 @@ export default function VerifyScreen() {
               </Pressable>
             )}
             <Pressable onPress={() => router.back()}>
-              <Text style={styles.altMethod}>or try a different method</Text>
+              <Text style={[styles.altMethod, { color: theme.textSoft }]}>
+                or try a different method
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -149,13 +155,11 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
     lineHeight: 20,
   },
   subtitleStrong: {
-    color: colors.light.text,
     fontWeight: '700',
   },
   resendRow: {
@@ -164,7 +168,6 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   resendText: {
-    color: colors.light.textMuted,
     fontSize: 13,
   },
   resendLink: {
@@ -173,7 +176,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   altMethod: {
-    color: colors.light.textSoft,
     fontSize: 13,
   },
   fabRow: {

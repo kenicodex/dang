@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -31,15 +32,27 @@ const SECTIONS = [
 ]
 
 export default function PrivacyPolicyScreen() {
+  const theme = useTheme()
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Policy
@@ -54,8 +67,10 @@ export default function PrivacyPolicyScreen() {
       >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
-            <Text style={styles.heading}>Data Security</Text>
-            <Text style={styles.subheading}>
+            <Text style={[styles.heading, { color: theme.text }]}>
+              Data Security
+            </Text>
+            <Text style={[styles.subheading, { color: theme.textMuted }]}>
               We&rsquo;re committed to protecting your personal information and
               being transparent about how we collect, use, and safeguard your
               data.
@@ -79,8 +94,10 @@ export default function PrivacyPolicyScreen() {
             />
           </View>
           <View style={styles.docText}>
-            <Text style={styles.docTitle}>Privacy Policy</Text>
-            <Text style={styles.docSubtitle}>
+            <Text style={[styles.docTitle, { color: theme.text }]}>
+              Privacy Policy
+            </Text>
+            <Text style={[styles.docSubtitle, { color: theme.textMuted }]}>
               Read the documentation below to familiarize with DANGS policy.
             </Text>
           </View>
@@ -88,9 +105,13 @@ export default function PrivacyPolicyScreen() {
 
         {SECTIONS.map((section) => (
           <View key={section.title} style={styles.section}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              {section.title}
+            </Text>
             <View style={styles.sectionDivider} />
-            <Text style={styles.sectionBody}>{section.body}</Text>
+            <Text style={[styles.sectionBody, { color: theme.textAlt }]}>
+              {section.body}
+            </Text>
           </View>
         ))}
 
@@ -103,7 +124,6 @@ export default function PrivacyPolicyScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -116,7 +136,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -143,13 +162,11 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     marginBottom: 6,
   },
   subheading: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textMuted,
   },
   heroIcon: {
     width: 64,
@@ -182,12 +199,10 @@ const styles = StyleSheet.create({
   docTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 2,
   },
   docSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   section: {
     marginBottom: 18,
@@ -195,7 +210,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 8,
   },
   sectionDivider: {
@@ -206,6 +220,5 @@ const styles = StyleSheet.create({
   sectionBody: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textAlt,
   },
 })

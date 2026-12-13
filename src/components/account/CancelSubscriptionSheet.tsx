@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -20,6 +21,7 @@ export function CancelSubscriptionSheet({
   onClose,
   onPauseInstead,
 }: CancelSubscriptionSheetProps) {
+  const theme = useTheme()
   const cancelSubscription = useBillingStore((s) => s.cancelSubscription)
   const { plan: currentPlan } = useCurrentPlan()
   const showToast = useUIStore((s) => s.showToast)
@@ -43,7 +45,7 @@ export function CancelSubscriptionSheet({
         <Text variant="h2" style={styles.title}>
           Cancel Subscription?
         </Text>
-        <Text style={styles.description}>
+        <Text style={[styles.description, { color: theme.textMuted }]}>
           You&rsquo;ll keep {currentPlan?.name ?? 'your'} access until{' '}
           {currentPlan
             ? formatPlanDate(currentPlan.renewalDate)
@@ -52,21 +54,25 @@ export function CancelSubscriptionSheet({
         </Text>
 
         <View style={styles.lossCard}>
-          <Text style={styles.lossTitle}>You&rsquo;ll lose access to:</Text>
+          <Text style={[styles.lossTitle, { color: theme.text }]}>
+            You&rsquo;ll lose access to:
+          </Text>
           {CANCELLATION_LOSSES.map((item) => (
             <View key={item} style={styles.lossRow}>
               <Icon
                 name="xmark"
                 size={12}
-                tintColor={colors.light.semantic.error}
+                tintColor={theme.danger}
                 weight="bold"
               />
-              <Text style={styles.lossText}>{item}</Text>
+              <Text style={[styles.lossText, { color: theme.danger }]}>
+                {item}
+              </Text>
             </View>
           ))}
         </View>
 
-        <Text style={styles.hint}>
+        <Text style={[styles.hint, { color: theme.textMuted }]}>
           Instead of cancelling, you can pause your subscription for 1—3 months.
         </Text>
 
@@ -79,12 +85,14 @@ export function CancelSubscriptionSheet({
         <Button
           title="Confirm Cancellation"
           onPress={confirmCancellation}
-          style={styles.cancelButton}
-          textStyle={styles.cancelButtonText}
+          style={[styles.cancelButton, { backgroundColor: theme.dangerSoft }]}
+          textStyle={[styles.cancelButtonText, { color: theme.danger }]}
         />
 
         <Pressable style={styles.keepLink} onPress={onClose}>
-          <Text style={styles.keepLinkText}>Keep my subscription</Text>
+          <Text style={[styles.keepLinkText, { color: theme.textMuted }]}>
+            Keep my subscription
+          </Text>
         </Pressable>
       </ScrollView>
     </Sheet>
@@ -98,7 +106,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   lossCard: {
@@ -111,7 +118,6 @@ const styles = StyleSheet.create({
   lossTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 2,
   },
   lossRow: {
@@ -121,11 +127,9 @@ const styles = StyleSheet.create({
   },
   lossText: {
     fontSize: 14,
-    color: colors.light.semantic.error,
   },
   hint: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   pauseButton: {
@@ -138,11 +142,8 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     borderRadius: 999,
-    backgroundColor: colors.light.semantic.errorBg,
   },
-  cancelButtonText: {
-    color: colors.light.semantic.error,
-  },
+  cancelButtonText: {},
   keepLink: {
     alignItems: 'center',
     paddingVertical: 14,
@@ -150,6 +151,5 @@ const styles = StyleSheet.create({
   keepLinkText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

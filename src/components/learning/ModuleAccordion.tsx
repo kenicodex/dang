@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -21,6 +22,7 @@ export function ModuleAccordion({
   onSelectLesson,
   defaultExpandedId,
 }: ModuleAccordionProps) {
+  const theme = useTheme()
   const [expandedId, setExpandedId] = useState(defaultExpandedId)
 
   return (
@@ -28,26 +30,37 @@ export function ModuleAccordion({
       {modules.map((module) => {
         const expanded = expandedId === module.id
         return (
-          <View key={module.id} style={styles.module}>
+          <View
+            key={module.id}
+            style={[
+              styles.module,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
             <Pressable
               style={styles.moduleHeader}
               onPress={() => setExpandedId(expanded ? undefined : module.id)}
             >
               <View style={styles.moduleHeaderText}>
-                <Text style={styles.moduleTitle}>{module.title}</Text>
-                <Text style={styles.moduleMeta}>
+                <Text style={[styles.moduleTitle, { color: theme.text }]}>
+                  {module.title}
+                </Text>
+                <Text style={[styles.moduleMeta, { color: theme.textMuted }]}>
                   {module.lessonCount} Lessons
                 </Text>
               </View>
               <Icon
                 name={expanded ? 'chevron.up' : 'chevron.down'}
                 size={14}
-                tintColor={colors.light.textSoft}
+                tintColor={theme.textSoft}
               />
             </Pressable>
 
             {expanded && (
-              <View style={styles.lessonList}>
+              <View
+                style={[styles.lessonList, { borderTopColor: theme.borderAlt }]}
+              >
                 {module.lessons.map((lesson) => {
                   const completed = completedLessonIds.includes(lesson.id)
                   return (
@@ -61,24 +74,23 @@ export function ModuleAccordion({
                         size={20}
                         tintColor={colors.light.primary[500]}
                       />
-                      <Text style={styles.lessonTitle} numberOfLines={1}>
+                      <Text
+                        style={[styles.lessonTitle, { color: theme.text }]}
+                        numberOfLines={1}
+                      >
                         {lesson.title}
                       </Text>
                       {enrolled ? (
                         <Icon
                           name={completed ? 'checkmark.circle.fill' : 'circle'}
                           size={18}
-                          tintColor={
-                            completed
-                              ? colors.light.semantic.success
-                              : colors.light.border
-                          }
+                          tintColor={completed ? theme.success : theme.border}
                         />
                       ) : (
                         <Icon
                           name="arrow.down.circle"
                           size={18}
-                          tintColor={colors.light.textSoft}
+                          tintColor={theme.textSoft}
                         />
                       )}
                     </Pressable>
@@ -98,7 +110,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   module: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     overflow: 'hidden',
   },
@@ -114,16 +125,13 @@ const styles = StyleSheet.create({
   moduleTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   moduleMeta: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   lessonList: {
     borderTopWidth: 1,
-    borderTopColor: colors.light.borderAlt,
     paddingHorizontal: 16,
     paddingBottom: 8,
   },
@@ -141,6 +149,5 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '500',
-    color: colors.light.text,
   },
 })

@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
@@ -40,6 +41,7 @@ export function PlanChangeSheet({
   isCurrentPlan,
   onConfirmed,
 }: PlanChangeSheetProps) {
+  const theme = useTheme()
   const { plan: currentPlan } = useCurrentPlan()
   const [step, setStep] = useState<'pay' | 'add-card'>('pay')
   const [cards, setCards] = useState<AddedCard[]>([])
@@ -105,7 +107,7 @@ export function PlanChangeSheet({
                 <Text style={styles.addCardLink}>Add New Card</Text>
               </Pressable>
             </View>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               {cycle === 'yearly'
                 ? formatNaira(amount) + '/yr'
                 : formatNaira(amount) + '/mo'}{' '}
@@ -113,11 +115,15 @@ export function PlanChangeSheet({
               {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}
             </Text>
 
-            <Text style={styles.sectionLabel}>Pay with</Text>
+            <Text style={[styles.sectionLabel, { color: theme.textSoft }]}>
+              Pay with
+            </Text>
 
             {cards.length > 0 && (
               <>
-                <Text style={styles.groupLabel}>Card</Text>
+                <Text style={[styles.groupLabel, { color: theme.textMuted }]}>
+                  Card
+                </Text>
                 <View style={styles.methodGroup}>
                   {cards.map((card) => (
                     <MethodRow
@@ -128,7 +134,9 @@ export function PlanChangeSheet({
                     />
                   ))}
                 </View>
-                <Text style={styles.groupLabel}>Mobile Wallet</Text>
+                <Text style={[styles.groupLabel, { color: theme.textMuted }]}>
+                  Mobile Wallet
+                </Text>
               </>
             )}
 
@@ -145,8 +153,10 @@ export function PlanChangeSheet({
             </View>
 
             <View style={styles.totalRow}>
-              <Text style={styles.totalLabel}>Total due today</Text>
-              <Text style={styles.totalAmount}>
+              <Text style={[styles.totalLabel, { color: theme.textMuted }]}>
+                Total due today
+              </Text>
+              <Text style={[styles.totalAmount, { color: theme.text }]}>
                 {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'}
               </Text>
             </View>
@@ -157,13 +167,15 @@ export function PlanChangeSheet({
               style={styles.confirmButton}
             />
             <Pressable style={styles.cancelLink} onPress={handleClose}>
-              <Text style={styles.cancelLinkText}>Cancel</Text>
+              <Text style={[styles.cancelLinkText, { color: theme.textMuted }]}>
+                Cancel
+              </Text>
             </Pressable>
           </View>
         ) : (
           <View>
             <Text variant="h3">Add New Card</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]}>
               {formatNaira(amount)}/{cycle === 'yearly' ? 'yr' : 'mo'} • Next
               cycle:{' '}
               {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}
@@ -212,10 +224,12 @@ export function PlanChangeSheet({
                 onValueChange={setSaveCard}
                 trackColor={{
                   true: colors.light.primary[500],
-                  false: colors.light.border,
+                  false: theme.border,
                 }}
               />
-              <Text style={styles.saveLabel}>Save My Card</Text>
+              <Text style={[styles.saveLabel, { color: theme.text }]}>
+                Save My Card
+              </Text>
             </Pressable>
 
             <View style={styles.row}>
@@ -233,7 +247,9 @@ export function PlanChangeSheet({
             </View>
 
             <Pressable style={styles.cancelLink} onPress={() => setStep('pay')}>
-              <Text style={styles.cancelLinkText}>Go Back</Text>
+              <Text style={[styles.cancelLinkText, { color: theme.textMuted }]}>
+                Go Back
+              </Text>
             </Pressable>
           </View>
         )}
@@ -253,15 +269,21 @@ function MethodRow({
   current?: boolean
   onPress: () => void
 }) {
+  const theme = useTheme()
   return (
     <Pressable
       style={[styles.methodRow, selected && styles.methodRowSelected]}
       onPress={onPress}
     >
-      <View style={[styles.radio, selected && styles.radioSelected]}>
+      <View
+        style={[
+          [styles.radio, { borderColor: theme.border }],
+          selected && styles.radioSelected,
+        ]}
+      >
         {selected && <View style={styles.radioDot} />}
       </View>
-      <Text style={styles.methodLabel}>{label}</Text>
+      <Text style={[styles.methodLabel, { color: theme.text }]}>{label}</Text>
       {current && <Badge label="Current" tone="success" />}
     </Pressable>
   )
@@ -292,7 +314,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 4,
     marginBottom: 20,
   },
@@ -301,13 +322,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    color: colors.light.textSoft,
     marginBottom: 10,
   },
   groupLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textMuted,
     marginBottom: 8,
     marginTop: 4,
   },
@@ -334,7 +353,6 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -351,7 +369,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   totalRow: {
     flexDirection: 'row',
@@ -362,12 +379,10 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 14,
-    color: colors.light.textMuted,
   },
   totalAmount: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   confirmButton: {
     borderRadius: 999,
@@ -380,7 +395,6 @@ const styles = StyleSheet.create({
   cancelLinkText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
   field: {
     marginBottom: 14,
@@ -401,6 +415,5 @@ const styles = StyleSheet.create({
   saveLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
 })

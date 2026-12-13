@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import {
   View,
@@ -46,6 +47,7 @@ export function CircleMemberList({
   onMemberPress,
   ...props
 }: CircleMemberListProps) {
+  const theme = useTheme()
   return (
     <FlatList
       data={data}
@@ -53,7 +55,11 @@ export function CircleMemberList({
       renderItem={({ item }) => (
         <CircleMemberItem member={item} onPress={() => onMemberPress?.(item)} />
       )}
-      ItemSeparatorComponent={() => <View style={styles.separator} />}
+      ItemSeparatorComponent={() => (
+        <View
+          style={[styles.separator, { backgroundColor: theme.surfaceAlt }]}
+        />
+      )}
       {...props}
     />
   )
@@ -75,6 +81,5 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: 1,
-    backgroundColor: '#F3F4F6',
   },
 })

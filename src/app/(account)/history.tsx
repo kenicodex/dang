@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/ui/BackButton'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -9,7 +10,6 @@ import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
-import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
 
 type HistoryTab = 'bookmark' | 'videos' | 'likes'
@@ -37,6 +37,7 @@ const EMPTY_COPY: Record<HistoryTab, { title: string; description: string }> = {
 }
 
 export default function HistoryScreen() {
+  const theme = useTheme()
   const [tab, setTab] = useState<HistoryTab>('bookmark')
 
   const posts = TAB_DATA[tab]
@@ -46,21 +47,28 @@ export default function HistoryScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <BackButton />
         <Text variant="h3" style={styles.title}>
           History
         </Text>
         <Pressable
-          style={styles.searchButton}
+          style={[
+            styles.searchButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.push('/(community)/search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={18}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -107,7 +115,6 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerRow: {
     flexDirection: 'row',
@@ -123,7 +130,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

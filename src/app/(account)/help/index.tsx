@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -13,8 +14,16 @@ import { HELP_TOPICS } from '@/components/support/support.data'
 import { colors } from '@/theme/colors'
 
 export default function HelpSupportScreen() {
+  const theme = useTheme()
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <BackButton />
         <Text variant="h3" style={styles.headerTitle}>
@@ -22,22 +31,26 @@ export default function HelpSupportScreen() {
         </Text>
         <View style={styles.headerActions}>
           <Pressable
-            style={styles.iconButton}
+            style={[
+              styles.iconButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => router.push('/(account)/help/contact')}
           >
-            <Icon name="headphones" size={16} tintColor={colors.light.text} />
+            <Icon name="headphones" size={16} tintColor={theme.text} />
           </Pressable>
           <Pressable
-            style={styles.iconButton}
+            style={[
+              styles.iconButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             accessibilityRole="button"
             accessibilityLabel="Search help"
             onPress={() => comingSoon('Help search')}
           >
-            <Icon
-              name="magnifyingglass"
-              size={16}
-              tintColor={colors.light.text}
-            />
+            <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -49,8 +62,10 @@ export default function HelpSupportScreen() {
       >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>Hi, how can we{'\n'}help you?</Text>
-            <Text style={styles.heroSubtitle}>
+            <Text style={[styles.heroTitle, { color: theme.text }]}>
+              Hi, how can we{'\n'}help you?
+            </Text>
+            <Text style={[styles.heroSubtitle, { color: theme.textMuted }]}>
               We are here to make your Dang experience amazing!
             </Text>
           </View>
@@ -92,12 +107,18 @@ export default function HelpSupportScreen() {
           Popular Help Topics
         </Text>
 
-        <View style={styles.topicList}>
+        <View
+          style={[
+            styles.topicList,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           {HELP_TOPICS.map((topic, index) => (
             <Pressable
               key={topic.id}
               style={[
-                styles.topicRow,
+                [styles.topicRow, { borderBottomColor: theme.borderAlt }],
                 index === HELP_TOPICS.length - 1 && styles.topicRowLast,
               ]}
               onPress={() => router.push(`/(account)/help/topic/${topic.id}`)}
@@ -110,16 +131,17 @@ export default function HelpSupportScreen() {
                 />
               </View>
               <View style={styles.topicText}>
-                <Text style={styles.topicTitle}>{topic.title}</Text>
-                <Text style={styles.topicDescription} numberOfLines={2}>
+                <Text style={[styles.topicTitle, { color: theme.text }]}>
+                  {topic.title}
+                </Text>
+                <Text
+                  style={[styles.topicDescription, { color: theme.textMuted }]}
+                  numberOfLines={2}
+                >
                   {topic.description}
                 </Text>
               </View>
-              <Icon
-                name="chevron.right"
-                size={16}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="chevron.right" size={16} tintColor={theme.textSoft} />
             </Pressable>
           ))}
         </View>
@@ -133,6 +155,7 @@ export default function HelpSupportScreen() {
 }
 
 function LinearNeedHelpCard() {
+  const theme = useTheme()
   return (
     <View style={styles.needHelpCard}>
       <View style={styles.needHelpIcon}>
@@ -150,7 +173,7 @@ function LinearNeedHelpCard() {
         </Text>
       </View>
       <Pressable
-        style={styles.needHelpButton}
+        style={[styles.needHelpButton, { backgroundColor: theme.surface }]}
         onPress={() => router.push('/(account)/help/contact')}
       >
         <Text style={styles.needHelpButtonText}>Contact Support</Text>
@@ -162,7 +185,6 @@ function LinearNeedHelpCard() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -184,7 +206,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -207,12 +228,10 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontSize: 24,
     fontWeight: '800',
-    color: colors.light.text,
     lineHeight: 30,
   },
   heroSubtitle: {
     fontSize: 14,
-    color: colors.light.textMuted,
     lineHeight: 20,
   },
   heroArt: {
@@ -238,7 +257,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   topicList: {
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     overflow: 'hidden',
   },
@@ -249,7 +267,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.borderAlt,
   },
   topicRowLast: {
     borderBottomWidth: 0,
@@ -269,12 +286,10 @@ const styles = StyleSheet.create({
   topicTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   topicDescription: {
     fontSize: 12,
     lineHeight: 16,
-    color: colors.light.textMuted,
   },
   needHelpCard: {
     flexDirection: 'row',
@@ -311,7 +326,6 @@ const styles = StyleSheet.create({
   },
   needHelpButton: {
     width: '100%',
-    backgroundColor: colors.light.neutral.white,
     borderRadius: 999,
     paddingVertical: 14,
     alignItems: 'center',

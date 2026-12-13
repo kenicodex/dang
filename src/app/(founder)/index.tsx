@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/ui/BackButton'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -37,6 +38,7 @@ const EMPTY_FORM: SpaceFormState = {
 }
 
 export default function FounderContentScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const showToast = useUIStore((s) => s.showToast)
   const { data: spacesPage, isLoading } = useSpaces()
@@ -93,7 +95,14 @@ export default function FounderContentScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <BackButton />
         <Text variant="h3" style={styles.title}>
@@ -114,7 +123,11 @@ export default function FounderContentScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
+        {isLoading && (
+          <Text style={[styles.empty, { color: theme.textMuted }]}>
+            Loading spaces…
+          </Text>
+        )}
         {!isLoading && (spacesPage?.items.length ?? 0) === 0 && (
           <EmptyState
             title="No spaces yet"
@@ -124,22 +137,24 @@ export default function FounderContentScreen() {
         {spacesPage?.items.map((space) => (
           <Pressable
             key={space.id}
-            style={styles.row}
+            style={[
+              styles.row,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => openEditSheet(space)}
           >
             <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>{space.name}</Text>
-              <Text style={styles.rowSubtitle}>
+              <Text style={[styles.rowTitle, { color: theme.text }]}>
+                {space.name}
+              </Text>
+              <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
                 {space.category ?? 'Uncategorized'} ·{' '}
                 {space.isPrivate ? 'Private' : 'Public'} · {space.memberCount}{' '}
                 members
               </Text>
             </View>
-            <Icon
-              name="chevron.right"
-              size={14}
-              tintColor={colors.light.textSoft}
-            />
+            <Icon name="chevron.right" size={14} tintColor={theme.textSoft} />
           </Pressable>
         ))}
       </ScrollView>
@@ -178,7 +193,7 @@ export default function FounderContentScreen() {
           containerStyle={styles.field}
         />
         <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>
+          <Text style={[styles.switchLabel, { color: theme.textAlt }]}>
             Private (requires application to join)
           </Text>
           <Switch
@@ -201,7 +216,6 @@ export default function FounderContentScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -229,7 +243,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
   row: {
@@ -238,7 +251,6 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 14,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
   },
   rowText: {
     flex: 1,
@@ -246,11 +258,9 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   rowSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   field: {
@@ -265,7 +275,6 @@ const styles = StyleSheet.create({
   switchLabel: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
     marginRight: 12,
   },
   submit: {

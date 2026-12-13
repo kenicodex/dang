@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Card } from '@/components/ui/Card'
@@ -12,6 +13,7 @@ interface CourseCardProps {
 }
 
 export function CourseCard({ course, onPress }: CourseCardProps) {
+  const theme = useTheme()
   const progress = course.progress || 0
   return (
     <Pressable onPress={onPress}>
@@ -30,7 +32,11 @@ export function CourseCard({ course, onPress }: CourseCardProps) {
           <Text variant="caption" style={styles.instructor}>
             by {course.instructor}
           </Text>
-          <Text variant="body" style={styles.description} numberOfLines={2}>
+          <Text
+            variant="body"
+            style={[styles.description, { color: theme.textMuted }]}
+            numberOfLines={2}
+          >
             {course.description}
           </Text>
           <View style={styles.progressWrap}>
@@ -80,7 +86,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   description: {
-    color: '#6B7280',
     marginBottom: 14,
   },
   progressWrap: {

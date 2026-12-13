@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -30,6 +31,7 @@ export function AudienceSheet({
   errorMessage,
   onRetry,
 }: AudienceSheetProps) {
+  const theme = useTheme()
   return (
     <Sheet visible={visible} onClose={onClose} title="Choose audience">
       <AudienceRow
@@ -47,15 +49,23 @@ export function AudienceSheet({
         title="All Sisters"
       />
 
-      <Text style={styles.sectionLabel}>My Communities</Text>
+      <Text style={[styles.sectionLabel, { color: theme.textMuted }]}>
+        My Communities
+      </Text>
       {isLoading && (
-        <Text variant="caption" style={styles.stateText}>
+        <Text
+          variant="caption"
+          style={[styles.stateText, { color: theme.textMuted }]}
+        >
           Loading your communities…
         </Text>
       )}
       {!isLoading && errorMessage && (
         <View style={styles.stateBlock}>
-          <Text variant="caption" style={styles.stateText}>
+          <Text
+            variant="caption"
+            style={[styles.stateText, { color: theme.textMuted }]}
+          >
             {errorMessage}
           </Text>
           {onRetry && (
@@ -66,7 +76,10 @@ export function AudienceSheet({
         </View>
       )}
       {!isLoading && !errorMessage && communities.length === 0 && (
-        <Text variant="caption" style={styles.stateText}>
+        <Text
+          variant="caption"
+          style={[styles.stateText, { color: theme.textMuted }]}
+        >
           You haven&apos;t joined any communities yet.
         </Text>
       )}
@@ -87,7 +100,13 @@ export function AudienceSheet({
                   style={styles.cover}
                 />
               ) : (
-                <View style={styles.coverFallback}>
+                <View
+                  style={[
+                    styles.coverFallback,
+                    { backgroundColor: theme.surfaceAlt },
+                    { backgroundColor: theme.surfaceAlt },
+                  ]}
+                >
                   <Text style={styles.coverEmoji}>
                     {community.emoji || '👥'}
                   </Text>
@@ -123,14 +142,20 @@ function AudienceRow({
   selected,
   onPress,
 }: AudienceRowProps) {
+  const theme = useTheme()
   return (
     <Pressable style={styles.row} onPress={onPress}>
       {icon}
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{title}</Text>
+        <Text style={[styles.rowTitle, { color: theme.text }]}>{title}</Text>
         {subtitle && <Text variant="caption">{subtitle}</Text>}
       </View>
-      <View style={[styles.radio, selected && styles.radioSelected]}>
+      <View
+        style={[
+          [styles.radio, { borderColor: theme.border }],
+          selected && styles.radioSelected,
+        ]}
+      >
         {selected && <View style={styles.radioDot} />}
       </View>
     </Pressable>
@@ -150,7 +175,6 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   allSistersIcon: {
     width: 44,
@@ -169,7 +193,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: colors.light.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -179,7 +202,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.textMuted,
     marginTop: 12,
     marginBottom: 4,
   },
@@ -192,7 +214,6 @@ const styles = StyleSheet.create({
   },
   stateText: {
     paddingVertical: 8,
-    color: colors.light.textMuted,
   },
   retryText: {
     color: colors.light.primary[500],
@@ -203,7 +224,6 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },

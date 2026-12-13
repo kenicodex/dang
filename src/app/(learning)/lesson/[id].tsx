@@ -1,4 +1,5 @@
 import { PageNotFound } from '@/components/ui/PageStates'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -21,6 +22,7 @@ import { shadows } from '@/theme/shadows'
 type LessonTab = 'content' | 'resources'
 
 export default function LessonPlayerScreen() {
+  const theme = useTheme()
   const { id, courseId } = useLocalSearchParams<{
     id: string
     courseId?: string
@@ -68,15 +70,35 @@ export default function LessonPlayerScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Lesson {index + 1}
         </Text>
-        <View style={styles.iconButton} />
+        <View
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        />
       </View>
 
       <ScrollView
@@ -89,17 +111,29 @@ export default function LessonPlayerScreen() {
         {lesson.coverUrl ? (
           <Image
             source={{ uri: lesson.coverUrl }}
-            style={styles.hero}
+            style={[
+              styles.hero,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
             contentFit="cover"
           />
         ) : (
-          <View style={styles.heroEmpty}>
-            <View style={styles.playCircle}>
-              <Icon
-                name="play.fill"
-                size={18}
-                tintColor={colors.light.textSoft}
-              />
+          <View
+            style={[
+              styles.heroEmpty,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          >
+            <View
+              style={[
+                styles.playCircle,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
+              <Icon name="play.fill" size={18} tintColor={theme.textSoft} />
             </View>
             <EmptyState compact title="No video content available" />
           </View>
@@ -143,7 +177,9 @@ export default function LessonPlayerScreen() {
         {tab === 'content' &&
           (lesson.content ? (
             <View style={styles.contentCard}>
-              <Text style={styles.lessonTitle}>{lesson.title}</Text>
+              <Text style={[styles.lessonTitle, { color: theme.text }]}>
+                {lesson.title}
+              </Text>
               <ContentBlocks blocks={lesson.content} />
             </View>
           ) : (
@@ -164,17 +200,26 @@ export default function LessonPlayerScreen() {
           (lesson.resources?.length ? (
             <View style={styles.resourceList}>
               {lesson.resources.map((resource) => (
-                <View key={resource.id} style={styles.resourceRow}>
+                <View
+                  key={resource.id}
+                  style={[
+                    styles.resourceRow,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
                   <Icon
                     name="doc.text"
                     size={16}
                     tintColor={colors.light.primary[500]}
                   />
-                  <Text style={styles.resourceLabel}>{resource.label}</Text>
+                  <Text style={[styles.resourceLabel, { color: theme.text }]}>
+                    {resource.label}
+                  </Text>
                   <Icon
                     name="arrow.down.circle"
                     size={18}
-                    tintColor={colors.light.textSoft}
+                    tintColor={theme.textSoft}
                   />
                 </View>
               ))}
@@ -207,11 +252,9 @@ export default function LessonPlayerScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   notFound: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   header: {
     flexDirection: 'row',
@@ -225,7 +268,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -241,13 +283,11 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 16 / 10,
     borderRadius: 18,
-    backgroundColor: colors.light.surfaceAlt,
   },
   heroEmpty: {
     width: '100%',
     aspectRatio: 16 / 10,
     borderRadius: 18,
-    backgroundColor: colors.light.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
@@ -256,13 +296,11 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroEmptyText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
   completeButton: {
     flexDirection: 'row',
@@ -293,7 +331,6 @@ const styles = StyleSheet.create({
   lessonTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: colors.light.text,
   },
   resourceList: {
     gap: 10,
@@ -302,7 +339,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     padding: 14,
     ...shadows.sm,
@@ -310,7 +346,6 @@ const styles = StyleSheet.create({
   resourceLabel: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.text,
   },
   navBarWrap: {
     position: 'absolute',

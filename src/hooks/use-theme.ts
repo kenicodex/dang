@@ -1,14 +1,30 @@
 /**
- * Learn more about light and dark modes:
- * https://docs.expo.dev/guides/color-schemes/
+ * The active theme. Returns the design tokens for the scheme the user chose
+ * (System, Light or Dark), plus the legacy keys the Expo template components use.
  */
 
-import { Colors } from '@/constants/theme'
-import { useColorScheme } from '@/hooks/use-color-scheme'
+import { useColorScheme } from 'react-native'
+
+import { useAppearanceStore } from '@/store/useAppearanceStore'
+import {
+  resolveScheme,
+  themes,
+  toTemplateTokens,
+  type ResolvedScheme,
+} from '@/theme/themes'
+
+const resolvedTokens: Record<ResolvedScheme, object> = {
+  light: { ...themes.light, ...toTemplateTokens(themes.light) },
+  dark: { ...themes.dark, ...toTemplateTokens(themes.dark) },
+}
+
+export function useResolvedScheme(): ResolvedScheme {
+  const preference = useAppearanceStore((s) => s.preference)
+  const system = useColorScheme()
+  return resolveScheme(preference, system)
+}
 
 export function useTheme() {
-  const scheme = useColorScheme()
-  const theme = scheme === 'unspecified' ? 'light' : scheme
-
-  return Colors[theme]
+  return resolvedTokens[useResolvedScheme()] as typeof themes.light &
+    ReturnType<typeof toTemplateTokens>
 }

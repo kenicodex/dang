@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Icon } from '@/components/ui/Icon'
@@ -16,8 +17,16 @@ export function FeaturedCourseCard({
   course,
   onPress,
 }: FeaturedCourseCardProps) {
+  const theme = useTheme()
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={[
+        styles.card,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      onPress={onPress}
+    >
       <LinearGradient
         colors={['#3f3f45', '#0a0a0c']}
         start={{ x: 0.1, y: 0 }}
@@ -25,7 +34,13 @@ export function FeaturedCourseCard({
         style={styles.cover}
       >
         <View style={styles.badges}>
-          <View style={styles.featuredBadge}>
+          <View
+            style={[
+              styles.featuredBadge,
+              { backgroundColor: theme.bg },
+              { backgroundColor: theme.bg },
+            ]}
+          >
             <Icon
               name="star.fill"
               size={10}
@@ -46,17 +61,15 @@ export function FeaturedCourseCard({
       </LinearGradient>
 
       <View style={styles.footer}>
-        <Text style={styles.meta}>
+        <Text style={[styles.meta, { color: theme.textMuted }]}>
           {course.lessonCount} Lessons · {course.duration}
         </Text>
         {course.certificate && (
           <View style={styles.certRow}>
-            <Icon
-              name="rosette"
-              size={13}
-              tintColor={colors.light.semantic.warning}
-            />
-            <Text style={styles.certText}>Certificate Included</Text>
+            <Icon name="rosette" size={13} tintColor={theme.warning} />
+            <Text style={[styles.certText, { color: theme.warning }]}>
+              Certificate Included
+            </Text>
           </View>
         )}
       </View>
@@ -68,7 +81,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: colors.light.bg,
     shadowColor: '#000',
     shadowOpacity: 0.08,
     shadowRadius: 12,
@@ -88,7 +100,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.light.bg,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
@@ -128,7 +139,6 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   certRow: {
     flexDirection: 'row',
@@ -138,6 +148,5 @@ const styles = StyleSheet.create({
   certText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.semantic.warning,
   },
 })

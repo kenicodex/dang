@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
@@ -17,25 +18,53 @@ export function ChatEmptyState({
   actionLabel,
   onAction,
 }: ChatEmptyStateProps) {
+  const theme = useTheme()
   return (
     <View style={styles.container}>
       <ChatDoodle />
       <Text variant="h3" style={styles.title}>
         {title}
       </Text>
-      <Text style={styles.description}>{description}</Text>
+      <Text style={[styles.description, { color: theme.textMuted }]}>
+        {description}
+      </Text>
       <Button title={actionLabel} onPress={onAction} style={styles.action} />
     </View>
   )
 }
 
 function ChatDoodle() {
+  const theme = useTheme()
   return (
     <View style={styles.doodle}>
-      <View style={[styles.cloud, styles.cloudBack]} />
-      <View style={[styles.cloud, styles.cloudFront]} />
-      <View style={styles.bubble}>
-        <View style={styles.bubbleTail} />
+      <View
+        style={[
+          styles.cloud,
+          { backgroundColor: theme.surfaceAlt },
+          styles.cloudBack,
+        ]}
+      />
+      <View
+        style={[
+          styles.cloud,
+          { backgroundColor: theme.surfaceAlt },
+          styles.cloudFront,
+        ]}
+      />
+      <View
+        style={[
+          styles.bubble,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+      >
+        <View
+          style={[
+            styles.bubbleTail,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        />
       </View>
       <Text style={[styles.mark, styles.markX]}>×</Text>
       <Text style={[styles.mark, styles.markPlus]}>+</Text>
@@ -62,7 +91,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     height: 34,
     borderRadius: 17,
-    backgroundColor: colors.light.surfaceAlt,
   },
   cloudBack: {
     width: 150,
@@ -80,7 +108,6 @@ const styles = StyleSheet.create({
     borderRadius: 44,
     borderWidth: 3,
     borderColor: colors.light.primary[500],
-    backgroundColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -91,7 +118,6 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 4,
-    backgroundColor: colors.light.bg,
     borderWidth: 3,
     borderColor: colors.light.primary[500],
     transform: [{ rotate: '45deg' }],
@@ -132,7 +158,6 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 13,
-    color: colors.light.textMuted,
     textAlign: 'center',
     marginBottom: 24,
   },

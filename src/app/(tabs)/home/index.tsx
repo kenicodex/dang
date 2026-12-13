@@ -1,4 +1,5 @@
 import { EmptyState, LoadingState, Tabs } from '@/components/ui'
+import { useTheme } from '@/hooks/use-theme'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useMyStreak } from '@/api/hooks/streaks.hooks'
 import { DangHub } from '@/components/home/DangHub'
@@ -47,6 +48,7 @@ function greeting(): string {
 }
 
 export default function HomeScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
@@ -138,7 +140,14 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
@@ -148,10 +157,13 @@ export default function HomeScreen() {
           />
         </Pressable>
         <View style={styles.greetingBlock}>
-          <Text style={styles.greetingText} numberOfLines={1}>
+          <Text
+            style={[styles.greetingText, { color: theme.text }]}
+            numberOfLines={1}
+          >
             {greeting()}, {firstName || 'there'}
           </Text>
-          <Text style={styles.dateText}>
+          <Text style={[styles.dateText, { color: theme.textMuted }]}>
             {new Date().toLocaleDateString('en-US', {
               weekday: 'long',
               month: 'long',
@@ -160,19 +172,29 @@ export default function HomeScreen() {
           </Text>
         </View>
         <Pressable
-          style={styles.streakPill}
+          style={[
+            styles.streakPill,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => setStreakVisible(true)}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Streak"
         >
-          <Text style={styles.streakText}>{streak?.current ?? 0} 🔥</Text>
+          <Text style={[styles.streakText, { color: theme.text }]}>
+            {streak?.current ?? 0} 🔥
+          </Text>
         </Pressable>
         <Pressable
-          style={styles.bellButton}
+          style={[
+            styles.bellButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.push('/home/notifications')}
         >
-          <Icon name="bell" size={18} tintColor={colors.light.text} />
+          <Icon name="bell" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -215,7 +237,9 @@ export default function HomeScreen() {
           onEndReachedThreshold={0.6}
           ListFooterComponent={
             isFetchingNextPage ? (
-              <Text style={styles.emptyText}>Loading more…</Text>
+              <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+                Loading more…
+              </Text>
             ) : null
           }
           ListEmptyComponent={
@@ -270,12 +294,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 32,
   },
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerRow: {
     flexDirection: 'row',
@@ -291,29 +313,24 @@ const styles = StyleSheet.create({
   greetingText: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.text,
   },
   dateText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   streakPill: {
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     marginRight: 8,
   },
   streakText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   bellButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

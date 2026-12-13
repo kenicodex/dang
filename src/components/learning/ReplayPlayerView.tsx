@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -38,6 +39,7 @@ interface ReplayPlayerViewProps {
 }
 
 export function ReplayPlayerView({ session, onClose }: ReplayPlayerViewProps) {
+  const theme = useTheme()
   const totalSeconds = parseDurationSeconds(session.duration)
   const [elapsed, setElapsed] = useState(Math.round(totalSeconds * 0.35))
   const [playing, setPlaying] = useState(false)
@@ -76,7 +78,12 @@ export function ReplayPlayerView({ session, onClose }: ReplayPlayerViewProps) {
         <Text style={styles.timeText}>{formatTime(elapsed)}</Text>
         <View style={styles.track}>
           <View style={[styles.trackFill, { width: `${progress * 100}%` }]} />
-          <View style={[styles.scrubDot, { left: `${progress * 100}%` }]} />
+          <View
+            style={[
+              [styles.scrubDot, { backgroundColor: theme.surface }],
+              { left: `${progress * 100}%` },
+            ]}
+          />
         </View>
         <Text style={styles.timeText}>
           {session.duration ?? formatTime(totalSeconds)}
@@ -218,7 +225,6 @@ const styles = StyleSheet.create({
     width: 11,
     height: 11,
     borderRadius: 5.5,
-    backgroundColor: '#FFFFFF',
     marginLeft: -5.5,
   },
   controlBar: {

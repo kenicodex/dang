@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -25,11 +26,16 @@ function EventCardBase({
   onToggleSave,
   onRSVP,
 }: EventCardProps) {
+  const theme = useTheme()
   const urgent = seatsUrgent(event)
 
   return (
     <Pressable
-      style={styles.card}
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open event ${event.title}`}
@@ -90,7 +96,7 @@ function EventCardBase({
       </View>
 
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.title, { color: theme.text }]} numberOfLines={2}>
           {event.title}
         </Text>
 
@@ -100,13 +106,13 @@ function EventCardBase({
             size={13}
             tintColor={colors.light.primary[500]}
           />
-          <Text style={styles.metaText}>
+          <Text style={[styles.metaText, { color: theme.textMuted }]}>
             {event.date} · {event.time}
           </Text>
         </View>
         <View style={styles.metaRow}>
           <Icon name="mappin" size={13} tintColor={colors.light.primary[500]} />
-          <Text style={styles.metaText}>
+          <Text style={[styles.metaText, { color: theme.textMuted }]}>
             {event.isVirtual ? 'Virtual' : event.venue}
           </Text>
         </View>
@@ -117,15 +123,20 @@ function EventCardBase({
               size={13}
               tintColor={colors.light.primary[500]}
             />
-            <Text style={styles.metaText}>{event.host}</Text>
+            <Text style={[styles.metaText, { color: theme.textMuted }]}>
+              {event.host}
+            </Text>
           </View>
         )}
 
         <View style={styles.footer}>
           <Text
             style={[
-              styles.price,
-              event.priceLabel === 'Free' && styles.priceFree,
+              [styles.price, { color: theme.text }],
+              event.priceLabel === 'Free' && [
+                styles.priceFree,
+                { color: theme.success },
+              ],
             ]}
           >
             {event.priceLabel ?? 'Free'}
@@ -144,7 +155,6 @@ function EventCardBase({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     overflow: 'hidden',
     marginBottom: 16,
@@ -223,7 +233,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 10,
   },
   metaRow: {
@@ -234,7 +243,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   footer: {
     flexDirection: 'row',
@@ -245,11 +253,8 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.light.text,
   },
-  priceFree: {
-    color: colors.light.semantic.success,
-  },
+  priceFree: {},
   rsvpButton: {
     borderRadius: 999,
     paddingHorizontal: 20,

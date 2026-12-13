@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
@@ -10,9 +11,9 @@ import { StepHeader } from '@/components/flow/StepHeader'
 import { ApiError } from '@/api/client'
 import { useRequestPasswordResetMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
-import { colors } from '@/theme/colors'
 
 export default function ForgotPasswordScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { mutateAsync: requestPasswordReset, isPending: isLoading } =
     useRequestPasswordResetMutation()
@@ -46,7 +47,7 @@ export default function ForgotPasswordScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>🔑</Text>
         <Text variant="h2">Forgot your password?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Enter the email on your account and we&rsquo;ll send you a code to
           reset it.
         </Text>
@@ -88,7 +89,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
     lineHeight: 20,

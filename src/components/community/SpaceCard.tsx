@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -26,6 +27,7 @@ interface SpaceCardProps {
 }
 
 function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
+  const theme = useTheme()
   const style = CATEGORY_STYLE[space.category ?? ''] ?? {
     gradient: [colors.light.primary[300], colors.light.primary[700]] as [
       string,
@@ -36,7 +38,11 @@ function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
 
   return (
     <Pressable
-      style={styles.card}
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open space ${space.name}`}
@@ -44,11 +50,22 @@ function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
       {space.coverImageUrl ? (
         <Image
           source={{ uri: space.coverImageUrl }}
-          style={styles.thumb}
+          style={[
+            styles.thumb,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
           contentFit="cover"
         />
       ) : (
-        <LinearGradient colors={style.gradient} style={styles.thumb}>
+        <LinearGradient
+          colors={style.gradient}
+          style={[
+            styles.thumb,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
           <Text style={styles.thumbEmoji}>{style.emoji}</Text>
         </LinearGradient>
       )}
@@ -57,16 +74,21 @@ function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
         <Text variant="h3" style={styles.name}>
           {space.name}
         </Text>
-        <Text style={styles.members}>
+        <Text style={[styles.members, { color: theme.textMuted }]}>
           {formatMemberCount(space.memberCount)} members
         </Text>
-        <Text style={styles.category}>{space.category}</Text>
+        <Text style={[styles.category, { color: theme.textSoft }]}>
+          {space.category}
+        </Text>
 
         <View style={styles.avatarRow}>
           {(space.memberAvatars ?? []).slice(0, 4).map((initials, i) => (
             <View
               key={initials + i}
-              style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}
+              style={[
+                [styles.avatarWrap, { borderColor: theme.surface }],
+                i > 0 && styles.avatarOverlap,
+              ]}
             >
               <Avatar initials={initials} size="xs" />
             </View>
@@ -86,7 +108,6 @@ function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     padding: 12,
     gap: 14,
@@ -102,7 +123,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.light.surfaceAlt,
   },
   thumbEmoji: {
     fontSize: 30,
@@ -117,11 +137,9 @@ const styles = StyleSheet.create({
   },
   members: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   category: {
     fontSize: 13,
-    color: colors.light.textSoft,
     marginBottom: 6,
   },
   avatarRow: {
@@ -130,7 +148,6 @@ const styles = StyleSheet.create({
   avatarWrap: {
     borderRadius: 999,
     borderWidth: 2,
-    borderColor: colors.light.surface,
   },
   avatarOverlap: {
     marginLeft: -8,

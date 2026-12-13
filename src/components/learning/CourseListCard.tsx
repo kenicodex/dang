@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { DimensionValue, Pressable, StyleSheet, View } from 'react-native'
 
@@ -13,26 +14,45 @@ interface CourseListCardProps {
 }
 
 function CourseListCardBase({ course, onPress }: CourseListCardProps) {
+  const theme = useTheme()
   const showProgress = typeof course.progress === 'number'
 
   return (
-    <Pressable style={styles.card} onPress={onPress}>
+    <Pressable
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+      onPress={onPress}
+    >
       <Image
         source={{ uri: course.coverUrl }}
-        style={styles.thumb}
+        style={[
+          styles.thumb,
+          { backgroundColor: theme.surfaceAlt },
+          { backgroundColor: theme.surfaceAlt },
+        ]}
         contentFit="cover"
       />
       <View style={styles.info}>
         <Text variant="h3" style={styles.title} numberOfLines={2}>
           {course.title}
         </Text>
-        <Text style={styles.instructor} numberOfLines={1}>
+        <Text
+          style={[styles.instructor, { color: theme.textSoft }]}
+          numberOfLines={1}
+        >
           {course.instructor}
         </Text>
         <View style={styles.metaRow}>
-          <Text style={styles.metaText}>{course.lessonCount} Lessons</Text>
+          <Text style={[styles.metaText, { color: theme.textSoft }]}>
+            {course.lessonCount} Lessons
+          </Text>
           <View style={styles.dot} />
-          <Text style={styles.metaText}>{course.duration}</Text>
+          <Text style={[styles.metaText, { color: theme.textSoft }]}>
+            {course.duration}
+          </Text>
         </View>
 
         {showProgress && (
@@ -45,7 +65,9 @@ function CourseListCardBase({ course, onPress }: CourseListCardProps) {
                 ]}
               />
             </View>
-            <Text style={styles.progressText}>{course.progress}%</Text>
+            <Text style={[styles.progressText, { color: theme.textMuted }]}>
+              {course.progress}%
+            </Text>
           </View>
         )}
       </View>
@@ -56,14 +78,12 @@ function CourseListCardBase({ course, onPress }: CourseListCardProps) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: colors.light.surface,
     borderRadius: 24,
     overflow: 'hidden',
     ...shadows.sm,
   },
   thumb: {
     width: 112,
-    backgroundColor: colors.light.surfaceAlt,
   },
   info: {
     flex: 1,
@@ -77,7 +97,6 @@ const styles = StyleSheet.create({
   },
   instructor: {
     fontSize: 14,
-    color: colors.light.textSoft,
   },
   metaRow: {
     flexDirection: 'row',
@@ -87,7 +106,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
   dot: {
     width: 3,
@@ -116,7 +134,6 @@ const styles = StyleSheet.create({
   progressText: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.textMuted,
     minWidth: 32,
     textAlign: 'right',
   },

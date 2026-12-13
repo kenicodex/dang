@@ -1,4 +1,5 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
@@ -25,6 +26,7 @@ export function DeleteMessageModal({
   timeLabel,
   preview,
 }: DeleteMessageModalProps) {
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -33,12 +35,19 @@ export function DeleteMessageModal({
       onRequestClose={onClose}
     >
       <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.card} onPress={() => {}}>
+        <Pressable
+          style={[
+            styles.card,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+          onPress={() => {}}
+        >
           <Text variant="h3" style={styles.title}>
             Delete Message
           </Text>
           <View style={styles.divider} />
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             Are you sure want to delete this message?
           </Text>
 
@@ -50,20 +59,32 @@ export function DeleteMessageModal({
             />
             <View style={styles.previewInfo}>
               <View style={styles.previewNameRow}>
-                <Text style={styles.previewName}>{authorName}</Text>
-                <Text style={styles.previewTime}>{timeLabel}</Text>
+                <Text style={[styles.previewName, { color: theme.text }]}>
+                  {authorName}
+                </Text>
+                <Text style={[styles.previewTime, { color: theme.textSoft }]}>
+                  {timeLabel}
+                </Text>
               </View>
-              <Text style={styles.previewText} numberOfLines={2}>
+              <Text
+                style={[styles.previewText, { color: theme.textMuted }]}
+                numberOfLines={2}
+              >
                 {preview}
               </Text>
             </View>
           </View>
 
-          <Pressable style={styles.deleteButton} onPress={onConfirm}>
+          <Pressable
+            style={[styles.deleteButton, { backgroundColor: theme.danger }]}
+            onPress={onConfirm}
+          >
             <Text style={styles.deleteButtonText}>Yes, Delete Message</Text>
           </Pressable>
           <Pressable style={styles.goBackButton} onPress={onClose}>
-            <Text style={styles.goBackText}>Go Back</Text>
+            <Text style={[styles.goBackText, { color: theme.textMuted }]}>
+              Go Back
+            </Text>
           </Pressable>
         </Pressable>
       </Pressable>
@@ -82,7 +103,6 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: colors.light.bg,
     borderRadius: 20,
     padding: 20,
     ...shadows.xl,
@@ -98,7 +118,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginBottom: 16,
   },
   previewRow: {
@@ -118,19 +137,15 @@ const styles = StyleSheet.create({
   previewName: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   previewTime: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   previewText: {
     fontSize: 13,
-    color: colors.light.textMuted,
     lineHeight: 18,
   },
   deleteButton: {
-    backgroundColor: colors.light.semantic.error,
     borderRadius: 999,
     paddingVertical: 15,
     alignItems: 'center',
@@ -147,6 +162,5 @@ const styles = StyleSheet.create({
   goBackText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

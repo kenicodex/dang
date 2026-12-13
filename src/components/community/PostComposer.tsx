@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, StyleSheet, Pressable } from 'react-native'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
@@ -63,14 +64,23 @@ interface AnonymousToggleProps {
 }
 
 export function AnonymousToggle({ value, onChange }: AnonymousToggleProps) {
+  const theme = useTheme()
   return (
     <Pressable
-      style={[styles.toggle, value && styles.toggleActive]}
+      style={[
+        styles.toggle,
+        { backgroundColor: theme.surfaceAlt },
+        value && styles.toggleActive,
+      ]}
       onPress={() => onChange(!value)}
     >
       <Text
         variant="caption"
-        style={value ? styles.toggleActiveText : styles.toggleText}
+        style={
+          value
+            ? styles.toggleActiveText
+            : [styles.toggleText, { color: theme.textAlt }]
+        }
       >
         🎭 Post {value ? 'Anonymously' : 'as Myself'}
       </Text>
@@ -99,14 +109,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
-    backgroundColor: colors.light.surfaceAlt,
   },
   toggleActive: {
     backgroundColor: colors.light.primary[500],
   },
-  toggleText: {
-    color: colors.light.textAlt,
-  },
+  toggleText: {},
   toggleActiveText: {
     color: colors.light.neutral.white,
   },

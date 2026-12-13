@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -17,6 +18,7 @@ const NEXT_STEPS = [
 ]
 
 export default function RequestSubmittedScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const [copied, setCopied] = useState(false)
 
@@ -28,14 +30,25 @@ export default function RequestSubmittedScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.replace('/(account)/help')}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -53,18 +66,30 @@ export default function RequestSubmittedScreen() {
           />
         </View>
 
-        <Text style={styles.title}>Request Submitted!</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: theme.text }]}>
+          Request Submitted!
+        </Text>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Thank you for reaching out. We’ve received your message and our team
           will get back to you soon
         </Text>
 
         <View style={styles.refBox}>
           <View>
-            <Text style={styles.refLabel}>Reference Number</Text>
-            <Text style={styles.refValue}>#{id}</Text>
+            <Text style={[styles.refLabel, { color: theme.textMuted }]}>
+              Reference Number
+            </Text>
+            <Text style={[styles.refValue, { color: theme.text }]}>#{id}</Text>
           </View>
-          <Pressable style={styles.copyButton} onPress={handleCopy} hitSlop={8}>
+          <Pressable
+            style={[
+              styles.copyButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={handleCopy}
+            hitSlop={8}
+          >
             <Icon
               name={copied ? 'checkmark' : 'doc.on.doc'}
               size={16}
@@ -73,7 +98,9 @@ export default function RequestSubmittedScreen() {
           </Pressable>
         </View>
 
-        <Text style={styles.nextLabel}>What happens next?</Text>
+        <Text style={[styles.nextLabel, { color: theme.text }]}>
+          What happens next?
+        </Text>
         <View style={styles.nextList}>
           {NEXT_STEPS.map((step) => (
             <View key={step} style={styles.nextRow}>
@@ -85,7 +112,9 @@ export default function RequestSubmittedScreen() {
                   tintColor={colors.light.primary[600]}
                 />
               </View>
-              <Text style={styles.nextText}>{step}</Text>
+              <Text style={[styles.nextText, { color: theme.textAlt }]}>
+                {step}
+              </Text>
             </View>
           ))}
         </View>
@@ -105,7 +134,6 @@ export default function RequestSubmittedScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     paddingHorizontal: 20,
@@ -115,7 +143,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -137,14 +164,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
     textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     textAlign: 'center',
     marginBottom: 28,
   },
@@ -162,26 +187,22 @@ const styles = StyleSheet.create({
   },
   refLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginBottom: 2,
   },
   refValue: {
     fontSize: 16,
     fontWeight: '800',
-    color: colors.light.text,
   },
   copyButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nextLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   nextList: {
@@ -204,7 +225,6 @@ const styles = StyleSheet.create({
   nextText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
   },
   viewButton: {
     borderRadius: 999,

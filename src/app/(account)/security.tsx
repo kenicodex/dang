@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -12,7 +13,10 @@ import { useChangePasswordMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
-function getPasswordStrength(password: string) {
+function getPasswordStrength(
+  password: string,
+  theme: ReturnType<typeof useTheme>,
+) {
   if (!password) return null
   let score = 0
   if (password.length >= 8) score++
@@ -24,22 +28,23 @@ function getPasswordStrength(password: string) {
     return {
       progress: 0.33,
       label: 'Weak password',
-      color: colors.light.semantic.error,
+      color: theme.danger,
     }
   if (score <= 2)
     return {
       progress: 0.66,
       label: 'Good password',
-      color: colors.light.semantic.warning,
+      color: theme.warning,
     }
   return {
     progress: 1,
     label: 'Strong password',
-    color: colors.light.semantic.success,
+    color: theme.success,
   }
 }
 
 export default function ChangePasswordScreen() {
+  const theme = useTheme()
   const { mutateAsync: changePassword, isPending: isLoading } =
     useChangePasswordMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -48,7 +53,7 @@ export default function ChangePasswordScreen() {
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const strength = useMemo(
-    () => getPasswordStrength(newPassword),
+    () => getPasswordStrength(newPassword, theme),
     [newPassword],
   )
 
@@ -78,14 +83,25 @@ export default function ChangePasswordScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Change Password
@@ -104,7 +120,7 @@ export default function ChangePasswordScreen() {
             size={20}
             tintColor={colors.light.primary[500]}
           />
-          <Text style={styles.infoText}>
+          <Text style={[styles.infoText, { color: theme.textAlt }]}>
             Your password must be at least 8 characters and include uppercase,
             lowercase, and a number.
           </Text>
@@ -171,7 +187,6 @@ export default function ChangePasswordScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -184,7 +199,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -212,7 +226,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textAlt,
   },
   field: {
     gap: 0,

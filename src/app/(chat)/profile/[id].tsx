@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -69,6 +70,7 @@ const GROUP_MEDIA_ROWS: {
 ]
 
 export default function ChatProfileScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   // No API endpoint yet.
   const thread = undefined as ChatThreadSummary | undefined
@@ -84,8 +86,15 @@ export default function ChatProfileScreen() {
 
   if (!thread) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
+        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
           This conversation is no longer available.
         </Text>
       </SafeAreaView>
@@ -96,13 +105,26 @@ export default function ChatProfileScreen() {
   const bio = isGroup ? thread.circle?.bio : member?.bio
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.topCard}>
+        <View
+          style={[
+            styles.topCard,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
           <Icon
             name="waveform"
             size={140}
@@ -112,20 +134,26 @@ export default function ChatProfileScreen() {
 
           <View style={styles.navRow}>
             <Pressable
-              style={styles.iconButton}
+              style={[
+                styles.iconButton,
+                { backgroundColor: theme.bg },
+                { backgroundColor: theme.bg },
+              ]}
               onPress={() => router.back()}
               hitSlop={8}
             >
-              <Icon
-                name="chevron.left"
-                size={18}
-                tintColor={colors.light.text}
-              />
+              <Icon name="chevron.left" size={18} tintColor={theme.text} />
             </Pressable>
             <Text variant="h3" style={styles.navTitle}>
               {isGroup ? 'Group info' : 'Profile'}
             </Text>
-            <View style={styles.callButtons}>
+            <View
+              style={[
+                styles.callButtons,
+                { backgroundColor: theme.bg },
+                { backgroundColor: theme.bg },
+              ]}
+            >
               <Pressable
                 style={styles.callButton}
                 onPress={() =>
@@ -133,11 +161,7 @@ export default function ChatProfileScreen() {
                 }
                 hitSlop={6}
               >
-                <Icon
-                  name="video.fill"
-                  size={15}
-                  tintColor={colors.light.text}
-                />
+                <Icon name="video.fill" size={15} tintColor={theme.text} />
               </Pressable>
               <Pressable
                 style={styles.callButton}
@@ -146,11 +170,7 @@ export default function ChatProfileScreen() {
                 }
                 hitSlop={6}
               >
-                <Icon
-                  name="phone.fill"
-                  size={15}
-                  tintColor={colors.light.text}
-                />
+                <Icon name="phone.fill" size={15} tintColor={theme.text} />
               </Pressable>
             </View>
           </View>
@@ -168,7 +188,12 @@ export default function ChatProfileScreen() {
                   <Avatar uri={uri} size="lg" />
                   {i === thread.memberAvatars!.length - 1 &&
                     thread.isOnline && (
-                      <View style={styles.groupAvatarOnlineDot} />
+                      <View
+                        style={[
+                          styles.groupAvatarOnlineDot,
+                          { backgroundColor: theme.success },
+                        ]}
+                      />
                     )}
                 </View>
               ))}
@@ -185,20 +210,31 @@ export default function ChatProfileScreen() {
             {thread.title}
           </Text>
           {!!bio && (
-            <Text style={styles.bio}>
-              <Text style={styles.bioLabel}>About</Text> · {bio}
+            <Text style={[styles.bio, { color: theme.textMuted }]}>
+              <Text style={[styles.bioLabel, { color: theme.success }]}>
+                About
+              </Text>{' '}
+              · {bio}
             </Text>
           )}
 
           {isGroup ? (
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>{thread.memberCount}</Text>
-                <Text style={styles.statLabel}>Members</Text>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
+                  {thread.memberCount}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  Members
+                </Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>{thread.activeCount}</Text>
-                <Text style={styles.statLabel}>Online</Text>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
+                  {thread.activeCount}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  Online
+                </Text>
               </View>
             </View>
           ) : (
@@ -213,12 +249,10 @@ export default function ChatProfileScreen() {
                       : undefined
                   }
                 >
-                  <Icon
-                    name={action.icon}
-                    size={20}
-                    tintColor={colors.light.text}
-                  />
-                  <Text style={styles.actionLabel}>{action.label}</Text>
+                  <Icon name={action.icon} size={20} tintColor={theme.text} />
+                  <Text style={[styles.actionLabel, { color: theme.textAlt }]}>
+                    {action.label}
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -229,11 +263,23 @@ export default function ChatProfileScreen() {
           <Text variant="label" style={styles.sectionLabel}>
             Media
           </Text>
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          >
             {mediaRows.map((row, i) => (
               <Pressable
                 key={row.label}
-                style={[styles.row, i > 0 && styles.rowDivider]}
+                style={[
+                  styles.row,
+                  i > 0 && [
+                    styles.rowDivider,
+                    { borderTopColor: theme.border },
+                  ],
+                ]}
                 onPress={() =>
                   router.push(`/(chat)/media/${thread.id}?tab=${row.tab}`)
                 }
@@ -246,13 +292,19 @@ export default function ChatProfileScreen() {
                   />
                 </View>
                 <View style={styles.rowInfo}>
-                  <Text style={styles.rowLabel}>{row.label}</Text>
-                  <Text style={styles.rowDescription}>{row.description}</Text>
+                  <Text style={[styles.rowLabel, { color: theme.text }]}>
+                    {row.label}
+                  </Text>
+                  <Text
+                    style={[styles.rowDescription, { color: theme.textMuted }]}
+                  >
+                    {row.description}
+                  </Text>
                 </View>
                 <Icon
                   name="chevron.right"
                   size={14}
-                  tintColor={colors.light.textSoft}
+                  tintColor={theme.textSoft}
                 />
               </Pressable>
             ))}
@@ -266,11 +318,23 @@ export default function ChatProfileScreen() {
               >
                 Members
               </Text>
-              <View style={styles.card}>
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: theme.surfaceAlt },
+                  { backgroundColor: theme.surfaceAlt },
+                ]}
+              >
                 {visibleRoster.map((entry, i) => (
                   <View
                     key={entry.memberId}
-                    style={[styles.memberRow, i > 0 && styles.rowDivider]}
+                    style={[
+                      styles.memberRow,
+                      i > 0 && [
+                        styles.rowDivider,
+                        { borderTopColor: theme.border },
+                      ],
+                    ]}
                   >
                     <Avatar
                       uri={entry.avatarUrl}
@@ -278,9 +342,18 @@ export default function ChatProfileScreen() {
                       size="md"
                     />
                     <View style={styles.rowInfo}>
-                      <Text style={styles.rowLabel}>{entry.name}</Text>
+                      <Text style={[styles.rowLabel, { color: theme.text }]}>
+                        {entry.name}
+                      </Text>
                       {!!entry.role && (
-                        <Text style={styles.rowDescription}>{entry.role}</Text>
+                        <Text
+                          style={[
+                            styles.rowDescription,
+                            { color: theme.textMuted },
+                          ]}
+                        >
+                          {entry.role}
+                        </Text>
                       )}
                     </View>
                     <Pressable
@@ -293,7 +366,7 @@ export default function ChatProfileScreen() {
                       <Icon
                         name="bubble.left"
                         size={15}
-                        tintColor={colors.light.textMuted}
+                        tintColor={theme.textMuted}
                       />
                     </Pressable>
                     <Pressable
@@ -306,14 +379,17 @@ export default function ChatProfileScreen() {
                       <Icon
                         name="person.badge.plus"
                         size={15}
-                        tintColor={colors.light.textMuted}
+                        tintColor={theme.textMuted}
                       />
                     </Pressable>
                   </View>
                 ))}
                 {!showAllMembers && remainingCount > 0 && (
                   <Pressable
-                    style={styles.viewAllRow}
+                    style={[
+                      styles.viewAllRow,
+                      { borderTopColor: theme.border },
+                    ]}
                     onPress={() => setShowAllMembers(true)}
                   >
                     <Text style={styles.viewAllText}>
@@ -333,41 +409,68 @@ export default function ChatProfileScreen() {
               >
                 Account Actions
               </Text>
-              <View style={styles.card}>
+              <View
+                style={[
+                  styles.card,
+                  { backgroundColor: theme.surfaceAlt },
+                  { backgroundColor: theme.surfaceAlt },
+                ]}
+              >
                 <Pressable
                   style={styles.row}
                   accessibilityRole="button"
                   onPress={() => comingSoon('Blocking')}
                 >
-                  <View style={[styles.rowIconWrap, styles.rowIconWrapWarning]}>
+                  <View
+                    style={[
+                      styles.rowIconWrap,
+                      [
+                        styles.rowIconWrapWarning,
+                        { backgroundColor: theme.warningSoft },
+                      ],
+                    ]}
+                  >
                     <Icon
                       name="hand.raised.slash"
                       size={16}
-                      tintColor={colors.light.semantic.warning}
+                      tintColor={theme.warning}
                     />
                   </View>
-                  <Text style={styles.rowLabelWarning}>
+                  <Text
+                    style={[styles.rowLabelWarning, { color: theme.warning }]}
+                  >
                     Block {thread.title.split(' ')[0]}
                   </Text>
                 </Pressable>
                 <Pressable
-                  style={[styles.row, styles.rowDivider]}
+                  style={[
+                    styles.row,
+                    [styles.rowDivider, { borderTopColor: theme.border }],
+                  ]}
                   onPress={() => router.replace('/chat')}
                 >
-                  <View style={[styles.rowIconWrap, styles.rowIconWrapDanger]}>
-                    <Icon
-                      name="trash"
-                      size={16}
-                      tintColor={colors.light.semantic.error}
-                    />
+                  <View
+                    style={[
+                      styles.rowIconWrap,
+                      [
+                        styles.rowIconWrapDanger,
+                        { backgroundColor: theme.dangerSoft },
+                      ],
+                    ]}
+                  >
+                    <Icon name="trash" size={16} tintColor={theme.danger} />
                   </View>
-                  <Text style={styles.rowLabelDanger}>Delete Conversation</Text>
+                  <Text
+                    style={[styles.rowLabelDanger, { color: theme.danger }]}
+                  >
+                    Delete Conversation
+                  </Text>
                 </Pressable>
               </View>
             </>
           )}
 
-          <Text style={styles.footer}>
+          <Text style={[styles.footer, { color: theme.textSoft }]}>
             Member since {formatJoined(member?.joinedAt ?? new Date())} · Dang
             v1.0
           </Text>
@@ -380,11 +483,9 @@ export default function ChatProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   emptyRoute: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   scrollContent: {
     paddingBottom: 40,
@@ -393,7 +494,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 20,
-    backgroundColor: colors.light.surfaceAlt,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
     overflow: 'hidden',
@@ -415,7 +515,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -425,7 +524,6 @@ const styles = StyleSheet.create({
   callButtons: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: colors.light.bg,
     borderRadius: 999,
     padding: 4,
   },
@@ -452,7 +550,6 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: colors.light.semantic.success,
     borderWidth: 2,
     borderColor: colors.light.surfaceAlt,
   },
@@ -462,13 +559,11 @@ const styles = StyleSheet.create({
   },
   bio: {
     fontSize: 13,
-    color: colors.light.textMuted,
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 24,
   },
   bioLabel: {
-    color: colors.light.semantic.success,
     fontWeight: '700',
   },
   statsRow: {
@@ -482,11 +577,9 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 18,
     fontWeight: '800',
-    color: colors.light.text,
   },
   statLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   actionsRow: {
@@ -502,7 +595,6 @@ const styles = StyleSheet.create({
   actionLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   body: {
     paddingHorizontal: 20,
@@ -515,7 +607,6 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   card: {
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 16,
     overflow: 'hidden',
   },
@@ -538,7 +629,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.light.border,
   },
   viewAllText: {
     fontSize: 13,
@@ -547,7 +637,6 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.light.border,
   },
   rowIconWrap: {
     width: 34,
@@ -557,12 +646,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowIconWrapWarning: {
-    backgroundColor: colors.light.semantic.warningBg,
-  },
-  rowIconWrapDanger: {
-    backgroundColor: colors.light.semantic.errorBg,
-  },
+  rowIconWrapWarning: {},
+  rowIconWrapDanger: {},
   rowInfo: {
     flex: 1,
     gap: 1,
@@ -570,28 +655,23 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   rowDescription: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   rowLabelWarning: {
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.semantic.warning,
   },
   rowLabelDanger: {
     flex: 1,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
   footer: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginTop: 28,
   },
 })

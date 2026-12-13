@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -13,6 +14,7 @@ interface MoodCheckInProps {
 }
 
 export function MoodCheckIn({ points = 5, onCheckIn }: MoodCheckInProps) {
+  const theme = useTheme()
   const [selected, setSelected] = useState<MoodKey | null>(null)
 
   const handleSelect = (mood: MoodKey) => {
@@ -31,7 +33,9 @@ export function MoodCheckIn({ points = 5, onCheckIn }: MoodCheckInProps) {
               size={20}
               tintColor={colors.light.tertiary[600]}
             />
-            <Text style={styles.confirmedText}>checked in today</Text>
+            <Text style={[styles.confirmedText, { color: theme.textAlt }]}>
+              checked in today
+            </Text>
           </View>
           <View style={styles.pointsBadge}>
             <Text style={styles.pointsBadgeText}>+{points} points</Text>
@@ -57,7 +61,9 @@ export function MoodCheckIn({ points = 5, onCheckIn }: MoodCheckInProps) {
             hitSlop={6}
           >
             <Text style={styles.optionEmoji}>{mood.emoji}</Text>
-            <Text style={styles.optionLabel}>{mood.label}</Text>
+            <Text style={[styles.optionLabel, { color: theme.textMuted }]}>
+              {mood.label}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -88,7 +94,6 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   confirmedRow: {
     flexDirection: 'row',
@@ -103,7 +108,6 @@ const styles = StyleSheet.create({
   },
   confirmedText: {
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   pointsBadge: {
     backgroundColor: colors.light.tertiary[50],

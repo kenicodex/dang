@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -24,6 +25,7 @@ const REASONS = [
 ]
 
 export default function CancelRSVPScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
@@ -46,15 +48,35 @@ export default function CancelRSVPScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.circleButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Cancel RSVP
         </Text>
-        <View style={styles.circleButton} />
+        <View
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        />
       </View>
 
       <ScrollView
@@ -62,22 +84,30 @@ export default function CancelRSVPScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.warningBanner}>
-          <Icon
-            name="info.circle.fill"
-            size={18}
-            tintColor={colors.light.semantic.error}
-          />
+        <View
+          style={[styles.warningBanner, { backgroundColor: theme.dangerSoft }]}
+        >
+          <Icon name="info.circle.fill" size={18} tintColor={theme.danger} />
           <View style={styles.warningTextWrap}>
-            <Text style={styles.warningTitle}>Are you sure?</Text>
-            <Text style={styles.warningBody}>
+            <Text style={[styles.warningTitle, { color: theme.danger }]}>
+              Are you sure?
+            </Text>
+            <Text style={[styles.warningBody, { color: theme.text }]}>
               This will cancel your registration for {event.title}
             </Text>
           </View>
         </View>
 
-        <View style={styles.reasonCard}>
-          <Text style={styles.reasonTitle}>Reason for Cancelling</Text>
+        <View
+          style={[
+            styles.reasonCard,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Text style={[styles.reasonTitle, { color: theme.text }]}>
+            Reason for Cancelling
+          </Text>
           {REASONS.map((r) => {
             const selected = reason === r
             return (
@@ -86,10 +116,17 @@ export default function CancelRSVPScreen() {
                 style={styles.reasonRow}
                 onPress={() => setReason(r)}
               >
-                <View style={[styles.radio, selected && styles.radioSelected]}>
+                <View
+                  style={[
+                    [styles.radio, { borderColor: theme.border }],
+                    selected && styles.radioSelected,
+                  ]}
+                >
                   {selected && <View style={styles.radioDot} />}
                 </View>
-                <Text style={styles.reasonLabel}>{r}</Text>
+                <Text style={[styles.reasonLabel, { color: theme.text }]}>
+                  {r}
+                </Text>
               </Pressable>
             )
           })}
@@ -110,7 +147,7 @@ export default function CancelRSVPScreen() {
             cancelRsvp(event.id, reason ?? 'Other')
             router.replace('/(events)')
           }}
-          style={styles.cancelButton}
+          style={[styles.cancelButton, { backgroundColor: theme.danger }]}
           textStyle={styles.cancelButtonText}
         />
       </View>
@@ -121,7 +158,6 @@ export default function CancelRSVPScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -135,7 +171,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -150,7 +185,6 @@ const styles = StyleSheet.create({
   warningBanner: {
     flexDirection: 'row',
     gap: 10,
-    backgroundColor: colors.light.semantic.errorBg,
     borderWidth: 1,
     borderColor: 'rgba(239,68,68,0.3)',
     borderRadius: 16,
@@ -163,23 +197,19 @@ const styles = StyleSheet.create({
   warningTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.semantic.error,
     marginBottom: 2,
   },
   warningBody: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.text,
   },
   reasonCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 16,
   },
   reasonTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 14,
   },
   reasonRow: {
@@ -197,7 +227,6 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,7 +242,6 @@ const styles = StyleSheet.create({
   reasonLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   footer: {
     flexDirection: 'row',
@@ -228,7 +256,6 @@ const styles = StyleSheet.create({
   cancelButton: {
     flex: 1,
     borderRadius: 999,
-    backgroundColor: colors.light.semantic.error,
   },
   cancelButtonText: {
     color: colors.light.neutral.white,

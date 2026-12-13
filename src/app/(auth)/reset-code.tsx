@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -18,6 +19,7 @@ const RESEND_SECONDS = 30
 
 /** Step 2 of forgot-password: the user enters the code sent to their email. */
 export default function ResetCodeScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { email = '' } = useLocalSearchParams<{ email?: string }>()
   const showToast = useUIStore((s) => s.showToast)
@@ -70,9 +72,12 @@ export default function ResetCodeScreen() {
           <Text variant="h2" style={styles.headline}>
             Enter reset code
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             We sent a {CODE_LENGTH}-digit code to{' '}
-            <Text style={styles.subtitleStrong}>{email}</Text>.
+            <Text style={[styles.subtitleStrong, { color: theme.text }]}>
+              {email}
+            </Text>
+            .
           </Text>
 
           <OtpInput
@@ -84,7 +89,7 @@ export default function ResetCodeScreen() {
 
           <View style={styles.resendRow}>
             {secondsLeft > 0 ? (
-              <Text style={styles.resendText}>
+              <Text style={[styles.resendText, { color: theme.textMuted }]}>
                 Didn&rsquo;t get a code? Resend in 0:
                 {secondsLeft.toString().padStart(2, '0')}
               </Text>
@@ -131,20 +136,17 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
     lineHeight: 20,
   },
   subtitleStrong: {
-    color: colors.light.text,
     fontWeight: '700',
   },
   resendRow: {
     marginTop: 24,
   },
   resendText: {
-    color: colors.light.textMuted,
     fontSize: 13,
   },
   resendLink: {

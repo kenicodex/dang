@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -47,6 +48,7 @@ function formatJoined(date: Date | undefined) {
 }
 
 export default function ProfileScreen() {
+  const theme = useTheme()
   const openDrawer = useUIStore((s) => s.openDrawer)
   const { refreshControl } = usePullToRefresh()
   useMe()
@@ -89,7 +91,13 @@ export default function ProfileScreen() {
     router.push(`/(community)/thread/${post.id}`)
 
   return (
-    <View style={styles.root}>
+    <View
+      style={[
+        styles.root,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+    >
       <ScrollView
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
@@ -103,7 +111,7 @@ export default function ProfileScreen() {
             contentFit="cover"
           />
           <LinearGradient
-            colors={['rgba(255,255,255,0)', colors.light.bg]}
+            colors={['rgba(255,255,255,0)', theme.bg]}
             style={styles.coverFade}
           />
 
@@ -165,7 +173,13 @@ export default function ProfileScreen() {
             </View>
           </SafeAreaView>
 
-          <View style={styles.avatarWrap}>
+          <View
+            style={[
+              styles.avatarWrap,
+              { backgroundColor: theme.bg },
+              { backgroundColor: theme.bg },
+            ]}
+          >
             <Avatar
               uri={profile.avatarUrl}
               initials={initialsOf(profile.displayName)}
@@ -178,7 +192,9 @@ export default function ProfileScreen() {
           <Text variant="h2" style={styles.name}>
             {profile.displayName}
           </Text>
-          <Text style={styles.handle}>{profile.handle}</Text>
+          <Text style={[styles.handle, { color: theme.textMuted }]}>
+            {profile.handle}
+          </Text>
 
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
@@ -191,14 +207,17 @@ export default function ProfileScreen() {
                     size="xs"
                     style={
                       i === 0
-                        ? styles.statAvatar
-                        : [styles.statAvatar, styles.statAvatarOverlap]
+                        ? [styles.statAvatar, { borderColor: theme.bg }]
+                        : [
+                            [styles.statAvatar, { borderColor: theme.bg }],
+                            styles.statAvatarOverlap,
+                          ]
                     }
                   />
                 ))}
               </View>
-              <Text style={styles.statText}>
-                <Text style={styles.statNumber}>
+              <Text style={[styles.statText, { color: theme.textMuted }]}>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
                   {formatCount(profile.followingCount ?? 0)}
                 </Text>{' '}
                 Following
@@ -214,14 +233,17 @@ export default function ProfileScreen() {
                     size="xs"
                     style={
                       i === 0
-                        ? styles.statAvatar
-                        : [styles.statAvatar, styles.statAvatarOverlap]
+                        ? [styles.statAvatar, { borderColor: theme.bg }]
+                        : [
+                            [styles.statAvatar, { borderColor: theme.bg }],
+                            styles.statAvatarOverlap,
+                          ]
                     }
                   />
                 ))}
               </View>
-              <Text style={styles.statText}>
-                <Text style={styles.statNumber}>
+              <Text style={[styles.statText, { color: theme.textMuted }]}>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
                   {formatCount(profile.followerCount ?? 0)}
                 </Text>{' '}
                 Followers
@@ -229,32 +251,32 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          {!!profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
+          {!!profile.bio && (
+            <Text style={[styles.bio, { color: theme.textAlt }]}>
+              {profile.bio}
+            </Text>
+          )}
 
           <View style={styles.metaRow}>
             {!!profile.website && (
               <View style={styles.metaItem}>
-                <Icon name="link" size={13} tintColor={colors.light.textSoft} />
-                <Text style={styles.metaText}>{profile.website}</Text>
+                <Icon name="link" size={13} tintColor={theme.textSoft} />
+                <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                  {profile.website}
+                </Text>
               </View>
             )}
             {!!profile.location && (
               <View style={styles.metaItem}>
-                <Icon
-                  name="mappin"
-                  size={13}
-                  tintColor={colors.light.textSoft}
-                />
-                <Text style={styles.metaText}>{profile.location}</Text>
+                <Icon name="mappin" size={13} tintColor={theme.textSoft} />
+                <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                  {profile.location}
+                </Text>
               </View>
             )}
             <View style={styles.metaItem}>
-              <Icon
-                name="calendar"
-                size={13}
-                tintColor={colors.light.textSoft}
-              />
-              <Text style={styles.metaText}>
+              <Icon name="calendar" size={13} tintColor={theme.textSoft} />
+              <Text style={[styles.metaText, { color: theme.textSoft }]}>
                 Joined {formatJoined(profile.createdAt)}
               </Text>
             </View>
@@ -274,12 +296,16 @@ export default function ProfileScreen() {
               onPress={() => router.push('/(account)/profile/edit')}
             />
             <Pressable
-              style={styles.shareButton}
+              style={[
+                styles.shareButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               accessibilityRole="button"
               accessibilityLabel="Share profile"
               onPress={() => comingSoon('Sharing profiles')}
             >
-              <Icon name="paperplane" size={17} tintColor={colors.light.text} />
+              <Icon name="paperplane" size={17} tintColor={theme.text} />
             </Pressable>
           </View>
         </View>
@@ -328,9 +354,13 @@ export default function ProfileScreen() {
                     <Icon
                       name="arrow.2.squarepath"
                       size={13}
-                      tintColor={colors.light.textSoft}
+                      tintColor={theme.textSoft}
                     />
-                    <Text style={styles.repostLabel}>Reposted</Text>
+                    <Text
+                      style={[styles.repostLabel, { color: theme.textSoft }]}
+                    >
+                      Reposted
+                    </Text>
                   </View>
                   <PostCard
                     post={post}
@@ -353,7 +383,14 @@ export default function ProfileScreen() {
             ) : (
               <View style={styles.mediaGrid}>
                 {profileMedia.map((item) => (
-                  <View key={item.id} style={styles.mediaTile}>
+                  <View
+                    key={item.id}
+                    style={[
+                      styles.mediaTile,
+                      { backgroundColor: theme.surfaceAlt },
+                      { backgroundColor: theme.surfaceAlt },
+                    ]}
+                  >
                     <Image
                       source={{ uri: item.url }}
                       style={styles.mediaImage}
@@ -398,7 +435,6 @@ const styles = StyleSheet.create({
   },
   root: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   scrollContent: {
     paddingBottom: 100,
@@ -444,7 +480,6 @@ const styles = StyleSheet.create({
     left: 20,
     top: COVER_HEIGHT - AVATAR_OVERLAP,
     padding: 4,
-    backgroundColor: colors.light.bg,
     borderRadius: 999,
   },
   body: {
@@ -456,7 +491,6 @@ const styles = StyleSheet.create({
   },
   handle: {
     fontSize: 14,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   statsRow: {
@@ -474,23 +508,19 @@ const styles = StyleSheet.create({
   },
   statAvatar: {
     borderWidth: 1.5,
-    borderColor: colors.light.bg,
   },
   statAvatarOverlap: {
     marginLeft: -8,
   },
   statText: {
     fontSize: 14,
-    color: colors.light.textMuted,
   },
   statNumber: {
     fontWeight: '700',
-    color: colors.light.text,
   },
   bio: {
     fontSize: 15,
     lineHeight: 21,
-    color: colors.light.textAlt,
     marginTop: 14,
   },
   metaRow: {
@@ -506,7 +536,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -523,7 +552,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -549,7 +577,6 @@ const styles = StyleSheet.create({
   repostLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textSoft,
   },
   mediaGrid: {
     flexDirection: 'row',
@@ -561,7 +588,6 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: 4,
     overflow: 'hidden',
-    backgroundColor: colors.light.surfaceAlt,
   },
   mediaImage: {
     width: '100%',

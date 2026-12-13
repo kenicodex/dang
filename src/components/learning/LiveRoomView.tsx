@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React, { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -26,6 +27,7 @@ interface LiveRoomViewProps {
 }
 
 export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
+  const theme = useTheme()
   const user = useAuthStore((s) => s.user)
   const [micOn, setMicOn] = useState(false)
   const [cameraOn, setCameraOn] = useState(false)
@@ -55,7 +57,9 @@ export function LiveRoomView({ session, onLeave }: LiveRoomViewProps) {
             <Text style={styles.countText}>{session.participantCount}</Text>
           </View>
           <View style={styles.livePill}>
-            <View style={styles.liveDot} />
+            <View
+              style={[styles.liveDot, { backgroundColor: theme.surface }]}
+            />
             <Text style={styles.liveText}>LIVE</Text>
           </View>
         </View>
@@ -162,7 +166,6 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#FFFFFF',
   },
   liveText: {
     color: '#FFFFFF',

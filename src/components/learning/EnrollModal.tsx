@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -22,6 +23,7 @@ export function EnrollModal({
   onClose,
   onEnroll,
 }: EnrollModalProps) {
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -29,9 +31,24 @@ export function EnrollModal({
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
-          <Icon name="xmark" size={16} tintColor={colors.light.text} />
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bgAlt },
+          { backgroundColor: theme.bgAlt },
+        ]}
+        edges={['top', 'bottom']}
+      >
+        <Pressable
+          style={[
+            styles.closeButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={onClose}
+          hitSlop={12}
+        >
+          <Icon name="xmark" size={16} tintColor={theme.text} />
         </Pressable>
 
         <ScrollView
@@ -39,13 +56,23 @@ export function EnrollModal({
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.eyebrow}>Enroll in this course</Text>
+          <Text style={[styles.eyebrow, { color: theme.textSoft }]}>
+            Enroll in this course
+          </Text>
           <Text variant="h2" style={styles.courseTitle}>
             {course.title}
           </Text>
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>What you&rsquo;ll learn</Text>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              What you&rsquo;ll learn
+            </Text>
             {course.whatYouLearn.map((item) => (
               <View key={item} style={styles.row}>
                 <View style={styles.checkBubble}>
@@ -56,7 +83,9 @@ export function EnrollModal({
                     weight="bold"
                   />
                 </View>
-                <Text style={styles.rowText}>{item}</Text>
+                <Text style={[styles.rowText, { color: theme.textAlt }]}>
+                  {item}
+                </Text>
               </View>
             ))}
           </View>
@@ -77,13 +106,11 @@ export function EnrollModal({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   closeButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 20,
@@ -96,13 +123,11 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontSize: 15,
-    color: colors.light.textSoft,
   },
   courseTitle: {
     marginTop: -4,
   },
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 16,
     gap: 14,
@@ -111,7 +136,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   row: {
     flexDirection: 'row',
@@ -130,7 +154,6 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
     lineHeight: 20,
   },
   footer: {

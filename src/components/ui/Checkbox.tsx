@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 
 import { colors } from '@/theme/colors'
@@ -9,9 +10,14 @@ interface CheckboxProps {
 }
 
 export function Checkbox({ checked, onChange }: CheckboxProps) {
+  const theme = useTheme()
   return (
     <Pressable
-      style={[styles.box, checked && styles.boxChecked]}
+      style={[
+        [styles.box, { borderColor: theme.border }],
+        { backgroundColor: theme.bg },
+        checked && styles.boxChecked,
+      ]}
       onPress={() => onChange(!checked)}
       hitSlop={8}
     >
@@ -33,8 +39,6 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },

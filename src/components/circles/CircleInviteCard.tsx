@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Card } from '@/components/ui/Card'
@@ -17,6 +18,7 @@ export function CircleInviteCard({
   onAccept,
   onDecline,
 }: CircleInviteCardProps) {
+  const theme = useTheme()
   return (
     <Card style={styles.card}>
       <View style={styles.header}>
@@ -41,7 +43,7 @@ export function CircleInviteCard({
           variant="ghost"
           size="sm"
           onPress={onDecline}
-          textStyle={styles.declineBtn}
+          textStyle={[styles.declineBtn, { color: theme.textMuted }]}
         />
         <Button title="Accept" variant="primary" size="sm" onPress={onAccept} />
       </View>
@@ -69,7 +71,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     gap: 10,
   },
-  declineBtn: {
-    color: '#6B7280',
-  },
+  declineBtn: {},
 })

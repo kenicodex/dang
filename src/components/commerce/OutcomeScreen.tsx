@@ -1,4 +1,5 @@
 import { BackHeader } from '@/components/ui/BackButton'
+import { useTheme } from '@/hooks/use-theme'
 import React, { ReactNode } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -27,8 +28,16 @@ export function OutcomeScreen({
   onPressCta,
   children,
 }: OutcomeScreenProps) {
+  const theme = useTheme()
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <BackHeader />
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -36,13 +45,21 @@ export function OutcomeScreen({
         showsVerticalScrollIndicator={false}
       >
         {topEmojis && <Text style={styles.topEmojis}>{topEmojis}</Text>}
-        <View style={styles.iconRing}>
+        <View
+          style={[
+            styles.iconRing,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Text style={styles.iconEmoji}>{icon}</Text>
         </View>
         <Text variant="h2" style={styles.title}>
           {title}
         </Text>
-        <Text style={styles.description}>{description}</Text>
+        <Text style={[styles.description, { color: theme.textMuted }]}>
+          {description}
+        </Text>
 
         {children && <View style={styles.cards}>{children}</View>}
       </ScrollView>
@@ -65,18 +82,24 @@ export function InfoCard({
   heading,
   children,
 }: InfoCardProps) {
+  const theme = useTheme()
   return (
     <View
       style={[
         styles.card,
-        tone === 'amber' ? styles.cardAmber : styles.cardPurple,
+        tone === 'amber'
+          ? [styles.cardAmber, { backgroundColor: theme.warningSoft }]
+          : styles.cardPurple,
       ]}
     >
       {heading && (
         <Text
           style={[
             styles.cardHeading,
-            tone === 'amber' && styles.cardHeadingAmber,
+            tone === 'amber' && [
+              styles.cardHeadingAmber,
+              { color: theme.warning },
+            ],
           ]}
         >
           {heading}
@@ -94,14 +117,25 @@ interface InfoCardRowProps {
 }
 
 export function InfoCardRow({ icon, title, subtitle }: InfoCardRowProps) {
+  const theme = useTheme()
   return (
     <View style={styles.row}>
-      <View style={styles.rowIcon}>
+      <View
+        style={[
+          styles.rowIcon,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
         <Text style={styles.rowIconText}>{icon}</Text>
       </View>
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        {subtitle && <Text style={styles.rowSubtitle}>{subtitle}</Text>}
+        <Text style={[styles.rowTitle, { color: theme.text }]}>{title}</Text>
+        {subtitle && (
+          <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
+            {subtitle}
+          </Text>
+        )}
       </View>
     </View>
   )
@@ -110,7 +144,6 @@ export function InfoCardRow({ icon, title, subtitle }: InfoCardRowProps) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   content: {
     flexGrow: 1,
@@ -128,7 +161,6 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: colors.light.surface,
     borderWidth: 3,
     borderColor: colors.light.primary[100],
     alignItems: 'center',
@@ -146,7 +178,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 15,
     lineHeight: 22,
-    color: colors.light.textMuted,
     textAlign: 'center',
     maxWidth: 320,
   },
@@ -166,7 +197,6 @@ const styles = StyleSheet.create({
     borderColor: colors.light.primary[100],
   },
   cardAmber: {
-    backgroundColor: colors.light.semantic.warningBg,
     borderColor: '#F3DDA8',
   },
   cardHeading: {
@@ -177,9 +207,7 @@ const styles = StyleSheet.create({
     color: colors.light.primary[600],
     marginBottom: 12,
   },
-  cardHeadingAmber: {
-    color: colors.light.semantic.warning,
-  },
+  cardHeadingAmber: {},
   cardRows: {
     gap: 14,
   },
@@ -192,7 +220,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -205,11 +232,9 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   rowSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   footer: {

@@ -1,4 +1,5 @@
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { GlassView } from '@/components/ui/GlassView'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -28,6 +29,7 @@ export function JoinSpaceModal({
   onClose,
   onAgree,
 }: JoinSpaceModalProps) {
+  const theme = useTheme()
   if (!space) return null
   const dotColor =
     CATEGORY_STYLE[space.category ?? '']?.gradient[1] ??
@@ -44,10 +46,17 @@ export function JoinSpaceModal({
       presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.surfaceAlt },
+          { backgroundColor: theme.surfaceAlt },
+        ]}
+        edges={['top', 'bottom']}
+      >
         <GlassView style={styles.closeButtonGlass} glassEffectStyle="regular">
           <Pressable style={styles.closeButton} onPress={onClose} hitSlop={12}>
-            <Icon name="xmark" size={16} tintColor={colors.light.text} />
+            <Icon name="xmark" size={16} tintColor={theme.text} />
           </Pressable>
         </GlassView>
 
@@ -56,20 +65,32 @@ export function JoinSpaceModal({
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.eyebrow}>Review and agree to the rules for</Text>
+          <Text style={[styles.eyebrow, { color: theme.textSoft }]}>
+            Review and agree to the rules for
+          </Text>
           <Text variant="h2" style={styles.spaceName}>
             {space.name}
           </Text>
 
           <View style={styles.categoryRow}>
             <View style={[styles.dot, { backgroundColor: dotColor }]} />
-            <Text style={styles.categoryText}>{space.category}</Text>
+            <Text style={[styles.categoryText, { color: theme.textMuted }]}>
+              {space.category}
+            </Text>
           </View>
 
-          <Text style={styles.description}>{space.description}</Text>
+          <Text style={[styles.description, { color: theme.textAlt }]}>
+            {space.description}
+          </Text>
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
               By joining you&rsquo;ll be able to
             </Text>
             {PERKS.map((perk) => (
@@ -82,19 +103,31 @@ export function JoinSpaceModal({
                     weight="bold"
                   />
                 </View>
-                <Text style={styles.rowText}>{perk}</Text>
+                <Text style={[styles.rowText, { color: theme.textAlt }]}>
+                  {perk}
+                </Text>
               </View>
             ))}
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Space Guidelines</Text>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Space Guidelines
+            </Text>
             {guidelines.map((rule, i) => (
               <View key={rule} style={styles.row}>
                 <View style={styles.numberBubble}>
                   <Text style={styles.numberText}>{i + 1}</Text>
                 </View>
-                <Text style={styles.rowText}>{rule}</Text>
+                <Text style={[styles.rowText, { color: theme.textAlt }]}>
+                  {rule}
+                </Text>
               </View>
             ))}
           </View>
@@ -115,7 +148,6 @@ export function JoinSpaceModal({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgSoft,
   },
   closeButtonGlass: {
     width: 36,
@@ -141,7 +173,6 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontSize: 20,
     fontWeight: '600',
-    color: colors.light.textSoft,
     lineHeight: 26,
   },
   spaceName: {
@@ -159,16 +190,13 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 14,
-    color: colors.light.textMuted,
     fontWeight: '600',
   },
   description: {
     fontSize: 15,
-    color: colors.light.textAlt,
     lineHeight: 22,
   },
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 16,
     gap: 14,
@@ -176,7 +204,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   row: {
     flexDirection: 'row',
@@ -209,7 +236,6 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
     lineHeight: 20,
   },
   footer: {

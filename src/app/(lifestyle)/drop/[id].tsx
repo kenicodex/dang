@@ -1,4 +1,5 @@
 import { PageNotFound } from '@/components/ui/PageStates'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -47,17 +48,21 @@ const teaserCopy = (
 const NO_DROP_TARGET = new Date(0)
 
 function CountdownUnit({ value, label }: { value: number; label: string }) {
+  const theme = useTheme()
   return (
     <View style={styles.countdownUnit}>
       <Text style={styles.countdownValue}>
         {String(value).padStart(2, '0')}
       </Text>
-      <Text style={styles.countdownUnitLabel}>{label}</Text>
+      <Text style={[styles.countdownUnitLabel, { color: theme.textMuted }]}>
+        {label}
+      </Text>
     </View>
   )
 }
 
 export default function DropDetailScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -81,12 +86,25 @@ export default function DropDetailScreen() {
   const pct = discountPercent(product.price, product.compareAtPrice)
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['bottom']}
+    >
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.hero}>
+        <View
+          style={[
+            styles.hero,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
           <Image
             source={{ uri: drop.coverUrl }}
             style={StyleSheet.absoluteFill}
@@ -127,16 +145,24 @@ export default function DropDetailScreen() {
           </Text>
 
           <View style={styles.priceRow}>
-            <Text style={styles.price}>{formatNaira(product.price)}</Text>
+            <Text style={[styles.price, { color: theme.text }]}>
+              {formatNaira(product.price)}
+            </Text>
             {!!product.compareAtPrice && (
-              <Text style={styles.priceStrike}>
+              <Text style={[styles.priceStrike, { color: theme.textSoft }]}>
                 {formatNaira(product.compareAtPrice)}
               </Text>
             )}
-            {pct > 0 && <Text style={styles.savePct}>SAVE {pct}%</Text>}
+            {pct > 0 && (
+              <Text style={[styles.savePct, { color: theme.success }]}>
+                SAVE {pct}%
+              </Text>
+            )}
           </View>
 
-          <Text style={styles.description}>{drop.description}</Text>
+          <Text style={[styles.description, { color: theme.textAlt }]}>
+            {drop.description}
+          </Text>
 
           <View style={styles.countdownCard}>
             <Text style={styles.countdownLabel}>
@@ -170,7 +196,9 @@ export default function DropDetailScreen() {
             disabled={!teaser.href}
             onPress={() => teaser.href && router.push(teaser.href as any)}
           >
-            <Text style={styles.teaserText}>{teaser.text}</Text>
+            <Text style={[styles.teaserText, { color: theme.textMuted }]}>
+              {teaser.text}
+            </Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -181,11 +209,9 @@ export default function DropDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   hero: {
     height: 380,
-    backgroundColor: colors.light.surfaceAlt,
   },
   heroBar: {
     position: 'absolute',
@@ -239,22 +265,18 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.light.text,
   },
   priceStrike: {
     fontSize: 15,
-    color: colors.light.textSoft,
     textDecorationLine: 'line-through',
   },
   savePct: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
   description: {
     fontSize: 15,
     lineHeight: 22,
-    color: colors.light.textAlt,
     marginBottom: 20,
   },
   countdownCard: {
@@ -292,7 +314,6 @@ const styles = StyleSheet.create({
   },
   countdownUnitLabel: {
     fontSize: 11,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   countdownColon: {
@@ -322,7 +343,6 @@ const styles = StyleSheet.create({
   },
   teaserText: {
     fontSize: 13,
-    color: colors.light.textMuted,
     textAlign: 'center',
   },
 })

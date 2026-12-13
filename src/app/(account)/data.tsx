@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
@@ -40,6 +41,7 @@ const DEFAULT_SELECTED = [
 ]
 
 export default function DataPortabilityScreen() {
+  const theme = useTheme()
   const [selected, setSelected] = useState<string[]>(DEFAULT_SELECTED)
   const [confirmed, setConfirmed] = useState(false)
   const showToast = useUIStore((s) => s.showToast)
@@ -76,14 +78,25 @@ export default function DataPortabilityScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Export My Data
@@ -98,8 +111,10 @@ export default function DataPortabilityScreen() {
       >
         <View style={styles.heroRow}>
           <View style={styles.heroText}>
-            <Text style={styles.heading}>Your Data. Your Choice</Text>
-            <Text style={styles.subheading}>
+            <Text style={[styles.heading, { color: theme.text }]}>
+              Your Data. Your Choice
+            </Text>
+            <Text style={[styles.subheading, { color: theme.textMuted }]}>
               Download a copy of any of your data instantly. You can download
               and export what you want, whenever you want.
             </Text>
@@ -114,32 +129,60 @@ export default function DataPortabilityScreen() {
         </View>
 
         <View style={styles.rightsCard}>
-          <Text style={styles.rightsTitle}>Your right to data portability</Text>
-          <Text style={styles.rightsBody}>
+          <Text style={[styles.rightsTitle, { color: theme.text }]}>
+            Your right to data portability
+          </Text>
+          <Text style={[styles.rightsBody, { color: theme.textAlt }]}>
             Under GDPR (UK) and NDPR (Nigeria) you have the right to export all
             your personal data in a portable format. No technical assistance
             required.
           </Text>
           <View style={styles.complianceRow}>
-            <View style={styles.complianceBadge}>
+            <View
+              style={[
+                styles.complianceBadge,
+                { backgroundColor: theme.bg },
+                { backgroundColor: theme.bg },
+              ]}
+            >
               <Text style={styles.complianceFlag}>🇬🇧</Text>
               <View>
-                <Text style={styles.complianceLabel}>GDPR (UK)</Text>
-                <Text style={styles.complianceStatus}>Compliant ✓</Text>
+                <Text style={[styles.complianceLabel, { color: theme.text }]}>
+                  GDPR (UK)
+                </Text>
+                <Text
+                  style={[styles.complianceStatus, { color: theme.success }]}
+                >
+                  Compliant ✓
+                </Text>
               </View>
             </View>
-            <View style={styles.complianceBadge}>
+            <View
+              style={[
+                styles.complianceBadge,
+                { backgroundColor: theme.bg },
+                { backgroundColor: theme.bg },
+              ]}
+            >
               <Text style={styles.complianceFlag}>🇳🇬</Text>
               <View>
-                <Text style={styles.complianceLabel}>NDPR (Nigeria)</Text>
-                <Text style={styles.complianceStatus}>Compliant ✓</Text>
+                <Text style={[styles.complianceLabel, { color: theme.text }]}>
+                  NDPR (Nigeria)
+                </Text>
+                <Text
+                  style={[styles.complianceStatus, { color: theme.success }]}
+                >
+                  Compliant ✓
+                </Text>
               </View>
             </View>
           </View>
         </View>
 
         <View style={styles.selectHeaderRow}>
-          <Text style={styles.selectLabel}>Select Data to Export</Text>
+          <Text style={[styles.selectLabel, { color: theme.textSoft }]}>
+            Select Data to Export
+          </Text>
           <Pressable onPress={toggleSelectAll}>
             <Text style={styles.selectAllText}>
               {allSelected ? 'Deselect All' : 'Select All'}
@@ -147,18 +190,34 @@ export default function DataPortabilityScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.itemsCard}>
+        <View
+          style={[
+            styles.itemsCard,
+            { backgroundColor: theme.bg },
+            { backgroundColor: theme.bg },
+          ]}
+        >
           {EXPORT_ITEMS.map((item, i) => (
             <View
               key={item.id}
-              style={[styles.itemRow, i > 0 && styles.itemRowDivider]}
+              style={[
+                styles.itemRow,
+                i > 0 && [
+                  styles.itemRowDivider,
+                  { borderTopColor: theme.border },
+                ],
+              ]}
             >
               <Checkbox
                 checked={selected.includes(item.id)}
                 onChange={() => toggleItem(item.id)}
               />
-              <Text style={styles.itemLabel}>{item.label}</Text>
-              <Text style={styles.itemSize}>{item.size}</Text>
+              <Text style={[styles.itemLabel, { color: theme.text }]}>
+                {item.label}
+              </Text>
+              <Text style={[styles.itemSize, { color: theme.textSoft }]}>
+                {item.size}
+              </Text>
               <Pressable
                 style={styles.downloadPill}
                 accessibilityRole="button"
@@ -176,30 +235,30 @@ export default function DataPortabilityScreen() {
           ))}
         </View>
 
-        <View style={styles.infoBanner}>
-          <Icon
-            name="info.circle.fill"
-            size={16}
-            tintColor={colors.light.semantic.warning}
-          />
+        <View
+          style={[styles.infoBanner, { backgroundColor: theme.warningSoft }]}
+        >
+          <Icon name="info.circle.fill" size={16} tintColor={theme.warning} />
           <View style={styles.infoText}>
-            <Text style={styles.infoTitle}>
+            <Text style={[styles.infoTitle, { color: theme.text }]}>
               Files will be downloaded to your device
             </Text>
-            <Text style={styles.infoBody}>
+            <Text style={[styles.infoBody, { color: theme.textMuted }]}>
               If files are large they will be downloaded as a{' '}
               <Text style={styles.infoBold}>zip</Text> folder.
             </Text>
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>Confirmation Checkbox</Text>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
+          Confirmation Checkbox
+        </Text>
         <Pressable
           style={styles.confirmRow}
           onPress={() => setConfirmed((v) => !v)}
         >
           <Checkbox checked={confirmed} onChange={setConfirmed} />
-          <Text style={styles.confirmText}>
+          <Text style={[styles.confirmText, { color: theme.textAlt }]}>
             I am completely aware of this export
           </Text>
         </Pressable>
@@ -221,7 +280,6 @@ export default function DataPortabilityScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -234,7 +292,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -261,13 +318,11 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 19,
     fontWeight: '800',
-    color: colors.light.text,
     marginBottom: 6,
   },
   subheading: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textMuted,
   },
   heroIcon: {
     width: 60,
@@ -286,13 +341,11 @@ const styles = StyleSheet.create({
   rightsTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 6,
   },
   rightsBody: {
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textAlt,
     marginBottom: 14,
   },
   complianceRow: {
@@ -304,7 +357,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.light.bg,
     borderRadius: 14,
     padding: 10,
   },
@@ -314,12 +366,10 @@ const styles = StyleSheet.create({
   complianceLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.light.text,
   },
   complianceStatus: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.light.semantic.success,
   },
   selectHeaderRow: {
     flexDirection: 'row',
@@ -332,7 +382,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: colors.light.textSoft,
   },
   selectAllText: {
     fontSize: 13,
@@ -340,7 +389,6 @@ const styles = StyleSheet.create({
     color: colors.light.primary[500],
   },
   itemsCard: {
-    backgroundColor: colors.light.bg,
     borderRadius: 18,
     marginBottom: 18,
     overflow: 'hidden',
@@ -354,17 +402,14 @@ const styles = StyleSheet.create({
   },
   itemRowDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.light.border,
   },
   itemLabel: {
     flex: 1,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   itemSize: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   downloadPill: {
     flexDirection: 'row',
@@ -383,7 +428,6 @@ const styles = StyleSheet.create({
   infoBanner: {
     flexDirection: 'row',
     gap: 10,
-    backgroundColor: colors.light.semantic.warningBg,
     borderRadius: 16,
     padding: 14,
     marginBottom: 20,
@@ -394,13 +438,11 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 2,
   },
   infoBody: {
     fontSize: 12,
     lineHeight: 17,
-    color: colors.light.textMuted,
   },
   infoBold: {
     fontWeight: '700',
@@ -408,7 +450,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   confirmRow: {
@@ -421,7 +462,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 19,
-    color: colors.light.textAlt,
   },
   exportButton: {
     borderRadius: 999,

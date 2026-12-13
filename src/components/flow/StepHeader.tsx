@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
 import { Pressable, View, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
@@ -13,6 +14,7 @@ interface StepHeaderProps {
 }
 
 export function StepHeader({ onBack, progress, rightSlot }: StepHeaderProps) {
+  const theme = useTheme()
   return (
     <View>
       <View style={styles.row}>
@@ -24,11 +26,7 @@ export function StepHeader({ onBack, progress, rightSlot }: StepHeaderProps) {
               accessibilityRole="button"
               accessibilityLabel="Go back"
             >
-              <Icon
-                name="chevron.left"
-                size={20}
-                tintColor={colors.light.text}
-              />
+              <Icon name="chevron.left" size={20} tintColor={theme.text} />
             </Pressable>
           )}
         </View>
@@ -43,10 +41,11 @@ export function StepHeader({ onBack, progress, rightSlot }: StepHeaderProps) {
       </View>
 
       {progress != null && (
-        <View style={styles.progressTrack}>
+        <View style={[styles.progressTrack, { backgroundColor: theme.border }]}>
           <View
             style={[
               styles.progressFill,
+              { backgroundColor: theme.brand },
               { width: `${Math.round(progress * 100)}%` },
             ]}
           />
@@ -77,11 +76,9 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 3,
-    backgroundColor: colors.light.border,
     marginTop: 8,
   },
   progressFill: {
     height: '100%',
-    backgroundColor: colors.light.primary[500],
   },
 })

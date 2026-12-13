@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -14,6 +15,7 @@ interface StreakCardProps {
 }
 
 export function StreakCard({ days, todayIndex, points = 15 }: StreakCardProps) {
+  const theme = useTheme()
   const streakCount = days.filter(Boolean).length
 
   return (
@@ -22,7 +24,7 @@ export function StreakCard({ days, todayIndex, points = 15 }: StreakCardProps) {
         <View style={styles.leftRow}>
           <Text style={styles.emoji}>🔥</Text>
           <Text variant="h3">{streakCount} days</Text>
-          <Text style={styles.label}>streak</Text>
+          <Text style={[styles.label, { color: theme.textMuted }]}>streak</Text>
         </View>
         <View style={styles.pointsBadge}>
           <Text style={styles.pointsBadgeText}>+{points} pts</Text>
@@ -31,10 +33,12 @@ export function StreakCard({ days, todayIndex, points = 15 }: StreakCardProps) {
       <View style={styles.daysRow}>
         {WEEKDAYS.map((day, i) => (
           <View key={day} style={styles.day}>
-            <Text style={styles.dayLabel}>{day}</Text>
+            <Text style={[styles.dayLabel, { color: theme.textMuted }]}>
+              {day}
+            </Text>
             <View
               style={[
-                styles.dot,
+                [styles.dot, { borderColor: theme.border }],
                 days[i] && styles.dotDone,
                 i === todayIndex && !days[i] && styles.dotToday,
               ]}
@@ -47,7 +51,9 @@ export function StreakCard({ days, todayIndex, points = 15 }: StreakCardProps) {
                   weight="bold"
                 />
               ) : (
-                <Text style={styles.dotIndex}>{i + 1}</Text>
+                <Text style={[styles.dotIndex, { color: theme.textMuted }]}>
+                  {i + 1}
+                </Text>
               )}
             </View>
           </View>
@@ -75,9 +81,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 24,
   },
-  label: {
-    color: colors.light.textMuted,
-  },
+  label: {},
   pointsBadge: {
     backgroundColor: colors.light.tertiary[50],
     paddingHorizontal: 10,
@@ -99,14 +103,12 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontSize: 11,
-    color: colors.light.textMuted,
   },
   dot: {
     width: 32,
     height: 32,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -120,6 +122,5 @@ const styles = StyleSheet.create({
   dotIndex: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.textMuted,
   },
 })

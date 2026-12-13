@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -21,6 +22,7 @@ type CheckState =
   | { status: 'done'; update: UpdatePrompt | null }
 
 export default function UpdatesScreen() {
+  const theme = useTheme()
   const [state, setState] = useState<CheckState>({ status: 'checking' })
   const current = currentAppVersion()
 
@@ -55,14 +57,25 @@ export default function UpdatesScreen() {
   const update = state.status === 'done' ? state.update : null
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3">App Updates</Text>
         <View style={styles.headerSpacer} />
@@ -75,15 +88,27 @@ export default function UpdatesScreen() {
           style={styles.logo}
         />
 
-        <View style={styles.versionCard}>
+        <View
+          style={[
+            [styles.versionCard, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <View style={styles.versionRow}>
-            <Text style={styles.versionLabel}>Installed version</Text>
-            <Text style={styles.versionValue}>{current}</Text>
+            <Text style={[styles.versionLabel, { color: theme.textMuted }]}>
+              Installed version
+            </Text>
+            <Text style={[styles.versionValue, { color: theme.text }]}>
+              {current}
+            </Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.versionRow}>
-            <Text style={styles.versionLabel}>New version</Text>
-            <Text style={styles.versionValue}>
+            <Text style={[styles.versionLabel, { color: theme.textMuted }]}>
+              New version
+            </Text>
+            <Text style={[styles.versionValue, { color: theme.text }]}>
               {state.status === 'checking'
                 ? 'Checking…'
                 : state.status === 'error'
@@ -99,7 +124,7 @@ export default function UpdatesScreen() {
 
         {state.status === 'error' && (
           <>
-            <Text style={styles.message}>
+            <Text style={[styles.message, { color: theme.textMuted }]}>
               Could not check for updates. Check your connection and try again.
             </Text>
             <Button
@@ -112,14 +137,14 @@ export default function UpdatesScreen() {
         )}
 
         {state.status === 'done' && !update && (
-          <Text style={styles.message}>
+          <Text style={[styles.message, { color: theme.textMuted }]}>
             You’re on the latest version of Dang.
           </Text>
         )}
 
         {update?.kind === 'store' && (
           <>
-            <Text style={styles.message}>
+            <Text style={[styles.message, { color: theme.textMuted }]}>
               A new version of Dang is available in the App Store.
             </Text>
             <Button
@@ -133,7 +158,7 @@ export default function UpdatesScreen() {
 
         {update?.kind === 'ota' && (
           <>
-            <Text style={styles.message}>
+            <Text style={[styles.message, { color: theme.textMuted }]}>
               An update has been downloaded. Restart Dang to apply it.
             </Text>
             <Button
@@ -152,7 +177,6 @@ export default function UpdatesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -167,7 +191,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.light.surface,
   },
   headerSpacer: {
     width: 36,
@@ -187,8 +210,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 16,
   },
   versionRow: {
@@ -198,11 +219,9 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   versionLabel: {
-    color: colors.light.textMuted,
     fontSize: 14,
   },
   versionValue: {
-    color: colors.light.text,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -211,7 +230,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.border,
   },
   message: {
-    color: colors.light.textMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginTop: 24,

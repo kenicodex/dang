@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
 import {
   NativeSyntheticEvent,
@@ -31,6 +32,7 @@ export function OtpInput({
   autoFocus,
   horizontalInset = 48,
 }: OtpInputProps) {
+  const theme = useTheme()
   const inputs = useRef<Array<TextInput | null>>([])
   const { width: screenWidth } = useWindowDimensions()
 
@@ -76,7 +78,14 @@ export function OtpInput({
               inputs.current[index] = ref
             }}
             style={[
-              styles.box,
+              [
+                styles.box,
+                {
+                  borderColor: theme.border,
+                  backgroundColor: theme.surface,
+                  color: theme.text,
+                },
+              ],
               { width: boxSize, height: boxSize, fontSize: boxSize * 0.4 },
               digit && styles.boxFilled,
             ]}
@@ -105,10 +114,7 @@ const styles = StyleSheet.create({
   box: {
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
     fontWeight: '700',
-    color: colors.light.text,
   },
   boxFilled: {
     borderColor: colors.light.primary[500],

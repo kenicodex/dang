@@ -1,4 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
+import { useTheme } from '@/hooks/use-theme'
 import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import {
   PageError,
@@ -29,11 +30,11 @@ import {
 import { ApiError } from '@/api/client'
 import { useCreatePostMutation, usePostThread } from '@/api/hooks/posts.hooks'
 import { useAuthStore, useUIStore } from '@/store'
-import { colors } from '@/theme/colors'
 import type { Reply } from '@/types/community'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function PostDetailScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -98,10 +99,17 @@ export default function PostDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Post
@@ -128,7 +136,13 @@ export default function PostDetailScreen() {
             onBookmark={() => {}}
           />
 
-          <View style={styles.divider} />
+          <View
+            style={[
+              styles.divider,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          />
 
           <View style={styles.repliesSection}>
             {replies.length > 0 ? (
@@ -141,7 +155,7 @@ export default function PostDetailScreen() {
                 />
               ))
             ) : (
-              <Text style={styles.empty}>
+              <Text style={[styles.empty, { color: theme.textMuted }]}>
                 No replies yet. Be the first to join the conversation.
               </Text>
             )}
@@ -169,7 +183,6 @@ export default function PostDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   flex: {
     flex: 1,
@@ -198,14 +211,12 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 8,
-    backgroundColor: colors.light.surfaceAlt,
   },
   repliesSection: {
     paddingHorizontal: 16,
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
     paddingHorizontal: 20,
   },

@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -29,6 +30,7 @@ interface ActionRow {
 }
 
 export default function ManageSubscriptionsScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const status = useBillingStore((s) => s.status)
   const cancelAtPeriodEnd = useBillingStore((s) => s.cancelAtPeriodEnd)
@@ -65,8 +67,8 @@ export default function ManageSubscriptionsScreen() {
       ? {
           key: 'keep',
           icon: 'arrow.uturn.left',
-          iconTint: colors.light.semantic.success,
-          iconBg: colors.light.semantic.successBg,
+          iconTint: theme.success,
+          iconBg: theme.successSoft,
           title: 'Keep My Subscription',
           subtitle: 'Undo the scheduled cancellation',
           onPress: keepSubscription,
@@ -74,10 +76,10 @@ export default function ManageSubscriptionsScreen() {
       : {
           key: 'cancel',
           icon: 'xmark',
-          iconTint: colors.light.semantic.error,
-          iconBg: colors.light.semantic.errorBg,
+          iconTint: theme.danger,
+          iconBg: theme.dangerSoft,
           title: 'Cancel Subscription',
-          titleColor: colors.light.semantic.error,
+          titleColor: theme.danger,
           subtitle: 'Access continues until period ends',
           onPress: () => setCancelVisible(true),
         },
@@ -93,25 +95,39 @@ export default function ManageSubscriptionsScreen() {
   ]
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Manage subscriptions
         </Text>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Search subscriptions"
           onPress={() => comingSoon('Search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -124,26 +140,32 @@ export default function ManageSubscriptionsScreen() {
 
         <View style={styles.rowList}>
           {rows.map((row) => (
-            <Pressable key={row.key} style={styles.row} onPress={row.onPress}>
+            <Pressable
+              key={row.key}
+              style={[
+                styles.row,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+              onPress={row.onPress}
+            >
               <View style={[styles.rowIcon, { backgroundColor: row.iconBg }]}>
                 <Icon name={row.icon} size={16} tintColor={row.iconTint} />
               </View>
               <View style={styles.rowText}>
                 <Text
                   style={[
-                    styles.rowTitle,
+                    [styles.rowTitle, { color: theme.text }],
                     row.titleColor && { color: row.titleColor },
                   ]}
                 >
                   {row.title}
                 </Text>
-                <Text style={styles.rowSubtitle}>{row.subtitle}</Text>
+                <Text style={[styles.rowSubtitle, { color: theme.textMuted }]}>
+                  {row.subtitle}
+                </Text>
               </View>
-              <Icon
-                name="chevron.right"
-                size={14}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="chevron.right" size={14} tintColor={theme.textSoft} />
             </Pressable>
           ))}
         </View>
@@ -172,7 +194,6 @@ export default function ManageSubscriptionsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -186,7 +207,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -205,7 +225,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 14,
     ...shadows.sm,
@@ -223,11 +242,9 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   rowSubtitle: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
 })

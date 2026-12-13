@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { BackButton } from '@/components/ui/BackButton'
 import { useMemo, useState } from 'react'
@@ -18,12 +19,12 @@ import {
 } from '@/components/learning'
 import { useCourses } from '@/api/hooks'
 import { useLearningStore } from '@/store'
-import { colors } from '@/theme/colors'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type HubTab = 'discover' | 'myCourses'
 
 export default function LearningHubScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [tab, setTab] = useState<HubTab>('discover')
@@ -60,24 +61,31 @@ export default function LearningHubScreen() {
   const goToCourse = (id: string) => router.push(`/(learning)/course/${id}`)
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <BackButton />
         <Text variant="h2" style={styles.headerTitle}>
           Learning Hub
         </Text>
         <Pressable
-          style={styles.searchButton}
+          style={[
+            styles.searchButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Search courses"
           onPress={() => comingSoon('Course search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={18}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -158,7 +166,6 @@ export default function LearningHubScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -175,7 +182,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

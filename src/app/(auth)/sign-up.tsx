@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
@@ -12,6 +13,7 @@ import { colors } from '@/theme/colors'
 import { GOOGLE_SIGN_IN_ENABLED } from '@/constants/features'
 
 export default function SignUpScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { appleAvailable, handleAppleSignIn, handleGoogleSignIn, isLoading } =
     useOAuthSignIn()
@@ -26,7 +28,7 @@ export default function SignUpScreen() {
             contentFit="contain"
             style={styles.logo}
           />
-          <Text style={styles.tagline}>
+          <Text style={[styles.tagline, { color: theme.textMuted }]}>
             a private community for women who are serious about faith, career,
             and growth
           </Text>
@@ -36,7 +38,7 @@ export default function SignUpScreen() {
           <Text variant="h2" style={styles.headline}>
             Join the community
           </Text>
-          <Text style={styles.heroSubtitle}>
+          <Text style={[styles.heroSubtitle, { color: theme.textMuted }]}>
             2,000+ women are already inside.
           </Text>
         </View>
@@ -59,15 +61,15 @@ export default function SignUpScreen() {
             title="Continue with phone"
             variant="outline"
             size="lg"
-            icon={
-              <Icon name="phone.fill" size={18} tintColor={colors.light.text} />
-            }
+            icon={<Icon name="phone.fill" size={18} tintColor={theme.text} />}
             onPress={() => router.push('/(auth)/phone')}
           />
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
+            <Text style={[styles.dividerText, { color: theme.textSoft }]}>
+              or
+            </Text>
             <View style={styles.dividerLine} />
           </View>
 
@@ -77,13 +79,7 @@ export default function SignUpScreen() {
               variant="outline"
               size="lg"
               loading={isLoading}
-              icon={
-                <Icon
-                  name="apple.logo"
-                  size={18}
-                  tintColor={colors.light.text}
-                />
-              }
+              icon={<Icon name="apple.logo" size={18} tintColor={theme.text} />}
               onPress={handleAppleSignIn}
             />
           )}
@@ -105,12 +101,12 @@ export default function SignUpScreen() {
           )}
         </View>
 
-        <Text style={styles.legal}>
+        <Text style={[styles.legal, { color: theme.textSoft }]}>
           By continuing, you agree to DANG&rsquo;s Terms of Service and Privacy
           Policy
         </Text>
 
-        <Text style={styles.signInRow}>
+        <Text style={[styles.signInRow, { color: theme.textMuted }]}>
           already have an account?{' '}
           <Text
             style={styles.signInLink}
@@ -141,7 +137,6 @@ const styles = StyleSheet.create({
   },
   tagline: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     paddingHorizontal: 12,
   },
   hero: {
@@ -154,7 +149,6 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     marginTop: 6,
-    color: colors.light.textMuted,
   },
   actions: {
     gap: 12,
@@ -171,20 +165,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.border,
   },
   dividerText: {
-    color: colors.light.textSoft,
     fontSize: 13,
   },
   legal: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginTop: 24,
     paddingHorizontal: 16,
     lineHeight: 18,
   },
   signInRow: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 'auto',
     marginBottom: 8,
   },

@@ -1,16 +1,17 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 
 /** Shown while the saved session is checked on launch, before the app decides where to send the user. */
 export function SessionLoadingScreen() {
+  const theme = useTheme()
   return (
     <View
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.bg }]}
       accessibilityRole="progressbar"
       accessibilityLabel="Loading"
     >
-      <ActivityIndicator size="large" color={colors.light.primary[500]} />
+      <ActivityIndicator size="large" color={theme.brand} />
     </View>
   )
 }
@@ -20,6 +21,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.light.neutral.background,
   },
 })

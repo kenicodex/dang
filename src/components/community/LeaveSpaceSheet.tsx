@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -19,6 +20,7 @@ export function LeaveSpaceSheet({
   onClose,
   onConfirmLeave,
 }: LeaveSpaceSheetProps) {
+  const theme = useTheme()
   const [step, setStep] = useState<'options' | 'confirm'>('options')
 
   const handleClose = () => {
@@ -33,25 +35,27 @@ export function LeaveSpaceSheet({
           <Icon
             name="rectangle.portrait.and.arrow.right"
             size={18}
-            tintColor={colors.light.semantic.error}
+            tintColor={theme.danger}
           />
-          <Text style={styles.optionText}>Exit this space</Text>
+          <Text style={[styles.optionText, { color: theme.danger }]}>
+            Exit this space
+          </Text>
         </Pressable>
       ) : (
         <View>
-          <Text style={styles.confirmEyebrow}>
+          <Text style={[styles.confirmEyebrow, { color: theme.textSoft }]}>
             Are you sure you want to leave
           </Text>
           <Text variant="h2" style={styles.confirmSpaceName}>
             {spaceName}
           </Text>
-          <Text style={styles.confirmBody}>
+          <Text style={[styles.confirmBody, { color: theme.textMuted }]}>
             You&rsquo;ll lose access to the space and will no longer be able to
             participate, but your previous posts will still be visible
           </Text>
 
           <Pressable
-            style={styles.exitButton}
+            style={[styles.exitButton, { backgroundColor: theme.danger }]}
             onPress={() => {
               onConfirmLeave()
               handleClose()
@@ -59,8 +63,13 @@ export function LeaveSpaceSheet({
           >
             <Text style={styles.exitButtonText}>Exit this space</Text>
           </Pressable>
-          <Pressable style={styles.cancelButton} onPress={handleClose}>
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+          <Pressable
+            style={[styles.cancelButton, { borderColor: theme.border }]}
+            onPress={handleClose}
+          >
+            <Text style={[styles.cancelButtonText, { color: theme.text }]}>
+              Cancel
+            </Text>
           </Pressable>
         </View>
       )}
@@ -78,12 +87,10 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.semantic.error,
   },
   confirmEyebrow: {
     fontSize: 20,
     fontWeight: '600',
-    color: colors.light.textSoft,
     lineHeight: 26,
   },
   confirmSpaceName: {
@@ -92,14 +99,12 @@ const styles = StyleSheet.create({
   },
   confirmBody: {
     fontSize: 14,
-    color: colors.light.textMuted,
     lineHeight: 20,
     marginBottom: 24,
   },
   exitButton: {
     paddingVertical: 16,
     borderRadius: 999,
-    backgroundColor: colors.light.semantic.error,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -113,12 +118,10 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelButtonText: {
-    color: colors.light.text,
     fontWeight: '700',
     fontSize: 16,
   },

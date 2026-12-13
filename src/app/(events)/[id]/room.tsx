@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -22,6 +23,7 @@ import type { EventParticipant } from '@/types/events'
 type RoomState = 'waiting' | 'live' | 'ended'
 
 export default function EventRoomScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
@@ -75,7 +77,9 @@ export default function EventRoomScreen() {
               <Text style={styles.countPillText}>{joinedCount}</Text>
             </View>
             <View style={styles.livePill}>
-              <View style={styles.liveDot} />
+              <View
+                style={[styles.liveDot, { backgroundColor: theme.surface }]}
+              />
               <Text style={styles.livePillText}>LIVE</Text>
             </View>
           </View>
@@ -181,7 +185,7 @@ export default function EventRoomScreen() {
           <Button
             title="Watch Recording"
             variant="outline"
-            style={styles.leaveButton}
+            style={[styles.leaveButton, { backgroundColor: theme.surface }]}
             textStyle={styles.whiteText}
             onPress={() => comingSoon('Recordings')}
           />
@@ -252,7 +256,7 @@ export default function EventRoomScreen() {
       <View style={styles.footer}>
         <Button
           title="Leave"
-          style={styles.leaveButton}
+          style={[styles.leaveButton, { backgroundColor: theme.surface }]}
           onPress={() => router.back()}
         />
         <Button
@@ -301,6 +305,7 @@ function ParticipantTile({
   participant: EventParticipant
   big?: boolean
 }) {
+  const theme = useTheme()
   return (
     <View style={[styles.tile, big && styles.tileBig]}>
       {participant.avatarUrl ? (
@@ -327,11 +332,7 @@ function ParticipantTile({
         </Text>
       </View>
       <View style={styles.tileMicBadge}>
-        <Icon
-          name="mic.slash.fill"
-          size={11}
-          tintColor={colors.light.semantic.error}
-        />
+        <Icon name="mic.slash.fill" size={11} tintColor={theme.danger} />
       </View>
     </View>
   )
@@ -519,7 +520,6 @@ const styles = StyleSheet.create({
   leaveButton: {
     flex: 1,
     borderRadius: 999,
-    backgroundColor: colors.light.neutral.white,
   },
   joinButton: {
     flex: 1,
@@ -566,7 +566,6 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.light.neutral.white,
   },
   livePillText: {
     fontSize: 11,

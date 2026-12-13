@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
@@ -14,6 +15,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
 export default function ResetPasswordScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { email = '', code = '' } = useLocalSearchParams<{
     email?: string
@@ -63,7 +65,7 @@ export default function ResetPasswordScreen() {
           <Text variant="h2" style={styles.headline}>
             Invalid reset request
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             This password reset request is missing details. Please start again.
           </Text>
           <Button
@@ -93,7 +95,7 @@ export default function ResetPasswordScreen() {
           <Text variant="h2" style={styles.headline}>
             Password updated
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
             Your password has been reset. You can now sign in with your new
             password.
           </Text>
@@ -115,7 +117,7 @@ export default function ResetPasswordScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>🔒</Text>
         <Text variant="h2">Set a new password</Text>
-        <Text style={styles.subtitleLeft}>
+        <Text style={[styles.subtitleLeft, { color: theme.textMuted }]}>
           Your new password must be at least 8 characters and include uppercase,
           lowercase, and a number.
         </Text>
@@ -177,7 +179,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitleLeft: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
@@ -203,7 +204,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
     lineHeight: 20,

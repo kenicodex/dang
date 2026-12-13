@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React, { useEffect } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -21,6 +22,7 @@ export function WaitingRoomView({
   onLeave,
   onReady,
 }: WaitingRoomViewProps) {
+  const theme = useTheme()
   const target = session.startsAt ?? new Date()
   const { minutes, seconds, isDone } = useCountdown(target)
 
@@ -84,7 +86,10 @@ export function WaitingRoomView({
         </View>
       </View>
 
-      <Pressable style={styles.leaveButton} onPress={onLeave}>
+      <Pressable
+        style={[styles.leaveButton, { backgroundColor: theme.surface }]}
+        onPress={onLeave}
+      >
         <Icon
           name="phone.down.fill"
           size={16}
@@ -220,7 +225,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
     borderRadius: 999,
     paddingVertical: 16,
     marginBottom: 12,

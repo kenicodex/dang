@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -6,6 +7,7 @@ import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export function ReceiptsBanner() {
+  const theme = useTheme()
   const showToast = useUIStore((s) => s.showToast)
 
   return (
@@ -15,7 +17,7 @@ export function ReceiptsBanner() {
         size={18}
         tintColor={colors.light.primary[500]}
       />
-      <Text style={styles.text}>
+      <Text style={[styles.text, { color: theme.textMuted }]}>
         All receipts are stored securely and available for download
       </Text>
       <Pressable
@@ -42,7 +44,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     lineHeight: 16,
-    color: colors.light.textMuted,
   },
   link: {
     fontSize: 13,

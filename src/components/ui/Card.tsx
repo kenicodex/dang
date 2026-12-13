@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, ViewProps, StyleSheet } from 'react-native'
 
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 import { shadows } from '@/theme/shadows'
 
 interface CardProps extends ViewProps {
@@ -9,8 +9,17 @@ interface CardProps extends ViewProps {
 }
 
 export function Card({ padded = true, style, children, ...props }: CardProps) {
+  const theme = useTheme()
   return (
-    <View style={[styles.card, padded && styles.padded, style]} {...props}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        padded && styles.padded,
+        style,
+      ]}
+      {...props}
+    >
       {children}
     </View>
   )
@@ -18,7 +27,6 @@ export function Card({ padded = true, style, children, ...props }: CardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     ...shadows.sm,
   },

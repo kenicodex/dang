@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
@@ -71,6 +72,7 @@ function formatNaira(amount: number) {
 }
 
 export default function PlanStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     firstName?: string
@@ -136,12 +138,18 @@ export default function PlanStepScreen() {
         <Text variant="h2" style={styles.title}>
           Choose your plan
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           All plans include daily prayers, community access, and streaks.
           Upgrade anytime.
         </Text>
 
-        <View style={styles.tabs}>
+        <View
+          style={[
+            styles.tabs,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           {PLAN_ORDER.map((key) => {
             const selected = key === planKey
             return (
@@ -155,12 +163,21 @@ export default function PlanStepScreen() {
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
                   onPress={() => setPlanKey(key)}
-                  style={[styles.tab, selected && styles.tabSelected]}
+                  style={[
+                    styles.tab,
+                    selected && [
+                      styles.tabSelected,
+                      { backgroundColor: theme.surface },
+                    ],
+                  ]}
                 >
                   <Text
                     style={[
-                      styles.tabLabel,
-                      selected && styles.tabLabelSelected,
+                      [styles.tabLabel, { color: theme.textMuted }],
+                      selected && [
+                        styles.tabLabelSelected,
+                        { color: theme.text },
+                      ],
                     ]}
                     numberOfLines={1}
                   >
@@ -172,9 +189,19 @@ export default function PlanStepScreen() {
           })}
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.planName}>{plan.label}</Text>
-          <Text style={styles.benefitsTitle}>Benefits</Text>
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Text style={[styles.planName, { color: theme.text }]}>
+            {plan.label}
+          </Text>
+          <Text style={[styles.benefitsTitle, { color: theme.textSoft }]}>
+            Benefits
+          </Text>
           <View style={styles.divider} />
           {plan.benefits.map((benefit) => (
             <View key={benefit} style={styles.benefitRow}>
@@ -186,7 +213,9 @@ export default function PlanStepScreen() {
                   tintColor={colors.light.primary[500]}
                 />
               </View>
-              <Text style={styles.benefitText}>{benefit}</Text>
+              <Text style={[styles.benefitText, { color: theme.text }]}>
+                {benefit}
+              </Text>
             </View>
           ))}
         </View>
@@ -195,39 +224,55 @@ export default function PlanStepScreen() {
           <Pressable
             onPress={() => setCycle('monthly')}
             style={[
-              styles.pricing,
+              [
+                styles.pricing,
+                { borderColor: theme.border, backgroundColor: theme.surface },
+              ],
               cycle === 'monthly' && styles.pricingSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
-              <Text style={styles.pricingLabel}>Monthly</Text>
+              <Text style={[styles.pricingLabel, { color: theme.textMuted }]}>
+                Monthly
+              </Text>
               <Radio selected={cycle === 'monthly'} />
             </View>
-            <Text style={styles.pricingPrice}>
+            <Text style={[styles.pricingPrice, { color: theme.text }]}>
               {formatNaira(plan.monthly)}
-              <Text style={styles.pricingUnit}>/mo</Text>
+              <Text style={[styles.pricingUnit, { color: theme.textMuted }]}>
+                /mo
+              </Text>
             </Text>
-            <Text style={styles.pricingCaption}>Billed monthly</Text>
+            <Text style={[styles.pricingCaption, { color: theme.textMuted }]}>
+              Billed monthly
+            </Text>
           </Pressable>
 
           <Pressable
             onPress={() => setCycle('yearly')}
             style={[
-              styles.pricing,
+              [
+                styles.pricing,
+                { borderColor: theme.border, backgroundColor: theme.surface },
+              ],
               cycle === 'yearly' && styles.pricingSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
               <View style={styles.saveBadge}>
-                <Text style={styles.saveText}>Save 20%</Text>
+                <Text style={[styles.saveText, { color: theme.success }]}>
+                  Save 20%
+                </Text>
               </View>
               <Radio selected={cycle === 'yearly'} />
             </View>
-            <Text style={styles.pricingPrice}>
+            <Text style={[styles.pricingPrice, { color: theme.text }]}>
               {formatNaira(yearlyTotal)}
-              <Text style={styles.pricingUnit}>/yr</Text>
+              <Text style={[styles.pricingUnit, { color: theme.textMuted }]}>
+                /yr
+              </Text>
             </Text>
-            <Text style={styles.pricingCaption}>
+            <Text style={[styles.pricingCaption, { color: theme.textMuted }]}>
               {formatNaira(yearlyPerMonth)}/mo · Billed annually
             </Text>
           </Pressable>
@@ -240,7 +285,7 @@ export default function PlanStepScreen() {
           disabled={isPending}
           style={styles.cta}
         />
-        <Text style={styles.cancelNote}>
+        <Text style={[styles.cancelNote, { color: theme.textSoft }]}>
           Cancel anytime. Plans auto-renew until cancelled.
         </Text>
       </ScrollView>
@@ -249,8 +294,14 @@ export default function PlanStepScreen() {
 }
 
 function Radio({ selected }: { selected: boolean }) {
+  const theme = useTheme()
   return (
-    <View style={[styles.radio, selected && styles.radioSelected]}>
+    <View
+      style={[
+        [styles.radio, { borderColor: theme.border }],
+        selected && styles.radioSelected,
+      ]}
+    >
       {selected && <View style={styles.radioDot} />}
     </View>
   )
@@ -270,7 +321,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 20,
   },
@@ -278,7 +328,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 4,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     marginBottom: 16,
   },
   tabWrapper: {
@@ -289,15 +338,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
-  tabSelected: {
-    backgroundColor: colors.light.neutral.white,
-  },
+  tabSelected: {},
   tabLabel: {
     fontSize: 14,
-    color: colors.light.textMuted,
   },
   tabLabelSelected: {
-    color: colors.light.text,
     fontWeight: '600',
   },
   recommendedBadge: {
@@ -317,16 +362,13 @@ const styles = StyleSheet.create({
   card: {
     padding: 20,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     marginBottom: 16,
   },
   planName: {
     fontSize: 22,
     fontWeight: '700',
-    color: colors.light.text,
   },
   benefitsTitle: {
-    color: colors.light.textSoft,
     marginTop: 2,
   },
   divider: {
@@ -351,7 +393,6 @@ const styles = StyleSheet.create({
   benefitText: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   pricingRow: {
     flexDirection: 'row',
@@ -362,8 +403,6 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
     gap: 4,
   },
   pricingSelected: {
@@ -374,22 +413,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  pricingLabel: {
-    color: colors.light.textMuted,
-  },
+  pricingLabel: {},
   pricingPrice: {
     fontSize: 22,
     fontWeight: '700',
-    color: colors.light.text,
   },
   pricingUnit: {
     fontSize: 13,
     fontWeight: '400',
-    color: colors.light.textMuted,
   },
   pricingCaption: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   saveBadge: {
     paddingHorizontal: 6,
@@ -399,14 +433,12 @@ const styles = StyleSheet.create({
   },
   saveText: {
     fontSize: 11,
-    color: colors.light.semantic.success,
   },
   radio: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -424,7 +456,6 @@ const styles = StyleSheet.create({
   },
   cancelNote: {
     textAlign: 'center',
-    color: colors.light.textSoft,
     fontSize: 12,
     marginTop: 10,
   },

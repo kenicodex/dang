@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useState } from 'react'
 import {
   Pressable,
@@ -36,6 +37,7 @@ import { colors } from '@/theme/colors'
 const BIO_LIMIT = 2000
 
 export default function EditProfileScreen() {
+  const theme = useTheme()
   const authUser = useAuthStore((s) => s.user)
   const profile = authUser ?? NO_PROFILE
   const showToast = useUIStore((s) => s.showToast)
@@ -133,25 +135,42 @@ export default function EditProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.root,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.headerButton}
+          style={[
+            styles.headerButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Edit Profile</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>
+          Edit Profile
+        </Text>
         <Pressable
-          style={styles.headerButton}
+          style={[
+            styles.headerButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="More options"
           onPress={() => comingSoon('More options')}
         >
-          <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
+          <Icon name="ellipsis" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -204,19 +223,27 @@ export default function EditProfileScreen() {
           />
 
           <View style={styles.field}>
-            <Text style={styles.label}>Phone</Text>
+            <Text style={[styles.label, { color: theme.textMuted }]}>
+              Phone
+            </Text>
             <View style={styles.phoneRow}>
               <Pressable
-                style={styles.countryPill}
+                style={[
+                  [styles.countryPill, { borderColor: theme.border }],
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
                 onPress={() => setCountrySheetVisible(true)}
                 accessibilityRole="button"
                 accessibilityLabel="Country code"
               >
-                <Text style={styles.countryCode}>{country.dialCode}</Text>
+                <Text style={[styles.countryCode, { color: theme.text }]}>
+                  {country.dialCode}
+                </Text>
                 <Icon
                   name="chevron.down"
                   size={10}
-                  tintColor={colors.light.textMuted}
+                  tintColor={theme.textMuted}
                 />
               </Pressable>
               <TextInput
@@ -224,8 +251,15 @@ export default function EditProfileScreen() {
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
                 placeholder="Phone number"
-                placeholderTextColor={colors.light.textSoft}
-                style={styles.phoneInput}
+                placeholderTextColor={theme.textSoft}
+                style={[
+                  [
+                    styles.phoneInput,
+                    { borderColor: theme.border, color: theme.text },
+                  ],
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
               />
             </View>
           </View>
@@ -246,26 +280,44 @@ export default function EditProfileScreen() {
           />
 
           <View style={styles.field}>
-            <Text style={styles.label}>
-              Bio <Text style={styles.optional}>(Optional)</Text>
+            <Text style={[styles.label, { color: theme.textMuted }]}>
+              Bio{' '}
+              <Text style={[styles.optional, { color: theme.textSoft }]}>
+                (Optional)
+              </Text>
             </Text>
             <TextInput
               value={bio}
               onChangeText={setBio}
               placeholder="Enter a description..."
-              placeholderTextColor={colors.light.textSoft}
+              placeholderTextColor={theme.textSoft}
               multiline
               maxLength={BIO_LIMIT}
               textAlignVertical="top"
-              style={styles.bioInput}
+              style={[
+                [
+                  styles.bioInput,
+                  { borderColor: theme.border, color: theme.text },
+                ],
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
             />
-            <Text style={styles.counter}>
+            <Text style={[styles.counter, { color: theme.textSoft }]}>
               {bio.length}/{BIO_LIMIT}
             </Text>
           </View>
 
-          <View style={styles.interestsCard}>
-            <Text style={styles.interestsTitle}>My Interest</Text>
+          <View
+            style={[
+              [styles.interestsCard, { borderColor: theme.border }],
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.interestsTitle, { color: theme.text }]}>
+              My Interest
+            </Text>
             <View style={styles.tagsRow}>
               {PROFILE_INTERESTS.map((interest) => {
                 const selected = interests.includes(interest)
@@ -279,7 +331,7 @@ export default function EditProfileScreen() {
                   >
                     <Text
                       style={[
-                        styles.tagLabel,
+                        [styles.tagLabel, { color: theme.textMuted }],
                         selected && styles.tagLabelSelected,
                       ]}
                     >
@@ -324,16 +376,18 @@ export default function EditProfileScreen() {
           {COUNTRIES.map((c) => (
             <Pressable
               key={c.iso}
-              style={styles.countryRow}
+              style={[styles.countryRow, { borderBottomColor: theme.border }]}
               onPress={() => {
                 setCountry(c)
                 setCountrySheetVisible(false)
               }}
             >
-              <Text style={styles.countryName}>
+              <Text style={[styles.countryName, { color: theme.text }]}>
                 {c.flag} {c.name}
               </Text>
-              <Text style={styles.countryDial}>{c.dialCode}</Text>
+              <Text style={[styles.countryDial, { color: theme.textMuted }]}>
+                {c.dialCode}
+              </Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -345,7 +399,6 @@ export default function EditProfileScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -360,12 +413,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.light.surface,
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: colors.light.text,
   },
   scrollContent: {
     paddingBottom: 40,
@@ -404,12 +455,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   label: {
-    color: colors.light.textMuted,
     marginBottom: 6,
   },
   optional: {
     fontStyle: 'italic',
-    color: colors.light.textSoft,
   },
   phoneRow: {
     flexDirection: 'row',
@@ -422,54 +471,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 48,
     borderRadius: 12,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
   },
   countryCode: {
     fontSize: 15,
-    color: colors.light.text,
   },
   phoneInput: {
     flex: 1,
     height: 48,
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     fontSize: 15,
-    color: colors.light.text,
   },
   bioInput: {
     minHeight: 110,
     padding: 14,
     borderRadius: 12,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     fontSize: 15,
-    color: colors.light.text,
   },
   counter: {
     alignSelf: 'flex-end',
     marginTop: 4,
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   interestsCard: {
     padding: 16,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     marginTop: 6,
     marginBottom: 20,
   },
   interestsTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
     marginBottom: 12,
   },
   tagsRow: {
@@ -488,7 +524,6 @@ const styles = StyleSheet.create({
   },
   tagLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   tagLabelSelected: {
     color: colors.light.neutral.white,
@@ -505,14 +540,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.border,
   },
   countryName: {
     fontSize: 15,
-    color: colors.light.text,
   },
   countryDial: {
     fontSize: 15,
-    color: colors.light.textMuted,
   },
 })

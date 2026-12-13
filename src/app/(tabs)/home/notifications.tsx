@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
@@ -132,13 +133,19 @@ function renderBody(body: string) {
 }
 
 function NotificationLeading({ item }: { item: NotificationItem }) {
+  const theme = useTheme()
   if (item.variant === 'follow') {
     return (
       <View style={styles.followAvatars}>
-        <View style={styles.followAvatarWrap}>
+        <View style={[styles.followAvatarWrap, { borderColor: theme.bg }]}>
           <Avatar initials="JE" size="sm" />
         </View>
-        <View style={[styles.followAvatarWrap, styles.followAvatarOverlap]}>
+        <View
+          style={[
+            [styles.followAvatarWrap, { borderColor: theme.bg }],
+            styles.followAvatarOverlap,
+          ]}
+        >
           <Avatar initials="AB" size="sm" />
         </View>
       </View>
@@ -153,7 +160,12 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
           initials={item.actorName ? initials(item.actorName) : '?'}
           size="md"
         />
-        <View style={[styles.socialBadge, { backgroundColor: badge.bg }]}>
+        <View
+          style={[
+            [styles.socialBadge, { borderColor: theme.bg }],
+            { backgroundColor: badge.bg },
+          ]}
+        >
           <Icon
             name={badge.icon}
             size={9}
@@ -177,22 +189,30 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
 }
 
 function NotificationRow({ item }: { item: NotificationItem }) {
+  const theme = useTheme()
   return (
     <View style={[styles.row, item.unread && styles.rowUnread]}>
       <NotificationLeading item={item} />
       <View style={styles.rowContent}>
         <View style={styles.rowTopLine}>
-          <Text style={styles.rowTitle}>
+          <Text style={[styles.rowTitle, { color: theme.textAlt }]}>
             {item.actorName && (
-              <Text style={styles.rowActor}>{item.actorName} </Text>
+              <Text style={[styles.rowActor, { color: theme.text }]}>
+                {item.actorName}{' '}
+              </Text>
             )}
             {item.title}
           </Text>
-          <Text style={styles.rowTime}>{item.timeAgo}</Text>
+          <Text style={[styles.rowTime, { color: theme.textSoft }]}>
+            {item.timeAgo}
+          </Text>
         </View>
 
         {item.body && (
-          <Text style={styles.rowBody} numberOfLines={2}>
+          <Text
+            style={[styles.rowBody, { color: theme.textMuted }]}
+            numberOfLines={2}
+          >
             {renderBody(item.body)}
           </Text>
         )}
@@ -231,6 +251,7 @@ function NotificationGroup({
 }
 
 export default function NotificationsScreen() {
+  const theme = useTheme()
   const [notifications, setNotifications] = useState(ALL_NOTIFICATIONS)
   const [mentions, setMentions] = useState(MENTIONS)
   const [tab, setTab] = useState<NotificationTab>('all')
@@ -255,12 +276,28 @@ export default function NotificationsScreen() {
   }, [notifications])
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.backButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Notification</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>
+          Notification
+        </Text>
         <Pressable onPress={markAllRead} hitSlop={8}>
           <Text style={styles.markAllText}>Mark all as read</Text>
         </Pressable>
@@ -305,7 +342,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -319,14 +355,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: colors.light.text,
   },
   markAllText: {
     fontSize: 13,
@@ -364,7 +398,6 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -375,7 +408,6 @@ const styles = StyleSheet.create({
   followAvatarWrap: {
     borderRadius: 999,
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   followAvatarOverlap: {
     marginLeft: -14,
@@ -401,20 +433,16 @@ const styles = StyleSheet.create({
   rowTitle: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
     lineHeight: 19,
   },
   rowActor: {
     fontWeight: '700',
-    color: colors.light.text,
   },
   rowTime: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   rowBody: {
     fontSize: 13,
-    color: colors.light.textMuted,
     lineHeight: 18,
     marginTop: 4,
   },
@@ -437,7 +465,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   promoText: {
-    color: colors.light.neutral.white,
     fontSize: 16,
     fontWeight: '800',
     lineHeight: 19,

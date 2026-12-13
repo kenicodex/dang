@@ -1,4 +1,5 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
@@ -21,6 +22,7 @@ export function TicketSheet({
   event,
   attendeeName,
 }: TicketSheetProps) {
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -30,44 +32,66 @@ export function TicketSheet({
     >
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Text style={styles.eyebrow}>Your Ticket</Text>
           <Text variant="h3" style={styles.title}>
             {event.title}
           </Text>
 
-          <View style={styles.qrBox}>
-            <Icon name="qrcode" size={130} tintColor={colors.light.text} />
+          <View
+            style={[
+              [styles.qrBox, { borderColor: theme.border }],
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          >
+            <Icon name="qrcode" size={130} tintColor={theme.text} />
           </View>
 
           <View style={styles.stub}>
-            <View style={styles.dashedLine} />
+            <View
+              style={[styles.dashedLine, { borderTopColor: theme.border }]}
+            />
           </View>
 
           <View style={styles.detailsGrid}>
             <View style={styles.detailFull}>
-              <Text style={styles.detailLabel}>Name</Text>
-              <Text style={styles.detailValue}>{attendeeName}</Text>
+              <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+                Name
+              </Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>
+                {attendeeName}
+              </Text>
             </View>
             <View style={styles.detailsRow}>
               <View style={styles.detailHalf}>
-                <Text style={styles.detailLabel}>Date</Text>
-                <Text style={styles.detailValue}>{event.date}</Text>
+                <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+                  Date
+                </Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>
+                  {event.date}
+                </Text>
               </View>
               <View style={styles.detailHalf}>
-                <Text style={styles.detailLabel}>Time</Text>
-                <Text style={styles.detailValue}>{event.startTime}</Text>
+                <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+                  Time
+                </Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>
+                  {event.startTime}
+                </Text>
               </View>
             </View>
             <View style={styles.detailFull}>
-              <Text style={styles.detailLabel}>Location</Text>
-              <Text style={styles.detailValue}>
+              <Text style={[styles.detailLabel, { color: theme.textSoft }]}>
+                Location
+              </Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>
                 {event.isVirtual ? 'Virtual' : `${event.venue}, NG`}
               </Text>
             </View>
           </View>
 
-          <Text style={styles.showAtCheckin}>
+          <Text style={[styles.showAtCheckin, { color: theme.textSoft }]}>
             Show at check-in · {ticketIdFor(event.id)}
           </Text>
 
@@ -89,7 +113,6 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: colors.light.neutral.white,
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
@@ -112,10 +135,8 @@ const styles = StyleSheet.create({
     height: 170,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.light.surfaceAlt,
   },
   stub: {
     width: '100%',
@@ -126,7 +147,6 @@ const styles = StyleSheet.create({
     width: '100%',
     borderTopWidth: 1.5,
     borderStyle: 'dashed',
-    borderTopColor: colors.light.border,
   },
   detailsGrid: {
     width: '100%',
@@ -145,17 +165,14 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 12,
-    color: colors.light.textSoft,
     marginBottom: 2,
   },
   detailValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   showAtCheckin: {
     fontSize: 12,
-    color: colors.light.textSoft,
     marginBottom: 20,
   },
   closeButton: {

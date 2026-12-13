@@ -1,4 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
+import { useTheme } from '@/hooks/use-theme'
 import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
@@ -48,6 +49,7 @@ function initialsFor(name: string) {
 }
 
 function MemberRow({ member }: { member: SpaceMember }) {
+  const theme = useTheme()
   const displayName = member.profile?.displayName ?? 'Member'
   const handle = member.profile?.handle ? `@${member.profile.handle}` : ''
   return (
@@ -56,8 +58,14 @@ function MemberRow({ member }: { member: SpaceMember }) {
       <View style={styles.memberInfo}>
         <View style={styles.memberTopRow}>
           <View style={styles.memberNames}>
-            <Text style={styles.memberName}>{displayName}</Text>
-            {!!handle && <Text style={styles.memberHandle}>{handle}</Text>}
+            <Text style={[styles.memberName, { color: theme.text }]}>
+              {displayName}
+            </Text>
+            {!!handle && (
+              <Text style={[styles.memberHandle, { color: theme.textMuted }]}>
+                {handle}
+              </Text>
+            )}
           </View>
           <Button
             title="Follow"
@@ -66,7 +74,10 @@ function MemberRow({ member }: { member: SpaceMember }) {
             onPress={() => comingSoon('Following members')}
           />
         </View>
-        <Text style={styles.memberBio} numberOfLines={1}>
+        <Text
+          style={[styles.memberBio, { color: theme.textMuted }]}
+          numberOfLines={1}
+        >
           {member.role === 'LEADER'
             ? 'Leader'
             : member.role === 'MODERATOR'
@@ -79,6 +90,7 @@ function MemberRow({ member }: { member: SpaceMember }) {
 }
 
 export default function SpaceDetailScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -141,7 +153,14 @@ export default function SpaceDetailScreen() {
 
   if (isSpaceLoading) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top', 'bottom']}
+      >
         <LoadingState variant="detail" />
       </SafeAreaView>
     )
@@ -149,7 +168,14 @@ export default function SpaceDetailScreen() {
 
   if (isSpaceError) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top', 'bottom']}
+      >
         <NotFoundState
           icon="exclamationmark.circle"
           title="Couldn't load this space"
@@ -163,7 +189,14 @@ export default function SpaceDetailScreen() {
 
   if (!space) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top', 'bottom']}
+      >
         <NotFoundState
           title="Space not found"
           description="This space may have been removed, or it may be private."
@@ -194,7 +227,14 @@ export default function SpaceDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['bottom']}
+    >
       <ScrollView
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
@@ -249,7 +289,9 @@ export default function SpaceDetailScreen() {
             <View
               style={[styles.dot, { backgroundColor: style.gradient[1] }]}
             />
-            <Text style={styles.categoryText}>{space.category}</Text>
+            <Text style={[styles.categoryText, { color: theme.textMuted }]}>
+              {space.category}
+            </Text>
           </View>
 
           <View style={styles.memberRow}>
@@ -257,18 +299,23 @@ export default function SpaceDetailScreen() {
               {(space.memberAvatars ?? []).slice(0, 3).map((initials, i) => (
                 <View
                   key={initials + i}
-                  style={[styles.avatarWrap, i > 0 && styles.avatarOverlap]}
+                  style={[
+                    [styles.avatarWrap, { borderColor: theme.bg }],
+                    i > 0 && styles.avatarOverlap,
+                  ]}
                 >
                   <Avatar initials={initials} size="xs" />
                 </View>
               ))}
             </View>
-            <Text style={styles.memberCount}>
+            <Text style={[styles.memberCount, { color: theme.text }]}>
               {formatMemberCount(space.memberCount)} Members
             </Text>
           </View>
 
-          <Text style={styles.tagline}>{space.tagline}</Text>
+          <Text style={[styles.tagline, { color: theme.textMuted }]}>
+            {space.tagline}
+          </Text>
 
           <View style={styles.actionsRow}>
             <Button
@@ -322,32 +369,42 @@ export default function SpaceDetailScreen() {
                   />
                 ))
               ) : (
-                <Text style={styles.empty}>
+                <Text style={[styles.empty, { color: theme.textMuted }]}>
                   No posts yet. Be the first to share something.
                 </Text>
               ))}
 
             {tab === 'about' && (
               <View style={styles.aboutSection}>
-                <Text style={styles.aboutHeading}>About this space</Text>
-                <Text style={styles.aboutText}>{space.description}</Text>
+                <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                  About this space
+                </Text>
+                <Text style={[styles.aboutText, { color: theme.textAlt }]}>
+                  {space.description}
+                </Text>
 
                 <View style={styles.aboutDivider} />
 
-                <Text style={styles.aboutHeading}>Space Guidelines</Text>
+                <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                  Space Guidelines
+                </Text>
                 {guidelines.map((rule, i) => (
                   <View key={rule} style={styles.guidelineRow}>
                     <View style={styles.guidelineBubble}>
                       <Text style={styles.guidelineNumber}>{i + 1}</Text>
                     </View>
-                    <Text style={styles.aboutRule}>{rule}</Text>
+                    <Text style={[styles.aboutRule, { color: theme.textAlt }]}>
+                      {rule}
+                    </Text>
                   </View>
                 ))}
 
                 {moderator && (
                   <>
                     <View style={styles.aboutDivider} />
-                    <Text style={styles.aboutHeading}>Moderated by</Text>
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      Moderated by
+                    </Text>
                     <MemberRow member={moderator} />
                   </>
                 )}
@@ -355,7 +412,9 @@ export default function SpaceDetailScreen() {
                 {!!otherMembers.length && (
                   <>
                     <View style={styles.aboutDivider} />
-                    <Text style={styles.aboutHeading}>Members</Text>
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      Members
+                    </Text>
                     {(showAllMembers
                       ? otherMembers
                       : otherMembers.slice(0, 2)
@@ -448,7 +507,6 @@ export default function SpaceDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   banner: {
     height: 220,
@@ -498,7 +556,6 @@ const styles = StyleSheet.create({
   },
   categoryText: {
     fontSize: 14,
-    color: colors.light.textMuted,
     fontWeight: '600',
   },
   memberRow: {
@@ -513,7 +570,6 @@ const styles = StyleSheet.create({
   avatarWrap: {
     borderRadius: 999,
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   avatarOverlap: {
     marginLeft: -8,
@@ -521,11 +577,9 @@ const styles = StyleSheet.create({
   memberCount: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   tagline: {
     fontSize: 15,
-    color: colors.light.textMuted,
     marginTop: 12,
     lineHeight: 21,
   },
@@ -550,7 +604,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
   aboutSection: {
@@ -558,13 +611,11 @@ const styles = StyleSheet.create({
   },
   aboutText: {
     fontSize: 15,
-    color: colors.light.textAlt,
     lineHeight: 22,
   },
   aboutHeading: {
     fontSize: 20,
     fontWeight: '700',
-    color: colors.light.text,
     marginTop: 8,
   },
   aboutDivider: {
@@ -594,7 +645,6 @@ const styles = StyleSheet.create({
   aboutRule: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.textAlt,
     lineHeight: 21,
   },
   memberListRow: {
@@ -616,11 +666,9 @@ const styles = StyleSheet.create({
   memberName: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   memberHandle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   followButton: {
@@ -628,7 +676,6 @@ const styles = StyleSheet.create({
   },
   memberBio: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 4,
   },
   seeMore: {

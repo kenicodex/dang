@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -17,11 +18,14 @@ const WAVEFORM_HEIGHTS = [
 ]
 
 function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
+  const theme = useTheme()
   if (message.kind === 'divider') {
     return (
       <View style={styles.dividerRow}>
         <View style={[styles.dividerLine, styles.dividerLineDanger]} />
-        <Text style={styles.dividerTextDanger}>{message.content}</Text>
+        <Text style={[styles.dividerTextDanger, { color: theme.danger }]}>
+          {message.content}
+        </Text>
         <View style={[styles.dividerLine, styles.dividerLineDanger]} />
       </View>
     )
@@ -30,7 +34,9 @@ function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
   return (
     <View>
       {!!message.dateLabel && (
-        <Text style={styles.dateLabel}>{message.dateLabel}</Text>
+        <Text style={[styles.dateLabel, { color: theme.textSoft }]}>
+          {message.dateLabel}
+        </Text>
       )}
 
       <View
@@ -71,51 +77,74 @@ function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
 }
 
 function CallBubbleGutter({ kind }: { kind: 'menu-left' | 'menu-right' }) {
+  const theme = useTheme()
   return (
     <View style={kind === 'menu-left' ? styles.gutterLeft : styles.gutterRight}>
-      <Icon name="ellipsis" size={16} tintColor={colors.light.textSoft} />
+      <Icon name="ellipsis" size={16} tintColor={theme.textSoft} />
     </View>
   )
 }
 
 function ReadTicks({ status }: { status?: ChatMessage['status'] }) {
+  const theme = useTheme()
   if (!status) return null
   return (
     <Icon
       name={status === 'sent' ? 'checkmark' : 'checkmark'}
       size={12}
-      tintColor={
-        status === 'read'
-          ? colors.light.semantic.success
-          : 'rgba(255,255,255,0.8)'
-      }
+      tintColor={status === 'read' ? theme.success : 'rgba(255,255,255,0.8)'}
     />
   )
 }
 
 function TextBubble({ message }: { message: ChatMessage }) {
+  const theme = useTheme()
   return (
     <View
       style={[
         styles.bubble,
-        message.fromMe ? styles.bubbleMe : styles.bubbleThem,
+        message.fromMe
+          ? styles.bubbleMe
+          : [
+              styles.bubbleThem,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ],
       ]}
     >
       {!!message.quoted && (
-        <View style={styles.quoteBlock}>
+        <View
+          style={[
+            styles.quoteBlock,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
           <View style={styles.quoteBar} />
-          <Text style={styles.quoteText} numberOfLines={1}>
+          <Text
+            style={[styles.quoteText, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
             {message.quoted}
           </Text>
         </View>
       )}
       <Text
-        style={message.fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}
+        style={
+          message.fromMe
+            ? styles.bubbleTextMe
+            : [styles.bubbleTextThem, { color: theme.text }]
+        }
       >
         {message.content}
       </Text>
       <View style={styles.bubbleFooter}>
-        <Text style={message.fromMe ? styles.timeTextMe : styles.timeTextThem}>
+        <Text
+          style={
+            message.fromMe
+              ? styles.timeTextMe
+              : [styles.timeTextThem, { color: theme.textSoft }]
+          }
+        >
           {message.time}
         </Text>
         {message.fromMe && <ReadTicks status={message.status} />}
@@ -125,6 +154,7 @@ function TextBubble({ message }: { message: ChatMessage }) {
 }
 
 function CallBubble({ message }: { message: ChatMessage }) {
+  const theme = useTheme()
   const call = message.call!
   const missed = !!call.missed
   const title = missed
@@ -133,8 +163,19 @@ function CallBubble({ message }: { message: ChatMessage }) {
 
   if (missed) {
     return (
-      <View style={styles.callBubbleOutline}>
-        <View style={styles.callIconCircleDanger}>
+      <View
+        style={[
+          [styles.callBubbleOutline, { borderColor: theme.border }],
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <View
+          style={[
+            styles.callIconCircleDanger,
+            { backgroundColor: theme.danger },
+          ]}
+        >
           <Icon
             name={call.kind === 'video' ? 'video.fill' : 'phone.down.fill'}
             size={16}
@@ -142,20 +183,24 @@ function CallBubble({ message }: { message: ChatMessage }) {
           />
         </View>
         <View>
-          <Text style={styles.callTitleDark}>{title}</Text>
-          <Text style={styles.callSubtitleDark}>{call.duration}</Text>
+          <Text style={[styles.callTitleDark, { color: theme.text }]}>
+            {title}
+          </Text>
+          <Text style={[styles.callSubtitleDark, { color: theme.textMuted }]}>
+            {call.duration}
+          </Text>
         </View>
       </View>
     )
   }
 
   return (
-    <View style={styles.callBubbleFilled}>
+    <View style={[styles.callBubbleFilled, { backgroundColor: theme.success }]}>
       <View style={styles.callIconCircleLight}>
         <Icon
           name={call.kind === 'video' ? 'video.fill' : 'phone.fill'}
           size={16}
-          tintColor={colors.light.semantic.success}
+          tintColor={theme.success}
         />
       </View>
       <View>
@@ -167,10 +212,11 @@ function CallBubble({ message }: { message: ChatMessage }) {
 }
 
 function VoiceBubble({ message }: { message: ChatMessage }) {
+  const theme = useTheme()
   return (
     <View style={[styles.bubble, styles.bubbleMe, styles.voiceBubble]}>
       <View style={styles.voiceRow}>
-        <View style={styles.playButton}>
+        <View style={[styles.playButton, { backgroundColor: theme.surface }]}>
           <Icon
             name="play.fill"
             size={14}
@@ -193,6 +239,7 @@ function VoiceBubble({ message }: { message: ChatMessage }) {
 }
 
 function LinkBubble({ message }: { message: ChatMessage }) {
+  const theme = useTheme()
   const link = message.link!
   return (
     <View style={[styles.bubble, styles.bubbleMe, styles.linkBubble]}>
@@ -213,7 +260,7 @@ function LinkBubble({ message }: { message: ChatMessage }) {
         <Text style={styles.timeTextMe}>{message.time}</Text>
         <ReadTicks status={message.status} />
         {message.status === 'sent' && (
-          <Text style={styles.sentLabel}>Sent</Text>
+          <Text style={[styles.sentLabel, { color: theme.success }]}>Sent</Text>
         )}
       </View>
     </View>
@@ -224,7 +271,6 @@ const styles = StyleSheet.create({
   dateLabel: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginVertical: 12,
   },
   dividerRow: {
@@ -243,7 +289,6 @@ const styles = StyleSheet.create({
   dividerTextDanger: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.semantic.error,
   },
   row: {
     flexDirection: 'row',
@@ -301,16 +346,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   bubbleThem: {
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     borderBottomLeftRadius: 4,
   },
   quoteBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 10,
     paddingVertical: 6,
     paddingHorizontal: 8,
@@ -324,7 +366,6 @@ const styles = StyleSheet.create({
   },
   quoteText: {
     fontSize: 13,
-    color: colors.light.textMuted,
     flexShrink: 1,
   },
   bubbleTextMe: {
@@ -334,7 +375,6 @@ const styles = StyleSheet.create({
   },
   bubbleTextThem: {
     fontSize: 15,
-    color: colors.light.text,
     lineHeight: 21,
   },
   bubbleFooter: {
@@ -350,13 +390,11 @@ const styles = StyleSheet.create({
   },
   timeTextThem: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   callBubbleFilled: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.semantic.success,
     borderRadius: 18,
     padding: 12,
     minWidth: 220,
@@ -383,9 +421,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     borderRadius: 18,
     padding: 12,
     minWidth: 220,
@@ -394,18 +430,15 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.light.semantic.error,
     alignItems: 'center',
     justifyContent: 'center',
   },
   callTitleDark: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   callSubtitleDark: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 1,
   },
   voiceBubble: {
@@ -420,7 +453,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.light.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -460,7 +492,6 @@ const styles = StyleSheet.create({
   },
   sentLabel: {
     fontSize: 11,
-    color: colors.light.semantic.success,
     marginLeft: 4,
   },
 })

@@ -1,4 +1,6 @@
 import React from 'react'
+
+import { useTheme } from '@/hooks/use-theme'
 import {
   View,
   StyleSheet,
@@ -20,14 +22,22 @@ export function Skeleton({
   borderRadius = 8,
   style,
 }: SkeletonProps) {
+  const theme = useTheme()
   return (
-    <View style={[styles.skeleton, { width, height, borderRadius }, style]} />
+    <View
+      style={[
+        styles.skeleton,
+        { width, height, borderRadius, backgroundColor: theme.skeleton },
+        style,
+      ]}
+    />
   )
 }
 
 export function SkeletonCard() {
+  const theme = useTheme()
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: theme.surface }]}>
       <View style={styles.row}>
         <Skeleton width={44} height={44} borderRadius={22} />
         <View style={styles.textBlock}>
@@ -48,11 +58,9 @@ export function SkeletonCard() {
 
 const styles = StyleSheet.create({
   skeleton: {
-    backgroundColor: '#E5E7EB',
     overflow: 'hidden',
   },
   card: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 16,
   },

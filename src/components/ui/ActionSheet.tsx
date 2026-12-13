@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -24,6 +25,7 @@ export function ActionSheet({
   actions,
   cancelLabel = 'Cancel',
 }: ActionSheetProps) {
+  const theme = useTheme()
   // On iOS a picker (camera or photo library) cannot open while this modal is still dismissing,
   // so the chosen action waits for onDismiss. Android runs it straight away.
   const pendingAction = useRef<(() => void) | null>(null)
@@ -57,7 +59,10 @@ export function ActionSheet({
                 <Text
                   style={[
                     styles.itemLabel,
-                    action.destructive && styles.itemLabelDestructive,
+                    action.destructive && [
+                      styles.itemLabelDestructive,
+                      { color: theme.danger },
+                    ],
                   ]}
                 >
                   {action.label}
@@ -104,9 +109,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.light.primary[300],
   },
-  itemLabelDestructive: {
-    color: colors.light.semantic.error,
-  },
+  itemLabelDestructive: {},
   cancel: {
     borderRadius: 16,
     paddingVertical: 16,

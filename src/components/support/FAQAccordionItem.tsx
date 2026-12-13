@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
-import { colors } from '@/theme/colors'
 import type { FAQItem } from '@/types/support'
 
 interface FAQAccordionItemProps {
@@ -12,26 +12,39 @@ interface FAQAccordionItemProps {
 }
 
 export function FAQAccordionItem({ faq, defaultOpen }: FAQAccordionItemProps) {
+  const theme = useTheme()
   const [isOpen, setIsOpen] = useState(!!defaultOpen)
 
   return (
-    <Pressable style={styles.card} onPress={() => setIsOpen((v) => !v)}>
+    <Pressable
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+      onPress={() => setIsOpen((v) => !v)}
+    >
       <View style={styles.row}>
-        <Text style={styles.question}>{faq.question}</Text>
+        <Text style={[styles.question, { color: theme.text }]}>
+          {faq.question}
+        </Text>
         <Icon
           name={isOpen ? 'minus' : 'plus'}
           size={16}
-          tintColor={colors.light.text}
+          tintColor={theme.text}
         />
       </View>
-      {isOpen && <Text style={styles.answer}>{faq.answer}</Text>}
+      {isOpen && (
+        <Text style={[styles.answer, { color: theme.textMuted }]}>
+          {faq.answer}
+        </Text>
+      )}
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 18,
   },
@@ -45,12 +58,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   answer: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginTop: 10,
   },
 })

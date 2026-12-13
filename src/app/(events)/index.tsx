@@ -1,4 +1,5 @@
 import { EmptyState, LoadingState } from '@/components/ui'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -28,6 +29,7 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 type DiscoverTab = 'discover' | 'myEvents'
 
 export default function EventsScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
@@ -49,7 +51,14 @@ export default function EventsScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
@@ -61,22 +70,24 @@ export default function EventsScreen() {
         <Text variant="h3" style={styles.headerTitle}>
           Events
         </Text>
-        <View style={styles.headerIconsGroup}>
+        <View
+          style={[
+            styles.headerIconsGroup,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Pressable
             style={styles.headerIcon}
             onPress={() => router.push('/(events)/calendar')}
           >
-            <Icon name="calendar" size={16} tintColor={colors.light.text} />
+            <Icon name="calendar" size={16} tintColor={theme.text} />
           </Pressable>
           <Pressable
             style={styles.headerIcon}
             onPress={() => router.push('/(events)/search')}
           >
-            <Icon
-              name="magnifyingglass"
-              size={16}
-              tintColor={colors.light.text}
-            />
+            <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -156,14 +167,14 @@ export default function EventsScreen() {
                 <Pressable
                   key={c}
                   style={[
-                    styles.categoryChip,
+                    [styles.categoryChip, { backgroundColor: theme.surface }],
                     category === c && styles.categoryChipActive,
                   ]}
                   onPress={() => setCategory(c)}
                 >
                   <Text
                     style={[
-                      styles.categoryChipText,
+                      [styles.categoryChipText, { color: theme.textAlt }],
                       category === c && styles.categoryChipTextActive,
                     ]}
                   >
@@ -221,9 +232,15 @@ export default function EventsScreen() {
                 <Text style={styles.seeAllLink}>See all ›</Text>
               </Pressable>
             </View>
-            <View style={styles.pastEmptyCard}>
-              <Icon name="star" size={26} tintColor={colors.light.textSoft} />
-              <Text style={styles.pastEmptyText}>
+            <View
+              style={[
+                styles.pastEmptyCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
+              <Icon name="star" size={26} tintColor={theme.textSoft} />
+              <Text style={[styles.pastEmptyText, { color: theme.textSoft }]}>
                 Your past events will appear here
               </Text>
             </View>
@@ -239,7 +256,6 @@ export default function EventsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -255,7 +271,6 @@ const styles = StyleSheet.create({
   },
   headerIconsGroup: {
     flexDirection: 'row',
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     padding: 3,
     gap: 2,
@@ -329,7 +344,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     marginRight: 8,
   },
   categoryChipActive: {
@@ -338,14 +352,12 @@ const styles = StyleSheet.create({
   categoryChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   categoryChipTextActive: {
     color: colors.light.neutral.white,
   },
   emptyText: {
     fontSize: 14,
-    color: colors.light.textMuted,
     textAlign: 'center',
     paddingVertical: 20,
   },
@@ -354,7 +366,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   pastEmptyCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     paddingVertical: 32,
     alignItems: 'center',
@@ -362,6 +373,5 @@ const styles = StyleSheet.create({
   },
   pastEmptyText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
 })

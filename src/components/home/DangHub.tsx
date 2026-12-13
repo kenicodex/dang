@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
@@ -8,6 +9,7 @@ import { useCourses } from '@/api/hooks/learning.hooks'
 import { useRecommendations } from '@/api/hooks/users.hooks'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { Avatar } from '@/components/ui/Avatar'
+import { PeopleNearbySkeleton } from '@/components/ui/LoadingScreens'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { initialsOf } from '@/lib/initials'
@@ -31,8 +33,9 @@ const SPACE_COLORS = [
 
 /** The Dang Hub tab: trending space, daily check-in, people, the latest course and your spaces. */
 export function DangHub() {
+  const theme = useTheme()
   const { data: spacesPage } = useSpaces()
-  const { data: matchesData } = useRecommendations()
+  const { data: matchesData, isLoading: matchesLoading } = useRecommendations()
   const { data: coursesPage } = useCourses()
   const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
   const [mood, setMood] = useState<string | null>(null)
@@ -71,7 +74,7 @@ export function DangHub() {
     >
       {trending && (
         <LinearGradient
-          colors={[colors.light.semantic.success, '#1B5E20']}
+          colors={[theme.success, '#1B5E20']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.trending}
@@ -99,9 +102,19 @@ export function DangHub() {
         </LinearGradient>
       )}
 
-      <View style={styles.card}>
-        <Text style={styles.kickerDark}>DAILY CHECK IN</Text>
-        <Text style={styles.cardTitle}>How are you feeling today?</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <Text style={[styles.kickerDark, { color: theme.textSoft }]}>
+          DAILY CHECK IN
+        </Text>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
+          How are you feeling today?
+        </Text>
         <View style={styles.moodRow}>
           {MOODS.map((m) => {
             const selected = mood === m.key
@@ -114,7 +127,9 @@ export function DangHub() {
                 style={[styles.mood, selected && styles.moodSelected]}
               >
                 <Text style={styles.moodEmoji}>{m.emoji}</Text>
-                <Text style={styles.moodLabel}>{m.label}</Text>
+                <Text style={[styles.moodLabel, { color: theme.textSoft }]}>
+                  {m.label}
+                </Text>
               </Pressable>
             )
           })}
@@ -122,7 +137,8 @@ export function DangHub() {
         {mood && <Text style={styles.thanks}>Thanks for checking in.</Text>}
       </View>
 
-      {nearby.length > 0 && (
+      {matchesLoading && <PeopleNearbySkeleton page={false} />}
+      {!matchesLoading && nearby.length > 0 && (
         <>
           <SectionHeader
             title="People near you"
@@ -136,7 +152,11 @@ export function DangHub() {
             {nearby.map((match) => (
               <Pressable
                 key={match.profile.id}
-                style={styles.personCard}
+                style={[
+                  styles.personCard,
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
                 onPress={() =>
                   router.push(`/(community)/profile/${match.profile.id}`)
                 }
@@ -146,11 +166,17 @@ export function DangHub() {
                   initials={initialsOf(match.profile.displayName)}
                   size="lg"
                 />
-                <Text style={styles.personName} numberOfLines={1}>
+                <Text
+                  style={[styles.personName, { color: theme.text }]}
+                  numberOfLines={1}
+                >
                   {match.profile.displayName}
                 </Text>
                 {!!match.profile.occupation && (
-                  <Text style={styles.personRole} numberOfLines={1}>
+                  <Text
+                    style={[styles.personRole, { color: theme.textSoft }]}
+                    numberOfLines={1}
+                  >
                     {match.profile.occupation}
                   </Text>
                 )}
@@ -174,14 +200,22 @@ export function DangHub() {
         <>
           <SectionHeader title="From Ifedayo" />
           <Pressable
-            style={styles.courseCard}
+            style={[
+              styles.courseCard,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => router.push(`/(learning)/course/${latestCourse.id}`)}
           >
             <View style={styles.courseText}>
-              <Text style={styles.kickerDark}>VIDEO · NEW</Text>
-              <Text style={styles.courseTitle}>{latestCourse.title}</Text>
+              <Text style={[styles.kickerDark, { color: theme.textSoft }]}>
+                VIDEO · NEW
+              </Text>
+              <Text style={[styles.courseTitle, { color: theme.text }]}>
+                {latestCourse.title}
+              </Text>
               <View style={styles.durationChip}>
-                <Text style={styles.durationText}>
+                <Text style={[styles.durationText, { color: theme.text }]}>
                   {latestCourse.duration} watch
                 </Text>
               </View>
@@ -248,9 +282,10 @@ function SectionHeader({
   title: string
   onSeeAll?: () => void
 }) {
+  const theme = useTheme()
   return (
     <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>{title}</Text>
       {onSeeAll && (
         <Pressable onPress={onSeeAll} hitSlop={8}>
           <Text style={styles.seeAll}>see all</Text>
@@ -276,7 +311,6 @@ const styles = StyleSheet.create({
   kickerDark: {
     fontSize: 11,
     letterSpacing: 1,
-    color: colors.light.textSoft,
     fontWeight: '600',
   },
   trending: {
@@ -326,13 +360,11 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     padding: 18,
-    backgroundColor: colors.light.surface,
     gap: 6,
   },
   cardTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: colors.light.text,
   },
   moodRow: {
     flexDirection: 'row',
@@ -354,7 +386,6 @@ const styles = StyleSheet.create({
   },
   moodLabel: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   thanks: {
     fontSize: 12,
@@ -368,7 +399,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: colors.light.text,
   },
   seeAll: {
     color: colors.light.primary[500],
@@ -383,17 +413,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     gap: 4,
   },
   personName: {
     fontWeight: '600',
-    color: colors.light.text,
     marginTop: 4,
   },
   personRole: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   locationChip: {
     flexDirection: 'row',
@@ -413,7 +440,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: colors.light.surface,
   },
   courseText: {
     flex: 1,
@@ -423,7 +449,6 @@ const styles = StyleSheet.create({
   courseTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.text,
   },
   durationChip: {
     alignSelf: 'flex-start',
@@ -435,7 +460,6 @@ const styles = StyleSheet.create({
   },
   durationText: {
     fontSize: 12,
-    color: colors.light.text,
   },
   courseThumb: {
     width: 110,

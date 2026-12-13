@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
   KeyboardAvoidingView,
@@ -20,6 +21,7 @@ import { useSupportStore } from '@/store/useSupportStore'
 import { colors } from '@/theme/colors'
 
 export default function SupportChatScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
   const sendMessage = useSupportStore((s) => s.sendMessage)
@@ -32,8 +34,15 @@ export default function SupportChatScreen() {
 
   if (!request) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.empty}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
+        <Text style={[styles.empty, { color: theme.textMuted }]}>
           This conversation is no longer available.
         </Text>
       </SafeAreaView>
@@ -50,14 +59,25 @@ export default function SupportChatScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <View style={styles.headerAvatar}>
           <Icon
@@ -67,10 +87,16 @@ export default function SupportChatScreen() {
           />
         </View>
         <View style={styles.headerText}>
-          <Text style={styles.headerName}>Support Team</Text>
+          <Text style={[styles.headerName, { color: theme.text }]}>
+            Support Team
+          </Text>
           <View style={styles.onlineRow}>
-            <View style={styles.onlineDot} />
-            <Text style={styles.onlineText}>Online</Text>
+            <View
+              style={[styles.onlineDot, { backgroundColor: theme.success }]}
+            />
+            <Text style={[styles.onlineText, { color: theme.success }]}>
+              Online
+            </Text>
           </View>
         </View>
         <Pressable
@@ -78,16 +104,27 @@ export default function SupportChatScreen() {
           onPress={() => setMenuVisible(true)}
           hitSlop={8}
         >
-          <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
+          <Icon name="ellipsis" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
-      <View style={styles.subjectBar}>
+      <View
+        style={[
+          styles.subjectBar,
+          { backgroundColor: theme.surfaceAlt },
+          { backgroundColor: theme.surfaceAlt },
+        ]}
+      >
         <View style={styles.subjectText}>
-          <Text style={styles.subjectTitle} numberOfLines={1}>
+          <Text
+            style={[styles.subjectTitle, { color: theme.text }]}
+            numberOfLines={1}
+          >
             {request.subject}
           </Text>
-          <Text style={styles.subjectId}>#{request.id}</Text>
+          <Text style={[styles.subjectId, { color: theme.textSoft }]}>
+            #{request.id}
+          </Text>
         </View>
         <Badge label={status.label} tone={status.tone} />
       </View>
@@ -102,7 +139,7 @@ export default function SupportChatScreen() {
           contentContainerStyle={styles.messages}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.dateDivider}>
+          <Text style={[styles.dateDivider, { color: theme.textSoft }]}>
             {request.submittedAt.split(',')[0]}
           </Text>
 
@@ -120,14 +157,20 @@ export default function SupportChatScreen() {
                 style={[
                   styles.bubble,
                   message.fromSupport
-                    ? styles.bubbleSupport
+                    ? [
+                        styles.bubbleSupport,
+                        {
+                          backgroundColor: theme.surface,
+                          borderColor: theme.border,
+                        },
+                      ]
                     : styles.bubbleUser,
                 ]}
               >
                 <Text
                   style={
                     message.fromSupport
-                      ? styles.bubbleTextSupport
+                      ? [styles.bubbleTextSupport, { color: theme.text }]
                       : styles.bubbleTextUser
                   }
                 >
@@ -139,7 +182,9 @@ export default function SupportChatScreen() {
                   message.fromSupport ? styles.metaRowLeft : styles.metaRowRight
                 }
               >
-                <Text style={styles.metaTime}>{message.time}</Text>
+                <Text style={[styles.metaTime, { color: theme.textSoft }]}>
+                  {message.time}
+                </Text>
                 {!message.fromSupport && (
                   <>
                     <Icon
@@ -147,7 +192,9 @@ export default function SupportChatScreen() {
                       size={10}
                       tintColor={colors.light.primary[400]}
                     />
-                    <Text style={styles.metaSent}>Sent</Text>
+                    <Text style={[styles.metaSent, { color: theme.textSoft }]}>
+                      Sent
+                    </Text>
                   </>
                 )}
               </View>
@@ -155,9 +202,19 @@ export default function SupportChatScreen() {
           ))}
 
           {isResolved && (
-            <View style={styles.feedbackCard}>
-              <Text style={styles.feedbackTitle}>Was Your Issue Resolved?</Text>
-              <Text style={styles.feedbackSubtitle}>
+            <View
+              style={[
+                [styles.feedbackCard, { borderColor: theme.border }],
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
+              <Text style={[styles.feedbackTitle, { color: theme.text }]}>
+                Was Your Issue Resolved?
+              </Text>
+              <Text
+                style={[styles.feedbackSubtitle, { color: theme.textMuted }]}
+              >
                 Your feedback helps us improve
               </Text>
               <View style={styles.feedbackRow}>
@@ -170,12 +227,12 @@ export default function SupportChatScreen() {
                   <Icon
                     name="hand.thumbsup"
                     size={16}
-                    tintColor={colors.light.semantic.success}
+                    tintColor={theme.success}
                   />
                   <Text
                     style={[
                       styles.feedbackButtonText,
-                      { color: colors.light.semantic.success },
+                      { color: theme.success },
                     ]}
                   >
                     Yes
@@ -188,13 +245,10 @@ export default function SupportChatScreen() {
                   <Icon
                     name="hand.thumbsdown"
                     size={16}
-                    tintColor={colors.light.semantic.error}
+                    tintColor={theme.danger}
                   />
                   <Text
-                    style={[
-                      styles.feedbackButtonText,
-                      { color: colors.light.semantic.error },
-                    ]}
+                    style={[styles.feedbackButtonText, { color: theme.danger }]}
                   >
                     No
                   </Text>
@@ -217,14 +271,22 @@ export default function SupportChatScreen() {
 
         {!isResolved && (
           <View
-            style={[styles.composer, { paddingBottom: insets.bottom + 10 }]}
+            style={[
+              [styles.composer, { borderTopColor: theme.border }],
+              { backgroundColor: theme.bg },
+              { paddingBottom: insets.bottom + 10 },
+            ]}
           >
             <TextInput
               value={draft}
               onChangeText={setDraft}
               placeholder="Type a message..."
-              placeholderTextColor={colors.light.textSoft}
-              style={styles.composerInput}
+              placeholderTextColor={theme.textSoft}
+              style={[
+                [styles.composerInput, { color: theme.text }],
+                { backgroundColor: theme.surfaceAlt },
+                { backgroundColor: theme.surfaceAlt },
+              ]}
               multiline
             />
             <Pressable
@@ -262,7 +324,6 @@ export default function SupportChatScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   flex: {
     flex: 1,
@@ -279,7 +340,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -298,7 +358,6 @@ const styles = StyleSheet.create({
   headerName: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   onlineRow: {
     flexDirection: 'row',
@@ -309,11 +368,9 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.light.semantic.success,
   },
   onlineText: {
     fontSize: 12,
-    color: colors.light.semantic.success,
     fontWeight: '600',
   },
   moreButton: {
@@ -330,7 +387,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: colors.light.surfaceAlt,
   },
   subjectText: {
     flex: 1,
@@ -338,11 +394,9 @@ const styles = StyleSheet.create({
   subjectTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   subjectId: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   messages: {
     paddingHorizontal: 20,
@@ -353,7 +407,6 @@ const styles = StyleSheet.create({
   dateDivider: {
     alignSelf: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginBottom: 4,
   },
   bubbleRow: {
@@ -373,9 +426,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   bubbleSupport: {
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     borderBottomLeftRadius: 4,
   },
   bubbleUser: {
@@ -385,7 +436,6 @@ const styles = StyleSheet.create({
   bubbleTextSupport: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.text,
   },
   bubbleTextUser: {
     fontSize: 14,
@@ -409,17 +459,13 @@ const styles = StyleSheet.create({
   },
   metaTime: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   metaSent: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   feedbackCard: {
     marginTop: 10,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     borderRadius: 18,
     padding: 18,
     alignItems: 'center',
@@ -427,12 +473,10 @@ const styles = StyleSheet.create({
   feedbackTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 4,
   },
   feedbackSubtitle: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginBottom: 16,
   },
   feedbackRow: {
@@ -476,18 +520,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
-    backgroundColor: colors.light.bg,
   },
   composerInput: {
     flex: 1,
     maxHeight: 100,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 15,
-    color: colors.light.text,
   },
   sendButton: {
     width: 40,
@@ -502,7 +542,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
     paddingHorizontal: 20,
   },

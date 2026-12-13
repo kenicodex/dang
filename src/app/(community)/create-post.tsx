@@ -1,8 +1,12 @@
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import type { SymbolViewProps } from 'expo-symbols'
 import { useState } from 'react'
 import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -45,6 +49,7 @@ const PLACEHOLDER_TEXT: Partial<Record<TextFormat, string>> = {
 }
 
 export default function CreatePostScreen() {
+  const theme = useTheme()
   const { slug } = useLocalSearchParams<{ slug?: string }>()
   const showToast = useUIStore((s) => s.showToast)
   const {
@@ -123,87 +128,121 @@ export default function CreatePostScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
-        </Pressable>
-        <Text variant="h3">Create Post</Text>
-        <Pressable
-          style={[
-            styles.postButton,
-            (!canPost || isPosting) && styles.postButtonDisabled,
-          ]}
-          disabled={!canPost || isPosting}
-          onPress={handlePost}
-        >
-          <Text style={styles.postButtonText}>
-            {isPosting ? 'Posting…' : 'Post'}
-          </Text>
-        </Pressable>
-      </View>
-
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top', 'bottom']}
+    >
+      {/* Lifts the text box and toolbar above the keyboard. */}
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <Pressable
-          style={styles.audienceRow}
-          onPress={() => setAudienceVisible(true)}
-        >
-          <Text style={styles.audienceLabel}>Posting in:</Text>
-          <Text style={styles.audienceValue}>{audienceLabel}</Text>
-          <Icon
-            name="chevron.down"
-            size={12}
-            tintColor={colors.light.primary[500]}
-          />
-        </Pressable>
-
-        <View style={styles.textBox}>
-          <TextInput
-            style={styles.textInput}
-            value={content}
-            onChangeText={setContent}
-            onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
-            placeholder="What's on your mind, sister?"
-            placeholderTextColor={colors.light.textSoft}
-            multiline
-            maxLength={MAX_LENGTH}
-          />
-        </View>
-
-        <Pressable
-          style={styles.anonymousRow}
-          onPress={() => setIsAnonymous((v) => !v)}
-        >
-          <View style={styles.anonymousText}>
-            <Text style={styles.anonymousTitle}>Post Anonymously</Text>
-            <Text variant="caption">
-              Your identity will remain hidden from other sisters.
+        <View style={styles.header}>
+          <Pressable
+            style={[
+              styles.iconButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => router.back()}
+          >
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
+          </Pressable>
+          <Text variant="h3">Create Post</Text>
+          <Pressable
+            style={[
+              styles.postButton,
+              (!canPost || isPosting) && styles.postButtonDisabled,
+            ]}
+            disabled={!canPost || isPosting}
+            onPress={handlePost}
+          >
+            <Text style={styles.postButtonText}>
+              {isPosting ? 'Posting…' : 'Post'}
             </Text>
-          </View>
-          <Toggle value={isAnonymous} onChange={setIsAnonymous} />
-        </Pressable>
-      </ScrollView>
-
-      <View style={styles.footer}>
-        <RichTextToolbar
-          length={content.length}
-          maxLength={MAX_LENGTH}
-          onFormat={applyFormat}
-        />
-
-        <View style={styles.iconRow}>
-          <RowIconButton icon="photo" />
-          <RowIconButton icon="camera" />
-          <RowIconButton icon="at" onPress={() => setContent((c) => `${c}@`)} />
-          <RowIconButton
-            icon="number"
-            onPress={() => setContent((c) => `${c}#`)}
-          />
+          </Pressable>
         </View>
-      </View>
+
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Tappable clearance under the header: tapping it dismisses the keyboard. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss keyboard"
+            onPress={Keyboard.dismiss}
+            style={styles.dismissSpace}
+          />
+          <Pressable
+            style={styles.audienceRow}
+            onPress={() => setAudienceVisible(true)}
+          >
+            <Text style={[styles.audienceLabel, { color: theme.textMuted }]}>
+              Posting in:
+            </Text>
+            <Text style={styles.audienceValue}>{audienceLabel}</Text>
+            <Icon
+              name="chevron.down"
+              size={12}
+              tintColor={colors.light.primary[500]}
+            />
+          </Pressable>
+
+          <View style={[styles.textBox, { backgroundColor: theme.surface }]}>
+            <TextInput
+              style={[styles.textInput, { color: theme.text }]}
+              value={content}
+              onChangeText={setContent}
+              onSelectionChange={(e) => setSelection(e.nativeEvent.selection)}
+              placeholder="What's on your mind, sister?"
+              placeholderTextColor={theme.textSoft}
+              multiline
+              maxLength={MAX_LENGTH}
+            />
+          </View>
+
+          <Pressable
+            style={[styles.anonymousRow, { borderTopColor: theme.border }]}
+            onPress={() => setIsAnonymous((v) => !v)}
+          >
+            <View style={styles.anonymousText}>
+              <Text style={[styles.anonymousTitle, { color: theme.text }]}>
+                Post Anonymously
+              </Text>
+              <Text variant="caption">
+                Your identity will remain hidden from other sisters.
+              </Text>
+            </View>
+            <Toggle value={isAnonymous} onChange={setIsAnonymous} />
+          </Pressable>
+        </ScrollView>
+
+        <View style={[styles.footer, { borderTopColor: theme.border }]}>
+          <RichTextToolbar
+            length={content.length}
+            maxLength={MAX_LENGTH}
+            onFormat={applyFormat}
+          />
+
+          <View style={styles.iconRow}>
+            <RowIconButton icon="photo" />
+            <RowIconButton icon="camera" />
+            <RowIconButton
+              icon="at"
+              onPress={() => setContent((c) => `${c}@`)}
+            />
+            <RowIconButton
+              icon="number"
+              onPress={() => setContent((c) => `${c}#`)}
+            />
+          </View>
+        </View>
+      </KeyboardAvoidingView>
 
       <AudienceSheet
         visible={audienceVisible}
@@ -235,9 +274,17 @@ function RowIconButton({
   icon: SymbolViewProps['name']
   onPress?: () => void
 }) {
+  const theme = useTheme()
   return (
-    <Pressable style={styles.rowIconButton} onPress={onPress}>
-      <Icon name={icon} size={18} tintColor={colors.light.textAlt} />
+    <Pressable
+      style={[
+        styles.rowIconButton,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+      onPress={onPress}
+    >
+      <Icon name={icon} size={18} tintColor={theme.textAlt} />
     </Pressable>
   )
 }
@@ -249,13 +296,19 @@ function Toggle({
   value: boolean
   onChange: (value: boolean) => void
 }) {
+  const theme = useTheme()
   return (
     <Pressable
       style={[styles.toggleTrack, value && styles.toggleTrackActive]}
       onPress={() => onChange(!value)}
       hitSlop={6}
     >
-      <View style={[styles.toggleThumb, value && styles.toggleThumbActive]} />
+      <View
+        style={[
+          [styles.toggleThumb, { backgroundColor: theme.surface }],
+          value && styles.toggleThumbActive,
+        ]}
+      />
     </Pressable>
   )
 }
@@ -263,7 +316,6 @@ function Toggle({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -277,7 +329,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -295,6 +346,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 14,
   },
+  dismissSpace: {
+    height: 28,
+    marginHorizontal: -20,
+  },
   content: {
     flexGrow: 1,
     paddingHorizontal: 20,
@@ -307,7 +362,6 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   audienceLabel: {
-    color: colors.light.textMuted,
     fontSize: 14,
   },
   audienceValue: {
@@ -318,14 +372,12 @@ const styles = StyleSheet.create({
   textBox: {
     flex: 1,
     borderRadius: 16,
-    backgroundColor: colors.light.neutral.white,
     minHeight: 300,
   },
   textInput: {
     flex: 1,
     padding: 16,
     fontSize: 16,
-    color: colors.light.text,
     textAlignVertical: 'top',
   },
   footer: {
@@ -333,7 +385,6 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
   },
   iconRow: {
     flexDirection: 'row',
@@ -345,7 +396,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -354,7 +404,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: colors.light.border,
     paddingTop: 16,
     gap: 12,
   },
@@ -365,7 +414,6 @@ const styles = StyleSheet.create({
   anonymousTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   toggleTrack: {
     width: 48,
@@ -381,7 +429,6 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: colors.light.neutral.white,
   },
   toggleThumbActive: {
     transform: [{ translateX: 20 }],

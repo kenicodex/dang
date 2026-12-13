@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
@@ -17,6 +18,7 @@ export function PauseSubscriptionSheet({
   visible,
   onClose,
 }: PauseSubscriptionSheetProps) {
+  const theme = useTheme()
   const pauseSubscription = useBillingStore((s) => s.pauseSubscription)
   const [months, setMonths] = useState(1)
   const [confirmed, setConfirmed] = useState(false)
@@ -44,7 +46,7 @@ export function PauseSubscriptionSheet({
             <Text variant="h2" style={styles.title}>
               Subscription paused
             </Text>
-            <Text style={styles.description}>
+            <Text style={[styles.description, { color: theme.textMuted }]}>
               Billing paused for {months} month{months > 1 ? 's' : ''}. Access
               continues through {formatPlanDate(resumesAt)}.
             </Text>
@@ -55,7 +57,9 @@ export function PauseSubscriptionSheet({
               style={styles.primaryButton}
             />
             <Pressable style={styles.cancelLink} onPress={handleClose}>
-              <Text style={styles.cancelLinkText}>Cancel</Text>
+              <Text style={[styles.cancelLinkText, { color: theme.textMuted }]}>
+                Cancel
+              </Text>
             </Pressable>
           </View>
         ) : (
@@ -63,22 +67,31 @@ export function PauseSubscriptionSheet({
             <Text variant="h2" style={styles.title}>
               Pause Subscription
             </Text>
-            <Text style={styles.description}>
+            <Text style={[styles.description, { color: theme.textMuted }]}>
               Billing stops but you keep access for the rest of this period.
             </Text>
 
-            <Text style={styles.label}>Pause duration</Text>
+            <Text style={[styles.label, { color: theme.textSoft }]}>
+              Pause duration
+            </Text>
             <View style={styles.chipRow}>
               {PAUSE_DURATIONS.map((value) => {
                 const active = months === value
                 return (
                   <Pressable
                     key={value}
-                    style={[styles.chip, active && styles.chipActive]}
+                    style={[
+                      [styles.chip, { borderColor: theme.border }],
+                      { backgroundColor: theme.surface },
+                      active && styles.chipActive,
+                    ]}
                     onPress={() => setMonths(value)}
                   >
                     <Text
-                      style={[styles.chipText, active && styles.chipTextActive]}
+                      style={[
+                        [styles.chipText, { color: theme.textAlt }],
+                        active && styles.chipTextActive,
+                      ]}
                     >
                       {value} mo
                     </Text>
@@ -88,13 +101,13 @@ export function PauseSubscriptionSheet({
             </View>
 
             <View style={styles.infoBox}>
-              <Text style={styles.infoTitle}>
+              <Text style={[styles.infoTitle, { color: theme.text }]}>
                 Access continues until{' '}
                 <Text style={styles.infoHighlight}>
                   {formatPlanDate(resumesAt)}
                 </Text>
               </Text>
-              <Text style={styles.infoSubtitle}>
+              <Text style={[styles.infoSubtitle, { color: theme.textMuted }]}>
                 Billing resumes automatically after {months} month
                 {months > 1 ? 's' : ''}.
               </Text>
@@ -106,7 +119,9 @@ export function PauseSubscriptionSheet({
               style={styles.primaryButton}
             />
             <Pressable style={styles.cancelLink} onPress={handleClose}>
-              <Text style={styles.cancelLinkText}>Cancel</Text>
+              <Text style={[styles.cancelLinkText, { color: theme.textMuted }]}>
+                Cancel
+              </Text>
             </Pressable>
           </View>
         )}
@@ -126,7 +141,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   label: {
@@ -134,7 +148,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: colors.light.textSoft,
     marginBottom: 10,
   },
   chipRow: {
@@ -148,8 +161,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
-    backgroundColor: colors.light.surface,
   },
   chipActive: {
     borderColor: colors.light.primary[500],
@@ -158,7 +169,6 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.textAlt,
   },
   chipTextActive: {
     color: colors.light.primary[600],
@@ -172,14 +182,12 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   infoHighlight: {
     color: colors.light.primary[600],
   },
   infoSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 4,
   },
   primaryButton: {
@@ -193,6 +201,5 @@ const styles = StyleSheet.create({
   cancelLinkText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

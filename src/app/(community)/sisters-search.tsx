@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { router } from 'expo-router'
 import {
@@ -28,6 +29,7 @@ import type { MemberProfile } from '@/types/members'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SearchSistersScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
   const recentSearchIds = useMembersStore((s) => s.recentSearchIds)
@@ -53,27 +55,40 @@ export default function SearchSistersScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.searchRow}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
-        <View style={styles.searchField}>
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.textSoft}
-          />
+        <View
+          style={[
+            styles.searchField,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Icon name="magnifyingglass" size={16} tintColor={theme.textSoft} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search Sisters"
-            placeholderTextColor={colors.light.textSoft}
-            style={styles.searchInput}
+            placeholderTextColor={theme.textSoft}
+            style={[styles.searchInput, { color: theme.text }]}
             autoFocus
           />
         </View>
@@ -97,7 +112,7 @@ export default function SearchSistersScreen() {
               />
             ))
           ) : (
-            <Text style={styles.empty}>
+            <Text style={[styles.empty, { color: theme.textMuted }]}>
               No sisters found for &ldquo;{query}&rdquo;
             </Text>
           )
@@ -125,21 +140,24 @@ export default function SearchSistersScreen() {
                       size="md"
                     />
                     <View style={styles.recentInfo}>
-                      <Text style={styles.recentName}>
+                      <Text style={[styles.recentName, { color: theme.text }]}>
                         {member.displayName}
                       </Text>
-                      <Text style={styles.recentHandle}>{member.handle}</Text>
+                      <Text
+                        style={[
+                          styles.recentHandle,
+                          { color: theme.textMuted },
+                        ]}
+                      >
+                        {member.handle}
+                      </Text>
                     </View>
                     <Pressable
                       style={styles.recentRemove}
                       onPress={() => removeRecentSearch(member.id)}
                       hitSlop={8}
                     >
-                      <Icon
-                        name="xmark"
-                        size={16}
-                        tintColor={colors.light.text}
-                      />
+                      <Icon name="xmark" size={16} tintColor={theme.text} />
                     </Pressable>
                   </Pressable>
                 ))}
@@ -189,7 +207,6 @@ export default function SearchSistersScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   searchRow: {
     flexDirection: 'row',
@@ -202,7 +219,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -211,7 +227,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     paddingHorizontal: 16,
     height: 44,
@@ -219,7 +234,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   content: {
     paddingHorizontal: 20,
@@ -257,11 +271,9 @@ const styles = StyleSheet.create({
   recentName: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   recentHandle: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   recentRemove: {
     padding: 8,
@@ -279,7 +291,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

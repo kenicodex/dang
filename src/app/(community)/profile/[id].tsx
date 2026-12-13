@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
@@ -10,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
-import { PageLoading } from '@/components/ui/PageStates'
+import { ProfileSkeleton } from '@/components/ui/LoadingScreens'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
@@ -31,6 +32,7 @@ function formatJoined(date: Date) {
 }
 
 export default function ProfileScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { data: member, isLoading: memberLoading } = useMemberProfile(id ?? '')
@@ -91,28 +93,44 @@ export default function ProfileScreen() {
   )
 
   if (memberLoading) {
-    return <PageLoading />
+    return <ProfileSkeleton />
   }
 
   if (!member) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
         <View style={styles.headerButtons}>
           <Pressable
             style={styles.iconButton}
             onPress={() => router.back()}
             hitSlop={8}
           >
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
           </Pressable>
         </View>
-        <Text style={styles.empty}>This profile is no longer available.</Text>
+        <Text style={[styles.empty, { color: theme.textMuted }]}>
+          This profile is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <ScrollView
         refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
@@ -125,7 +143,7 @@ export default function ProfileScreen() {
             contentFit="cover"
           />
           <LinearGradient
-            colors={['rgba(255,255,255,0)', colors.light.bg]}
+            colors={['rgba(255,255,255,0)', theme.bg]}
             style={styles.coverFade}
           />
           <View style={styles.coverHeader}>
@@ -134,22 +152,14 @@ export default function ProfileScreen() {
               onPress={() => router.back()}
               hitSlop={8}
             >
-              <Icon
-                name="chevron.left"
-                size={18}
-                tintColor={colors.light.text}
-              />
+              <Icon name="chevron.left" size={18} tintColor={theme.text} />
             </Pressable>
             <View style={styles.coverHeaderRight}>
               <Pressable
                 style={styles.iconButton}
                 onPress={() => router.push('/(community)/sisters-search')}
               >
-                <Icon
-                  name="magnifyingglass"
-                  size={16}
-                  tintColor={colors.light.text}
-                />
+                <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
               </Pressable>
               <Pressable
                 style={styles.iconButton}
@@ -157,11 +167,17 @@ export default function ProfileScreen() {
                 accessibilityLabel="More options"
                 onPress={() => comingSoon('More options')}
               >
-                <Icon name="ellipsis" size={16} tintColor={colors.light.text} />
+                <Icon name="ellipsis" size={16} tintColor={theme.text} />
               </Pressable>
             </View>
           </View>
-          <View style={styles.avatarWrap}>
+          <View
+            style={[
+              styles.avatarWrap,
+              { backgroundColor: theme.bg },
+              { backgroundColor: theme.bg },
+            ]}
+          >
             <Avatar
               uri={member.avatarUrl}
               initials={initialsOf(member.displayName)}
@@ -173,7 +189,9 @@ export default function ProfileScreen() {
 
         <View style={styles.body}>
           <View style={styles.nameRow}>
-            <Text style={styles.name}>{member.displayName}</Text>
+            <Text style={[styles.name, { color: theme.text }]}>
+              {member.displayName}
+            </Text>
             {member.isVerified && (
               <Icon
                 name="checkmark.seal.fill"
@@ -182,7 +200,9 @@ export default function ProfileScreen() {
               />
             )}
           </View>
-          <Text style={styles.handle}>{member.handle}</Text>
+          <Text style={[styles.handle, { color: theme.textMuted }]}>
+            {member.handle}
+          </Text>
 
           <View style={styles.statsRow}>
             <Pressable
@@ -191,8 +211,12 @@ export default function ProfileScreen() {
                 router.push(`/(community)/profile/${member.id}/following`)
               }
             >
-              <Text style={styles.statCount}>{member.followingCount ?? 0}</Text>
-              <Text style={styles.statLabel}>Following</Text>
+              <Text style={[styles.statCount, { color: theme.text }]}>
+                {member.followingCount ?? 0}
+              </Text>
+              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                Following
+              </Text>
             </Pressable>
             <Pressable
               style={styles.statItem}
@@ -200,31 +224,33 @@ export default function ProfileScreen() {
                 router.push(`/(community)/profile/${member.id}/followers`)
               }
             >
-              <Text style={styles.statCount}>{member.followerCount ?? 0}</Text>
-              <Text style={styles.statLabel}>Followers</Text>
+              <Text style={[styles.statCount, { color: theme.text }]}>
+                {member.followerCount ?? 0}
+              </Text>
+              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                Followers
+              </Text>
             </Pressable>
           </View>
 
-          {!!member.bio && <Text style={styles.bio}>{member.bio}</Text>}
+          {!!member.bio && (
+            <Text style={[styles.bio, { color: theme.textAlt }]}>
+              {member.bio}
+            </Text>
+          )}
 
           <View style={styles.metaRow}>
             {!!member.location && (
               <View style={styles.metaItem}>
-                <Icon
-                  name="mappin"
-                  size={12}
-                  tintColor={colors.light.textSoft}
-                />
-                <Text style={styles.metaText}>{member.location}</Text>
+                <Icon name="mappin" size={12} tintColor={theme.textSoft} />
+                <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                  {member.location}
+                </Text>
               </View>
             )}
             <View style={styles.metaItem}>
-              <Icon
-                name="calendar"
-                size={12}
-                tintColor={colors.light.textSoft}
-              />
-              <Text style={styles.metaText}>
+              <Icon name="calendar" size={12} tintColor={theme.textSoft} />
+              <Text style={[styles.metaText, { color: theme.textSoft }]}>
                 {formatJoined(member.joinedAt)}
               </Text>
             </View>
@@ -239,11 +265,11 @@ export default function ProfileScreen() {
                       key={uri + i}
                       uri={uri}
                       size="xs"
-                      style={styles.mutualAvatar}
+                      style={[styles.mutualAvatar, { borderColor: theme.bg }]}
                     />
                   ))}
                 </View>
-                <Text style={styles.commonText}>
+                <Text style={[styles.commonText, { color: theme.textMuted }]}>
                   {member.mutualFriendCount} Mutual friends
                 </Text>
               </View>
@@ -254,19 +280,11 @@ export default function ProfileScreen() {
                 router.push(`/(community)/profile/${member.id}/spaces`)
               }
             >
-              <Icon
-                name="person.2"
-                size={13}
-                tintColor={colors.light.textSoft}
-              />
-              <Text style={styles.commonText}>
+              <Icon name="person.2" size={13} tintColor={theme.textSoft} />
+              <Text style={[styles.commonText, { color: theme.textMuted }]}>
                 {commonSpaceCount} spaces in common
               </Text>
-              <Icon
-                name="chevron.right"
-                size={13}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="chevron.right" size={13} tintColor={theme.textSoft} />
             </Pressable>
           </View>
 
@@ -347,9 +365,14 @@ export default function ProfileScreen() {
                     <Icon
                       name="arrow.2.squarepath"
                       size={12}
-                      tintColor={colors.light.textSoft}
+                      tintColor={theme.textSoft}
                     />
-                    <Text style={styles.repostLabelText}>
+                    <Text
+                      style={[
+                        styles.repostLabelText,
+                        { color: theme.textSoft },
+                      ]}
+                    >
                       Reposted by {member.displayName}
                     </Text>
                   </View>
@@ -398,7 +421,6 @@ const AVATAR_XL = 96
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   headerButtons: {
     flexDirection: 'row',
@@ -448,7 +470,6 @@ const styles = StyleSheet.create({
     width: AVATAR_XL,
     height: AVATAR_XL,
     borderRadius: AVATAR_XL / 2,
-    backgroundColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,11 +486,9 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 21,
     fontWeight: '800',
-    color: colors.light.text,
   },
   handle: {
     fontSize: 14,
-    color: colors.light.textMuted,
     marginBottom: 14,
   },
   statsRow: {
@@ -485,16 +504,13 @@ const styles = StyleSheet.create({
   statCount: {
     fontSize: 14,
     fontWeight: '800',
-    color: colors.light.text,
   },
   statLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   bio: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textAlt,
     marginBottom: 12,
   },
   metaRow: {
@@ -510,7 +526,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   commonRow: {
     flexDirection: 'row',
@@ -531,7 +546,6 @@ const styles = StyleSheet.create({
   mutualAvatar: {
     marginLeft: -6,
     borderWidth: 1.5,
-    borderColor: colors.light.bg,
   },
   spacesItem: {
     flexDirection: 'row',
@@ -540,7 +554,6 @@ const styles = StyleSheet.create({
   },
   commonText: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   actionRow: {
     flexDirection: 'row',
@@ -572,7 +585,6 @@ const styles = StyleSheet.create({
   repostLabelText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textSoft,
   },
   mediaGrid: {
     flexDirection: 'row',
@@ -604,7 +616,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
     paddingHorizontal: 20,
   },

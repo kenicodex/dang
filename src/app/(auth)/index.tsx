@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -11,6 +12,7 @@ import { colors } from '@/theme/colors'
 import { GOOGLE_SIGN_IN_ENABLED } from '@/constants/features'
 
 export default function SignInChooserScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { appleAvailable, handleAppleSignIn, handleGoogleSignIn, isLoading } =
     useOAuthSignIn()
@@ -30,7 +32,9 @@ export default function SignInChooserScreen() {
           <Text variant="h2" style={styles.headline}>
             Welcome back
           </Text>
-          <Text style={styles.heroSubtitle}>We&rsquo;ve missed you.</Text>
+          <Text style={[styles.heroSubtitle, { color: theme.textMuted }]}>
+            We&rsquo;ve missed you.
+          </Text>
         </View>
 
         <View style={styles.actions}>
@@ -51,15 +55,15 @@ export default function SignInChooserScreen() {
             title="Continue with phone"
             variant="outline"
             size="lg"
-            icon={
-              <Icon name="phone.fill" size={18} tintColor={colors.light.text} />
-            }
+            icon={<Icon name="phone.fill" size={18} tintColor={theme.text} />}
             onPress={() => router.push('/(auth)/phone')}
           />
 
           <View style={styles.divider}>
             <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
+            <Text style={[styles.dividerText, { color: theme.textSoft }]}>
+              or
+            </Text>
             <View style={styles.dividerLine} />
           </View>
 
@@ -69,13 +73,7 @@ export default function SignInChooserScreen() {
               variant="outline"
               size="lg"
               loading={isLoading}
-              icon={
-                <Icon
-                  name="apple.logo"
-                  size={18}
-                  tintColor={colors.light.text}
-                />
-              }
+              icon={<Icon name="apple.logo" size={18} tintColor={theme.text} />}
               onPress={handleAppleSignIn}
             />
           )}
@@ -97,12 +95,12 @@ export default function SignInChooserScreen() {
           )}
         </View>
 
-        <Text style={styles.legal}>
+        <Text style={[styles.legal, { color: theme.textSoft }]}>
           By continuing, you agree to DANG&rsquo;s Terms of Service and Privacy
           Policy
         </Text>
 
-        <Text style={styles.signInRow}>
+        <Text style={[styles.signInRow, { color: theme.textMuted }]}>
           new here?{' '}
           <Text
             style={styles.signInLink}
@@ -140,7 +138,6 @@ const styles = StyleSheet.create({
   },
   heroSubtitle: {
     marginTop: 6,
-    color: colors.light.textMuted,
   },
   actions: {
     gap: 12,
@@ -157,20 +154,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.border,
   },
   dividerText: {
-    color: colors.light.textSoft,
     fontSize: 13,
   },
   legal: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginTop: 24,
     paddingHorizontal: 16,
     lineHeight: 18,
   },
   signInRow: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 'auto',
     marginBottom: 8,
   },

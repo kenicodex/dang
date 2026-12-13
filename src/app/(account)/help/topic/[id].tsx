@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
@@ -11,39 +12,64 @@ import { HELP_TOPICS } from '@/components/support/support.data'
 import { colors } from '@/theme/colors'
 
 export default function HelpTopicScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const topic = HELP_TOPICS.find((t) => t.id === id)
 
   if (!topic) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bgAlt },
+          { backgroundColor: theme.bgAlt },
+        ]}
+        edges={['top']}
+      >
         <View style={styles.header}>
           <Pressable
-            style={styles.backButton}
+            style={[
+              styles.backButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => router.back()}
             hitSlop={8}
           >
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
           </Pressable>
           <Text variant="h3" style={styles.headerTitle}>
             Topic
           </Text>
           <View style={styles.headerSpacer} />
         </View>
-        <Text style={styles.empty}>This topic is no longer available.</Text>
+        <Text style={[styles.empty, { color: theme.textMuted }]}>
+          This topic is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           {topic.title}
@@ -57,7 +83,7 @@ export default function HelpTopicScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.heroCard}>
-          <View style={styles.heroIcon}>
+          <View style={[styles.heroIcon, { backgroundColor: theme.surface }]}>
             <Icon
               name={topic.icon as SymbolViewProps['name']}
               size={20}
@@ -92,7 +118,7 @@ export default function HelpTopicScreen() {
             </Text>
           </View>
           <Pressable
-            style={styles.helpButton}
+            style={[styles.helpButton, { backgroundColor: theme.surface }]}
             onPress={() =>
               router.push(
                 `/(account)/help/contact?category=${encodeURIComponent(topic.title)}`,
@@ -112,7 +138,6 @@ export default function HelpTopicScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -125,7 +150,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -154,7 +178,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: colors.light.neutral.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -201,7 +224,6 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.75)',
   },
   helpButton: {
-    backgroundColor: colors.light.neutral.white,
     borderRadius: 999,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -213,7 +235,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

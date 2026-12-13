@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -20,6 +21,7 @@ export function RemovePaymentSheet({
   visible,
   onClose,
 }: RemovePaymentSheetProps) {
+  const theme = useTheme()
   const removePaymentMethod = useBillingStore((s) => s.removePaymentMethod)
   const showToast = useUIStore((s) => s.showToast)
   const { plan: currentPlan } = useCurrentPlan()
@@ -41,7 +43,7 @@ export function RemovePaymentSheet({
         <Text variant="h2" style={styles.title}>
           Remove Payment Plan
         </Text>
-        <Text style={styles.description}>
+        <Text style={[styles.description, { color: theme.textMuted }]}>
           This removes your saved recurring payment plan. Your subscription
           remains active until{' '}
           {currentPlan
@@ -53,10 +55,12 @@ export function RemovePaymentSheet({
         {savedMethod && (
           <View style={styles.methodCard}>
             <View style={styles.methodRow}>
-              <Text style={styles.methodProvider}>{savedMethod.provider}</Text>
+              <Text style={[styles.methodProvider, { color: theme.text }]}>
+                {savedMethod.provider}
+              </Text>
               <Badge label="Currently saved" tone="success" />
             </View>
-            <Text style={styles.methodMeta}>
+            <Text style={[styles.methodMeta, { color: theme.textMuted }]}>
               •••• {savedMethod.last4}
               {currentPlan
                 ? ` · ${currentPlan.name} · ${formatNaira(currentPlan.monthlyPrice)}/mo`
@@ -65,15 +69,19 @@ export function RemovePaymentSheet({
           </View>
         )}
 
-        <View style={styles.warningBox}>
+        <View
+          style={[styles.warningBox, { backgroundColor: theme.warningSoft }]}
+        >
           <Icon
             name="exclamationmark.circle"
             size={16}
-            tintColor={colors.light.semantic.warning}
+            tintColor={theme.warning}
           />
           <View style={styles.warningText}>
-            <Text style={styles.warningTitle}>Warning</Text>
-            <Text style={styles.warningBody}>
+            <Text style={[styles.warningTitle, { color: theme.text }]}>
+              Warning
+            </Text>
+            <Text style={[styles.warningBody, { color: theme.textAlt }]}>
               Your subscription will not renew automatically after removal.
             </Text>
           </View>
@@ -82,12 +90,14 @@ export function RemovePaymentSheet({
         <Button
           title="Confirm Removal"
           onPress={confirmRemoval}
-          style={styles.removeButton}
-          textStyle={styles.removeButtonText}
+          style={[styles.removeButton, { backgroundColor: theme.dangerSoft }]}
+          textStyle={[styles.removeButtonText, { color: theme.danger }]}
         />
 
         <Pressable style={styles.keepLink} onPress={onClose}>
-          <Text style={styles.keepLinkText}>Keep my subscription</Text>
+          <Text style={[styles.keepLinkText, { color: theme.textMuted }]}>
+            Keep my subscription
+          </Text>
         </Pressable>
       </ScrollView>
     </Sheet>
@@ -101,7 +111,6 @@ const styles = StyleSheet.create({
   description: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   methodCard: {
@@ -121,16 +130,13 @@ const styles = StyleSheet.create({
   methodProvider: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   methodMeta: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   warningBox: {
     flexDirection: 'row',
     gap: 10,
-    backgroundColor: colors.light.semantic.warningBg,
     borderRadius: 16,
     padding: 14,
     marginBottom: 24,
@@ -141,21 +147,16 @@ const styles = StyleSheet.create({
   warningTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 2,
   },
   warningBody: {
     fontSize: 13,
     lineHeight: 18,
-    color: colors.light.textAlt,
   },
   removeButton: {
     borderRadius: 999,
-    backgroundColor: colors.light.semantic.errorBg,
   },
-  removeButtonText: {
-    color: colors.light.semantic.error,
-  },
+  removeButtonText: {},
   keepLink: {
     alignItems: 'center',
     paddingVertical: 14,
@@ -163,6 +164,5 @@ const styles = StyleSheet.create({
   keepLinkText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
 })

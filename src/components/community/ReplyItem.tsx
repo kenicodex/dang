@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -31,13 +32,20 @@ export function ReplyItem({
   onShare,
   onMore,
 }: ReplyItemProps) {
+  const theme = useTheme()
   const name = reply.isAnonymous
     ? reply.anonymousHandle || 'Anonymous'
     : (reply.author?.displayName ?? 'Member')
   const nestedCount = reply.replies?.length ?? 0
 
   return (
-    <View style={depth === 0 ? styles.top : styles.nested}>
+    <View
+      style={
+        depth === 0
+          ? [styles.top, { borderBottomColor: theme.borderAlt }]
+          : styles.nested
+      }
+    >
       {depth > 0 && <View style={styles.threadLine} />}
       <View style={styles.row}>
         {reply.isAnonymous ? (
@@ -58,15 +66,11 @@ export function ReplyItem({
               {reply.timeAgo}
             </Text>
             <Pressable hitSlop={8} onPress={() => onMore?.(reply)}>
-              <Icon
-                name="ellipsis"
-                size={16}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="ellipsis" size={16} tintColor={theme.textSoft} />
             </Pressable>
           </View>
 
-          <Text variant="body" style={styles.text}>
+          <Text variant="body" style={[styles.text, { color: theme.textAlt }]}>
             {reply.content}
           </Text>
 
@@ -80,11 +84,7 @@ export function ReplyItem({
                 <Icon
                   name={reply.hasLiked ? 'heart.fill' : 'heart'}
                   size={16}
-                  tintColor={
-                    reply.hasLiked
-                      ? colors.light.semantic.error
-                      : colors.light.textMuted
-                  }
+                  tintColor={reply.hasLiked ? theme.danger : theme.textMuted}
                 />
                 {reply.likeCount > 0 && (
                   <Text variant="caption" style={styles.actionCount}>
@@ -100,7 +100,7 @@ export function ReplyItem({
                 <Icon
                   name="bubble.left"
                   size={16}
-                  tintColor={colors.light.textMuted}
+                  tintColor={theme.textMuted}
                 />
                 {nestedCount > 0 && (
                   <Text variant="caption" style={styles.actionCount}>
@@ -116,24 +116,16 @@ export function ReplyItem({
                 <Icon
                   name="arrow.2.squarepath"
                   size={16}
-                  tintColor={colors.light.textMuted}
+                  tintColor={theme.textMuted}
                 />
               </Pressable>
             </View>
             <View style={styles.actionsRight}>
               <Pressable hitSlop={6} onPress={() => onBookmark?.(reply)}>
-                <Icon
-                  name="bookmark"
-                  size={16}
-                  tintColor={colors.light.textMuted}
-                />
+                <Icon name="bookmark" size={16} tintColor={theme.textMuted} />
               </Pressable>
               <Pressable hitSlop={6} onPress={() => onShare?.(reply)}>
-                <Icon
-                  name="paperplane"
-                  size={16}
-                  tintColor={colors.light.textMuted}
-                />
+                <Icon name="paperplane" size={16} tintColor={theme.textMuted} />
               </Pressable>
             </View>
           </View>
@@ -161,7 +153,6 @@ const styles = StyleSheet.create({
   top: {
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.borderAlt,
   },
   nested: {
     position: 'relative',
@@ -197,7 +188,6 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textAlt,
     marginBottom: 10,
   },
   actions: {

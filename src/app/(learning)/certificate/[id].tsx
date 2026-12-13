@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -17,6 +18,7 @@ import { colors } from '@/theme/colors'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function CourseCertificateScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -41,15 +43,35 @@ export default function CourseCertificateScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="xmark" size={16} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="xmark" size={16} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Course Certificate
         </Text>
-        <View style={styles.iconButton} />
+        <View
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        />
       </View>
 
       <ScrollView
@@ -68,7 +90,7 @@ export default function CourseCertificateScreen() {
           })}
         />
 
-        <Text style={styles.congrats}>
+        <Text style={[styles.congrats, { color: theme.text }]}>
           Congratulations on successfully completing the &ldquo;
           <Text style={styles.congratsBold}>{course.title}</Text>&rdquo; course
           and earning your certificate!
@@ -110,11 +132,9 @@ export default function CourseCertificateScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   notFound: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   header: {
     flexDirection: 'row',
@@ -128,7 +148,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -144,7 +163,6 @@ const styles = StyleSheet.create({
   congrats: {
     fontSize: 15,
     lineHeight: 22,
-    color: colors.light.text,
   },
   congratsBold: {
     fontWeight: '700',

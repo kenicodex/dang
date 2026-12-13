@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -23,12 +24,15 @@ function GroupMessageBubbleBase({
   onPressCall,
   onPressMore,
 }: GroupMessageBubbleProps) {
+  const theme = useTheme()
   const user = useAuthStore((s) => s.user)
   if (message.kind === 'divider') {
     return (
       <View style={styles.dividerRow}>
         <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>{message.content}</Text>
+        <Text style={[styles.dividerText, { color: theme.danger }]}>
+          {message.content}
+        </Text>
         <View style={styles.dividerLine} />
       </View>
     )
@@ -41,7 +45,9 @@ function GroupMessageBubbleBase({
   return (
     <View>
       {!!message.dateLabel && (
-        <Text style={styles.dateLabel}>{message.dateLabel}</Text>
+        <Text style={[styles.dateLabel, { color: theme.textSoft }]}>
+          {message.dateLabel}
+        </Text>
       )}
 
       <View style={[styles.row, fromMe && styles.rowReverse]}>
@@ -49,17 +55,17 @@ function GroupMessageBubbleBase({
 
         <View style={[styles.column, fromMe && styles.columnEnd]}>
           <View style={[styles.headerRow, fromMe && styles.headerRowReverse]}>
-            <Text style={styles.senderName}>{name}</Text>
+            <Text style={[styles.senderName, { color: theme.text }]}>
+              {name}
+            </Text>
             {!!message.senderRole && (
               <Badge label={message.senderRole} tone="info" />
             )}
-            <Text style={styles.time}>{message.time}</Text>
+            <Text style={[styles.time, { color: theme.textSoft }]}>
+              {message.time}
+            </Text>
             {!!message.status && (
-              <Icon
-                name="checkmark"
-                size={11}
-                tintColor={colors.light.semantic.success}
-              />
+              <Icon name="checkmark" size={11} tintColor={theme.success} />
             )}
           </View>
 
@@ -68,11 +74,20 @@ function GroupMessageBubbleBase({
               <View
                 style={[
                   styles.bubble,
-                  fromMe ? styles.bubbleMe : styles.bubbleThem,
+                  fromMe
+                    ? styles.bubbleMe
+                    : [
+                        styles.bubbleThem,
+                        { backgroundColor: theme.surfaceAlt },
+                      ],
                 ]}
               >
                 <Text
-                  style={fromMe ? styles.bubbleTextMe : styles.bubbleTextThem}
+                  style={
+                    fromMe
+                      ? styles.bubbleTextMe
+                      : [styles.bubbleTextThem, { color: theme.textAlt }]
+                  }
                 >
                   {message.content}
                 </Text>
@@ -92,9 +107,20 @@ function GroupMessageBubbleBase({
               style={[styles.reactionsRow, fromMe && styles.reactionsRowEnd]}
             >
               {message.reactions.map((r) => (
-                <View key={r.emoji} style={styles.reactionPill}>
+                <View
+                  key={r.emoji}
+                  style={[
+                    styles.reactionPill,
+                    { backgroundColor: theme.surfaceAlt },
+                    { backgroundColor: theme.surfaceAlt },
+                  ]}
+                >
                   <Text style={styles.reactionEmoji}>{r.emoji}</Text>
-                  <Text style={styles.reactionCount}>{r.count}</Text>
+                  <Text
+                    style={[styles.reactionCount, { color: theme.textMuted }]}
+                  >
+                    {r.count}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -114,6 +140,7 @@ function CallBubble({
   onPressCall?: () => void
   onPressMore?: () => void
 }) {
+  const theme = useTheme()
   const call = message.call!
   const title = call.ongoing
     ? `Ongoing ${call.kind === 'video' ? 'Video' : 'Audio'} Call`
@@ -124,32 +151,40 @@ function CallBubble({
   return (
     <View style={styles.callRow}>
       <Pressable
-        style={[styles.callBubble, call.ongoing && styles.callBubbleOngoing]}
+        style={[
+          styles.callBubble,
+          { backgroundColor: theme.surfaceAlt },
+          call.ongoing && styles.callBubbleOngoing,
+        ]}
         onPress={call.ongoing ? onPressCall : undefined}
       >
         <View
           style={[
-            styles.callIconCircle,
+            [styles.callIconCircle, { backgroundColor: theme.surface }],
             call.ongoing && styles.callIconCircleOngoing,
           ]}
         >
           <Icon
             name={call.kind === 'video' ? 'video.fill' : 'phone.fill'}
             size={16}
-            tintColor={
-              call.ongoing ? colors.light.neutral.white : colors.light.text
-            }
+            tintColor={call.ongoing ? colors.light.neutral.white : theme.text}
           />
         </View>
         <View>
           <Text
-            style={call.ongoing ? styles.callTitleLight : styles.callTitleDark}
+            style={
+              call.ongoing
+                ? styles.callTitleLight
+                : [styles.callTitleDark, { color: theme.text }]
+            }
           >
             {title}
           </Text>
           <Text
             style={
-              call.ongoing ? styles.callSubtitleLight : styles.callSubtitleDark
+              call.ongoing
+                ? styles.callSubtitleLight
+                : [styles.callSubtitleDark, { color: theme.textMuted }]
             }
           >
             {call.duration}
@@ -157,7 +192,7 @@ function CallBubble({
         </View>
       </Pressable>
       <Pressable style={styles.callMenu} onPress={onPressMore} hitSlop={8}>
-        <Icon name="ellipsis" size={16} tintColor={colors.light.textSoft} />
+        <Icon name="ellipsis" size={16} tintColor={theme.textSoft} />
       </Pressable>
     </View>
   )
@@ -167,7 +202,6 @@ const styles = StyleSheet.create({
   dateLabel: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginVertical: 12,
   },
   dividerRow: {
@@ -184,7 +218,6 @@ const styles = StyleSheet.create({
   dividerText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.semantic.error,
   },
   row: {
     flexDirection: 'row',
@@ -213,11 +246,9 @@ const styles = StyleSheet.create({
   senderName: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
   time: {
     fontSize: 11,
-    color: colors.light.textSoft,
   },
   bubble: {
     maxWidth: 280,
@@ -229,7 +260,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   bubbleThem: {
-    backgroundColor: colors.light.surfaceAlt,
     borderBottomLeftRadius: 4,
   },
   bubbleTextMe: {
@@ -239,7 +269,6 @@ const styles = StyleSheet.create({
   },
   bubbleTextThem: {
     fontSize: 14,
-    color: colors.light.textAlt,
     lineHeight: 20,
   },
   reactionsRow: {
@@ -254,7 +283,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -265,7 +293,6 @@ const styles = StyleSheet.create({
   reactionCount: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
   callRow: {
     flexDirection: 'row',
@@ -276,7 +303,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 16,
     padding: 12,
     minWidth: 220,
@@ -288,7 +314,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -298,11 +323,9 @@ const styles = StyleSheet.create({
   callTitleDark: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   callSubtitleDark: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 1,
   },
   callTitleLight: {

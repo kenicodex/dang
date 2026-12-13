@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -20,6 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SpaceSearchScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [query, setQuery] = useState('')
@@ -37,23 +39,32 @@ export default function SpaceSearchScreen() {
   }, [query, spaces])
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable hitSlop={12} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={20} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={20} tintColor={theme.text} />
         </Pressable>
-        <View style={styles.searchField}>
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.textSoft}
-          />
+        <View
+          style={[
+            styles.searchField,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Icon name="magnifyingglass" size={16} tintColor={theme.textSoft} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search for a space"
-            placeholderTextColor={colors.light.textSoft}
-            style={styles.searchInput}
+            placeholderTextColor={theme.textSoft}
+            style={[styles.searchInput, { color: theme.text }]}
             autoFocus
           />
         </View>
@@ -72,13 +83,13 @@ export default function SpaceSearchScreen() {
               key={c}
               onPress={() => setCategory(c)}
               style={[
-                styles.categoryPill,
+                [styles.categoryPill, { backgroundColor: theme.surface }],
                 isSelected && styles.categoryPillSelected,
               ]}
             >
               <Text
                 style={[
-                  styles.categoryLabel,
+                  [styles.categoryLabel, { color: theme.text }],
                   isSelected && styles.categoryLabelSelected,
                 ]}
               >
@@ -114,7 +125,6 @@ export default function SpaceSearchScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -131,12 +141,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
   },
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   categoryScroll: {
     flexGrow: 0,
@@ -150,7 +158,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
   },
   categoryPillSelected: {
     backgroundColor: colors.light.primary[500],
@@ -158,7 +165,6 @@ const styles = StyleSheet.create({
   categoryLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   categoryLabelSelected: {
     color: colors.light.neutral.white,
@@ -171,7 +177,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

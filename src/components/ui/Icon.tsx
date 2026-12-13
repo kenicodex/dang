@@ -9,6 +9,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols'
  * symbols.json) so icons show up cross-platform without touching call sites.
  */
 const ANDROID_ICON_MAP: Record<string, string> = {
+  'circle.lefthalf.filled': 'contrast',
   alarm: 'alarm',
   'arrow.2.squarepath': 'repeat',
   'arrow.clockwise': 'refresh',

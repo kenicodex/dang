@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import React, { ReactNode } from 'react'
 import { Image } from 'expo-image'
@@ -38,6 +39,7 @@ export function RoomVideoTile({
   size = 'grid',
   selfLabel,
 }: RoomVideoTileProps) {
+  const theme = useTheme()
   const label = selfLabel ?? participant.name
 
   return (
@@ -61,7 +63,11 @@ export function RoomVideoTile({
 
       <View style={styles.tileLabelRow}>
         <View style={styles.tileLabel}>
-          {participant.isHost && <View style={styles.hostDot} />}
+          {participant.isHost && (
+            <View
+              style={[styles.hostDot, { backgroundColor: theme.success }]}
+            />
+          )}
           <Text style={styles.tileLabelText} numberOfLines={1}>
             {label}
             {participant.isHost ? ' · Host' : ''}
@@ -71,9 +77,7 @@ export function RoomVideoTile({
           <Icon
             name={participant.micOn ? 'mic.fill' : 'mic.slash.fill'}
             size={11}
-            tintColor={
-              participant.micOn ? roomColors.text : colors.light.semantic.error
-            }
+            tintColor={participant.micOn ? roomColors.text : theme.danger}
           />
         </View>
       </View>
@@ -98,13 +102,17 @@ export function RoomControlButton({
   badge,
   onPress,
 }: ControlButtonProps) {
+  const theme = useTheme()
   return (
     <Pressable style={styles.controlButton} onPress={onPress}>
       <View
         style={[
           styles.controlCircle,
           active && styles.controlCircleActive,
-          danger && styles.controlCircleDanger,
+          danger && [
+            styles.controlCircleDanger,
+            { backgroundColor: theme.danger },
+          ],
         ]}
       >
         <Icon
@@ -226,6 +234,7 @@ interface RoomChatPanelProps {
 }
 
 export function RoomChatPanel({ messages, onClose }: RoomChatPanelProps) {
+  const theme = useTheme()
   return (
     <RoomPanel
       title="Chat"
@@ -266,8 +275,12 @@ export function RoomChatPanel({ messages, onClose }: RoomChatPanelProps) {
             )}
             <View style={styles.chatBody}>
               <Text style={styles.chatName}>{message.name}</Text>
-              <View style={styles.chatBubble}>
-                <Text style={styles.chatText}>{message.text}</Text>
+              <View
+                style={[styles.chatBubble, { backgroundColor: theme.surface }]}
+              >
+                <Text style={[styles.chatText, { color: theme.text }]}>
+                  {message.text}
+                </Text>
               </View>
               <Text style={styles.chatTime}>{message.time}</Text>
             </View>
@@ -287,6 +300,7 @@ export function RoomPeoplePanel({
   participants,
   onClose,
 }: RoomPeoplePanelProps) {
+  const theme = useTheme()
   return (
     <RoomPanel title="Participants" onClose={onClose}>
       <View style={styles.peopleList}>
@@ -309,11 +323,7 @@ export function RoomPeoplePanel({
             <Icon
               name={person.micOn ? 'mic.fill' : 'mic.slash.fill'}
               size={16}
-              tintColor={
-                person.micOn
-                  ? colors.light.semantic.success
-                  : colors.light.semantic.error
-              }
+              tintColor={person.micOn ? theme.success : theme.danger}
             />
             <Icon
               name={person.cameraOn ? 'video.fill' : 'video.slash.fill'}
@@ -381,7 +391,6 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: colors.light.semantic.success,
   },
   tileLabelText: {
     color: roomColors.text,
@@ -420,9 +429,7 @@ const styles = StyleSheet.create({
   controlCircleActive: {
     backgroundColor: 'rgba(255,255,255,0.16)',
   },
-  controlCircleDanger: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  controlCircleDanger: {},
   controlBadge: {
     position: 'absolute',
     top: 0,
@@ -502,7 +509,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   chatBubble: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderTopLeftRadius: 4,
     paddingHorizontal: 14,
@@ -511,7 +517,6 @@ const styles = StyleSheet.create({
   },
   chatText: {
     fontSize: 14,
-    color: '#111827',
     lineHeight: 19,
   },
   chatTime: {

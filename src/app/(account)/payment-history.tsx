@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
@@ -25,6 +26,7 @@ import { shadows } from '@/theme/shadows'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function PaymentHistoryScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -33,25 +35,39 @@ export default function PaymentHistoryScreen() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Payment History
         </Text>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Search payments"
           onPress={() => comingSoon('Search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -96,17 +112,32 @@ function HistoryCard({
   onToggle: () => void
   onDownload: () => void
 }) {
+  const theme = useTheme()
   return (
-    <Pressable style={styles.card} onPress={onToggle}>
+    <Pressable
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+      onPress={onToggle}
+    >
       <View style={styles.cardTopRow}>
         <View style={styles.cardInfo}>
-          <Text style={styles.cardDescription}>{invoiceDescription(item)}</Text>
-          <Text style={styles.cardDate}>
+          <Text style={[styles.cardDescription, { color: theme.text }]}>
+            {invoiceDescription(item)}
+          </Text>
+          <Text style={[styles.cardDate, { color: theme.textMuted }]}>
             {formatPlanDate(invoiceDate(item))}
           </Text>
         </View>
         <View style={styles.cardAmountWrap}>
-          <Text style={styles.cardAmount}>
+          <Text
+            style={[
+              styles.cardAmount,
+              { color: theme.text, textDecorationColor: theme.textSoft },
+            ]}
+          >
             {formatMoney(item.amount, item.currency)}
           </Text>
           <Badge
@@ -142,10 +173,13 @@ function HistoryCard({
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const theme = useTheme()
   return (
     <View style={styles.detailRow}>
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+      <Text style={[styles.detailLabel, { color: theme.textMuted }]}>
+        {label}
+      </Text>
+      <Text style={[styles.detailValue, { color: theme.text }]}>{value}</Text>
     </View>
   )
 }
@@ -153,7 +187,6 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -167,7 +200,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -183,7 +215,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 18,
     padding: 16,
     ...shadows.sm,
@@ -199,11 +230,9 @@ const styles = StyleSheet.create({
   cardDescription: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   cardDate: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   cardAmountWrap: {
@@ -213,9 +242,7 @@ const styles = StyleSheet.create({
   cardAmount: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
     textDecorationLine: 'line-through',
-    textDecorationColor: colors.light.textSoft,
   },
   details: {
     marginTop: 4,
@@ -232,12 +259,10 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   detailValue: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.text,
   },
   downloadButton: {
     borderRadius: 999,

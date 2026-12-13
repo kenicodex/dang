@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { GlassView } from '@/components/ui/GlassView'
 import { Icon } from '@/components/ui/Icon'
-import { colors } from '@/theme/colors'
+import { useTheme } from '@/hooks/use-theme'
 import { radii } from '@/theme/radii'
 import { shadows } from '@/theme/shadows'
 
@@ -57,6 +57,7 @@ const TABS: TabConfig[] = [
 
 export default function AppTabs() {
   const insets = useSafeAreaInsets()
+  const theme = useTheme()
 
   return (
     <Tabs style={styles.root}>
@@ -67,7 +68,12 @@ export default function AppTabs() {
           isInteractive
           style={StyleSheet.flatten([
             styles.bar,
-            { bottom: insets.bottom + 8 },
+            {
+              bottom: insets.bottom + 8,
+              // Translucent tint of the theme's tab bar colour, with a matching hairline.
+              backgroundColor: `${theme.tabBar}B3`,
+              borderColor: theme.border,
+            },
           ])}
         >
           {TABS.map((tab) => (
@@ -91,11 +97,17 @@ function TabButton({
   isFocused,
   ...props
 }: TabTriggerSlotProps & { tab: TabConfig }) {
-  const tint = isFocused ? colors.light.primary[500] : colors.light.text
+  const theme = useTheme()
+  const tint = isFocused ? theme.brand : theme.text
 
   return (
     <Pressable {...props} style={styles.item}>
-      <View style={[styles.itemPill, isFocused && styles.itemPillActive]}>
+      <View
+        style={[
+          styles.itemPill,
+          isFocused && { backgroundColor: theme.brandSoft },
+        ]}
+      >
         <Icon
           name={isFocused ? tab.activeIcon : tab.icon}
           size={22}
@@ -120,9 +132,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radii.full,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.7)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.9)',
     ...shadows.lg,
   },
   item: {
@@ -137,9 +147,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'transparent',
   },
-  itemPillActive: {
-    backgroundColor: colors.light.primary[50],
-  },
+  itemPillActive: {},
   label: {
     fontSize: 12,
     fontWeight: '600',

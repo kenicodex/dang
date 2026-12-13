@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Card } from '@/components/ui/Card'
@@ -13,6 +14,7 @@ interface CircleCardProps {
 }
 
 export function CircleCard({ circle, onPress }: CircleCardProps) {
+  const theme = useTheme()
   return (
     <Pressable onPress={onPress}>
       <Card style={styles.card}>
@@ -29,7 +31,11 @@ export function CircleCard({ circle, onPress }: CircleCardProps) {
           {circle.isLeader && <Badge label="Leader" tone="success" />}
         </View>
         {circle.description && (
-          <Text variant="body" style={styles.description} numberOfLines={2}>
+          <Text
+            variant="body"
+            style={[styles.description, { color: theme.textMuted }]}
+            numberOfLines={2}
+          >
             {circle.description}
           </Text>
         )}
@@ -71,7 +77,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   description: {
-    color: '#6B7280',
     marginBottom: 12,
   },
   members: {

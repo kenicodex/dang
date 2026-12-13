@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
@@ -22,6 +23,7 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 type BillingCycle = 'monthly' | 'yearly'
 
 export default function ChangePlanScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const { data: tiers = [], isLoading: tiersLoading } = useSubscriptionTiers()
@@ -66,7 +68,7 @@ export default function ChangePlanScreen() {
         <Text variant="h2" style={styles.title}>
           Choose your plan
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           All plans include daily prayers, community access, and streaks.
           Upgrade anytime.
         </Text>
@@ -85,13 +87,19 @@ export default function ChangePlanScreen() {
                   onPress={() => setSelectedKey(option.key)}
                   style={[
                     styles.segmentItem,
-                    isSelected && styles.segmentItemSelected,
+                    isSelected && [
+                      styles.segmentItemSelected,
+                      { backgroundColor: theme.surface },
+                    ],
                   ]}
                 >
                   <Text
                     style={[
-                      styles.segmentLabel,
-                      isSelected && styles.segmentLabelSelected,
+                      [styles.segmentLabel, { color: theme.textMuted }],
+                      isSelected && [
+                        styles.segmentLabelSelected,
+                        { color: theme.text },
+                      ],
                     ]}
                     numberOfLines={1}
                   >
@@ -103,9 +111,11 @@ export default function ChangePlanScreen() {
           })}
         </View>
 
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: theme.surface }]}>
           <Text variant="h3">{plan.label}</Text>
-          <Text style={styles.cardSubtitle}>Benefits</Text>
+          <Text style={[styles.cardSubtitle, { color: theme.textMuted }]}>
+            Benefits
+          </Text>
           <View style={styles.divider} />
 
           <View style={styles.featureList}>
@@ -119,7 +129,9 @@ export default function ChangePlanScreen() {
                     weight="bold"
                   />
                 </View>
-                <Text style={styles.featureLabel}>{feature}</Text>
+                <Text style={[styles.featureLabel, { color: theme.text }]}>
+                  {feature}
+                </Text>
               </View>
             ))}
           </View>
@@ -129,54 +141,71 @@ export default function ChangePlanScreen() {
           <Pressable
             onPress={() => setCycle('monthly')}
             style={[
-              styles.pricingCard,
+              [
+                styles.pricingCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ],
               cycle === 'monthly' && styles.pricingCardSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
-              <Text style={styles.pricingLabel}>Monthly</Text>
+              <Text style={[styles.pricingLabel, { color: theme.textMuted }]}>
+                Monthly
+              </Text>
               <View
                 style={[
-                  styles.radio,
+                  [styles.radio, { borderColor: theme.border }],
                   cycle === 'monthly' && styles.radioSelected,
                 ]}
               >
                 {cycle === 'monthly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingPrice}>
+            <Text style={[styles.pricingPrice, { color: theme.text }]}>
               {formatNaira(plan.monthly)}/mo
             </Text>
-            <Text style={styles.pricingCaption}>Billed monthly</Text>
+            <Text style={[styles.pricingCaption, { color: theme.textMuted }]}>
+              Billed monthly
+            </Text>
           </Pressable>
 
           <Pressable
             onPress={() => setCycle('yearly')}
             style={[
-              styles.pricingCard,
+              [
+                styles.pricingCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ],
               cycle === 'yearly' && styles.pricingCardSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
-              <View style={styles.saveBadge}>
-                <Text style={styles.saveBadgeText}>Save 20%</Text>
+              <View
+                style={[
+                  styles.saveBadge,
+                  { backgroundColor: theme.successSoft },
+                ]}
+              >
+                <Text style={[styles.saveBadgeText, { color: theme.success }]}>
+                  Save 20%
+                </Text>
               </View>
               <View
                 style={[
-                  styles.radio,
+                  [styles.radio, { borderColor: theme.border }],
                   cycle === 'yearly' && styles.radioSelected,
                 ]}
               >
                 {cycle === 'yearly' && <View style={styles.radioDot} />}
               </View>
             </View>
-            <Text style={styles.pricingStrike}>
+            <Text style={[styles.pricingStrike, { color: theme.textSoft }]}>
               {formatNaira(plan.monthly * 12)}
             </Text>
-            <Text style={styles.pricingPrice}>
+            <Text style={[styles.pricingPrice, { color: theme.text }]}>
               {formatNaira(yearlyMonthlyEquivalent)}/mo
             </Text>
-            <Text style={styles.pricingCaption}>
+            <Text style={[styles.pricingCaption, { color: theme.textMuted }]}>
               {formatNaira(yearly)}/mo · Billed annually
             </Text>
           </Pressable>
@@ -190,7 +219,7 @@ export default function ChangePlanScreen() {
           style={styles.cta}
           onPress={() => setSheetVisible(true)}
         />
-        <Text style={styles.legal}>
+        <Text style={[styles.legal, { color: theme.textSoft }]}>
           Cancel anytime. Plans auto-renew until cancelled.
         </Text>
       </View>
@@ -233,7 +262,6 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 20,
     paddingHorizontal: 8,
@@ -269,24 +297,17 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
   },
-  segmentItemSelected: {
-    backgroundColor: colors.light.neutral.white,
-  },
+  segmentItemSelected: {},
   segmentLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
-  segmentLabelSelected: {
-    color: colors.light.text,
-  },
+  segmentLabelSelected: {},
   card: {
-    backgroundColor: colors.light.neutral.white,
     borderRadius: 20,
     padding: 18,
   },
   cardSubtitle: {
-    color: colors.light.textMuted,
     marginTop: 6,
   },
   divider: {
@@ -313,7 +334,6 @@ const styles = StyleSheet.create({
   featureLabel: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.text,
   },
   pricingRow: {
     flexDirection: 'row',
@@ -324,9 +344,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 16,
     padding: 14,
-    backgroundColor: colors.light.neutral.white,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   pricingCardSelected: {
     borderColor: colors.light.primary[500],
@@ -339,10 +357,8 @@ const styles = StyleSheet.create({
   },
   pricingLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   saveBadge: {
-    backgroundColor: colors.light.semantic.successBg,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -350,14 +366,12 @@ const styles = StyleSheet.create({
   saveBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
   radio: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   radioSelected: {
     borderColor: colors.light.primary[500],
@@ -372,19 +386,16 @@ const styles = StyleSheet.create({
   },
   pricingStrike: {
     fontSize: 12,
-    color: colors.light.textSoft,
     textDecorationLine: 'line-through',
     marginTop: 10,
   },
   pricingPrice: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.light.text,
     marginTop: 2,
   },
   pricingCaption: {
     fontSize: 11,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   footer: {
@@ -398,7 +409,6 @@ const styles = StyleSheet.create({
   legal: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginTop: 10,
   },
 })

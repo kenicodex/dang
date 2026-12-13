@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
 import {
   ActivityIndicator,
@@ -8,6 +9,7 @@ import {
   TextStyle,
   View,
   ViewStyle,
+  StyleProp,
 } from 'react-native'
 
 import { colors } from '@/theme/colors'
@@ -23,7 +25,7 @@ interface ButtonProps extends PressableProps {
   loading?: boolean
   disabled?: boolean
   /** Overrides the label color/weight — for one-off tinted buttons that don't match a variant. */
-  textStyle?: TextStyle
+  textStyle?: StyleProp<TextStyle>
 }
 
 export function Button({
@@ -37,6 +39,7 @@ export function Button({
   textStyle,
   ...props
 }: ButtonProps) {
+  const theme = useTheme()
   return (
     <Pressable
       disabled={disabled || loading}
@@ -53,7 +56,7 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'outline' ? colors.light.text : '#FFFFFF'}
+          color={variant === 'outline' ? theme.text : '#FFFFFF'}
         />
       ) : (
         <View style={styles.content}>
@@ -79,25 +82,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  variant_primary: {
-    backgroundColor: colors.light.text,
-  },
+  variant_primary: {},
   variant_outline: {
-    backgroundColor: colors.light.surface,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   variant_secondary: {
     backgroundColor: 'transparent',
     borderWidth: 1.5,
-    borderColor: colors.light.primary[500],
   },
   variant_ghost: {
     backgroundColor: 'transparent',
   },
-  variant_danger: {
-    backgroundColor: colors.light.danger,
-  },
+  variant_danger: {},
   size_sm: {
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -117,19 +113,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 16,
   },
-  text_primary: {
-    color: colors.light.neutral.white,
-  },
-  text_outline: {
-    color: colors.light.text,
-  },
-  text_secondary: {
-    color: colors.light.primary[500],
-  },
-  text_ghost: {
-    color: colors.light.primary[500],
-  },
-  text_danger: {
-    color: colors.light.neutral.white,
-  },
+  text_primary: {},
+  text_outline: {},
+  text_secondary: {},
+  text_ghost: {},
+  text_danger: {},
 })

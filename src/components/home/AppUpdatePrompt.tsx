@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useRef } from 'react'
 import {
   AppState,
@@ -14,12 +15,12 @@ import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import { findAppUpdate } from '@/services/appUpdate'
 import { useUIStore } from '@/store/useUIStore'
-import { colors } from '@/theme/colors'
 
 const CHECK_INTERVAL_MS = 10 * 60_000
 
 /** Checks for app updates on launch and whenever the app comes back to the foreground, and shows them in a bottom sheet. */
 export function AppUpdatePrompt() {
+  const theme = useTheme()
   const prompt = useUIStore((s) => s.updatePrompt)
   const setPrompt = useUIStore((s) => s.setUpdatePrompt)
   const promptedStoreVersion = useRef<string | null>(null)
@@ -89,7 +90,9 @@ export function AppUpdatePrompt() {
   return (
     <Sheet visible={!!prompt} onClose={close} title={title}>
       <View style={styles.body}>
-        <Text style={styles.message}>{message}</Text>
+        <Text style={[styles.message, { color: theme.textMuted }]}>
+          {message}
+        </Text>
         <Button
           title={isOta ? 'Restart' : 'Update'}
           size="lg"
@@ -113,7 +116,6 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   message: {
-    color: colors.light.textMuted,
     lineHeight: 20,
     marginBottom: 4,
   },

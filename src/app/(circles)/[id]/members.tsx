@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -35,6 +36,7 @@ function initialsFor(name: string) {
 }
 
 export default function CircleMembersScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -93,14 +95,25 @@ export default function CircleMembersScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.title}>
           Members
@@ -116,16 +129,29 @@ export default function CircleMembersScreen() {
       >
         {applications.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Pending applications</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              Pending applications
+            </Text>
             {applications.map((application) => {
               const displayName = application.profile?.displayName ?? 'Member'
               return (
-                <View key={application.memberId} style={styles.row}>
+                <View
+                  key={application.memberId}
+                  style={[
+                    styles.row,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
                   <Avatar initials={initialsFor(displayName)} size="md" />
                   <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{displayName}</Text>
+                    <Text style={[styles.rowTitle, { color: theme.text }]}>
+                      {displayName}
+                    </Text>
                     {!!application.profile?.handle && (
-                      <Text style={styles.rowSubtitle}>
+                      <Text
+                        style={[styles.rowSubtitle, { color: theme.textMuted }]}
+                      >
                         @{application.profile.handle}
                       </Text>
                     )}
@@ -134,7 +160,10 @@ export default function CircleMembersScreen() {
                     <Button
                       title="Approve"
                       size="sm"
-                      style={styles.approveButton}
+                      style={[
+                        styles.approveButton,
+                        { backgroundColor: theme.success },
+                      ]}
                       onPress={() => handleApprove(application.memberId)}
                     />
                     <Button
@@ -151,7 +180,9 @@ export default function CircleMembersScreen() {
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Members</Text>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            Members
+          </Text>
           {membersLoading && <LoadingState variant="list" count={4} />}
           {!membersLoading && members.length === 0 && (
             <EmptyState title="No members yet" />
@@ -161,14 +192,22 @@ export default function CircleMembersScreen() {
             return (
               <Pressable
                 key={member.memberId}
-                style={styles.row}
+                style={[
+                  styles.row,
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
                 onPress={() => setRoleSheetMemberId(member.memberId)}
               >
                 <Avatar initials={initialsFor(displayName)} size="md" />
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{displayName}</Text>
+                  <Text style={[styles.rowTitle, { color: theme.text }]}>
+                    {displayName}
+                  </Text>
                   {!!member.profile?.handle && (
-                    <Text style={styles.rowSubtitle}>
+                    <Text
+                      style={[styles.rowSubtitle, { color: theme.textMuted }]}
+                    >
                       @{member.profile.handle}
                     </Text>
                   )}
@@ -203,7 +242,6 @@ export default function CircleMembersScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -216,7 +254,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -238,7 +275,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   row: {
     flexDirection: 'row',
@@ -246,7 +282,6 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 12,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
   },
   rowText: {
     flex: 1,
@@ -254,20 +289,16 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   rowSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   applicationActions: {
     flexDirection: 'row',
     gap: 8,
   },
-  approveButton: {
-    backgroundColor: colors.light.semantic.success,
-  },
+  approveButton: {},
   roleBadge: {
     backgroundColor: colors.light.primary[50],
     borderRadius: 999,
@@ -281,7 +312,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 12,
   },
 })

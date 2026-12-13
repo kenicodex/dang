@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -20,9 +21,10 @@ export function RejectionSheet({
   onDelete,
   onEdit,
 }: RejectionSheetProps) {
+  const theme = useTheme()
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <View style={styles.iconCircle}>
+      <View style={[styles.iconCircle, { backgroundColor: theme.danger }]}>
         <Icon
           name="xmark"
           size={22}
@@ -33,14 +35,16 @@ export function RejectionSheet({
       <Text variant="h2" style={styles.title}>
         Not approved
       </Text>
-      <Text style={styles.subtitle}>
+      <Text style={[styles.subtitle, { color: theme.textMuted }]}>
         Here&apos;s why this post didn&apos;t go through ...
       </Text>
       <View style={styles.divider} />
-      <Text style={styles.reason}>{reason}</Text>
+      <Text style={[styles.reason, { color: theme.textAlt }]}>{reason}</Text>
       <View style={styles.buttonRow}>
         <Pressable style={styles.deleteButton} onPress={onDelete}>
-          <Text style={styles.deleteButtonText}>Delete Post</Text>
+          <Text style={[styles.deleteButtonText, { color: theme.danger }]}>
+            Delete Post
+          </Text>
         </Pressable>
         <Pressable style={styles.editButton} onPress={onEdit}>
           <Text style={styles.editButtonText}>Edit Post</Text>
@@ -55,7 +59,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: colors.light.semantic.error,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -64,7 +67,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   subtitle: {
-    color: colors.light.textMuted,
     fontStyle: 'italic',
   },
   divider: {
@@ -73,7 +75,6 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   reason: {
-    color: colors.light.textAlt,
     fontSize: 15,
     lineHeight: 22,
     marginBottom: 24,
@@ -92,7 +93,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteButtonText: {
-    color: colors.light.semantic.error,
     fontWeight: '600',
     fontSize: 16,
   },

@@ -1,4 +1,6 @@
-import { EmptyState, LoadingState } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
+import { useTheme } from '@/hooks/use-theme'
+import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { useMemo, useState } from 'react'
@@ -18,6 +20,7 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 type Tab = 'discover' | 'mine'
 
 export default function SpacesScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
@@ -39,7 +42,14 @@ export default function SpacesScreen() {
   }, [tab, spaces, joinedSpaceIds])
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
@@ -51,14 +61,14 @@ export default function SpacesScreen() {
           Spaces
         </Text>
         <Pressable
-          style={styles.searchButton}
+          style={[
+            styles.searchButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.push('/(community)/search')}
         >
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.text}
-          />
+          <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -87,13 +97,13 @@ export default function SpacesScreen() {
                 key={c}
                 onPress={() => setCategory(c)}
                 style={[
-                  styles.categoryPill,
+                  [styles.categoryPill, { backgroundColor: theme.surfaceAlt }],
                   isSelected && styles.categoryPillSelected,
                 ]}
               >
                 <Text
                   style={[
-                    styles.categoryLabel,
+                    [styles.categoryLabel, { color: theme.text }],
                     isSelected && styles.categoryLabelSelected,
                   ]}
                 >
@@ -119,7 +129,7 @@ export default function SpacesScreen() {
             onPress={() => router.push(`/(community)/channel/${space.id}`)}
           />
         ))}
-        {isLoading && <LoadingState variant="card" count={3} />}
+        {isLoading && <SpacesListSkeleton />}
         {!isLoading && visibleSpaces.length === 0 && (
           <EmptyState
             title={
@@ -142,7 +152,6 @@ export default function SpacesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   header: {
     flexDirection: 'row',
@@ -159,7 +168,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -184,7 +192,6 @@ const styles = StyleSheet.create({
     height: 36,
     paddingHorizontal: 16,
     borderRadius: 999,
-    backgroundColor: colors.light.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -195,7 +202,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     lineHeight: 18,
-    color: colors.light.text,
   },
   categoryLabelSelected: {
     color: colors.light.neutral.white,
@@ -208,7 +214,6 @@ const styles = StyleSheet.create({
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

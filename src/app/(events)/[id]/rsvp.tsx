@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -34,6 +35,7 @@ const DISABILITY_OPTIONS = [
 const COUPON_CODE = 'WOMEN10'
 
 export default function EventRSVPScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
@@ -102,29 +104,51 @@ export default function EventRSVPScreen() {
 
   if (step === 'success') {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bgAlt },
+          { backgroundColor: theme.bgAlt },
+        ]}
+        edges={['top', 'bottom']}
+      >
         <View style={styles.topBar}>
-          <Pressable style={styles.circleButton} onPress={() => router.back()}>
-            <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Pressable
+            style={[
+              styles.circleButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => router.back()}
+          >
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
           </Pressable>
-          <View style={styles.circleButton}>
-            <Icon name="ellipsis" size={16} tintColor={colors.light.text} />
+          <View
+            style={[
+              styles.circleButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Icon name="ellipsis" size={16} tintColor={theme.text} />
           </View>
         </View>
 
         <View style={styles.successBody}>
-          <View style={styles.successIcon}>
+          <View
+            style={[styles.successIcon, { backgroundColor: theme.successSoft }]}
+          >
             <Icon
               name="checkmark"
               size={30}
-              tintColor={colors.light.semantic.success}
+              tintColor={theme.success}
               weight="bold"
             />
           </View>
           <Text variant="h2" style={styles.successTitle}>
             You&rsquo;re Registered!
           </Text>
-          <Text style={styles.successSubtitle}>
+          <Text style={[styles.successSubtitle, { color: theme.textMuted }]}>
             {event.title}
             {'\n'}
             {event.date} · {event.startTime}
@@ -147,26 +171,34 @@ export default function EventRSVPScreen() {
 
           <View style={styles.successActionsRow}>
             <Pressable
-              style={styles.successActionButton}
+              style={[
+                styles.successActionButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => showToast('Invite link ready to share.', 'info')}
             >
-              <Icon
-                name="person.badge.plus"
-                size={15}
-                tintColor={colors.light.text}
-              />
-              <Text style={styles.successActionText}>Invite Friends</Text>
+              <Icon name="person.badge.plus" size={15} tintColor={theme.text} />
+              <Text style={[styles.successActionText, { color: theme.text }]}>
+                Invite Friends
+              </Text>
             </Pressable>
             <Pressable
-              style={styles.successActionButton}
+              style={[
+                styles.successActionButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => showToast('Invite shared.', 'info')}
             >
               <Icon
                 name="square.and.arrow.up"
                 size={15}
-                tintColor={colors.light.text}
+                tintColor={theme.text}
               />
-              <Text style={styles.successActionText}>Share Invite</Text>
+              <Text style={[styles.successActionText, { color: theme.text }]}>
+                Share Invite
+              </Text>
             </Pressable>
           </View>
 
@@ -174,7 +206,9 @@ export default function EventRSVPScreen() {
             style={styles.returnLink}
             onPress={() => router.push('/(events)')}
           >
-            <Text style={styles.returnLinkText}>Return Home</Text>
+            <Text style={[styles.returnLinkText, { color: theme.textMuted }]}>
+              Return Home
+            </Text>
           </Pressable>
         </View>
       </SafeAreaView>
@@ -182,13 +216,33 @@ export default function EventRSVPScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.topBar}>
-        <Pressable style={styles.circleButton} onPress={goBack}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={goBack}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
-        <View style={styles.circleButton}>
-          <Icon name="ellipsis" size={16} tintColor={colors.light.text} />
+        <View
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
+          <Icon name="ellipsis" size={16} tintColor={theme.text} />
         </View>
       </View>
 
@@ -213,7 +267,12 @@ export default function EventRSVPScreen() {
                       weight="bold"
                     />
                   ) : (
-                    <Text style={styles.stepPendingText}>
+                    <Text
+                      style={[
+                        styles.stepPendingText,
+                        { color: theme.textSoft },
+                      ]}
+                    >
                       {String(i + 1).padStart(2, '0')}
                     </Text>
                   )}
@@ -222,7 +281,7 @@ export default function EventRSVPScreen() {
                   style={
                     done || current
                       ? styles.stepLabelActive
-                      : styles.stepLabelPending
+                      : [styles.stepLabelPending, { color: theme.textSoft }]
                   }
                 >
                   {s.label}
@@ -239,14 +298,23 @@ export default function EventRSVPScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.summaryCard}>
+        <View
+          style={[
+            styles.summaryCard,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <Image
             source={{ uri: event.coverUrl }}
             style={styles.summaryImage}
             contentFit="cover"
           />
           <View style={styles.summaryInfo}>
-            <Text style={styles.summaryTitle} numberOfLines={2}>
+            <Text
+              style={[styles.summaryTitle, { color: theme.text }]}
+              numberOfLines={2}
+            >
               {event.title}
             </Text>
             <View style={styles.summaryDateRow}>
@@ -255,14 +323,17 @@ export default function EventRSVPScreen() {
                 size={12}
                 tintColor={colors.light.primary[500]}
               />
-              <Text style={styles.summaryDate}>
+              <Text style={[styles.summaryDate, { color: theme.textMuted }]}>
                 {event.date} · {event.time}
               </Text>
             </View>
             <Text
               style={[
-                styles.summaryPrice,
-                event.priceLabel === 'Free' && styles.summaryPriceFree,
+                [styles.summaryPrice, { color: theme.text }],
+                event.priceLabel === 'Free' && [
+                  styles.summaryPriceFree,
+                  { color: theme.success },
+                ],
               ]}
             >
               {event.priceLabel ?? 'Free'}
@@ -271,19 +342,26 @@ export default function EventRSVPScreen() {
         </View>
 
         {capacity > 0 && (
-          <View style={[styles.seatsCard, urgent && styles.seatsCardUrgent]}>
+          <View
+            style={[
+              [styles.seatsCard, { backgroundColor: theme.successSoft }],
+              urgent && [
+                styles.seatsCardUrgent,
+                { backgroundColor: theme.dangerSoft },
+              ],
+            ]}
+          >
             <View style={styles.seatsRow}>
               <Icon
                 name="person.2.fill"
                 size={14}
-                tintColor={
-                  urgent
-                    ? colors.light.semantic.error
-                    : colors.light.semantic.success
-                }
+                tintColor={urgent ? theme.danger : theme.success}
               />
               <Text
-                style={[styles.seatsLabel, urgent && styles.seatsLabelUrgent]}
+                style={[
+                  [styles.seatsLabel, { color: theme.success }],
+                  urgent && [styles.seatsLabelUrgent, { color: theme.danger }],
+                ]}
               >
                 {remaining} seats remaining
               </Text>
@@ -297,13 +375,18 @@ export default function EventRSVPScreen() {
               >
                 <View
                   style={[
-                    styles.seatsBarFill,
-                    urgent && styles.seatsBarFillUrgent,
+                    [styles.seatsBarFill, { backgroundColor: theme.success }],
+                    urgent && [
+                      styles.seatsBarFillUrgent,
+                      { backgroundColor: theme.danger },
+                    ],
                     { width: `${progress * 100}%` },
                   ]}
                 />
               </View>
-              <Text style={styles.seatsTotal}>{capacity}</Text>
+              <Text style={[styles.seatsTotal, { color: theme.textMuted }]}>
+                {capacity}
+              </Text>
             </View>
           </View>
         )}
@@ -331,24 +414,29 @@ export default function EventRSVPScreen() {
               containerStyle={styles.field}
             />
 
-            <Text style={styles.fieldLabel}>Do you have any disabilities?</Text>
+            <Text style={[styles.fieldLabel, { color: theme.textAlt }]}>
+              Do you have any disabilities?
+            </Text>
             <Pressable
-              style={styles.selectField}
+              style={[
+                [styles.selectField, { borderColor: theme.border }],
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => setOptionsVisible(true)}
             >
               <Text
                 style={[
-                  styles.selectFieldText,
-                  !disability && styles.selectFieldPlaceholder,
+                  [styles.selectFieldText, { color: theme.text }],
+                  !disability && [
+                    styles.selectFieldPlaceholder,
+                    { color: theme.textSoft },
+                  ],
                 ]}
               >
                 {disability || 'Select an option'}
               </Text>
-              <Icon
-                name="chevron.down"
-                size={14}
-                tintColor={colors.light.textSoft}
-              />
+              <Icon name="chevron.down" size={14} tintColor={theme.textSoft} />
             </Pressable>
           </>
         ) : step === 'payment' ? (
@@ -357,14 +445,20 @@ export default function EventRSVPScreen() {
               Make Payment
             </Text>
 
-            <View style={styles.paymentCard}>
+            <View
+              style={[
+                styles.paymentCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
               <View style={styles.paymentFieldLabelRow}>
-                <Icon
-                  name="creditcard"
-                  size={14}
-                  tintColor={colors.light.textMuted}
-                />
-                <Text style={styles.paymentFieldLabel}>Card Number</Text>
+                <Icon name="creditcard" size={14} tintColor={theme.textMuted} />
+                <Text
+                  style={[styles.paymentFieldLabel, { color: theme.textAlt }]}
+                >
+                  Card Number
+                </Text>
               </View>
               <Input
                 placeholder="1234 5678 9012 3456"
@@ -391,10 +485,18 @@ export default function EventRSVPScreen() {
               </View>
             </View>
 
-            <View style={styles.paymentCard}>
+            <View
+              style={[
+                styles.paymentCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
               <View style={styles.paymentFieldLabelRow}>
-                <Icon name="tag" size={14} tintColor={colors.light.textMuted} />
-                <Text style={styles.paymentFieldLabel}>
+                <Icon name="tag" size={14} tintColor={theme.textMuted} />
+                <Text
+                  style={[styles.paymentFieldLabel, { color: theme.textAlt }]}
+                >
                   Coupon Code (Optional)
                 </Text>
               </View>
@@ -422,50 +524,77 @@ export default function EventRSVPScreen() {
               </View>
             </View>
 
-            <View style={styles.priceBreakdownCard}>
+            <View
+              style={[
+                styles.priceBreakdownCard,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
               <View style={styles.priceRow}>
-                <Text style={styles.priceRowLabel}>Event ticket</Text>
-                <Text style={styles.priceRowValue}>
+                <Text
+                  style={[styles.priceRowLabel, { color: theme.textMuted }]}
+                >
+                  Event ticket
+                </Text>
+                <Text style={[styles.priceRowValue, { color: theme.textAlt }]}>
                   {formatNaira(ticketPrice)}
                 </Text>
               </View>
               <View style={styles.priceRow}>
-                <Text style={styles.priceRowLabel}>Processing fee</Text>
-                <Text style={styles.priceRowValue}>
+                <Text
+                  style={[styles.priceRowLabel, { color: theme.textMuted }]}
+                >
+                  Processing fee
+                </Text>
+                <Text style={[styles.priceRowValue, { color: theme.textAlt }]}>
                   {formatNaira(processingFee)}
                 </Text>
               </View>
               {couponApplied && (
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceRowLabel}>
+                  <Text
+                    style={[styles.priceRowLabel, { color: theme.textMuted }]}
+                  >
                     Coupon ({COUPON_CODE})
                   </Text>
-                  <Text style={styles.discountValue}>
+                  <Text
+                    style={[styles.discountValue, { color: theme.success }]}
+                  >
                     -{formatNaira(discount)}
                   </Text>
                 </View>
               )}
               <View style={styles.priceDivider} />
               <View style={styles.priceRow}>
-                <Text style={styles.totalLabel}>Total</Text>
-                <Text style={styles.totalValue}>{formatNaira(total)}</Text>
+                <Text style={[styles.totalLabel, { color: theme.text }]}>
+                  Total
+                </Text>
+                <Text style={[styles.totalValue, { color: theme.text }]}>
+                  {formatNaira(total)}
+                </Text>
               </View>
             </View>
           </>
         ) : (
           <View style={styles.confirmSection}>
-            <View style={styles.confirmIcon}>
+            <View
+              style={[
+                styles.confirmIcon,
+                { backgroundColor: theme.successSoft },
+              ]}
+            >
               <Icon
                 name="checkmark"
                 size={26}
-                tintColor={colors.light.semantic.success}
+                tintColor={theme.success}
                 weight="bold"
               />
             </View>
             <Text variant="h3" style={styles.confirmTitle}>
               All set!
             </Text>
-            <Text style={styles.confirmSubtitle}>
+            <Text style={[styles.confirmSubtitle, { color: theme.textMuted }]}>
               Review your details and confirm your spot.
             </Text>
 
@@ -503,7 +632,7 @@ export default function EventRSVPScreen() {
               onPress={() => setStep(isPaid ? 'payment' : 'confirmation')}
               style={styles.footerButton}
             />
-            <Text style={styles.footerHint}>
+            <Text style={[styles.footerHint, { color: theme.textSoft }]}>
               A calendar invite &amp; entry QR code will be sent to your email.
             </Text>
           </>
@@ -515,7 +644,7 @@ export default function EventRSVPScreen() {
               onPress={() => setStep('confirmation')}
               style={styles.footerButton}
             />
-            <Text style={styles.footerHint}>
+            <Text style={[styles.footerHint, { color: theme.textSoft }]}>
               A calendar invite &amp; entry QR code will be sent to your email.
             </Text>
           </>
@@ -544,10 +673,22 @@ export default function EventRSVPScreen() {
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const theme = useTheme()
   return (
-    <View style={styles.detailRow}>
-      <Text style={styles.detailRowLabel}>{label}</Text>
-      <Text style={styles.detailRowValue} numberOfLines={1}>
+    <View
+      style={[
+        styles.detailRow,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
+    >
+      <Text style={[styles.detailRowLabel, { color: theme.textMuted }]}>
+        {label}
+      </Text>
+      <Text
+        style={[styles.detailRowValue, { color: theme.text }]}
+        numberOfLines={1}
+      >
         {value}
       </Text>
     </View>
@@ -557,7 +698,6 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   topBar: {
     flexDirection: 'row',
@@ -570,7 +710,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -601,14 +740,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.light.primary[500],
   },
   stepCirclePending: {
-    backgroundColor: colors.light.surface,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   stepPendingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.light.textSoft,
   },
   stepLabelActive: {
     fontSize: 12,
@@ -618,7 +754,6 @@ const styles = StyleSheet.create({
   stepLabelPending: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textSoft,
   },
   stepLine: {
     width: 32,
@@ -633,7 +768,6 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     flexDirection: 'row',
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     overflow: 'hidden',
     marginBottom: 16,
@@ -652,7 +786,6 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   summaryDateRow: {
     flexDirection: 'row',
@@ -661,25 +794,18 @@ const styles = StyleSheet.create({
   },
   summaryDate: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   summaryPrice: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
   },
-  summaryPriceFree: {
-    color: colors.light.semantic.success,
-  },
+  summaryPriceFree: {},
   seatsCard: {
-    backgroundColor: colors.light.semantic.successBg,
     borderRadius: 16,
     padding: 14,
     marginBottom: 20,
   },
-  seatsCardUrgent: {
-    backgroundColor: colors.light.semantic.errorBg,
-  },
+  seatsCardUrgent: {},
   seatsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -689,11 +815,8 @@ const styles = StyleSheet.create({
   seatsLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
-  seatsLabelUrgent: {
-    color: colors.light.semantic.error,
-  },
+  seatsLabelUrgent: {},
   seatsBarRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -711,15 +834,11 @@ const styles = StyleSheet.create({
   },
   seatsBarFill: {
     height: '100%',
-    backgroundColor: colors.light.semantic.success,
     borderRadius: 3,
   },
-  seatsBarFillUrgent: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  seatsBarFillUrgent: {},
   seatsTotal: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   sectionLabel: {
     marginBottom: 12,
@@ -730,7 +849,6 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
   selectField: {
@@ -738,24 +856,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
   selectFieldText: {
     fontSize: 15,
-    color: colors.light.text,
   },
-  selectFieldPlaceholder: {
-    color: colors.light.textSoft,
-  },
+  selectFieldPlaceholder: {},
   paymentSectionTitle: {
     marginBottom: 14,
   },
   paymentCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 14,
     marginBottom: 14,
@@ -769,7 +881,6 @@ const styles = StyleSheet.create({
   paymentFieldLabel: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.textAlt,
   },
   row: {
     flexDirection: 'row',
@@ -798,7 +909,6 @@ const styles = StyleSheet.create({
     color: colors.light.primary[600],
   },
   priceBreakdownCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 8,
@@ -811,15 +921,12 @@ const styles = StyleSheet.create({
   },
   priceRowLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   priceRowValue: {
     fontSize: 13,
-    color: colors.light.textAlt,
   },
   discountValue: {
     fontSize: 13,
-    color: colors.light.semantic.success,
     fontWeight: '600',
   },
   priceDivider: {
@@ -830,12 +937,10 @@ const styles = StyleSheet.create({
   totalLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   totalValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: colors.light.text,
   },
   confirmSection: {
     alignItems: 'center',
@@ -845,7 +950,6 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.light.semantic.successBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -855,7 +959,6 @@ const styles = StyleSheet.create({
   },
   confirmSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginBottom: 24,
   },
   detailRowsCard: {
@@ -866,19 +969,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
   detailRowLabel: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   detailRowValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.text,
     flexShrink: 1,
     marginLeft: 12,
     textAlign: 'right',
@@ -893,7 +993,6 @@ const styles = StyleSheet.create({
   },
   footerHint: {
     fontSize: 12,
-    color: colors.light.textSoft,
     textAlign: 'center',
     marginTop: 10,
   },
@@ -907,7 +1006,6 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: colors.light.semantic.successBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -917,7 +1015,6 @@ const styles = StyleSheet.create({
   },
   successSubtitle: {
     fontSize: 14,
-    color: colors.light.textMuted,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -944,14 +1041,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     paddingVertical: 14,
   },
   successActionText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   returnLink: {
     alignItems: 'center',
@@ -959,6 +1054,5 @@ const styles = StyleSheet.create({
   },
   returnLinkText: {
     fontSize: 14,
-    color: colors.light.textMuted,
   },
 })

@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -48,6 +49,7 @@ function eventsOnDay(
 }
 
 export default function EventCalendarScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const eventsQuery = useEvents()
@@ -94,15 +96,35 @@ export default function EventCalendarScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.circleButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
           Event Calendar
         </Text>
-        <View style={styles.circleButton} />
+        <View
+          style={[
+            styles.circleButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        />
       </View>
 
       <ScrollView
@@ -112,24 +134,37 @@ export default function EventCalendarScreen() {
         contentContainerStyle={styles.content}
       >
         <View style={styles.monthNav}>
-          <Pressable style={styles.navButton} onPress={() => changeMonth(-1)}>
-            <Icon name="chevron.left" size={16} tintColor={colors.light.text} />
+          <Pressable
+            style={[
+              styles.navButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => changeMonth(-1)}
+          >
+            <Icon name="chevron.left" size={16} tintColor={theme.text} />
           </Pressable>
           <Text variant="h3">
             {MONTH_NAMES[month]} {year}
           </Text>
-          <Pressable style={styles.navButton} onPress={() => changeMonth(1)}>
-            <Icon
-              name="chevron.right"
-              size={16}
-              tintColor={colors.light.text}
-            />
+          <Pressable
+            style={[
+              styles.navButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => changeMonth(1)}
+          >
+            <Icon name="chevron.right" size={16} tintColor={theme.text} />
           </Pressable>
         </View>
 
         <View style={styles.weekdaysRow}>
           {WEEKDAYS.map((w, i) => (
-            <Text key={i} style={styles.weekdayText}>
+            <Text
+              key={i}
+              style={[styles.weekdayText, { color: theme.textSoft }]}
+            >
               {w}
             </Text>
           ))}
@@ -157,9 +192,12 @@ export default function EventCalendarScreen() {
                   >
                     <Text
                       style={[
-                        styles.dayText,
+                        [styles.dayText, { color: theme.text }],
                         status === 'available' && styles.dayTextAvailable,
-                        status === 'past' && styles.dayTextPast,
+                        status === 'past' && [
+                          styles.dayTextPast,
+                          { color: theme.textSoft },
+                        ],
                         isSelected && styles.dayTextSelected,
                       ]}
                     >
@@ -172,11 +210,17 @@ export default function EventCalendarScreen() {
           </View>
         ))}
 
-        <View style={styles.legendRow}>
+        <View
+          style={[
+            styles.legendRow,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <LegendDot color={colors.light.primary[500]} label="Registered" />
           <LegendDot color="#F7B98C" label="Available" />
-          <LegendDot color={colors.light.semantic.error} label="Full" />
-          <LegendDot color={colors.light.textSoft} label="Past" />
+          <LegendDot color={theme.danger} label="Full" />
+          <LegendDot color={theme.textSoft} label="Past" />
         </View>
 
         <Text variant="h3" style={styles.sectionTitle}>
@@ -190,8 +234,14 @@ export default function EventCalendarScreen() {
             <CalendarEventRow key={event.id} event={event} />
           ))
         ) : (
-          <View style={styles.emptyCard}>
-            <Icon name="calendar" size={22} tintColor={colors.light.textSoft} />
+          <View
+            style={[
+              styles.emptyCard,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Icon name="calendar" size={22} tintColor={theme.textSoft} />
             <EmptyState compact title="No Events on this Date" />
           </View>
         )}
@@ -201,18 +251,26 @@ export default function EventCalendarScreen() {
 }
 
 function LegendDot({ color, label }: { color: string; label: string }) {
+  const theme = useTheme()
   return (
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <Text style={styles.legendLabel}>{label}</Text>
+      <Text style={[styles.legendLabel, { color: theme.textMuted }]}>
+        {label}
+      </Text>
     </View>
   )
 }
 
 function CalendarEventRow({ event }: { event: Event }) {
+  const theme = useTheme()
   return (
     <Pressable
-      style={styles.eventRow}
+      style={[
+        styles.eventRow,
+        { backgroundColor: theme.surface },
+        { backgroundColor: theme.surface },
+      ]}
       onPress={() => router.push(`/(events)/${event.id}`)}
     >
       <Image
@@ -221,17 +279,20 @@ function CalendarEventRow({ event }: { event: Event }) {
         contentFit="cover"
       />
       <View style={styles.eventInfo}>
-        <Text style={styles.eventTitle} numberOfLines={1}>
+        <Text
+          style={[styles.eventTitle, { color: theme.text }]}
+          numberOfLines={1}
+        >
           {event.title}
         </Text>
-        <Text style={styles.eventMeta}>
+        <Text style={[styles.eventMeta, { color: theme.textMuted }]}>
           {event.startTime} · {event.durationLabel}
         </Text>
         <Text style={styles.eventType}>
           {event.isVirtual ? 'Virtual' : 'In Person'}
         </Text>
       </View>
-      <Icon name="chevron.right" size={14} tintColor={colors.light.textSoft} />
+      <Icon name="chevron.right" size={14} tintColor={theme.textSoft} />
     </Pressable>
   )
 }
@@ -239,7 +300,6 @@ function CalendarEventRow({ event }: { event: Event }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   header: {
     flexDirection: 'row',
@@ -253,7 +313,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -275,7 +334,6 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -288,7 +346,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.textSoft,
   },
   weekRow: {
     flexDirection: 'row',
@@ -319,15 +376,12 @@ const styles = StyleSheet.create({
   dayText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.text,
   },
   dayTextAvailable: {
     color: '#C2661C',
     fontWeight: '700',
   },
-  dayTextPast: {
-    color: colors.light.textSoft,
-  },
+  dayTextPast: {},
   dayTextSelected: {
     color: colors.light.neutral.white,
     fontWeight: '800',
@@ -336,7 +390,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 16,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -355,7 +408,6 @@ const styles = StyleSheet.create({
   },
   legendLabel: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   sectionTitle: {
     marginBottom: 12,
@@ -364,7 +416,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     padding: 12,
     marginBottom: 10,
@@ -381,11 +432,9 @@ const styles = StyleSheet.create({
   eventTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   eventMeta: {
     fontSize: 12,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   eventType: {
@@ -395,7 +444,6 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   emptyCard: {
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     paddingVertical: 24,
     alignItems: 'center',
@@ -403,6 +451,5 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 13,
-    color: colors.light.textSoft,
   },
 })

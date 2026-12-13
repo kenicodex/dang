@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { memo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -14,6 +15,7 @@ interface ThreadRowProps {
 }
 
 function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
+  const theme = useTheme()
   if (thread.circle) {
     return <CircleThreadRow thread={thread} onPress={onPress} />
   }
@@ -33,7 +35,10 @@ function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
                 key={uri + i}
                 uri={uri}
                 size="sm"
-                style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+                style={[
+                  [styles.stackAvatar, { borderColor: theme.bg }],
+                  i > 0 && styles.stackAvatarOverlap,
+                ]}
               />
             ))}
           </View>
@@ -44,20 +49,32 @@ function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
             size="lg"
           />
         )}
-        {thread.isOnline && <View style={styles.onlineDot} />}
+        {thread.isOnline && (
+          <View
+            style={[
+              styles.onlineDot,
+              { backgroundColor: theme.success, borderColor: theme.bg },
+            ]}
+          />
+        )}
       </View>
 
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
           {thread.title}
         </Text>
-        <Text style={styles.preview} numberOfLines={1}>
+        <Text
+          style={[styles.preview, { color: theme.textMuted }]}
+          numberOfLines={1}
+        >
           {thread.preview}
         </Text>
       </View>
 
       <View style={styles.meta}>
-        <Text style={styles.time}>{thread.time}</Text>
+        <Text style={[styles.time, { color: theme.textSoft }]}>
+          {thread.time}
+        </Text>
         {!!thread.unreadCount && (
           <View style={styles.unreadBadge}>
             <Text style={styles.unreadBadgeText}>{thread.unreadCount}</Text>
@@ -69,6 +86,7 @@ function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
 }
 
 function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
+  const theme = useTheme()
   return (
     <Pressable
       style={styles.circleCard}
@@ -83,7 +101,10 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
               key={uri + i}
               uri={uri}
               size="md"
-              style={[styles.stackAvatar, i > 0 && styles.stackAvatarOverlap]}
+              style={[
+                [styles.stackAvatar, { borderColor: theme.bg }],
+                i > 0 && styles.stackAvatarOverlap,
+              ]}
             />
           ))}
         </View>
@@ -97,7 +118,9 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
 
       <View style={styles.circleInfo}>
         <View style={styles.circleTitleRow}>
-          <Text style={styles.name}>{thread.title}</Text>
+          <Text style={[styles.name, { color: theme.text }]}>
+            {thread.title}
+          </Text>
           {thread.circle?.isPrivate && (
             <View style={styles.privatePill}>
               <Icon
@@ -112,12 +135,15 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
         <Text style={styles.hostedBy} numberOfLines={1}>
           Hosted by {thread.circle?.hostedBy}
         </Text>
-        <Text style={styles.circleDescription} numberOfLines={2}>
+        <Text
+          style={[styles.circleDescription, { color: theme.textMuted }]}
+          numberOfLines={2}
+        >
           {thread.circle?.description}
         </Text>
       </View>
 
-      <Icon name="chevron.right" size={16} tintColor={colors.light.textSoft} />
+      <Icon name="chevron.right" size={16} tintColor={theme.textSoft} />
     </Pressable>
   )
 }
@@ -141,7 +167,6 @@ const styles = StyleSheet.create({
   },
   stackAvatar: {
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   stackAvatarOverlap: {
     marginLeft: -14,
@@ -153,9 +178,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: colors.light.semantic.success,
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   info: {
     flex: 1,
@@ -164,11 +187,9 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   preview: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   meta: {
     alignItems: 'flex-end',
@@ -176,7 +197,6 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 12,
-    color: colors.light.textSoft,
   },
   unreadBadge: {
     minWidth: 20,
@@ -231,7 +251,6 @@ const styles = StyleSheet.create({
   },
   circleDescription: {
     fontSize: 12,
-    color: colors.light.textMuted,
     lineHeight: 17,
   },
 })

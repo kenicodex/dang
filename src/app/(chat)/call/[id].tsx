@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useEffect, useState } from 'react'
 import { Image } from 'expo-image'
@@ -24,6 +25,7 @@ function formatTimer(totalSeconds: number) {
 }
 
 export default function ActiveCallScreen() {
+  const theme = useTheme()
   const { id, kind } = useLocalSearchParams<{ id: string; kind?: string }>()
   // No API endpoint yet.
   const thread = undefined as ChatThreadSummary | undefined
@@ -40,7 +42,9 @@ export default function ActiveCallScreen() {
   if (!thread) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>This call is no longer available.</Text>
+        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
+          This call is no longer available.
+        </Text>
       </SafeAreaView>
     )
   }
@@ -94,7 +98,9 @@ export default function ActiveCallScreen() {
           <Text style={styles.name}>{thread.title}</Text>
           <View style={styles.timerRow}>
             <View style={styles.timerPill}>
-              <View style={styles.timerDot} />
+              <View
+                style={[styles.timerDot, { backgroundColor: theme.danger }]}
+              />
               <Text style={styles.timerText}>{formatTimer(seconds)}</Text>
             </View>
             <Pressable
@@ -151,12 +157,16 @@ function CallControlButton({
   danger?: boolean
   onPress?: () => void
 }) {
+  const theme = useTheme()
   return (
     <Pressable
       style={[
         styles.controlButton,
         active && styles.controlButtonActive,
-        danger && styles.controlButtonDanger,
+        danger && [
+          styles.controlButtonDanger,
+          { backgroundColor: theme.danger },
+        ],
       ]}
       onPress={onPress}
     >
@@ -172,7 +182,6 @@ const styles = StyleSheet.create({
   },
   emptyRoute: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   safeArea: {
     flex: 1,
@@ -260,7 +269,6 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.light.semantic.error,
   },
   timerText: {
     fontSize: 13,
@@ -295,7 +303,5 @@ const styles = StyleSheet.create({
   controlButtonActive: {
     backgroundColor: 'rgba(255,255,255,0.35)',
   },
-  controlButtonDanger: {
-    backgroundColor: colors.light.semantic.error,
-  },
+  controlButtonDanger: {},
 })

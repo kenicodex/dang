@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -14,6 +15,7 @@ import { colors } from '@/theme/colors'
 
 /** Country first, then the state or region for that country. */
 export default function LocationStepScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const params = useLocalSearchParams<{
     firstName?: string
@@ -50,59 +52,70 @@ export default function LocationStepScreen() {
       <View style={styles.container}>
         <Text style={styles.emoji}>📍</Text>
         <Text variant="h2">Where are you based?</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           We&rsquo;ll connect you with sisters near you. Your exact location is
           never shared.
         </Text>
 
-        <Text style={styles.label}>Country</Text>
+        <Text style={[styles.label, { color: theme.textMuted }]}>Country</Text>
         <Pressable
-          style={styles.selector}
+          style={[
+            [styles.selector, { borderColor: theme.border }],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => setCountrySheet(true)}
         >
           <Text style={styles.flag}>{country?.flag ?? '🌍'}</Text>
           <Text
             style={[
-              styles.selectorText,
-              !country && styles.selectorPlaceholder,
+              [styles.selectorText, { color: theme.text }],
+              !country && [
+                styles.selectorPlaceholder,
+                { color: theme.textSoft },
+              ],
             ]}
           >
             {country?.name ?? 'Select your country'}
           </Text>
-          <Icon
-            name="chevron.down"
-            size={12}
-            tintColor={colors.light.textMuted}
-          />
+          <Icon name="chevron.down" size={12} tintColor={theme.textMuted} />
         </Pressable>
 
         {needsState && (
           <>
-            <Text style={[styles.label, styles.stateLabel]}>
+            <Text
+              style={[
+                [styles.label, { color: theme.textMuted }],
+                styles.stateLabel,
+              ]}
+            >
               {country?.name === 'Nigeria' ? 'State' : 'Region'}
             </Text>
             <Pressable
-              style={styles.selector}
+              style={[
+                [styles.selector, { borderColor: theme.border }],
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
               onPress={() => setStateSheet(true)}
             >
               <Icon
                 name="magnifyingglass"
                 size={16}
-                tintColor={colors.light.textSoft}
+                tintColor={theme.textSoft}
               />
               <Text
                 style={[
-                  styles.selectorText,
-                  !state && styles.selectorPlaceholder,
+                  [styles.selectorText, { color: theme.text }],
+                  !state && [
+                    styles.selectorPlaceholder,
+                    { color: theme.textSoft },
+                  ],
                 ]}
               >
                 {state || 'Select your state'}
               </Text>
-              <Icon
-                name="chevron.down"
-                size={12}
-                tintColor={colors.light.textMuted}
-              />
+              <Icon name="chevron.down" size={12} tintColor={theme.textMuted} />
             </Pressable>
           </>
         )}
@@ -126,7 +139,7 @@ export default function LocationStepScreen() {
           {COUNTRIES.map((c) => (
             <Pressable
               key={c.iso}
-              style={styles.row}
+              style={[styles.row, { borderBottomColor: theme.border }]}
               onPress={() => {
                 if (country?.iso !== c.iso) setState('')
                 setCountry(c)
@@ -134,7 +147,9 @@ export default function LocationStepScreen() {
               }}
             >
               <Text style={styles.flag}>{c.flag}</Text>
-              <Text style={styles.rowText}>{c.name}</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>
+                {c.name}
+              </Text>
               {country?.iso === c.iso && (
                 <Icon
                   name="checkmark"
@@ -157,13 +172,13 @@ export default function LocationStepScreen() {
           {states.map((s) => (
             <Pressable
               key={s}
-              style={styles.row}
+              style={[styles.row, { borderBottomColor: theme.border }]}
               onPress={() => {
                 setState(s)
                 setStateSheet(false)
               }}
             >
-              <Text style={styles.rowText}>{s}</Text>
+              <Text style={[styles.rowText, { color: theme.text }]}>{s}</Text>
               {state === s && (
                 <Icon
                   name="checkmark"
@@ -192,12 +207,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   subtitle: {
-    color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 28,
   },
   label: {
-    color: colors.light.textMuted,
     marginBottom: 6,
   },
   stateLabel: {
@@ -210,9 +223,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
   },
   flag: {
     fontSize: 18,
@@ -220,11 +231,8 @@ const styles = StyleSheet.create({
   selectorText: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
-  selectorPlaceholder: {
-    color: colors.light.textSoft,
-  },
+  selectorPlaceholder: {},
   list: {
     maxHeight: 420,
   },
@@ -235,12 +243,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.border,
   },
   rowText: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   footer: {
     paddingHorizontal: 24,

@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -29,6 +30,7 @@ export function PostDetail({
   onShare,
   onMore,
 }: PostDetailProps) {
+  const theme = useTheme()
   const image = post.attachments?.find((a) => a.type === 'image')
 
   return (
@@ -55,7 +57,7 @@ export function PostDetail({
           <Text variant="caption">{post.timeAgo}</Text>
         </View>
         <Pressable hitSlop={8} onPress={onMore}>
-          <Icon name="ellipsis" size={18} tintColor={colors.light.textSoft} />
+          <Icon name="ellipsis" size={18} tintColor={theme.textSoft} />
         </Pressable>
       </View>
 
@@ -73,11 +75,21 @@ export function PostDetail({
         (image.url ? (
           <Image
             source={{ uri: image.url }}
-            style={styles.media}
+            style={[
+              styles.media,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
             contentFit="cover"
           />
         ) : (
-          <View style={styles.media} />
+          <View
+            style={[
+              styles.media,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          />
         ))}
 
       <View style={styles.actions}>
@@ -86,20 +98,14 @@ export function PostDetail({
             <Icon
               name={post.hasLiked ? 'heart.fill' : 'heart'}
               size={22}
-              tintColor={
-                post.hasLiked ? colors.light.semantic.error : colors.light.text
-              }
+              tintColor={post.hasLiked ? theme.danger : theme.text}
             />
           </Pressable>
           <Pressable onPress={onReply} hitSlop={8}>
-            <Icon name="bubble.left" size={22} tintColor={colors.light.text} />
+            <Icon name="bubble.left" size={22} tintColor={theme.text} />
           </Pressable>
           <Pressable onPress={onRepost} hitSlop={8}>
-            <Icon
-              name="arrow.2.squarepath"
-              size={22}
-              tintColor={colors.light.text}
-            />
+            <Icon name="arrow.2.squarepath" size={22} tintColor={theme.text} />
           </Pressable>
         </View>
         <View style={styles.actionsRight}>
@@ -107,11 +113,11 @@ export function PostDetail({
             <Icon
               name={post.hasBookmarked ? 'bookmark.fill' : 'bookmark'}
               size={20}
-              tintColor={colors.light.text}
+              tintColor={theme.text}
             />
           </Pressable>
           <Pressable hitSlop={8} onPress={onShare}>
-            <Icon name="paperplane" size={20} tintColor={colors.light.text} />
+            <Icon name="paperplane" size={20} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -165,7 +171,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 14,
     marginBottom: 4,
-    backgroundColor: colors.light.surfaceAlt,
   },
   actions: {
     flexDirection: 'row',

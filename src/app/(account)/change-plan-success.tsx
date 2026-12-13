@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -15,6 +16,7 @@ import { useAuthStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 export default function ChangePlanSuccessScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const { plan: currentPlan } = useCurrentPlan()
@@ -28,9 +30,23 @@ export default function ChangePlanSuccessScreen() {
   const isRenewal = planLabel === currentPlan?.name
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <Pressable style={styles.backButton} onPress={() => router.back()}>
-        <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top', 'bottom']}
+    >
+      <Pressable
+        style={[
+          styles.backButton,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+        onPress={() => router.back()}
+      >
+        <Icon name="chevron.left" size={18} tintColor={theme.text} />
       </Pressable>
 
       <View style={styles.content}>
@@ -63,23 +79,25 @@ export default function ChangePlanSuccessScreen() {
         <Text variant="h2" style={styles.title}>
           {isRenewal ? 'Plan renewed!' : 'Plan changed!'}
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
           Billing confirmed via {methodLabel}.{' '}
-          <Text style={styles.subtitleStrong}>
+          <Text style={[styles.subtitleStrong, { color: theme.textAlt }]}>
             Next renewal:{' '}
             {currentPlan ? formatPlanDate(currentPlan.renewalDate) : '—'}.
           </Text>
         </Text>
 
         <View style={styles.receiptCard}>
-          <Text style={styles.receiptText}>
+          <Text style={[styles.receiptText, { color: theme.textAlt }]}>
             Receipt sent to{' '}
-            <Text style={styles.receiptEmail}>{user?.email}</Text>
+            <Text style={[styles.receiptEmail, { color: theme.text }]}>
+              {user?.email}
+            </Text>
           </Text>
         </View>
 
         {!!amount && (
-          <Text style={styles.amountText}>
+          <Text style={[styles.amountText, { color: theme.textSoft }]}>
             {planLabel} · {formatNaira(Number(amount))}/
             {cycle === 'yearly' ? 'yr' : 'mo'}
           </Text>
@@ -107,7 +125,6 @@ export default function ChangePlanSuccessScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   backButton: {
     width: 36,
@@ -115,7 +132,6 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginLeft: 20,
     marginTop: 8,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -175,12 +191,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 14,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   subtitleStrong: {
     fontWeight: '700',
-    color: colors.light.textAlt,
   },
   receiptCard: {
     backgroundColor: colors.light.primary[50],
@@ -190,16 +204,13 @@ const styles = StyleSheet.create({
   },
   receiptText: {
     fontSize: 13,
-    color: colors.light.textAlt,
   },
   receiptEmail: {
     fontWeight: '700',
-    color: colors.light.text,
   },
   amountText: {
     marginTop: 16,
     fontSize: 13,
-    color: colors.light.textSoft,
   },
   footer: {
     paddingHorizontal: 20,

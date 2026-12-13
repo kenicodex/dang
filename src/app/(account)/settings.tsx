@@ -1,3 +1,6 @@
+import { useAppearanceStore } from '@/store/useAppearanceStore'
+import { useTheme } from '@/hooks/use-theme'
+import type { AppearancePreference } from '@/theme/themes'
 import { BackButton } from '@/components/ui/BackButton'
 import { ReactNode, useEffect, useState } from 'react'
 import {
@@ -101,13 +104,31 @@ function SettingsSection({
   label: string
   children: ReactNode
 }) {
+  const theme = useTheme()
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionLabel}>{label}</Text>
-      <View style={styles.sectionCard}>{children}</View>
+      <Text style={[styles.sectionLabel, { color: theme.textSoft }]}>
+        {label}
+      </Text>
+      <View
+        style={[
+          styles.sectionCard,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+      >
+        {children}
+      </View>
     </View>
   )
 }
+
+const APPEARANCE_LABELS: Record<AppearancePreference, string> = {
+  system: 'Match device',
+  light: 'Light',
+  dark: 'Dark',
+}
+const APPEARANCE_ORDER: AppearancePreference[] = ['system', 'light', 'dark']
 
 function SettingsRow({
   icon,
@@ -126,10 +147,14 @@ function SettingsRow({
   tone?: RowTone
   isFirst?: boolean
 }) {
+  const theme = useTheme()
   const toneColors = TONE_COLORS[tone]
   return (
     <Pressable
-      style={[styles.row, !isFirst && styles.rowDivider]}
+      style={[
+        styles.row,
+        !isFirst && [styles.rowDivider, { borderTopColor: theme.border }],
+      ]}
       onPress={onPress}
       disabled={!onPress}
     >
@@ -141,24 +166,32 @@ function SettingsRow({
           {title}
         </Text>
         {!!subtitle && (
-          <Text style={styles.rowSubtitle} numberOfLines={1}>
+          <Text
+            style={[styles.rowSubtitle, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
             {subtitle}
           </Text>
         )}
       </View>
       {right ??
         (onPress && (
-          <Icon
-            name="chevron.right"
-            size={14}
-            tintColor={colors.light.textSoft}
-          />
+          <Icon name="chevron.right" size={14} tintColor={theme.textSoft} />
         ))}
     </Pressable>
   )
 }
 
 export default function SettingsScreen() {
+  const theme = useTheme()
+  const appearance = useAppearanceStore((s) => s.preference)
+  const setAppearance = useAppearanceStore((s) => s.setPreference)
+  const cycleAppearance = () =>
+    setAppearance(
+      APPEARANCE_ORDER[
+        (APPEARANCE_ORDER.indexOf(appearance) + 1) % APPEARANCE_ORDER.length
+      ],
+    )
   const authUser = useAuthStore((s) => s.user)
   const { mutate: logout } = useLogoutMutation()
   const { mutateAsync: requestEmailChange, isPending: isEmailChangePending } =
@@ -295,7 +328,14 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.headerRow}>
         <BackButton />
         <Text variant="h3" style={styles.headerTitle}>
@@ -308,7 +348,7 @@ export default function SettingsScreen() {
           accessibilityRole="button"
           accessibilityLabel="Open menu"
         >
-          <Icon name="list.bullet" size={18} tintColor={colors.light.text} />
+          <Icon name="list.bullet" size={18} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -353,6 +393,16 @@ export default function SettingsScreen() {
           </Pressable>
         </LinearGradient>
 
+        <SettingsSection label="Appearance">
+          <SettingsRow
+            icon="circle.lefthalf.filled"
+            title="Theme"
+            subtitle={APPEARANCE_LABELS[appearance]}
+            onPress={cycleAppearance}
+            isFirst
+          />
+        </SettingsSection>
+
         <SettingsSection label="Account">
           <SettingsRow
             icon="lock.fill"
@@ -388,7 +438,7 @@ export default function SettingsScreen() {
                 value={twoFAEnabled}
                 onValueChange={setTwoFAEnabled}
                 trackColor={{
-                  false: colors.light.border,
+                  false: theme.border,
                   true: colors.light.primary[500],
                 }}
                 thumbColor={colors.light.neutral.white}
@@ -430,7 +480,7 @@ export default function SettingsScreen() {
                 value={pushEnabled}
                 onValueChange={setPushEnabled}
                 trackColor={{
-                  false: colors.light.border,
+                  false: theme.border,
                   true: colors.light.primary[500],
                 }}
                 thumbColor={colors.light.neutral.white}
@@ -503,7 +553,7 @@ export default function SettingsScreen() {
           />
         </SettingsSection>
 
-        <Text style={styles.footer}>
+        <Text style={[styles.footer, { color: theme.textSoft }]}>
           Member since {formatJoined(profile.createdAt)} · Dang v1.0
         </Text>
       </ScrollView>
@@ -513,17 +563,26 @@ export default function SettingsScreen() {
         onClose={closeEmailSheet}
         title="Update Email Address"
       >
-        <Text style={styles.sheetLabel}>Email Address</Text>
+        <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
+          Email Address
+        </Text>
         <TextInput
           value={newEmail}
           onChangeText={setNewEmail}
           placeholder="Email address"
-          placeholderTextColor={colors.light.textSoft}
+          placeholderTextColor={theme.textSoft}
           keyboardType="email-address"
           autoCapitalize="none"
-          style={styles.sheetInput}
+          style={[
+            [
+              styles.sheetInput,
+              { borderColor: theme.border, color: theme.text },
+            ],
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
         />
-        <Text style={styles.sheetHelper}>
+        <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
           A verification link will be sent to your new email address.
         </Text>
         <Button
@@ -534,7 +593,9 @@ export default function SettingsScreen() {
           onPress={handleSendEmailVerification}
         />
         <Pressable style={styles.sheetCancel} onPress={closeEmailSheet}>
-          <Text style={styles.sheetCancelText}>Cancel</Text>
+          <Text style={[styles.sheetCancelText, { color: theme.textMuted }]}>
+            Cancel
+          </Text>
         </Pressable>
       </Sheet>
 
@@ -545,26 +606,43 @@ export default function SettingsScreen() {
       >
         {phoneStep === 'enter' ? (
           <>
-            <Text style={styles.sheetLabel}>Phone Number</Text>
+            <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
+              Phone Number
+            </Text>
             <View style={styles.phoneRow}>
-              <View style={styles.phoneCode}>
-                <Text style={styles.phoneCodeText}>+234</Text>
+              <View
+                style={[
+                  [styles.phoneCode, { borderColor: theme.border }],
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
+              >
+                <Text style={[styles.phoneCodeText, { color: theme.text }]}>
+                  +234
+                </Text>
                 <Icon
                   name="chevron.down"
                   size={11}
-                  tintColor={colors.light.textSoft}
+                  tintColor={theme.textSoft}
                 />
               </View>
               <TextInput
                 value={newPhone}
                 onChangeText={setNewPhone}
                 placeholder="8219876123"
-                placeholderTextColor={colors.light.textSoft}
+                placeholderTextColor={theme.textSoft}
                 keyboardType="phone-pad"
-                style={[styles.sheetInput, styles.phoneInput]}
+                style={[
+                  [
+                    styles.sheetInput,
+                    { borderColor: theme.border, color: theme.text },
+                  ],
+                  { backgroundColor: theme.surface },
+                  styles.phoneInput,
+                ]}
               />
             </View>
-            <Text style={styles.sheetHelper}>
+            <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
               A verification code will be sent to your new phone number.
             </Text>
             <Button
@@ -575,12 +653,16 @@ export default function SettingsScreen() {
               onPress={handleSendPhoneOtp}
             />
             <Pressable style={styles.sheetCancel} onPress={closePhoneSheet}>
-              <Text style={styles.sheetCancelText}>Cancel</Text>
+              <Text
+                style={[styles.sheetCancelText, { color: theme.textMuted }]}
+              >
+                Cancel
+              </Text>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={styles.sheetLabel}>
+            <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
               Enter the code sent to +234{newPhone}
             </Text>
             <View style={styles.otpWrap}>
@@ -602,7 +684,11 @@ export default function SettingsScreen() {
               style={styles.sheetCancel}
               onPress={() => setPhoneStep('enter')}
             >
-              <Text style={styles.sheetCancelText}>Back</Text>
+              <Text
+                style={[styles.sheetCancelText, { color: theme.textMuted }]}
+              >
+                Back
+              </Text>
             </Pressable>
           </>
         )}
@@ -614,12 +700,20 @@ export default function SettingsScreen() {
         title="Active Sessions"
       >
         {isSessionsLoading && sessions.length === 0 ? (
-          <Text style={styles.sheetHelper}>Loading your active sessions…</Text>
+          <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
+            Loading your active sessions…
+          </Text>
         ) : (
           <View style={styles.sessionsList}>
             {sessions.map((session) => (
               <View key={session.id} style={styles.sessionRow}>
-                <View style={styles.sessionIcon}>
+                <View
+                  style={[
+                    styles.sessionIcon,
+                    { backgroundColor: theme.bg },
+                    { backgroundColor: theme.bg },
+                  ]}
+                >
                   <Icon
                     name={sessionIcon(session)}
                     size={18}
@@ -630,17 +724,33 @@ export default function SettingsScreen() {
                   <Text style={styles.rowTitle}>
                     {session.deviceName ?? 'Unknown device'}
                   </Text>
-                  <Text style={styles.rowSubtitle}>
+                  <Text
+                    style={[styles.rowSubtitle, { color: theme.textMuted }]}
+                  >
                     {sessionSubtitle(session)}
                   </Text>
                 </View>
                 {session.isCurrent ? (
-                  <View style={styles.currentBadge}>
-                    <Text style={styles.currentBadgeText}>Current</Text>
+                  <View
+                    style={[
+                      styles.currentBadge,
+                      { backgroundColor: theme.successSoft },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.currentBadgeText,
+                        { color: theme.success },
+                      ]}
+                    >
+                      Current
+                    </Text>
                   </View>
                 ) : (
                   <Pressable onPress={() => handleRevokeSession(session.id)}>
-                    <Text style={styles.signOutText}>Sign out</Text>
+                    <Text style={[styles.signOutText, { color: theme.danger }]}>
+                      Sign out
+                    </Text>
                   </Pressable>
                 )}
               </View>
@@ -674,7 +784,9 @@ export default function SettingsScreen() {
               />
             </View>
             <EmptyState compact title="No blocked accounts" />
-            <Text style={styles.blockedDescription}>
+            <Text
+              style={[styles.blockedDescription, { color: theme.textMuted }]}
+            >
               Block someone from their profile to prevent them from seeing your
               posts or messaging you.
             </Text>
@@ -690,7 +802,11 @@ export default function SettingsScreen() {
                 />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{account.displayName}</Text>
-                  <Text style={styles.rowSubtitle}>@{account.handle}</Text>
+                  <Text
+                    style={[styles.rowSubtitle, { color: theme.textMuted }]}
+                  >
+                    @{account.handle}
+                  </Text>
                 </View>
               </View>
             ))}
@@ -709,17 +825,27 @@ export default function SettingsScreen() {
         onClose={() => setLogoutSheetVisible(false)}
         title="Logout of Dang?"
       >
-        <Text style={styles.sheetHelper}>
+        <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
           You&rsquo;ll need to sign back in to access your account.
         </Text>
-        <Pressable style={styles.dangerSoftButton} onPress={handleLogout}>
-          <Text style={styles.dangerSoftButtonText}>Logout</Text>
+        <Pressable
+          style={[
+            styles.dangerSoftButton,
+            { backgroundColor: theme.dangerSoft },
+          ]}
+          onPress={handleLogout}
+        >
+          <Text style={[styles.dangerSoftButtonText, { color: theme.danger }]}>
+            Logout
+          </Text>
         </Pressable>
         <Pressable
           style={styles.sheetCancel}
           onPress={() => setLogoutSheetVisible(false)}
         >
-          <Text style={styles.sheetCancelText}>Cancel</Text>
+          <Text style={[styles.sheetCancelText, { color: theme.textMuted }]}>
+            Cancel
+          </Text>
         </Pressable>
       </Sheet>
     </SafeAreaView>
@@ -729,7 +855,6 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   headerRow: {
     flexDirection: 'row',
@@ -812,12 +937,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: colors.light.textSoft,
     marginBottom: 8,
     marginLeft: 4,
   },
   sectionCard: {
-    backgroundColor: colors.light.bg,
     borderRadius: 18,
     overflow: 'hidden',
   },
@@ -830,7 +953,6 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.light.border,
   },
   rowIcon: {
     width: 36,
@@ -848,34 +970,27 @@ const styles = StyleSheet.create({
   },
   rowSubtitle: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 2,
   },
   footer: {
     textAlign: 'center',
     fontSize: 12,
-    color: colors.light.textSoft,
     marginTop: 8,
   },
   sheetLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
     marginBottom: 8,
   },
   sheetInput: {
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
-    color: colors.light.text,
   },
   sheetHelper: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 10,
     lineHeight: 18,
   },
@@ -895,7 +1010,6 @@ const styles = StyleSheet.create({
   sheetCancelText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textMuted,
   },
   phoneRow: {
     flexDirection: 'row',
@@ -906,15 +1020,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 1.5,
-    borderColor: colors.light.border,
     borderRadius: 16,
-    backgroundColor: colors.light.surface,
     paddingHorizontal: 14,
   },
   phoneCodeText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   phoneInput: {
     flex: 1,
@@ -935,12 +1046,10 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: colors.light.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   currentBadge: {
-    backgroundColor: colors.light.semantic.successBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
@@ -948,12 +1057,10 @@ const styles = StyleSheet.create({
   currentBadgeText: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
   signOutText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
   signOutAllButton: {
     borderRadius: 999,
@@ -975,12 +1082,10 @@ const styles = StyleSheet.create({
   blockedTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 6,
   },
   blockedDescription: {
     fontSize: 13,
-    color: colors.light.textMuted,
     textAlign: 'center',
     lineHeight: 19,
   },
@@ -997,7 +1102,6 @@ const styles = StyleSheet.create({
     color: colors.light.primary[600],
   },
   dangerSoftButton: {
-    backgroundColor: colors.light.semantic.errorBg,
     borderRadius: 999,
     paddingVertical: 15,
     alignItems: 'center',
@@ -1006,6 +1110,5 @@ const styles = StyleSheet.create({
   dangerSoftButtonText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.semantic.error,
   },
 })

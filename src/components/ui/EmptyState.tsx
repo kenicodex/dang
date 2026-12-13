@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { Text } from './Text'
@@ -28,6 +29,7 @@ export function EmptyState({
   onAction,
   compact = false,
 }: EmptyStateProps) {
+  const theme = useTheme()
   return (
     <View
       style={[styles.container, compact && styles.containerCompact]}
@@ -49,7 +51,10 @@ export function EmptyState({
         {title}
       </Text>
       {description && (
-        <Text variant="caption" style={styles.description}>
+        <Text
+          variant="caption"
+          style={[styles.description, { color: theme.textMuted }]}
+        >
           {description}
         </Text>
       )}
@@ -99,7 +104,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 280,
     lineHeight: 20,
-    color: colors.light.textMuted,
     marginBottom: 20,
   },
   actionWrap: {

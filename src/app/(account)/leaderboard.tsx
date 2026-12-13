@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/ui/BackButton'
+import { useTheme } from '@/hooks/use-theme'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -17,6 +18,7 @@ const PODIUM_ORDER = [
 ]
 
 export default function LeaderboardScreen() {
+  const theme = useTheme()
   // No API endpoint yet.
   const leaderboard: LeaderboardEntry[] = []
   const podium = leaderboard.slice(0, 3)
@@ -50,11 +52,23 @@ export default function LeaderboardScreen() {
                     size="lg"
                   />
                 </View>
-                <Text style={styles.podiumName} numberOfLines={1}>
+                <Text
+                  style={[styles.podiumName, { color: theme.text }]}
+                  numberOfLines={1}
+                >
                   {entry.displayName.split(' ')[0]}
                 </Text>
-                <View style={styles.podiumPtsPill}>
-                  <Text style={styles.podiumPtsText}>{entry.points} pts</Text>
+                <View
+                  style={[
+                    styles.podiumPtsPill,
+                    { backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text
+                    style={[styles.podiumPtsText, { color: theme.textAlt }]}
+                  >
+                    {entry.points} pts
+                  </Text>
                 </View>
               </View>
             )
@@ -74,7 +88,13 @@ export default function LeaderboardScreen() {
         </View>
       </View>
 
-      <View style={styles.sheet}>
+      <View
+        style={[
+          styles.sheet,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+      >
         <Text variant="h3" style={styles.sheetTitle}>
           Leaderboard
         </Text>
@@ -140,10 +160,8 @@ const styles = StyleSheet.create({
   podiumName: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.light.text,
   },
   podiumPtsPill: {
-    backgroundColor: colors.light.neutral.white,
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 999,
@@ -151,7 +169,6 @@ const styles = StyleSheet.create({
   podiumPtsText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   podiumBlocks: {
     flexDirection: 'row',
@@ -193,7 +210,6 @@ const styles = StyleSheet.create({
   },
   sheet: {
     flex: 1,
-    backgroundColor: colors.light.bg,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     marginTop: -16,
@@ -211,9 +227,7 @@ const styles = StyleSheet.create({
   positionPill: {
     alignSelf: 'center',
     marginTop: 10,
-    backgroundColor: colors.light.surface,
     borderWidth: 1,
-    borderColor: colors.light.border,
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 999,
@@ -221,7 +235,6 @@ const styles = StyleSheet.create({
   positionPillText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
   list: {
     paddingHorizontal: 20,

@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
@@ -37,6 +38,7 @@ export function RichTextToolbar({
   maxLength,
   onFormat,
 }: RichTextToolbarProps) {
+  const theme = useTheme()
   return (
     <View style={styles.row}>
       {PRIMARY_TOOLS.map((tool) => (
@@ -56,7 +58,7 @@ export function RichTextToolbar({
       ))}
       <View style={styles.divider} />
       <ToolButton icon="link" onPress={() => onFormat('link')} />
-      <Text style={styles.counter}>
+      <Text style={[styles.counter, { color: theme.textSoft }]}>
         {length}/{maxLength}
       </Text>
     </View>
@@ -70,9 +72,10 @@ function ToolButton({
   icon: SymbolViewProps['name']
   onPress: () => void
 }) {
+  const theme = useTheme()
   return (
     <Pressable style={styles.toolButton} onPress={onPress} hitSlop={6}>
-      <Icon name={icon} size={16} tintColor={colors.light.textAlt} />
+      <Icon name={icon} size={16} tintColor={theme.textAlt} />
     </Pressable>
   )
 }
@@ -96,6 +99,5 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'right',
     fontSize: 12,
-    color: colors.light.textSoft,
   },
 })

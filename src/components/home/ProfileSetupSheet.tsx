@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 
@@ -65,6 +66,7 @@ export function ProfileSetupSheet({
   user,
   onClose,
 }: ProfileSetupSheetProps) {
+  const theme = useTheme()
   const items = profileSetupItems(user)
   const doneCount = items.filter((i) => i.done).length
   const percent = Math.round((doneCount / items.length) * 100)
@@ -81,7 +83,7 @@ export function ProfileSetupSheet({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <View style={styles.hero}>
             <View style={styles.heroTop}>
               <View>
@@ -104,7 +106,12 @@ export function ProfileSetupSheet({
               </Pressable>
             </View>
             <View style={styles.track}>
-              <View style={[styles.fill, { width: `${percent}%` }]} />
+              <View
+                style={[
+                  [styles.fill, { backgroundColor: theme.surface }],
+                  { width: `${percent}%` },
+                ]}
+              />
             </View>
             <Text style={styles.heroCaption}>
               {doneCount} of {items.length} steps complete
@@ -130,7 +137,7 @@ export function ProfileSetupSheet({
                 <View style={styles.itemText}>
                   <Text
                     style={[
-                      styles.itemTitle,
+                      [styles.itemTitle, { color: theme.text }],
                       item.done && styles.itemTitleDone,
                     ]}
                   >
@@ -146,11 +153,7 @@ export function ProfileSetupSheet({
                 <Icon
                   name={item.done ? 'checkmark' : 'chevron.right'}
                   size={14}
-                  tintColor={
-                    item.done
-                      ? colors.light.semantic.success
-                      : colors.light.textSoft
-                  }
+                  tintColor={item.done ? theme.success : theme.textSoft}
                 />
               </Pressable>
             ))}
@@ -160,7 +163,9 @@ export function ProfileSetupSheet({
               style={styles.cta}
             />
             <Pressable onPress={onClose} hitSlop={8}>
-              <Text style={styles.later}>Remind me later</Text>
+              <Text style={[styles.later, { color: theme.textMuted }]}>
+                Remind me later
+              </Text>
             </Pressable>
           </ScrollView>
         </View>
@@ -182,7 +187,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: 'hidden',
-    backgroundColor: colors.light.neutral.white,
   },
   hero: {
     backgroundColor: PURPLE,
@@ -225,7 +229,6 @@ const styles = StyleSheet.create({
   fill: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.light.neutral.white,
   },
   heroCaption: {
     color: 'rgba(255,255,255,0.8)',
@@ -272,7 +275,6 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   itemTitleDone: {
     color: '#2E7D32',
@@ -289,7 +291,6 @@ const styles = StyleSheet.create({
   },
   later: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 6,
     paddingBottom: 6,
   },

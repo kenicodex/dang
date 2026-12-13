@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 
@@ -27,6 +28,7 @@ const DEFAULT_STYLE = {
 }
 
 export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
+  const theme = useTheme()
   const style = RANK_STYLE[rank] ?? DEFAULT_STYLE
 
   return (
@@ -42,7 +44,7 @@ export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
           initials={initialsOf(entry.displayName)}
           size="md"
         />
-        <View style={styles.pointsBadge}>
+        <View style={[styles.pointsBadge, { backgroundColor: theme.success }]}>
           <Text style={styles.pointsBadgeText}>{entry.points}</Text>
         </View>
       </View>
@@ -93,7 +95,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderWidth: 1.5,
     borderColor: colors.light.neutral.white,
-    backgroundColor: colors.light.semantic.success,
   },
   pointsBadgeText: {
     fontSize: 10,

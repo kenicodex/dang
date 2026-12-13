@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   PageError,
   PageLoading,
@@ -49,6 +50,7 @@ const SESSION_FILTERS: { value: SessionFilter; label: string }[] = [
 ]
 
 export default function CourseDetailScreen() {
+  const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id, justCompleted } = useLocalSearchParams<{
     id: string
@@ -122,10 +124,18 @@ export default function CourseDetailScreen() {
 
   const informationContent = (
     <View style={styles.tabContent}>
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>About the course</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
+          About the course
+        </Text>
         <Text
-          style={styles.description}
+          style={[styles.description, { color: theme.textAlt }]}
           numberOfLines={descriptionExpanded ? undefined : 4}
         >
           {course.description}
@@ -145,8 +155,16 @@ export default function CourseDetailScreen() {
         </Pressable>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>What you&rsquo;ll learn</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
+          What you&rsquo;ll learn
+        </Text>
         {course.whatYouLearn.map((item) => (
           <View key={item} style={styles.checkRow}>
             <View style={styles.checkBubble}>
@@ -157,38 +175,60 @@ export default function CourseDetailScreen() {
                 weight="bold"
               />
             </View>
-            <Text style={styles.checkText}>{item}</Text>
+            <Text style={[styles.checkText, { color: theme.textAlt }]}>
+              {item}
+            </Text>
           </View>
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Requirements</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
+          Requirements
+        </Text>
         {course.requirements.map((item, i) => (
           <View key={item} style={styles.checkRow}>
             <View style={styles.numberBubble}>
               <Text style={styles.numberText}>{i + 1}</Text>
             </View>
-            <Text style={styles.checkText}>{item}</Text>
+            <Text style={[styles.checkText, { color: theme.textAlt }]}>
+              {item}
+            </Text>
           </View>
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Your Instructor</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.surface },
+          { backgroundColor: theme.surface },
+        ]}
+      >
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
+          Your Instructor
+        </Text>
         <View style={styles.instructorRow}>
           <Avatar
             uri={course.instructorAvatarUrl}
             initials={initialsOf(course.instructor)}
             size="md"
           />
-          <Text style={styles.instructorName}>{course.instructor}</Text>
+          <Text style={[styles.instructorName, { color: theme.text }]}>
+            {course.instructor}
+          </Text>
         </View>
       </View>
 
       {course.hasCertificate && (
         <View>
-          <Text style={styles.certificateHeading}>
+          <Text style={[styles.certificateHeading, { color: theme.text }]}>
             Earn a certificate of completion
           </Text>
           <Pressable
@@ -219,7 +259,9 @@ export default function CourseDetailScreen() {
 
   const contentContent = (
     <View style={styles.tabContent}>
-      <Text style={styles.cardTitle}>Course Content</Text>
+      <Text style={[styles.cardTitle, { color: theme.text }]}>
+        Course Content
+      </Text>
       <ModuleAccordion
         modules={course.modules}
         enrolled={isEnrolled}
@@ -231,22 +273,36 @@ export default function CourseDetailScreen() {
   )
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bgAlt },
+        { backgroundColor: theme.bgAlt },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.header}>
-        <Pressable style={styles.iconButton} onPress={() => router.back()}>
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        <Pressable
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+          onPress={() => router.back()}
+        >
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           accessibilityRole="button"
           accessibilityLabel="Share course"
           onPress={() => comingSoon('Sharing courses')}
         >
-          <Icon
-            name="square.and.arrow.up"
-            size={16}
-            tintColor={colors.light.text}
-          />
+          <Icon name="square.and.arrow.up" size={16} tintColor={theme.text} />
         </Pressable>
       </View>
 
@@ -265,14 +321,26 @@ export default function CourseDetailScreen() {
 
         <Image
           source={{ uri: course.coverUrl }}
-          style={styles.hero}
+          style={[
+            styles.hero,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
           contentFit="cover"
         />
 
         {isEnrolled ? (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Course Progress</Text>
-            <Text style={styles.progressCaption}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Course Progress
+            </Text>
+            <Text style={[styles.progressCaption, { color: theme.textMuted }]}>
               {completedCount} of {totalLessons} lessons complete
             </Text>
             <View style={styles.progressRow}>
@@ -284,7 +352,11 @@ export default function CourseDetailScreen() {
                   ]}
                 />
               </View>
-              <Text style={styles.progressPercent}>{percentComplete}%</Text>
+              <Text
+                style={[styles.progressPercent, { color: theme.textMuted }]}
+              >
+                {percentComplete}%
+              </Text>
             </View>
           </View>
         ) : (
@@ -341,17 +413,28 @@ export default function CourseDetailScreen() {
               <View style={styles.tabContent}>
                 {allResources.length > 0 ? (
                   allResources.map((resource) => (
-                    <View key={resource.id} style={styles.resourceRow}>
+                    <View
+                      key={resource.id}
+                      style={[
+                        styles.resourceRow,
+                        { backgroundColor: theme.surface },
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
                       <Icon
                         name="doc.text"
                         size={16}
                         tintColor={colors.light.primary[500]}
                       />
-                      <Text style={styles.resourceLabel}>{resource.label}</Text>
+                      <Text
+                        style={[styles.resourceLabel, { color: theme.text }]}
+                      >
+                        {resource.label}
+                      </Text>
                       <Icon
                         name="arrow.down.circle"
                         size={18}
-                        tintColor={colors.light.textSoft}
+                        tintColor={theme.textSoft}
                       />
                     </View>
                   ))
@@ -426,11 +509,9 @@ export default function CourseDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bgAlt,
   },
   notFound: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   header: {
     flexDirection: 'row',
@@ -444,7 +525,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,10 +545,8 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 16 / 11,
     borderRadius: 18,
-    backgroundColor: colors.light.surfaceAlt,
   },
   card: {
-    backgroundColor: colors.light.surface,
     borderRadius: 20,
     padding: 18,
     gap: 12,
@@ -477,12 +555,10 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   description: {
     fontSize: 14,
     lineHeight: 21,
-    color: colors.light.textAlt,
   },
   showMoreRow: {
     flexDirection: 'row',
@@ -526,7 +602,6 @@ const styles = StyleSheet.create({
   checkText: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.textAlt,
     lineHeight: 20,
   },
   instructorRow: {
@@ -537,17 +612,14 @@ const styles = StyleSheet.create({
   instructorName: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.light.text,
   },
   certificateHeading: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
     marginBottom: 12,
   },
   progressCaption: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: -6,
   },
   progressRow: {
@@ -570,7 +642,6 @@ const styles = StyleSheet.create({
   progressPercent: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.light.textMuted,
   },
   tabRow: {
     marginTop: 4,
@@ -582,7 +653,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.surface,
     borderRadius: 14,
     padding: 14,
     ...shadows.sm,
@@ -590,7 +660,6 @@ const styles = StyleSheet.create({
   resourceLabel: {
     flex: 1,
     fontSize: 14,
-    color: colors.light.text,
   },
   floatingButtonWrap: {
     position: 'absolute',

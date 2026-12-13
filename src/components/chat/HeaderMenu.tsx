@@ -1,9 +1,9 @@
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import type { SymbolViewProps } from 'expo-symbols'
 import { Modal, Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
-import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export interface HeaderMenuItem {
@@ -26,6 +26,7 @@ export function HeaderMenu({
   items,
   topOffset,
 }: HeaderMenuProps) {
+  const theme = useTheme()
   return (
     <Modal
       visible={visible}
@@ -34,11 +35,20 @@ export function HeaderMenu({
       onRequestClose={onClose}
     >
       <Pressable style={styles.overlay} onPress={onClose}>
-        <View style={[styles.menu, { top: topOffset }]}>
+        <View
+          style={[
+            styles.menu,
+            { backgroundColor: theme.surface },
+            { top: topOffset },
+          ]}
+        >
           {items.map((item, i) => (
             <Pressable
               key={item.label}
-              style={[styles.item, i > 0 && styles.itemDivider]}
+              style={[
+                styles.item,
+                i > 0 && [styles.itemDivider, { borderTopColor: theme.border }],
+              ]}
               onPress={() => {
                 onClose()
                 item.onPress()
@@ -47,16 +57,15 @@ export function HeaderMenu({
               <Icon
                 name={item.icon}
                 size={16}
-                tintColor={
-                  item.destructive
-                    ? colors.light.semantic.error
-                    : colors.light.textAlt
-                }
+                tintColor={item.destructive ? theme.danger : theme.textAlt}
               />
               <Text
                 style={[
-                  styles.itemLabel,
-                  item.destructive && styles.itemLabelDestructive,
+                  [styles.itemLabel, { color: theme.textAlt }],
+                  item.destructive && [
+                    styles.itemLabelDestructive,
+                    { color: theme.danger },
+                  ],
                 ]}
               >
                 {item.label}uu
@@ -77,7 +86,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     width: 190,
-    backgroundColor: colors.light.surface,
     borderRadius: 16,
     paddingVertical: 6,
     ...shadows.lg,
@@ -91,14 +99,10 @@ const styles = StyleSheet.create({
   },
   itemDivider: {
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.light.border,
   },
   itemLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.light.textAlt,
   },
-  itemLabelDestructive: {
-    color: colors.light.semantic.error,
-  },
+  itemLabelDestructive: {},
 })

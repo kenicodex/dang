@@ -1,4 +1,5 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import {
   Pressable,
@@ -27,6 +28,7 @@ function threadIdForMember(memberId: string) {
 }
 
 export default function NewMessagesScreen() {
+  const theme = useTheme()
   const [query, setQuery] = useState('')
   const recentSearchIds = useMembersStore((s) => s.recentSearchIds)
   const removeRecentSearch = useMembersStore((s) => s.removeRecentSearch)
@@ -47,14 +49,25 @@ export default function NewMessagesScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
       <View style={styles.navRow}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.navTitle}>
           New Messages
@@ -64,19 +77,29 @@ export default function NewMessagesScreen() {
 
       <View style={styles.searchRow}>
         <Pressable
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
-        <View style={styles.searchField}>
+        <View
+          style={[
+            styles.searchField,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
+        >
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder=""
-            placeholderTextColor={colors.light.textSoft}
-            style={styles.searchInput}
+            placeholderTextColor={theme.textSoft}
+            style={[styles.searchInput, { color: theme.text }]}
             autoFocus
           />
         </View>
@@ -103,15 +126,19 @@ export default function NewMessagesScreen() {
                   size="md"
                 />
                 <View style={styles.recentInfo}>
-                  <Text style={styles.recentName}>
+                  <Text style={[styles.recentName, { color: theme.text }]}>
                     {contactDisplayName(member.id, member.displayName)}
                   </Text>
-                  <Text style={styles.recentHandle}>{member.handle}</Text>
+                  <Text
+                    style={[styles.recentHandle, { color: theme.textMuted }]}
+                  >
+                    {member.handle}
+                  </Text>
                 </View>
               </Pressable>
             ))
           ) : (
-            <Text style={styles.empty}>
+            <Text style={[styles.empty, { color: theme.textMuted }]}>
               No one found for &ldquo;{query}&rdquo;
             </Text>
           )
@@ -138,21 +165,21 @@ export default function NewMessagesScreen() {
                     size="md"
                   />
                   <View style={styles.recentInfo}>
-                    <Text style={styles.recentName}>
+                    <Text style={[styles.recentName, { color: theme.text }]}>
                       {contactDisplayName(member.id, member.displayName)}
                     </Text>
-                    <Text style={styles.recentHandle}>{member.handle}</Text>
+                    <Text
+                      style={[styles.recentHandle, { color: theme.textMuted }]}
+                    >
+                      {member.handle}
+                    </Text>
                   </View>
                   <Pressable
                     style={styles.recentRemove}
                     onPress={() => removeRecentSearch(member.id)}
                     hitSlop={8}
                   >
-                    <Icon
-                      name="xmark"
-                      size={16}
-                      tintColor={colors.light.text}
-                    />
+                    <Icon name="xmark" size={16} tintColor={theme.text} />
                   </Pressable>
                 </Pressable>
               ))}
@@ -167,7 +194,6 @@ export default function NewMessagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   navRow: {
     flexDirection: 'row',
@@ -187,7 +213,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -200,7 +225,6 @@ const styles = StyleSheet.create({
   },
   searchField: {
     flex: 1,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     paddingHorizontal: 16,
     height: 44,
@@ -208,7 +232,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     fontSize: 15,
-    color: colors.light.text,
   },
   content: {
     paddingHorizontal: 20,
@@ -242,18 +265,15 @@ const styles = StyleSheet.create({
   recentName: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.light.text,
   },
   recentHandle: {
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   recentRemove: {
     padding: 8,
   },
   empty: {
     textAlign: 'center',
-    color: colors.light.textMuted,
     marginTop: 40,
   },
 })

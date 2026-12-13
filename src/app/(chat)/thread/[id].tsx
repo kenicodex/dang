@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
+import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useRef, useState } from 'react'
 import {
@@ -45,6 +46,7 @@ function messagePreview(message: ChatMessage): string {
 }
 
 export default function ChatThreadScreen() {
+  const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   // No API endpoint yet.
   const thread = undefined as ChatThreadSummary | undefined
@@ -70,8 +72,15 @@ export default function ChatThreadScreen() {
 
   if (!thread) {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={styles.emptyRoute}>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
+        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
           This conversation is no longer available.
         </Text>
       </SafeAreaView>
@@ -118,14 +127,25 @@ export default function ChatThreadScreen() {
     : []
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
+    <SafeAreaView
+      style={[
+        styles.safeArea,
+        { backgroundColor: theme.bg },
+        { backgroundColor: theme.bg },
+      ]}
+      edges={['top']}
+    >
+      <View style={[styles.header, { borderBottomColor: theme.border }]}>
         <Pressable
-          style={styles.iconButton}
+          style={[
+            styles.iconButton,
+            { backgroundColor: theme.surface },
+            { backgroundColor: theme.surface },
+          ]}
           onPress={() => router.back()}
           hitSlop={8}
         >
-          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+          <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
 
         <Pressable
@@ -140,12 +160,19 @@ export default function ChatThreadScreen() {
                   uri={uri}
                   size="xs"
                   style={[
-                    styles.headerStackAvatar,
+                    [styles.headerStackAvatar, { borderColor: theme.bg }],
                     i > 0 && styles.headerStackAvatarOverlap,
                   ]}
                 />
               ))}
-              {thread.isOnline && <View style={styles.headerOnlineDot} />}
+              {thread.isOnline && (
+                <View
+                  style={[
+                    styles.headerOnlineDot,
+                    { backgroundColor: theme.success, borderColor: theme.bg },
+                  ]}
+                />
+              )}
             </View>
           ) : (
             <Avatar
@@ -156,37 +183,58 @@ export default function ChatThreadScreen() {
           )}
           <View>
             <View style={styles.headerNameRow}>
-              <Text style={styles.headerName}>{thread.title}</Text>
+              <Text style={[styles.headerName, { color: theme.text }]}>
+                {thread.title}
+              </Text>
               {!isGroup && thread.isOnline && (
-                <View style={styles.onlinePill}>
-                  <Text style={styles.onlinePillText}>Online</Text>
+                <View
+                  style={[
+                    styles.onlinePill,
+                    { backgroundColor: theme.successSoft },
+                  ]}
+                >
+                  <Text
+                    style={[styles.onlinePillText, { color: theme.success }]}
+                  >
+                    Online
+                  </Text>
                 </View>
               )}
             </View>
             {isGroup ? (
-              <Text style={styles.headerHandle}>
+              <Text style={[styles.headerHandle, { color: theme.textMuted }]}>
                 {thread.memberCount} People ·{' '}
-                <Text style={styles.headerHandleActive}>
+                <Text
+                  style={[styles.headerHandleActive, { color: theme.success }]}
+                >
                   {thread.activeCount} Active
                 </Text>
               </Text>
             ) : (
               !!thread.handle && (
-                <Text style={styles.headerHandle}>{thread.handle}</Text>
+                <Text style={[styles.headerHandle, { color: theme.textMuted }]}>
+                  {thread.handle}
+                </Text>
               )
             )}
           </View>
         </Pressable>
 
         {isGroup ? (
-          <View style={styles.headerCallButtons}>
+          <View
+            style={[
+              styles.headerCallButtons,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
             <Pressable
               style={styles.headerCallButton}
               onPress={() =>
                 router.push(`/(chat)/call/${thread.id}?kind=video`)
               }
             >
-              <Icon name="video.fill" size={15} tintColor={colors.light.text} />
+              <Icon name="video.fill" size={15} tintColor={theme.text} />
             </Pressable>
             <Pressable
               style={styles.headerCallButton}
@@ -194,16 +242,20 @@ export default function ChatThreadScreen() {
                 router.push(`/(chat)/call/${thread.id}?kind=audio`)
               }
             >
-              <Icon name="phone.fill" size={15} tintColor={colors.light.text} />
+              <Icon name="phone.fill" size={15} tintColor={theme.text} />
             </Pressable>
           </View>
         ) : (
           <Pressable
-            style={styles.iconButton}
+            style={[
+              styles.iconButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
             onPress={() => setMenuVisible(true)}
             hitSlop={8}
           >
-            <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
+            <Icon name="ellipsis" size={18} tintColor={theme.text} />
           </Pressable>
         )}
       </View>
@@ -228,8 +280,10 @@ export default function ChatThreadScreen() {
         {messages.length === 0 ? (
           <View style={styles.emptyBody}>
             <Text style={styles.emptyWave}>👋</Text>
-            <Text style={styles.emptyName}>{thread.title}</Text>
-            <Text style={styles.emptyCaption}>
+            <Text style={[styles.emptyName, { color: theme.text }]}>
+              {thread.title}
+            </Text>
+            <Text style={[styles.emptyCaption, { color: theme.textMuted }]}>
               Say Hai, to start your conversation with{' '}
               {thread.title.split(' ')[0]}.
             </Text>
@@ -271,13 +325,22 @@ export default function ChatThreadScreen() {
         )}
 
         {!!replyTarget && (
-          <View style={styles.replyPreview}>
+          <View
+            style={[
+              styles.replyPreview,
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
+            ]}
+          >
             <View style={styles.replyPreviewBar} />
-            <Text style={styles.replyPreviewText} numberOfLines={1}>
+            <Text
+              style={[styles.replyPreviewText, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
               {messagePreview(replyTarget)}
             </Text>
             <Pressable onPress={() => setReplyTarget(null)} hitSlop={8}>
-              <Icon name="xmark" size={14} tintColor={colors.light.textSoft} />
+              <Icon name="xmark" size={14} tintColor={theme.textSoft} />
             </Pressable>
           </View>
         )}
@@ -290,24 +353,26 @@ export default function ChatThreadScreen() {
             accessibilityLabel="Attach file"
             onPress={() => comingSoon('Attachments')}
           >
-            <Icon name="plus" size={18} tintColor={colors.light.text} />
+            <Icon name="plus" size={18} tintColor={theme.text} />
           </Pressable>
-          <View style={styles.inputField}>
+          <View
+            style={[
+              styles.inputField,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
             <TextInput
               value={draft}
               onChangeText={setDraft}
               placeholder={
                 messages.length === 0 ? 'Hello' : 'Write message here'
               }
-              placeholderTextColor={colors.light.textSoft}
-              style={styles.input}
+              placeholderTextColor={theme.textSoft}
+              style={[styles.input, { color: theme.text }]}
               multiline
             />
-            <Icon
-              name="face.smiling"
-              size={18}
-              tintColor={colors.light.textSoft}
-            />
+            <Icon name="face.smiling" size={18} tintColor={theme.textSoft} />
           </View>
           <Pressable style={styles.sendButton} onPress={handleSend}>
             <Icon
@@ -387,14 +452,12 @@ export default function ChatThreadScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.light.bg,
   },
   flex: {
     flex: 1,
   },
   emptyRoute: {
     padding: 20,
-    color: colors.light.textMuted,
   },
   header: {
     flexDirection: 'row',
@@ -403,13 +466,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.border,
   },
   iconButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.light.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -426,7 +487,6 @@ const styles = StyleSheet.create({
   },
   headerStackAvatar: {
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   headerStackAvatarOverlap: {
     marginLeft: -10,
@@ -438,9 +498,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.light.semantic.success,
     borderWidth: 2,
-    borderColor: colors.light.bg,
   },
   headerNameRow: {
     flexDirection: 'row',
@@ -450,10 +508,8 @@ const styles = StyleSheet.create({
   headerName: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.light.text,
   },
   onlinePill: {
-    backgroundColor: colors.light.semantic.successBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 999,
@@ -461,20 +517,16 @@ const styles = StyleSheet.create({
   onlinePillText: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.light.semantic.success,
   },
   headerHandle: {
     fontSize: 12,
-    color: colors.light.textMuted,
   },
   headerHandleActive: {
-    color: colors.light.semantic.success,
     fontWeight: '600',
   },
   headerCallButtons: {
     flexDirection: 'row',
     gap: 6,
-    backgroundColor: colors.light.surface,
     borderRadius: 999,
     padding: 4,
   },
@@ -503,11 +555,9 @@ const styles = StyleSheet.create({
   emptyName: {
     fontSize: 18,
     fontWeight: '800',
-    color: colors.light.text,
   },
   emptyCaption: {
     fontSize: 13,
-    color: colors.light.textMuted,
     marginTop: 4,
   },
   replyPreview: {
@@ -517,7 +567,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 8,
     padding: 10,
-    backgroundColor: colors.light.surfaceAlt,
     borderRadius: 12,
   },
   replyPreviewBar: {
@@ -529,7 +578,6 @@ const styles = StyleSheet.create({
   replyPreviewText: {
     flex: 1,
     fontSize: 13,
-    color: colors.light.textMuted,
   },
   composer: {
     flexDirection: 'row',
@@ -550,7 +598,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.light.surface,
     borderRadius: 22,
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -559,7 +606,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 15,
-    color: colors.light.text,
   },
   sendButton: {
     width: 40,

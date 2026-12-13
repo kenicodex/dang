@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
@@ -31,8 +32,9 @@ export function Tabs<T extends string>({
   indicatorColor = colors.light.primary[500],
   style,
 }: TabsProps<T>) {
+  const theme = useTheme()
   return (
-    <View style={[styles.row, style]}>
+    <View style={[[styles.row, { borderBottomColor: theme.border }], style]}>
       {tabs.map((tab) => {
         const active = tab.value === value
         return (
@@ -46,10 +48,15 @@ export function Tabs<T extends string>({
                 <Icon
                   name={tab.icon}
                   size={16}
-                  tintColor={active ? colors.light.text : colors.light.textSoft}
+                  tintColor={active ? theme.text : theme.textSoft}
                 />
               )}
-              <Text style={[styles.label, active && styles.labelActive]}>
+              <Text
+                style={[
+                  [styles.label, { color: theme.textSoft }],
+                  active && [styles.labelActive, { color: theme.text }],
+                ]}
+              >
                 {tab.label}
               </Text>
               {!!tab.badge && (
@@ -74,7 +81,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: colors.light.border,
   },
   itemInline: {
     paddingBottom: 12,
@@ -93,11 +99,8 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: colors.light.textSoft,
   },
-  labelActive: {
-    color: colors.light.text,
-  },
+  labelActive: {},
   indicator: {
     position: 'absolute',
     left: 0,
