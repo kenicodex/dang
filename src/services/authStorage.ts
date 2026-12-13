@@ -1,23 +1,18 @@
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import type { AuthUser } from '@/types/auth'
+import { jwtExpiryMs } from '@/services/jwt'
 
 const ACCESS_TOKEN_KEY = 'dang.auth.accessToken'
 const REFRESH_TOKEN_KEY = 'dang.auth.refreshToken'
 const CACHED_USER_KEY = 'dang.auth.cachedUser'
 
-/** Slim user kept on device so the app can route instantly on launch. Full profile is refreshed from the API. */
-export interface CachedUser {
-  id: string
-  displayName: string
-  handle: string
-  email: string
-  avatarUrl?: string
-  role: string
-  membershipTier: string
-  isVerified: boolean
-  onboardingCompleted: boolean
-}
+/**
+ * The full user profile kept on device, so the app can show the name, avatar and profile details
+ * immediately on launch. Refreshed from /users/me whenever the session is restored or the profile changes.
+ */
+export type CachedUser = AuthUser
 
 /**
  * Keychain-backed on iOS/Android. expo-secure-store has no web implementation,
@@ -63,11 +58,21 @@ export const authStorage = {
     await storage.set(ACCESS_TOKEN_KEY, accessToken)
     await storage.set(REFRESH_TOKEN_KEY, refreshToken)
   },
+  /** When the refresh token stops being valid. The server issues it for 7 days and rotates it on each refresh. */
+  async getRefreshTokenExpiresAt(): Promise<number | undefined> {
+    const token = await this.getRefreshToken()
+    return token ? jwtExpiryMs(token) : undefined
+  },
   async getCachedUser(): Promise<CachedUser | undefined> {
     const raw = await userStorage.get(CACHED_USER_KEY)
     if (!raw) return undefined
     try {
-      return JSON.parse(raw) as CachedUser
+      const user = JSON.parse(raw) as CachedUser & { createdAt?: string }
+      // Dates are stored as strings in JSON; turn them back into Dates.
+      return {
+        ...user,
+        createdAt: user.createdAt ? new Date(user.createdAt) : undefined,
+      }
     } catch {
       return undefined
     }

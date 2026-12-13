@@ -16,8 +16,10 @@ import { useEvents } from '@/api/hooks'
 import { ticketIdFor } from '@/components/events'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function EventVenueScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
@@ -48,6 +50,7 @@ export default function EventVenueScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

@@ -16,7 +16,7 @@ function formatMemberCount(count: number) {
 }
 
 interface SpaceCardProps {
-  /** `type` is required by the API but absent from mock spaces, so it is optional here. */
+  /** `type` is required by the API but not always returned, so it is optional here. */
   space: Omit<Space, 'type' | 'guidelines'> & {
     type?: string
     guidelines?: string | string[]

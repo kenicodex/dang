@@ -35,6 +35,7 @@ import { useAuthStore, useLearningStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { initialsOf } from '@/lib/initials'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type UnenrolledTab = 'information' | 'content'
 type EnrolledTab = 'content' | 'live' | 'resources' | 'information'
@@ -48,6 +49,7 @@ const SESSION_FILTERS: { value: SessionFilter; label: string }[] = [
 ]
 
 export default function CourseDetailScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id, justCompleted } = useLocalSearchParams<{
     id: string
     justCompleted?: string
@@ -249,6 +251,7 @@ export default function CourseDetailScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         contentContainerStyle={[
           styles.content,
           { paddingBottom: insets.bottom + 100 },

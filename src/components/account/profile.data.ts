@@ -1,16 +1,22 @@
 import type { AuthUser } from '@/types/auth'
 
 export const PROFILE_INTERESTS = [
-  'Tech',
-  'Wellness',
-  'Finance',
-  'Networking',
-  'Mindfulness',
-  'Entrepreneurship',
+  'Career',
+  'Business',
+  'Money',
+  'Food',
+  'Fashion',
+  'Relationships',
   'Parenting',
-  'Fitness',
-  'Arts',
+  'Faith',
   'Travel',
+  'Technology',
+  'Creativity',
+  'Mental Health',
+  'Leadership',
+  'Fitness',
+  'Learning',
+  'Wellness',
 ]
 
 export interface ProfileMediaItem {

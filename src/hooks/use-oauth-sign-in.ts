@@ -11,6 +11,24 @@ import { signInWithGoogle } from '@/lib/googleAuth'
 import { useUIStore } from '@/store'
 
 /** Shared Apple / Google sign-in-or-register handlers for the auth chooser screens. */
+const NONCE_CHARS =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+
+/**
+ * Apple requires a nonce of at least 16 characters. This makes 32 characters, using the
+ * platform's secure random source when it is available.
+ */
+function makeNonce(length = 32): string {
+  const bytes = new Uint8Array(length)
+  const cryptoApi = (globalThis as { crypto?: Crypto }).crypto
+  if (cryptoApi?.getRandomValues) {
+    cryptoApi.getRandomValues(bytes)
+  } else {
+    for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256)
+  }
+  return Array.from(bytes, (b) => NONCE_CHARS[b % NONCE_CHARS.length]).join('')
+}
+
 export function useOAuthSignIn() {
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -29,7 +47,7 @@ export function useOAuthSignIn() {
         showToast('Sign in with Apple is not available on this device.', 'info')
         return
       }
-      const nonce = Math.random().toString(36).slice(2)
+      const nonce = makeNonce()
       const credential = await AppleAuthentication.signInAsync({
         requestedScopes: [
           AppleAuthentication.AppleAuthenticationScope.FULL_NAME,

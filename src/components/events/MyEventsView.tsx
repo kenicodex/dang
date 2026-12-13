@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -17,6 +18,7 @@ import { daysRemaining } from './events.data'
 import { TicketSheet } from './TicketSheet'
 import type { Event } from '@/types/events'
 import { initialsOf } from '@/lib/initials'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 type MySubTab = 'upcoming' | 'saved' | 'completed' | 'cancelled'
 
@@ -74,7 +76,9 @@ export function MyEventsView({
       </View>
 
       {subTab === 'upcoming' &&
-        (upcoming.length > 0 ? (
+        (eventsQuery.isLoading ? (
+          <LoadingState variant="card" count={2} />
+        ) : upcoming.length > 0 ? (
           upcoming.map((event) => (
             <UpcomingCard
               key={event.id}
@@ -92,7 +96,9 @@ export function MyEventsView({
         ))}
 
       {subTab === 'saved' &&
-        (saved.length > 0 ? (
+        (eventsQuery.isLoading ? (
+          <LoadingState variant="card" count={2} />
+        ) : saved.length > 0 ? (
           saved.map((event) => (
             <SavedCard
               key={event.id}
@@ -108,7 +114,9 @@ export function MyEventsView({
         ))}
 
       {subTab === 'completed' &&
-        (pastEvents.length > 0 ? (
+        (pastEventsQuery.isLoading ? (
+          <LoadingState variant="card" count={2} />
+        ) : pastEvents.length > 0 ? (
           pastEvents.map((pe) => (
             <View key={pe.id} style={styles.completedCard}>
               <Text style={styles.completedEyebrow}>Session Ended</Text>
@@ -156,7 +164,7 @@ export function MyEventsView({
         ) : (
           <View style={styles.emptyWrap}>
             <EmptyIllustration />
-            <Text style={styles.emptyTitle}>No completed events yet</Text>
+            <EmptyState title="No completed events yet" />
             <Pressable onPress={onBrowseEvents} hitSlop={8}>
               <Text style={styles.browseLink}>Browse Events →</Text>
             </Pressable>

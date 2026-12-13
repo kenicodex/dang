@@ -105,7 +105,17 @@ export function createUsersService(
     listDirectory: (filters) =>
       client.get('/users/directory', filters as any).then((v) => toPage(v)),
     getRecommendations: () =>
-      client.get('/users/recommendations').then((v) => toArray(v)),
+      client.get('/users/recommendations').then((v) =>
+        // Accept matches wrapped as { profile } and bare profiles; drop anything unusable.
+        toArray<any>(v).flatMap((item): MemberMatch[] => {
+          if (item?.profile) return [item as MemberMatch]
+          if (item?.id && item?.displayName)
+            return [
+              { memberId: item.id, profile: item, matchScore: 0, reasons: [] },
+            ]
+          return []
+        }),
+      ),
     searchMembers: (query) =>
       client.get('/users/search', { q: query }).then((v) => toArray(v)),
     listRecentSearches: () =>

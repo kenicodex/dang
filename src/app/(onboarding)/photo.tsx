@@ -25,6 +25,7 @@ export default function PhotoStepScreen() {
   const [photoUri, setPhotoUri] = useState<string | null>(null)
   const [sheetVisible, setSheetVisible] = useState(false)
 
+  // Photo is optional. Next and Skip both move on to the location step.
   const goNext = () =>
     router.push({ pathname: '/(onboarding)/location', params })
 
@@ -71,8 +72,9 @@ export default function PhotoStepScreen() {
         </Text>
 
         <View style={styles.avatarArea}>
+          <View style={styles.avatarRing} pointerEvents="none" />
           <Pressable
-            style={styles.avatarCircle}
+            style={[styles.avatarCircle, !photoUri && styles.avatarEmpty]}
             onPress={() => setSheetVisible(true)}
           >
             {photoUri ? (
@@ -156,25 +158,40 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     paddingHorizontal: 8,
   },
+  // The area is larger than the photo so the dashed ring sits outside the photo and is not cut off.
   avatarArea: {
-    width: 120,
-    height: 120,
+    width: 136,
+    height: 136,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarRing: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 68,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.light.primary[200],
   },
   avatarCircle: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.light.primary[200],
-    backgroundColor: colors.light.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  // The tint only shows while there is no photo, so it never peeks out around a picked image.
+  avatarEmpty: {
+    backgroundColor: colors.light.primary[50],
+  },
   avatarImage: {
     width: '100%',
     height: '100%',
+    borderRadius: 60,
   },
   addBadge: {
     position: 'absolute',

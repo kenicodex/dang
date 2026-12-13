@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { BackButton } from '@/components/ui/BackButton'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -15,6 +16,8 @@ import type { MemberProfile } from '@/types/members'
 import { useRecommendations } from '@/api/hooks/users.hooks'
 import { useMembersStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 function Section({
   title,
@@ -36,13 +39,15 @@ function Section({
 }
 
 export default function SistersNearYouScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const followingIds = useMembersStore((s) => s.followingIds)
   const toggleFollow = useMembersStore((s) => s.toggleFollow)
 
   const [category, setCategory] = useState('All')
   const [dismissedIds, setDismissedIds] = useState<string[]>([])
-  const { data: recommendations = [] } = useRecommendations()
+  const { data: recommendations = [], isLoading: recLoading } =
+    useRecommendations()
 
   // No API endpoint yet for members nearby the current user.
   const nearby: MemberProfile[] = []
@@ -100,6 +105,7 @@ export default function SistersNearYouScreen() {
       </ScrollView>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -115,6 +121,7 @@ export default function SistersNearYouScreen() {
           style={styles.hScroll}
           contentContainerStyle={styles.hScrollContent}
         >
+          {recLoading && <LoadingState variant="list" count={3} />}
           {nearby.map((member) => (
             <NearbyMemberCard
               key={member.id}
@@ -127,8 +134,8 @@ export default function SistersNearYouScreen() {
               onDismiss={() => setDismissedIds((prev) => [...prev, member.id])}
             />
           ))}
-          {nearby.length === 0 && (
-            <Text style={styles.empty}>No one nearby right now.</Text>
+          {!recLoading && nearby.length === 0 && (
+            <EmptyState title="No one nearby right now" />
           )}
         </ScrollView>
 
@@ -137,6 +144,7 @@ export default function SistersNearYouScreen() {
           onSeeAll={() => router.push('/(community)/sisters-suggestions')}
         />
         <View style={styles.grid}>
+          {recLoading && <LoadingState variant="list" count={3} />}
           {suggested.map((member) => (
             <SuggestedMemberCard
               key={member.id}
@@ -149,8 +157,8 @@ export default function SistersNearYouScreen() {
               onDismiss={() => setDismissedIds((prev) => [...prev, member.id])}
             />
           ))}
-          {suggested.length === 0 && (
-            <Text style={styles.empty}>No more suggestions right now.</Text>
+          {!recLoading && suggested.length === 0 && (
+            <EmptyState title="No more suggestions right now" />
           )}
         </View>
       </ScrollView>

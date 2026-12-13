@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { FlashList } from '@shopify/flash-list'
 import { useRouter } from 'expo-router'
 import { StyleSheet, TextInput, View } from 'react-native'
@@ -10,8 +11,11 @@ import { toLegacyPost } from '@/components/community/postAdapters'
 import { usePostSearch } from '@/api/hooks/posts.hooks'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SearchScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [query, setQuery] = useState('')
   // Deferred so typing stays responsive and the search runs once the input settles.
@@ -44,6 +48,7 @@ export default function SearchScreen() {
       </View>
 
       <FlashList
+        refreshControl={refreshControl}
         data={posts}
         keyExtractor={(post) => post.id}
         renderItem={({ item: post }) => (
@@ -62,16 +67,16 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           hasQuery && isFetching && posts.length > 0 ? (
-            <Text style={styles.empty}>Searching…</Text>
+            <LoadingState variant="card" count={3} />
           ) : null
         }
         ListEmptyComponent={
           !hasQuery ? (
             <Text style={styles.empty}>Search for posts by keyword.</Text>
           ) : isFetching ? (
-            <Text style={styles.empty}>Searching…</Text>
+            <LoadingState variant="card" count={3} />
           ) : (
-            <Text style={styles.empty}>No posts found.</Text>
+            <EmptyState title="No posts found" />
           )
         }
       />

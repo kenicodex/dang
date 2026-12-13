@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
@@ -7,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useMembersStore } from '@/store/useMembersStore'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { colors } from '@/theme/colors'
 import type { MemberProfile } from '@/types/members'
 import { MemberListRow } from './MemberListRow'
@@ -16,6 +18,8 @@ interface MemberListScreenProps {
   members: MemberProfile[]
   showLocation?: boolean
   emptyMessage?: string
+  /** Shows skeleton rows while the list is fetching, before the empty state can appear. */
+  loading?: boolean
 }
 
 export function MemberListScreen({
@@ -23,9 +27,11 @@ export function MemberListScreen({
   members,
   showLocation,
   emptyMessage,
+  loading = false,
 }: MemberListScreenProps) {
   const followingIds = useMembersStore((s) => s.followingIds)
   const toggleFollow = useMembersStore((s) => s.toggleFollow)
+  const { refreshControl } = usePullToRefresh()
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -44,6 +50,7 @@ export function MemberListScreen({
       </View>
 
       <FlashList
+        refreshControl={refreshControl}
         data={members}
         keyExtractor={(member) => member.id}
         renderItem={({ item: member }) => (
@@ -60,17 +67,21 @@ export function MemberListScreen({
         keyboardShouldPersistTaps="handled"
         extraData={followingIds}
         ListEmptyComponent={
-          <EmptyState
-            icon={
-              <Icon
-                name="person.2"
-                size={36}
-                tintColor={colors.light.primary[300]}
-              />
-            }
-            title="Nobody here yet"
-            description={emptyMessage ?? 'Check back soon.'}
-          />
+          loading ? (
+            <LoadingState variant="list" count={5} />
+          ) : (
+            <EmptyState
+              icon={
+                <Icon
+                  name="person.2"
+                  size={36}
+                  tintColor={colors.light.primary[300]}
+                />
+              }
+              title="Nobody here yet"
+              description={emptyMessage ?? 'Check back soon.'}
+            />
+          )
         }
       />
     </SafeAreaView>

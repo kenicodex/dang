@@ -1,12 +1,22 @@
 import { EmptyState, LoadingState, Tabs } from '@/components/ui'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useMyStreak } from '@/api/hooks/streaks.hooks'
+import { DangHub } from '@/components/home/DangHub'
+import { DailyIntentionSheet } from '@/components/home/DailyIntentionSheet'
+import {
+  ProfileSetupSheet,
+  profileSetupItems,
+} from '@/components/home/ProfileSetupSheet'
 import { Icon } from '@/components/ui/Icon'
 import { FlashList } from '@shopify/flash-list'
 import { router } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useFeed } from '@/api/hooks/posts.hooks'
+import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
+import { useEngagementStore } from '@/store/useEngagementStore'
 import { useFollowing, useMemberProfilesByIds } from '@/api/hooks/users.hooks'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
@@ -19,15 +29,58 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
-type HomeTab = 'forYou' | 'following'
+type HomeTab = 'hub' | 'forYou' | 'following'
+
+const INTENTION_KEY = 'dang.dailyIntention'
+
+function todayKey(): string {
+  return new Date().toISOString().slice(0, 10)
+}
+
+function greeting(): string {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export default function HomeScreen() {
+  const { refreshControl } = usePullToRefresh()
   const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const openDrawer = useUIStore((s) => s.openDrawer)
-  const [tab, setTab] = useState<HomeTab>('forYou')
+  const [tab, setTab] = useState<HomeTab>('hub')
   const [streakVisible, setStreakVisible] = useState(false)
+  const [intentionVisible, setIntentionVisible] = useState(false)
+  const [profileDismissed, setProfileDismissed] = useState(false)
+  const { data: streak } = useMyStreak()
+  const profileIncomplete = profileSetupItems(user).some((item) => !item.done)
+  // The checklist waits until the daily intention is answered, and can be dismissed for this visit.
+  const profileSheetVisible =
+    profileIncomplete && !profileDismissed && !intentionVisible
+
+  // Show the daily intention once per day, and the profile checklist until it is complete.
+  useEffect(() => {
+    let active = true
+    AsyncStorage.getItem(INTENTION_KEY).then((raw) => {
+      if (!active) return
+      const saved = raw ? (JSON.parse(raw) as { date: string }) : null
+      if (saved?.date !== todayKey()) setIntentionVisible(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const saveIntention = (choices: string[]) => {
+    setIntentionVisible(false)
+    void AsyncStorage.setItem(
+      INTENTION_KEY,
+      JSON.stringify({ date: todayKey(), choices }),
+    )
+  }
   const insets = useSafeAreaInsets()
 
   const {
@@ -38,7 +91,7 @@ export default function HomeScreen() {
     isFetchingNextPage,
   } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
-  console.log({ following })
+  const likedIds = useEngagementStore((s) => s.likedIds)
   const authorIds = useMemo(
     () =>
       (feedPage?.items ?? [])
@@ -52,7 +105,7 @@ export default function HomeScreen() {
   const forYouPosts = useMemo(
     () =>
       (feedPage?.items ?? []).map((post) => {
-        const legacy = toLegacyPost(post)
+        const legacy = toLegacyPost(post, likedIds)
         const author =
           !post.isAnonymous && post.authorId
             ? authors.get(post.authorId)
@@ -69,7 +122,7 @@ export default function HomeScreen() {
             }
           : legacy
       }),
-    [feedPage, authors],
+    [feedPage, authors, likedIds],
   )
   const followingPosts = useMemo(() => {
     const followingIds = new Set(following.map((member) => member.id))
@@ -94,8 +147,26 @@ export default function HomeScreen() {
             size="sm"
           />
         </Pressable>
-        <Pressable onPress={() => setStreakVisible(true)} hitSlop={8}>
-          <Text style={styles.streakEmoji}>🔥</Text>
+        <View style={styles.greetingBlock}>
+          <Text style={styles.greetingText} numberOfLines={1}>
+            {greeting()}, {firstName || 'there'}
+          </Text>
+          <Text style={styles.dateText}>
+            {new Date().toLocaleDateString('en-US', {
+              weekday: 'long',
+              month: 'long',
+              day: 'numeric',
+            })}
+          </Text>
+        </View>
+        <Pressable
+          style={styles.streakPill}
+          onPress={() => setStreakVisible(true)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Streak"
+        >
+          <Text style={styles.streakText}>{streak?.current ?? 0} 🔥</Text>
         </Pressable>
         <Pressable
           style={styles.bellButton}
@@ -107,6 +178,7 @@ export default function HomeScreen() {
 
       <Tabs
         tabs={[
+          { value: 'hub', label: 'Dang Hub' },
           { value: 'forYou', label: 'For you' },
           { value: 'following', label: 'Following' },
         ]}
@@ -115,51 +187,57 @@ export default function HomeScreen() {
         style={styles.tabsRow}
       />
 
-      <FlashList
-        data={posts}
-        keyExtractor={(post) => post.id}
-        renderItem={({ item: post }) => (
-          <PostCard
-            post={post}
-            onPress={() => handlePostPress(post)}
-            onLike={() => {}}
-            onReply={() => {}}
-            onRepost={() => {}}
-            onBookmark={() => {}}
-            onShare={() => {}}
-          />
-        )}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        onEndReached={() => {
-          if (hasNextPage && !isFetchingNextPage) fetchNextPage()
-        }}
-        onEndReachedThreshold={0.6}
-        ListFooterComponent={
-          isFetchingNextPage ? (
-            <Text style={styles.emptyText}>Loading more…</Text>
-          ) : null
-        }
-        ListEmptyComponent={
-          feedLoading ? (
-            <LoadingState variant="card" count={3} />
-          ) : (
-            <EmptyState
-              title={
-                tab === 'forYou'
-                  ? 'No posts yet'
-                  : 'Nothing from people you follow'
-              }
-              description={
-                tab === 'forYou'
-                  ? 'Be the first to share something with the community.'
-                  : 'Follow members to see their posts here.'
-              }
+      {tab === 'hub' ? (
+        <DangHub />
+      ) : (
+        <FlashList
+          refreshControl={refreshControl}
+          data={posts}
+          extraData={likedIds}
+          keyExtractor={(post) => post.id}
+          renderItem={({ item: post }) => (
+            <PostCard
+              post={post}
+              onPress={() => handlePostPress(post)}
+              onLike={() => toggleLikeQueued(post.id)}
+              onReply={() => {}}
+              onRepost={() => {}}
+              onBookmark={() => {}}
+              onShare={() => {}}
             />
-          )
-        }
-      />
+          )}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          onEndReached={() => {
+            if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+          }}
+          onEndReachedThreshold={0.6}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <Text style={styles.emptyText}>Loading more…</Text>
+            ) : null
+          }
+          ListEmptyComponent={
+            feedLoading ? (
+              <LoadingState variant="card" count={3} />
+            ) : (
+              <EmptyState
+                title={
+                  tab === 'forYou'
+                    ? 'No posts yet'
+                    : 'Nothing from people you follow'
+                }
+                description={
+                  tab === 'forYou'
+                    ? 'Be the first to share something with the community.'
+                    : 'Follow members to see their posts here.'
+                }
+              />
+            )
+          }
+        />
+      )}
 
       <Pressable
         style={[styles.fab, { bottom: insets.bottom + 96 }]}
@@ -176,6 +254,14 @@ export default function HomeScreen() {
       <StreakModal
         visible={streakVisible}
         onClose={() => setStreakVisible(false)}
+      />
+
+      <DailyIntentionSheet visible={intentionVisible} onDone={saveIntention} />
+
+      <ProfileSetupSheet
+        visible={profileSheetVisible}
+        user={user}
+        onClose={() => setProfileDismissed(true)}
       />
     </SafeAreaView>
   )
@@ -198,8 +284,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 8,
   },
-  streakEmoji: {
-    fontSize: 22,
+  greetingBlock: {
+    flex: 1,
+    marginHorizontal: 12,
+  },
+  greetingText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.light.text,
+  },
+  dateText: {
+    fontSize: 12,
+    color: colors.light.textMuted,
+  },
+  streakPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: colors.light.surface,
+    marginRight: 8,
+  },
+  streakText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.light.text,
   },
   bellButton: {
     width: 40,

@@ -12,10 +12,7 @@ import { AppSideDrawer } from '@/components/home/AppSideDrawer'
 import { AppUpdatePrompt } from '@/components/home/AppUpdatePrompt'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
-import { initErrorReporting, reportError } from '@/lib/errorReporting'
-import * as Sentry from '@sentry/react-native'
-
-initErrorReporting()
+import { reportError } from '@/lib/errorReporting'
 
 SplashScreen.preventAutoHideAsync()
 
@@ -62,14 +59,4 @@ function RootLayout() {
   )
 }
 
-// Sentry.wrap needs the native module. Fall back to the plain layout if it can't load,
-// so the app still starts on binaries built before Sentry was added.
-function safeWrap(component: typeof RootLayout) {
-  try {
-    return Sentry.wrap(component)
-  } catch {
-    return component
-  }
-}
-
-export default safeWrap(RootLayout)
+export default RootLayout

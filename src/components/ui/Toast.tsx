@@ -1,4 +1,5 @@
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, StyleSheet, Platform } from 'react-native'
+import { Text } from '@/components/ui/Text'
 
 import { useUIStore } from '@/store/useUIStore'
 

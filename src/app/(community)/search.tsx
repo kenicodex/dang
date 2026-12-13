@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useMemo, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -15,13 +16,16 @@ import { SpaceCard } from '@/components/community/SpaceCard'
 import { CATEGORIES } from '@/components/community/spaces.data'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SpaceSearchScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
 
-  const { data: spacesPage } = useSpaces(
+  const { data: spacesPage, isLoading: spacesLoading } = useSpaces(
     category === 'All' ? undefined : { category },
   )
   const spaces = spacesPage?.items ?? []
@@ -86,10 +90,12 @@ export default function SpaceSearchScreen() {
       </ScrollView>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
       >
+        {spacesLoading && <LoadingState variant="card" count={3} />}
         {results.map((space) => (
           <SpaceCard
             key={space.id}
@@ -97,8 +103,8 @@ export default function SpaceSearchScreen() {
             onPress={() => router.push(`/(community)/channel/${space.id}`)}
           />
         ))}
-        {results.length === 0 && (
-          <Text style={styles.empty}>No spaces found.</Text>
+        {!spacesLoading && results.length === 0 && (
+          <EmptyState title="No spaces found" />
         )}
       </ScrollView>
     </SafeAreaView>

@@ -23,10 +23,12 @@ import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { initialsOf } from '@/lib/initials'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
 export default function EventsScreen() {
+  const { refreshControl } = usePullToRefresh()
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
@@ -91,6 +93,7 @@ export default function EventsScreen() {
       />
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

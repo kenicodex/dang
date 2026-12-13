@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
@@ -21,11 +22,13 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function PaymentHistoryScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
-  const { data: invoicesPage } = useInvoices()
+  const { data: invoicesPage, isLoading: invoicesLoading } = useInvoices()
   const invoices = invoicesPage?.items ?? []
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
@@ -53,6 +56,7 @@ export default function PaymentHistoryScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -60,7 +64,10 @@ export default function PaymentHistoryScreen() {
         <ReceiptsBanner />
 
         <View style={styles.list}>
-          {invoices.length === 0 && <EmptyState title="No payments yet" />}
+          {invoicesLoading && <LoadingState variant="list" count={4} />}
+          {!invoicesLoading && invoices.length === 0 && (
+            <EmptyState title="No payments yet" />
+          )}
           {invoices.map((item) => (
             <HistoryCard
               key={item.id}

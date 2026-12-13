@@ -7,7 +7,7 @@ import type { MemberProfile } from '@/types/members'
 
 /**
  * The real `/spaces` API's `guidelines` is a single freeform string, unlike the
- * mock-era `Channel.guidelines: string[]` it otherwise mirrors.
+ * `Channel.guidelines: string[]` it otherwise mirrors.
  */
 export interface Space extends Omit<Channel, 'guidelines'> {
   type: string

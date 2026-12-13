@@ -1,5 +1,11 @@
 import React from 'react'
-import { Text as RNText, TextProps, StyleSheet } from 'react-native'
+import {
+  Text as RNText,
+  TextProps,
+  TextStyle,
+  StyleProp,
+  StyleSheet,
+} from 'react-native'
 
 import { colors } from '@/theme/colors'
 
@@ -9,8 +15,33 @@ interface TypographyProps extends TextProps {
   variant?: Variant
 }
 
+/**
+ * When a caller sets a font size but no line height, the variant's line height (for example 22 for body)
+ * can be shorter than the glyphs and clip large text and emoji. Scale the line height to the caller's size.
+ */
+export function fallbackLineHeight(
+  style: StyleProp<TextStyle>,
+): number | undefined {
+  const flat = StyleSheet.flatten(style) as TextStyle | undefined
+  if (!flat || flat.fontSize === undefined || flat.lineHeight !== undefined) {
+    return undefined
+  }
+  return Math.ceil(flat.fontSize * 1.3)
+}
+
 export function Text({ variant = 'body', style, ...props }: TypographyProps) {
-  return <RNText style={[styles.base, styles[variant], style]} {...props} />
+  const lineHeight = fallbackLineHeight(style)
+  return (
+    <RNText
+      style={[
+        styles.base,
+        styles[variant],
+        lineHeight !== undefined && { lineHeight },
+        style,
+      ]}
+      {...props}
+    />
+  )
 }
 
 const styles = StyleSheet.create({

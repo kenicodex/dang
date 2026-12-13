@@ -1,7 +1,7 @@
 import { Icon } from '@/components/ui/Icon'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { ApiError } from '@/api/client'
 import { useSendOtpMutation } from '@/api/hooks/auth.hooks'
@@ -13,26 +13,19 @@ import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
+import { COUNTRIES, DEFAULT_COUNTRY } from '@/constants/countries'
 import { colors } from '@/theme/colors'
-
-const COUNTRIES = [
-  { flag: '🇳🇬', name: 'Nigeria', code: '+234' },
-  { flag: '🇬🇭', name: 'Ghana', code: '+233' },
-  { flag: '🇰🇪', name: 'Kenya', code: '+254' },
-  { flag: '🇺🇸', name: 'United States', code: '+1' },
-  { flag: '🇬🇧', name: 'United Kingdom', code: '+44' },
-]
 
 export default function PhoneSignUpScreen() {
   const router = useRouter()
   const { mutateAsync: sendOtp, isPending: isLoading } = useSendOtpMutation()
   const showToast = useUIStore((s) => s.showToast)
-  const [country, setCountry] = useState(COUNTRIES[0])
+  const [country, setCountry] = useState(DEFAULT_COUNTRY)
   const [number, setNumber] = useState('')
   const [pickerVisible, setPickerVisible] = useState(false)
 
   const handleNext = async () => {
-    const phone = `${country.code}${number.replace(/\D/g, '')}`
+    const phone = `${country.dialCode}${number.replace(/\D/g, '')}`
     try {
       await sendOtp({ phone })
       router.push({ pathname: '/(auth)/verify', params: { phone } })
@@ -66,7 +59,7 @@ export default function PhoneSignUpScreen() {
             onPress={() => setPickerVisible(true)}
           >
             <Text style={styles.flag}>{country.flag}</Text>
-            <Text style={styles.countryCode}>{country.code}</Text>
+            <Text style={styles.countryCode}>{country.dialCode}</Text>
             <Icon
               name="chevron.down"
               size={12}
@@ -101,10 +94,13 @@ export default function PhoneSignUpScreen() {
         onClose={() => setPickerVisible(false)}
         title="Choose your country"
       >
-        <View style={styles.countryList}>
+        <ScrollView
+          style={styles.countryList}
+          keyboardShouldPersistTaps="handled"
+        >
           {COUNTRIES.map((c) => (
             <Pressable
-              key={c.code + c.name}
+              key={c.iso}
               style={styles.countryRow}
               onPress={() => {
                 setCountry(c)
@@ -113,10 +109,10 @@ export default function PhoneSignUpScreen() {
             >
               <Text style={styles.flag}>{c.flag}</Text>
               <Text style={styles.countryName}>{c.name}</Text>
-              <Text style={styles.countryCode}>{c.code}</Text>
+              <Text style={styles.countryCode}>{c.dialCode}</Text>
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
       </Sheet>
     </FlowScreen>
   )
@@ -181,7 +177,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   countryList: {
-    gap: 4,
+    maxHeight: 420,
   },
   countryRow: {
     flexDirection: 'row',

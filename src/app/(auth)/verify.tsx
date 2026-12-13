@@ -58,7 +58,7 @@ export default function VerifyScreen() {
   const handleNext = async () => {
     try {
       await verifyOtp({ phone, code })
-      router.push({ pathname: '/(onboarding)/name', params: { phone } })
+      router.push({ pathname: '/(auth)/email', params: { phone } })
     } catch (err) {
       const message =
         err instanceof ApiError

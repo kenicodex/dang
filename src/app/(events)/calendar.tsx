@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useMemo, useState } from 'react'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -11,6 +12,8 @@ import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const MONTH_NAMES = [
@@ -45,6 +48,7 @@ function eventsOnDay(
 }
 
 export default function EventCalendarScreen() {
+  const { refreshControl } = usePullToRefresh()
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const eventsQuery = useEvents()
   const events = eventsQuery.data?.items ?? []
@@ -102,6 +106,7 @@ export default function EventCalendarScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
@@ -178,14 +183,16 @@ export default function EventCalendarScreen() {
           Events on {MONTH_NAMES[month]} {selectedDay}
         </Text>
 
-        {selectedEvents.length > 0 ? (
+        {eventsQuery.isLoading ? (
+          <LoadingState variant="list" count={2} />
+        ) : selectedEvents.length > 0 ? (
           selectedEvents.map((event) => (
             <CalendarEventRow key={event.id} event={event} />
           ))
         ) : (
           <View style={styles.emptyCard}>
             <Icon name="calendar" size={22} tintColor={colors.light.textSoft} />
-            <Text style={styles.emptyText}>No Events on this Date</Text>
+            <EmptyState compact title="No Events on this Date" />
           </View>
         )}
       </ScrollView>

@@ -1,6 +1,10 @@
+import { useEngagementStore } from '@/store/useEngagementStore'
+import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { EmptyState, LoadingState } from '@/components/ui'
 import { FlashList } from '@shopify/flash-list'
-import { BackButton } from '@/components/ui/BackButton'
+import { Avatar } from '@/components/ui/Avatar'
+import { initialsOf } from '@/lib/initials'
+import { useAuthStore } from '@/store/useAuthStore'
 import { Icon } from '@/components/ui/Icon'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -9,11 +13,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
 import {
-  useAddReactionMutation,
   useDeletePostMutation,
   useFeed,
   useMyPosts,
-  useRemoveReactionMutation,
   useRepostMutation,
 } from '@/api/hooks/posts.hooks'
 import type { PostModerationStatus as ApiPostModerationStatus } from '@/api/services/posts.service'
@@ -25,6 +27,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post, PostModerationStatus } from '@/types/community'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type FeedTab = 'forYou' | 'myPosts'
 type StatusFilter = 'all' | PostModerationStatus
@@ -45,10 +48,13 @@ const STATUS_TO_API: Record<PostModerationStatus, ApiPostModerationStatus> = {
 }
 
 export default function FeedScreen() {
+  const { refreshControl } = usePullToRefresh()
   const showToast = useUIStore((s) => s.showToast)
+  const openDrawer = useUIStore((s) => s.openDrawer)
+  const authUser = useAuthStore((s) => s.user)
   const [tab, setTab] = useState<FeedTab>('forYou')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
+  const likedIds = useEngagementStore((s) => s.likedIds)
   const [rejectedPost, setRejectedPost] = useState<Post | null>(null)
 
   const {
@@ -61,8 +67,6 @@ export default function FeedScreen() {
   const { data: myApiPosts = [], isPending: myPending } = useMyPosts(
     statusFilter === 'all' ? undefined : STATUS_TO_API[statusFilter],
   )
-  const { mutate: addReaction } = useAddReactionMutation()
-  const { mutate: removeReaction } = useRemoveReactionMutation()
   const { mutateAsync: repost } = useRepostMutation()
   const { mutateAsync: deletePost } = useDeletePostMutation()
 
@@ -75,18 +79,7 @@ export default function FeedScreen() {
     [myApiPosts, likedIds],
   )
 
-  const toggleLike = (post: Post) => {
-    // Side effects stay outside the state updater, so they run once even under StrictMode.
-    const wasLiked = likedIds.has(post.id)
-    setLikedIds((prev) => {
-      const next = new Set(prev)
-      if (wasLiked) next.delete(post.id)
-      else next.add(post.id)
-      return next
-    })
-    if (wasLiked) removeReaction({ id: post.id, type: 'LIKE' })
-    else addReaction({ id: post.id, type: 'LIKE' })
-  }
+  const toggleLike = (post: Post) => toggleLikeQueued(post.id)
 
   const handleRepost = async (post: Post) => {
     try {
@@ -112,7 +105,18 @@ export default function FeedScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <View style={styles.headerRow}>
-        <BackButton />
+        <Pressable
+          onPress={openDrawer}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Open menu"
+        >
+          <Avatar
+            uri={authUser?.avatarUrl}
+            initials={initialsOf(authUser?.displayName?.split(' ')[0] ?? '')}
+            size="sm"
+          />
+        </Pressable>
         <Text style={styles.streakEmoji}>🔥</Text>
         <Pressable
           style={styles.bellButton}
@@ -135,6 +139,7 @@ export default function FeedScreen() {
       />
 
       <FlashList
+        refreshControl={refreshControl}
         data={tab === 'forYou' ? forYouPosts : visibleMyPosts}
         extraData={likedIds}
         keyExtractor={(post) => post.id}

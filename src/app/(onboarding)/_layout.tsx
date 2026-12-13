@@ -23,11 +23,11 @@ export default function OnboardingLayout() {
       }}
     >
       <Stack.Screen name="index" />
-      <Stack.Screen name="name" />
+      <Stack.Screen name="handle" />
       <Stack.Screen name="photo" />
       <Stack.Screen name="location" />
       <Stack.Screen name="field" />
-      <Stack.Screen name="faith" />
+      <Stack.Screen name="business" />
       <Stack.Screen name="plan" />
       <Stack.Screen name="welcome" />
     </Stack>

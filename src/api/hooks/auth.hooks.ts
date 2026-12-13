@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError, setUnauthorizedHandler } from '@/api/client'
 import { authApi } from '@/api/services/auth.service'
 import { usersApi } from '@/api/services/users.service'
-import { authStorage, type CachedUser } from '@/services/authStorage'
+import { authStorage } from '@/services/authStorage'
 import { mapAuthApiUser } from '@/services/mapAuthUser'
 import { useAuthStore } from '@/store/useAuthStore'
 import type {
@@ -27,7 +27,6 @@ async function completeSession(response: AuthTokenResponse) {
     isAuthenticated: true,
     accessToken: response.accessToken,
   }))
-  await authStorage.setCachedUser(toCachedUser(user))
   return user
 }
 
@@ -98,20 +97,6 @@ export function refreshAccessToken(): Promise<string | undefined> {
 }
 
 /** Keeps only what launch routing and the header need, so it fits in secure storage. */
-function toCachedUser(user: import('@/types/auth').AuthUser): CachedUser {
-  return {
-    id: user.id,
-    displayName: user.displayName,
-    handle: user.handle,
-    email: user.email,
-    avatarUrl: user.avatarUrl,
-    role: user.role,
-    membershipTier: user.membershipTier,
-    isVerified: user.isVerified,
-    onboardingCompleted: user.onboardingCompleted,
-  }
-}
-
 /**
  * Restores the signed-in user on app launch. If a cached user and a refresh token exist, the app routes
  * immediately from the cache and refreshes the token and profile in the background. Always clears loading.
@@ -119,13 +104,28 @@ function toCachedUser(user: import('@/types/auth').AuthUser): CachedUser {
 export async function restoreSession() {
   try {
     const hasRefreshToken = !!(await authStorage.getRefreshToken())
+    // The session lasts 7 days from the last refresh. If that window has passed, sign out locally
+    // without a network call.
+    const expiresAt = hasRefreshToken
+      ? await authStorage.getRefreshTokenExpiresAt()
+      : undefined
+    if (hasRefreshToken && expiresAt !== undefined && expiresAt <= Date.now()) {
+      await authStorage.clearSession()
+      useAuthStore.setState((prev) => ({
+        ...prev,
+        user: null,
+        isAuthenticated: false,
+        accessToken: null,
+      }))
+      return null
+    }
     const cached = hasRefreshToken
       ? await authStorage.getCachedUser()
       : undefined
     if (cached) {
       useAuthStore.setState((prev) => ({
         ...prev,
-        user: cached as unknown as AuthUser,
+        user: cached,
         isAuthenticated: true,
       }))
       useAuthStore.getState().setLoading(false)
@@ -142,7 +142,6 @@ export async function restoreSession() {
         user,
         isAuthenticated: true,
       }))
-      await authStorage.setCachedUser(toCachedUser(user))
     } catch (err) {
       console.warn('[auth] could not load /users/me on launch', err)
     }
@@ -151,6 +150,13 @@ export async function restoreSession() {
     useAuthStore.getState().setLoading(false)
   }
 }
+
+// Keep the on-device profile in step with the store, so the app shows current details on the next launch.
+useAuthStore.subscribe((state, prev) => {
+  if (state.user && state.user !== prev.user) {
+    void authStorage.setCachedUser(state.user)
+  }
+})
 
 // Let the API client refresh an expired access token and retry, instead of logging the user out.
 setUnauthorizedHandler(refreshAccessToken)

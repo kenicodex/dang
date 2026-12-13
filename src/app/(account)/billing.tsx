@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -20,13 +21,18 @@ import { useInvoices } from '@/api/hooks/subscriptions.hooks'
 import { useBillingStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function BillingScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const paymentMethodRemoved = useBillingStore((s) => s.paymentMethodRemoved)
   const [removeVisible, setRemoveVisible] = useState(false)
   const { plan: currentPlan } = useCurrentPlan()
-  const { data: invoicesPage } = useInvoices({ limit: 3 })
+  const { data: invoicesPage, isLoading: invoicesLoading } = useInvoices({
+    limit: 3,
+  })
   const invoices = invoicesPage?.items ?? []
   // No API endpoint yet.
   const savedMethod = null as SavedPaymentMethod | null
@@ -44,6 +50,7 @@ export default function BillingScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -53,7 +60,7 @@ export default function BillingScreen() {
         </Text>
         {paymentMethodRemoved || !savedMethod ? (
           <View style={styles.emptyMethodCard}>
-            <Text style={styles.emptyMethodText}>No payment method saved.</Text>
+            <EmptyState compact title="No payment method saved" />
           </View>
         ) : (
           <View style={styles.methodCard}>
@@ -88,6 +95,7 @@ export default function BillingScreen() {
           </Pressable>
         </View>
         <View style={styles.historyList}>
+          {invoicesLoading && <LoadingState variant="list" count={3} />}
           {invoices.map((item) => (
             <View key={item.id} style={styles.historyRow}>
               <View style={styles.historyIcon}>

@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -20,6 +21,8 @@ import type { SpaceMemberRole } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 const ROLE_LABEL: Record<SpaceMemberRole, string> = {
   LEADER: 'Leader',
@@ -32,11 +35,14 @@ function initialsFor(name: string) {
 }
 
 export default function CircleMembersScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
 
-  const { data: members = [] } = useSpaceMembers(id ?? '')
+  const { data: members = [], isLoading: membersLoading } = useSpaceMembers(
+    id ?? '',
+  )
   const { data: applications = [] } = useSpaceApplications(id ?? '')
   const { mutateAsync: approveApplication } =
     useApproveSpaceApplicationMutation()
@@ -103,6 +109,7 @@ export default function CircleMembersScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -145,8 +152,9 @@ export default function CircleMembersScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Members</Text>
-          {members.length === 0 && (
-            <Text style={styles.empty}>No members yet.</Text>
+          {membersLoading && <LoadingState variant="list" count={4} />}
+          {!membersLoading && members.length === 0 && (
+            <EmptyState title="No members yet" />
           )}
           {members.map((member) => {
             const displayName = member.profile?.displayName ?? 'Member'

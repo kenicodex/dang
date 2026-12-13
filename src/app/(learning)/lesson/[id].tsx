@@ -101,7 +101,7 @@ export default function LessonPlayerScreen() {
                 tintColor={colors.light.textSoft}
               />
             </View>
-            <Text style={styles.heroEmptyText}>No video content available</Text>
+            <EmptyState compact title="No video content available" />
           </View>
         )}
 

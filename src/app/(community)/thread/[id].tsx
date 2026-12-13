@@ -1,3 +1,5 @@
+import { useEngagementStore } from '@/store/useEngagementStore'
+import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import {
   PageError,
   PageLoading,
@@ -25,17 +27,14 @@ import {
   buildReplyTree,
 } from '@/components/community/postAdapters'
 import { ApiError } from '@/api/client'
-import {
-  useAddReactionMutation,
-  useCreatePostMutation,
-  usePostThread,
-  useRemoveReactionMutation,
-} from '@/api/hooks/posts.hooks'
+import { useCreatePostMutation, usePostThread } from '@/api/hooks/posts.hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import type { Reply } from '@/types/community'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function PostDetailScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
@@ -47,11 +46,9 @@ export default function PostDetailScreen() {
     isError: threadError,
     refetch,
   } = usePostThread(id ?? '')
-  const { mutate: addReaction } = useAddReactionMutation()
-  const { mutate: removeReaction } = useRemoveReactionMutation()
   const { mutateAsync: createPost } = useCreatePostMutation()
 
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
+  const likedIds = useEngagementStore((s) => s.likedIds)
   const [replyTarget, setReplyTarget] = useState<Reply | null>(null)
 
   const post = useMemo(
@@ -77,19 +74,7 @@ export default function PostDetailScreen() {
     )
   }
 
-  const toggleLike = (postId: string) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(postId)) {
-        next.delete(postId)
-        removeReaction({ id: postId, type: 'LIKE' })
-      } else {
-        next.add(postId)
-        addReaction({ id: postId, type: 'LIKE' })
-      }
-      return next
-    })
-  }
+  const toggleLike = (postId: string) => toggleLikeQueued(postId)
 
   const handleSubmitReply = async (content: string) => {
     try {
@@ -130,6 +115,7 @@ export default function PostDetailScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
       >
         <ScrollView
+          refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           style={styles.flex}
           contentContainerStyle={styles.scrollContent}

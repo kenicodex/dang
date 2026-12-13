@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -10,11 +11,13 @@ import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { useMemberProfile } from '@/api/hooks/users.hooks'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SpacesInCommonScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { data: member } = useMemberProfile(id ?? '')
-  const { data: spacesPage } = useSpaces()
+  const { data: spacesPage, isLoading: spacesLoading } = useSpaces()
   const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
 
   const commonSpaces = (spacesPage?.items ?? []).filter(
@@ -40,11 +43,14 @@ export default function SpacesInCommonScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {commonSpaces.length > 0 ? (
+        {spacesLoading ? (
+          <LoadingState variant="card" count={3} />
+        ) : commonSpaces.length > 0 ? (
           commonSpaces.map((space) => (
             <SpaceCard
               key={space.id}

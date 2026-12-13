@@ -55,7 +55,6 @@ export interface RegisterInput {
   email: string
   password: string
   displayName: string
-  handle: string
   referralCode?: string
   timezone?: string
 }
@@ -102,7 +101,12 @@ export interface AuthTokenResponse {
 export interface RegisterRequest {
   email: string
   password: string
+  /** Full name as entered, "First Last". */
   displayName: string
+  firstName: string
+  lastName: string
+  /** Version of the terms the user accepted, for example "2026-12". */
+  termsVersion: string
   city?: string
   country?: string
   industry?: string

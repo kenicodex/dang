@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import {
   Pressable,
@@ -37,7 +38,7 @@ export default function NewMessagesScreen() {
     .map((id) => recentProfiles.get(id))
     .filter((m): m is NonNullable<typeof m> => !!m)
 
-  const { data: searchData } = useMemberSearch(query)
+  const { data: searchData, isLoading: searchLoading } = useMemberSearch(query)
   const results = query.trim() ? (searchData ?? []) : []
 
   const openThread = (memberId: string) => {
@@ -87,7 +88,9 @@ export default function NewMessagesScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {query.trim() ? (
-          results.length > 0 ? (
+          searchLoading ? (
+            <LoadingState variant="list" count={3} />
+          ) : results.length > 0 ? (
             results.map((member) => (
               <Pressable
                 key={member.id}

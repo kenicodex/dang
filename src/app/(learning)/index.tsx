@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { BackButton } from '@/components/ui/BackButton'
 import { useMemo, useState } from 'react'
@@ -18,10 +19,12 @@ import {
 import { useCourses } from '@/api/hooks'
 import { useLearningStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type HubTab = 'discover' | 'myCourses'
 
 export default function LearningHubScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [tab, setTab] = useState<HubTab>('discover')
   const [category, setCategory] = useState(CATEGORIES[0])
@@ -90,6 +93,7 @@ export default function LearningHubScreen() {
 
       {tab === 'discover' ? (
         <ScrollView
+          refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
@@ -108,6 +112,9 @@ export default function LearningHubScreen() {
           />
 
           <View style={styles.list}>
+            {coursesQuery.isLoading && (
+              <LoadingState variant="card" count={3} />
+            )}
             {discoverCourses.map((course) => (
               <CourseListCard
                 key={course.id}
@@ -119,6 +126,7 @@ export default function LearningHubScreen() {
         </ScrollView>
       ) : (
         <ScrollView
+          refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
@@ -130,6 +138,9 @@ export default function LearningHubScreen() {
           />
 
           <View style={styles.list}>
+            {coursesQuery.isLoading && (
+              <LoadingState variant="card" count={3} />
+            )}
             {myCourses.map((course) => (
               <CourseListCard
                 key={course.id}

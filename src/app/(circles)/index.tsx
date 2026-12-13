@@ -6,8 +6,11 @@ import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function CirclesScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const { data: spacesPage, isLoading } = useSpaces()
   const circles = (spacesPage?.items ?? []).filter((space) => space.isPrivate)
@@ -29,13 +32,14 @@ export default function CirclesScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         {isLoading && <Text style={styles.empty}>Loading circles…</Text>}
         {!isLoading && circles.length === 0 && (
-          <Text style={styles.empty}>No private circles yet.</Text>
+          <EmptyState title="No private circles yet" />
         )}
         {circles.map((circle) => (
           <Pressable

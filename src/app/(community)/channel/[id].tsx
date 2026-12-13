@@ -1,3 +1,5 @@
+import { useEngagementStore } from '@/store/useEngagementStore'
+import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -7,11 +9,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
-import {
-  useAddReactionMutation,
-  useRemoveReactionMutation,
-  useSpacePosts,
-} from '@/api/hooks/posts.hooks'
+import { useSpacePosts } from '@/api/hooks/posts.hooks'
 import {
   useApplyToSpaceMutation,
   useJoinSpaceMutation,
@@ -35,6 +33,7 @@ import { Text } from '@/components/ui/Text'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DetailTab = 'trending' | 'media' | 'about'
 
@@ -80,6 +79,7 @@ function MemberRow({ member }: { member: SpaceMember }) {
 }
 
 export default function SpaceDetailScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -113,13 +113,11 @@ export default function SpaceDetailScreen() {
   const [rulesVisible, setRulesVisible] = useState(false)
   const [leaveVisible, setLeaveVisible] = useState(false)
   const [showAllMembers, setShowAllMembers] = useState(false)
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set())
+  const likedIds = useEngagementStore((s) => s.likedIds)
 
   const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', {
     sort: 'NEW',
   })
-  const { mutate: addReaction } = useAddReactionMutation()
-  const { mutate: removeReaction } = useRemoveReactionMutation()
 
   const posts = useMemo(
     () =>
@@ -131,19 +129,7 @@ export default function SpaceDetailScreen() {
     [posts],
   )
 
-  const toggleLike = (postId: string) => {
-    setLikedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(postId)) {
-        next.delete(postId)
-        removeReaction({ id: postId, type: 'LIKE' })
-      } else {
-        next.add(postId)
-        addReaction({ id: postId, type: 'LIKE' })
-      }
-      return next
-    })
-  }
+  const toggleLike = (postId: string) => toggleLikeQueued(postId)
   const guidelines = useMemo(
     () =>
       (space?.guidelines ?? '')
@@ -210,6 +196,7 @@ export default function SpaceDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

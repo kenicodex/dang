@@ -19,8 +19,10 @@ import {
 } from '@/api/hooks/spaces.hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function CircleDetailScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
@@ -87,6 +89,7 @@ export default function CircleDetailScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

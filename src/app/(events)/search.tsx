@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useMemo, useState } from 'react'
 import { Image } from 'expo-image'
 import { router } from 'expo-router'
@@ -23,6 +24,7 @@ import {
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type QuickFilter = 'All' | 'Today' | 'This Week' | 'This Month' | 'Virtual'
 
@@ -71,6 +73,7 @@ function daysUntil(event: Event) {
 }
 
 export default function EventSearchScreen() {
+  const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('All')
   const [filtersVisible, setFiltersVisible] = useState(false)
@@ -153,6 +156,7 @@ export default function EventSearchScreen() {
 
       {filtersVisible ? (
         <ScrollView
+          refreshControl={refreshControl}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
@@ -327,11 +331,14 @@ export default function EventSearchScreen() {
           </View>
 
           <ScrollView
+            refreshControl={refreshControl}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.resultsContent}
             showsVerticalScrollIndicator={false}
           >
-            {results.length > 0 ? (
+            {eventsQuery.isLoading ? (
+              <LoadingState variant="card" count={3} />
+            ) : results.length > 0 ? (
               results.map((event) => (
                 <SearchResultCard key={event.id} event={event} />
               ))

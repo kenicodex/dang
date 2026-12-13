@@ -14,8 +14,10 @@ import { toCourseDetail, CertificatePreview } from '@/components/learning'
 import { useCourses } from '@/api/hooks'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function CourseCertificateScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
@@ -51,6 +53,7 @@ export default function CourseCertificateScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

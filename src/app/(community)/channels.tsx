@@ -13,10 +13,12 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { useAuthStore, useCommunityStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type Tab = 'discover' | 'mine'
 
 export default function SpacesScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
@@ -104,6 +106,7 @@ export default function SpacesScreen() {
       )}
 
       <ScrollView
+        refreshControl={refreshControl}
         style={styles.listScroll}
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}

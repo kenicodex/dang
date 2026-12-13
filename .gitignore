@@ -44,3 +44,7 @@ example
 
 # secrets: keep local, configure via EAS environment variables
 .env
+
+# Android signing keys (never commit)
+*.keystore
+*.jks

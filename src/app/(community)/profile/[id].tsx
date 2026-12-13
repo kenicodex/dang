@@ -10,6 +10,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Tabs } from '@/components/ui/Tabs'
+import { PageLoading } from '@/components/ui/PageStates'
+import { LoadingState } from '@/components/ui/ContentState'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
 import { toLegacyPost } from '@/components/community/postAdapters'
@@ -20,6 +22,7 @@ import { useCommunityStore } from '@/store/useCommunityStore'
 import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type ProfileTab = 'posts' | 'replies' | 'media' | 'reposts'
 
@@ -28,12 +31,22 @@ function formatJoined(date: Date) {
 }
 
 export default function ProfileScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { data: member } = useMemberProfile(id ?? '')
+  const { data: member, isLoading: memberLoading } = useMemberProfile(id ?? '')
   const { data: spacesPage } = useSpaces()
-  const { data: postsPage } = useUserPosts(id ?? '', { tab: 'posts' })
-  const { data: repliesPage } = useUserPosts(id ?? '', { tab: 'replies' })
-  const { data: mediaPage } = useUserPosts(id ?? '', { tab: 'media' })
+  const { data: postsPage, isLoading: postsLoading } = useUserPosts(id ?? '', {
+    tab: 'posts',
+  })
+  const { data: repliesPage, isLoading: repliesLoading } = useUserPosts(
+    id ?? '',
+    {
+      tab: 'replies',
+    },
+  )
+  const { data: mediaPage, isLoading: mediaLoading } = useUserPosts(id ?? '', {
+    tab: 'media',
+  })
   const { data: repostsData = [] } = useUserReposts(id ?? '')
   const [tab, setTab] = useState<ProfileTab>('posts')
 
@@ -77,6 +90,10 @@ export default function ProfileScreen() {
     [mediaPage],
   )
 
+  if (memberLoading) {
+    return <PageLoading />
+  }
+
   if (!member) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -97,6 +114,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -287,6 +305,15 @@ export default function ProfileScreen() {
           />
 
           <View style={styles.tabContent}>
+            {tab === 'posts' && postsLoading && (
+              <LoadingState variant="card" count={2} />
+            )}
+            {tab === 'replies' && repliesLoading && (
+              <LoadingState variant="card" count={2} />
+            )}
+            {tab === 'media' && mediaLoading && (
+              <LoadingState variant="card" count={2} />
+            )}
             {tab === 'posts' &&
               posts.map((post) => (
                 <PostCard

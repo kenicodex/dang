@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import { router } from 'expo-router'
 import {
@@ -24,8 +25,10 @@ import { useMembersStore } from '@/store/useMembersStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 import type { MemberProfile } from '@/types/members'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function SearchSistersScreen() {
+  const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
   const recentSearchIds = useMembersStore((s) => s.recentSearchIds)
   const removeRecentSearch = useMembersStore((s) => s.removeRecentSearch)
@@ -38,7 +41,8 @@ export default function SearchSistersScreen() {
   const recents = recentSearchIds
     .map((id) => recentProfiles.get(id))
     .filter((member): member is MemberProfile => !!member)
-  const { data: recommendations = [] } = useRecommendations()
+  const { data: recommendations = [], isLoading: recLoading } =
+    useRecommendations()
   const suggested = recommendations.map((match) => match.profile)
   const { data: searchResults = [] } = useMemberSearch(query)
   const results = query.trim() ? searchResults : []
@@ -76,6 +80,7 @@ export default function SearchSistersScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -153,6 +158,7 @@ export default function SearchSistersScreen() {
               style={{ flexGrow: 0 }}
               contentContainerStyle={styles.suggestedContent}
             >
+              {recLoading && <LoadingState variant="list" count={3} />}
               {suggested.map((member) => (
                 <View key={member.id} style={styles.suggestedCard}>
                   <SuggestedMemberCard

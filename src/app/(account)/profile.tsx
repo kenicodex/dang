@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -20,9 +21,11 @@ import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
+import { useUIStore } from '@/store/useUIStore'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
 import { initialsOf } from '@/lib/initials'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type ProfileTab = 'posts' | 'reposts' | 'media'
 
@@ -44,6 +47,8 @@ function formatJoined(date: Date | undefined) {
 }
 
 export default function ProfileScreen() {
+  const openDrawer = useUIStore((s) => s.openDrawer)
+  const { refreshControl } = usePullToRefresh()
   useMe()
   const authUser = useAuthStore((s) => s.user)
   const profile = authUser ?? NO_PROFILE
@@ -51,9 +56,21 @@ export default function ProfileScreen() {
   const { data: following = [] } = useFollowing(profile.id)
   const [tab, setTab] = useState<ProfileTab>('posts')
 
-  const { data: postsPage } = useUserPosts(profile.id, { tab: 'posts' })
-  const { data: mediaPage } = useUserPosts(profile.id, { tab: 'media' })
-  const { data: reposts = [] } = useUserReposts(profile.id)
+  const { data: postsPage, isLoading: postsLoading } = useUserPosts(
+    profile.id,
+    {
+      tab: 'posts',
+    },
+  )
+  const { data: mediaPage, isLoading: mediaLoading } = useUserPosts(
+    profile.id,
+    {
+      tab: 'media',
+    },
+  )
+  const { data: reposts = [], isLoading: repostsLoading } = useUserReposts(
+    profile.id,
+  )
 
   const profilePosts = (postsPage?.items ?? []).map((post) =>
     toLegacyPost(post),
@@ -74,6 +91,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.root}>
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -107,23 +125,44 @@ export default function ProfileScreen() {
                 />
               </Pressable>
             </GlassView>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
-            >
-              <Pressable
-                style={styles.circleButtonInner}
-                onPress={() => router.push('/(community)/search')}
+            <View style={styles.coverActions}>
+              <GlassView
+                style={styles.circleButtonGlass}
+                radius="full"
+                glassEffectStyle="clear"
+                isInteractive
               >
-                <Icon
-                  name="magnifyingglass"
-                  size={16}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
+                <Pressable
+                  style={styles.circleButtonInner}
+                  onPress={() => router.push('/(community)/search')}
+                >
+                  <Icon
+                    name="magnifyingglass"
+                    size={16}
+                    tintColor={colors.light.neutral.white}
+                  />
+                </Pressable>
+              </GlassView>
+              <GlassView
+                style={styles.circleButtonGlass}
+                radius="full"
+                glassEffectStyle="clear"
+                isInteractive
+              >
+                <Pressable
+                  style={styles.circleButtonInner}
+                  onPress={openDrawer}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open menu"
+                >
+                  <Icon
+                    name="list.bullet"
+                    size={16}
+                    tintColor={colors.light.neutral.white}
+                  />
+                </Pressable>
+              </GlassView>
+            </View>
           </SafeAreaView>
 
           <View style={styles.avatarWrap}>
@@ -258,7 +297,9 @@ export default function ProfileScreen() {
 
         <View style={styles.tabContent}>
           {tab === 'posts' &&
-            (profilePosts.length === 0 ? (
+            (postsLoading ? (
+              <LoadingState variant="card" count={2} />
+            ) : profilePosts.length === 0 ? (
               <EmptyState title="No post yet 🌱" />
             ) : (
               profilePosts.map((post) => (
@@ -276,7 +317,9 @@ export default function ProfileScreen() {
             ))}
 
           {tab === 'reposts' &&
-            (profileReposts.length === 0 ? (
+            (repostsLoading ? (
+              <LoadingState variant="card" count={2} />
+            ) : profileReposts.length === 0 ? (
               <EmptyState title="No reposts yet" />
             ) : (
               profileReposts.map((post) => (
@@ -303,7 +346,9 @@ export default function ProfileScreen() {
             ))}
 
           {tab === 'media' &&
-            (profileMedia.length === 0 ? (
+            (mediaLoading ? (
+              <LoadingState variant="card" count={2} />
+            ) : profileMedia.length === 0 ? (
               <EmptyState title="No media yet" />
             ) : (
               <View style={styles.mediaGrid}>
@@ -346,6 +391,11 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  coverActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   root: {
     flex: 1,
     backgroundColor: colors.light.bg,

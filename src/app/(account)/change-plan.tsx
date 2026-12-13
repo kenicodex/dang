@@ -1,3 +1,4 @@
+import { LoadingState } from '@/components/ui/ContentState'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -16,12 +17,14 @@ import {
 import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { colors } from '@/theme/colors'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type BillingCycle = 'monthly' | 'yearly'
 
 export default function ChangePlanScreen() {
+  const { refreshControl } = usePullToRefresh()
   const router = useRouter()
-  const { data: tiers = [] } = useSubscriptionTiers()
+  const { data: tiers = [], isLoading: tiersLoading } = useSubscriptionTiers()
   const { plan: currentPlan } = useCurrentPlan()
   const planTiers = [...tiers].sort((a, b) => a.order - b.order).map(toPlanTier)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
@@ -29,6 +32,14 @@ export default function ChangePlanScreen() {
   const [sheetVisible, setSheetVisible] = useState(false)
 
   const plan = planTiers.find((p) => p.key === selectedKey) ?? planTiers[0]
+  if (tiersLoading) {
+    return (
+      <FlowScreen>
+        <StepHeader onBack={() => router.back()} />
+        <LoadingState variant="detail" />
+      </FlowScreen>
+    )
+  }
   if (!plan) {
     return (
       <FlowScreen>
@@ -47,6 +58,7 @@ export default function ChangePlanScreen() {
       <StepHeader onBack={() => router.back()} />
 
       <ScrollView
+        refreshControl={refreshControl}
         style={styles.scroll}
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}

@@ -1,0 +1,469 @@
+import { useMemo, useState } from 'react'
+import { Image } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
+import { router } from 'expo-router'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+
+import { useCourses } from '@/api/hooks/learning.hooks'
+import { useRecommendations } from '@/api/hooks/users.hooks'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { Avatar } from '@/components/ui/Avatar'
+import { Icon } from '@/components/ui/Icon'
+import { Text } from '@/components/ui/Text'
+import { initialsOf } from '@/lib/initials'
+import { useCommunityStore } from '@/store/useCommunityStore'
+import { colors } from '@/theme/colors'
+
+const MOODS = [
+  { key: 'great', emoji: '😊', label: 'great' },
+  { key: 'good', emoji: '🙂', label: 'good' },
+  { key: 'okay', emoji: '😐', label: 'okay' },
+  { key: 'low', emoji: '😔', label: 'low' },
+  { key: 'grateful', emoji: '🤗', label: 'grateful' },
+]
+
+const SPACE_COLORS = [
+  colors.light.primary[500],
+  colors.light.semantic.success,
+  colors.light.semantic.warning,
+  colors.light.semantic.info,
+]
+
+/** The Dang Hub tab: trending space, daily check-in, people, the latest course and your spaces. */
+export function DangHub() {
+  const { data: spacesPage } = useSpaces()
+  const { data: matchesData } = useRecommendations()
+  const { data: coursesPage } = useCourses()
+  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
+  const [mood, setMood] = useState<string | null>(null)
+
+  // Any value can be missing or the wrong shape, so each list is checked before use.
+  const spaces = useMemo(
+    () =>
+      Array.isArray(spacesPage?.items)
+        ? spacesPage.items.filter((s) => !!s?.id)
+        : [],
+    [spacesPage],
+  )
+  const matches = useMemo(
+    () => (Array.isArray(matchesData) ? matchesData : []),
+    [matchesData],
+  )
+  const trending = useMemo(
+    () =>
+      [...spaces].sort(
+        (a, b) => (b.memberCount ?? 0) - (a.memberCount ?? 0),
+      )[0],
+    [spaces],
+  )
+  const mySpaces = spaces.filter((s) => joinedSpaceIds.includes(s.id))
+  const nearby = matches
+    .filter((m) => !!m?.profile?.id && !!m.profile.location)
+    .slice(0, 8)
+  const latestCourse = Array.isArray(coursesPage?.items)
+    ? coursesPage.items.find((c) => !!c?.id)
+    : undefined
+
+  return (
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.content}
+    >
+      {trending && (
+        <LinearGradient
+          colors={[colors.light.semantic.success, '#1B5E20']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.trending}
+        >
+          <Text style={styles.kicker}>TRENDING</Text>
+          <View style={styles.trendingRow}>
+            <View style={styles.trendingIcon}>
+              <Text style={styles.trendingEmoji}>{trending.emoji || '👥'}</Text>
+            </View>
+            <View style={styles.trendingText}>
+              <Text style={styles.trendingTitle} numberOfLines={1}>
+                {trending.name}
+              </Text>
+              <Text style={styles.trendingMeta} numberOfLines={1}>
+                {(trending.memberCount ?? 0).toLocaleString()} members now
+              </Text>
+            </View>
+            <Pressable
+              style={styles.joinButton}
+              onPress={() => router.push(`/(community)/channel/${trending.id}`)}
+            >
+              <Text style={styles.joinText}>Join Space</Text>
+            </Pressable>
+          </View>
+        </LinearGradient>
+      )}
+
+      <View style={styles.card}>
+        <Text style={styles.kickerDark}>DAILY CHECK IN</Text>
+        <Text style={styles.cardTitle}>How are you feeling today?</Text>
+        <View style={styles.moodRow}>
+          {MOODS.map((m) => {
+            const selected = mood === m.key
+            return (
+              <Pressable
+                key={m.key}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => setMood(m.key)}
+                style={[styles.mood, selected && styles.moodSelected]}
+              >
+                <Text style={styles.moodEmoji}>{m.emoji}</Text>
+                <Text style={styles.moodLabel}>{m.label}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
+        {mood && <Text style={styles.thanks}>Thanks for checking in.</Text>}
+      </View>
+
+      {nearby.length > 0 && (
+        <>
+          <SectionHeader
+            title="People near you"
+            onSeeAll={() => router.push('/(community)/sisters')}
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.row}
+          >
+            {nearby.map((match) => (
+              <Pressable
+                key={match.profile.id}
+                style={styles.personCard}
+                onPress={() =>
+                  router.push(`/(community)/profile/${match.profile.id}`)
+                }
+              >
+                <Avatar
+                  uri={match.profile.avatarUrl}
+                  initials={initialsOf(match.profile.displayName)}
+                  size="lg"
+                />
+                <Text style={styles.personName} numberOfLines={1}>
+                  {match.profile.displayName}
+                </Text>
+                {!!match.profile.occupation && (
+                  <Text style={styles.personRole} numberOfLines={1}>
+                    {match.profile.occupation}
+                  </Text>
+                )}
+                <View style={styles.locationChip}>
+                  <Icon
+                    name="mappin"
+                    size={10}
+                    tintColor={colors.light.primary[500]}
+                  />
+                  <Text style={styles.locationText} numberOfLines={1}>
+                    {match.profile.location}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      )}
+
+      {latestCourse && (
+        <>
+          <SectionHeader title="From Ifedayo" />
+          <Pressable
+            style={styles.courseCard}
+            onPress={() => router.push(`/(learning)/course/${latestCourse.id}`)}
+          >
+            <View style={styles.courseText}>
+              <Text style={styles.kickerDark}>VIDEO · NEW</Text>
+              <Text style={styles.courseTitle}>{latestCourse.title}</Text>
+              <View style={styles.durationChip}>
+                <Text style={styles.durationText}>
+                  {latestCourse.duration} watch
+                </Text>
+              </View>
+            </View>
+            <View style={styles.courseThumb}>
+              {latestCourse.coverUrl ? (
+                <Image
+                  source={{ uri: latestCourse.coverUrl }}
+                  style={styles.thumbImage}
+                  contentFit="cover"
+                />
+              ) : (
+                <Icon
+                  name="video.fill"
+                  size={22}
+                  tintColor={colors.light.neutral.white}
+                />
+              )}
+            </View>
+          </Pressable>
+        </>
+      )}
+
+      {mySpaces.length > 0 && (
+        <>
+          <SectionHeader
+            title="Your spaces"
+            onSeeAll={() => router.push('/(community)/channels')}
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.row}
+          >
+            {mySpaces.map((space, i) => (
+              <Pressable
+                key={space.id}
+                style={[
+                  styles.spaceCard,
+                  { backgroundColor: SPACE_COLORS[i % SPACE_COLORS.length] },
+                ]}
+                onPress={() => router.push(`/(community)/channel/${space.id}`)}
+              >
+                <Text style={styles.spaceEmoji}>{space.emoji || '👥'}</Text>
+                <Text style={styles.spaceName} numberOfLines={2}>
+                  {space.name}
+                </Text>
+                <Text style={styles.spaceMeta}>
+                  {(space.memberCount ?? 0).toLocaleString()} members
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </>
+      )}
+    </ScrollView>
+  )
+}
+
+function SectionHeader({
+  title,
+  onSeeAll,
+}: {
+  title: string
+  onSeeAll?: () => void
+}) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {onSeeAll && (
+        <Pressable onPress={onSeeAll} hitSlop={8}>
+          <Text style={styles.seeAll}>see all</Text>
+        </Pressable>
+      )}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 120,
+    gap: 16,
+  },
+  kicker: {
+    fontSize: 11,
+    letterSpacing: 1,
+    color: 'rgba(255,255,255,0.8)',
+    fontWeight: '600',
+  },
+  kickerDark: {
+    fontSize: 11,
+    letterSpacing: 1,
+    color: colors.light.textSoft,
+    fontWeight: '600',
+  },
+  trending: {
+    borderRadius: 20,
+    padding: 18,
+    gap: 10,
+  },
+  trendingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  trendingIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trendingEmoji: {
+    fontSize: 20,
+  },
+  trendingText: {
+    flex: 1,
+  },
+  trendingTitle: {
+    color: colors.light.neutral.white,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  trendingMeta: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 12,
+  },
+  joinButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+  },
+  joinText: {
+    color: colors.light.neutral.white,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  card: {
+    borderRadius: 20,
+    padding: 18,
+    backgroundColor: colors.light.surface,
+    gap: 6,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.light.text,
+  },
+  moodRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  mood: {
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 12,
+    gap: 4,
+  },
+  moodSelected: {
+    backgroundColor: colors.light.primary[50],
+  },
+  moodEmoji: {
+    fontSize: 28,
+  },
+  moodLabel: {
+    fontSize: 11,
+    color: colors.light.textSoft,
+  },
+  thanks: {
+    fontSize: 12,
+    color: colors.light.primary[500],
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.light.text,
+  },
+  seeAll: {
+    color: colors.light.primary[500],
+    fontSize: 13,
+  },
+  row: {
+    gap: 12,
+    paddingRight: 20,
+  },
+  personCard: {
+    width: 140,
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: colors.light.surface,
+    gap: 4,
+  },
+  personName: {
+    fontWeight: '600',
+    color: colors.light.text,
+    marginTop: 4,
+  },
+  personRole: {
+    fontSize: 12,
+    color: colors.light.textSoft,
+  },
+  locationChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: colors.light.primary[50],
+    marginTop: 4,
+  },
+  locationText: {
+    fontSize: 11,
+    color: colors.light.primary[500],
+  },
+  courseCard: {
+    flexDirection: 'row',
+    borderRadius: 20,
+    overflow: 'hidden',
+    backgroundColor: colors.light.surface,
+  },
+  courseText: {
+    flex: 1,
+    padding: 16,
+    gap: 6,
+  },
+  courseTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.light.text,
+  },
+  durationChip: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.light.surfaceAlt ?? colors.light.primary[50],
+    marginTop: 4,
+  },
+  durationText: {
+    fontSize: 12,
+    color: colors.light.text,
+  },
+  courseThumb: {
+    width: 110,
+    backgroundColor: '#C8704B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  thumbImage: {
+    width: '100%',
+    height: '100%',
+  },
+  spaceCard: {
+    width: 150,
+    height: 130,
+    borderRadius: 18,
+    padding: 14,
+    justifyContent: 'space-between',
+  },
+  spaceEmoji: {
+    fontSize: 22,
+  },
+  spaceName: {
+    color: colors.light.neutral.white,
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  spaceMeta: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 12,
+  },
+})

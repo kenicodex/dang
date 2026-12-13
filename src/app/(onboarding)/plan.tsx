@@ -1,71 +1,70 @@
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { StepHeader } from '@/components/flow/StepHeader'
+import { Icon } from '@/components/ui/Icon'
+import { Text } from '@/components/ui/Text'
+import { Button } from '@/components/ui/Button'
 import { ApiError } from '@/api/client'
 import { useRegisterMutation } from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
-type PlanKey = 'essential' | 'growth' | 'inner_circle'
+/** Version of the terms shown to the user at sign-up. Bump when the terms change. */
+const TERMS_VERSION = '2026-12'
+
+type PlanKey = 'leader' | 'boss' | 'baby'
 type BillingCycle = 'monthly' | 'yearly'
 
 interface Plan {
   label: string
   recommended?: boolean
-  description: string
   monthly: number
-  features: { emoji: string; label: string }[]
+  benefits: string[]
 }
 
 const PLANS: Record<PlanKey, Plan> = {
-  essential: {
-    label: 'Essential',
-    description: 'The daily essentials to grow your faith and streaks.',
-    monthly: 4000,
-    features: [
-      { emoji: '💬', label: 'Daily faith posts & reflections' },
-      { emoji: '🔥', label: 'Community access & streaks' },
-      { emoji: '📖', label: 'Basic prayer library' },
-    ],
-  },
-  growth: {
-    label: 'Growth',
-    recommended: true,
-    description:
-      "Full access including Ifedayo's exclusive content, courses, and lifestyle perks.",
-    monthly: 10000,
-    features: [
-      { emoji: '💬', label: 'Daily faith posts & reflections' },
-      { emoji: '👥', label: 'All 5 community Spaces' },
-      { emoji: '🌿', label: 'Founder exclusive content' },
-      { emoji: '📱', label: 'Learning Hub & live sessions' },
-      { emoji: '🌐', label: 'Sisters Near You matching' },
-      { emoji: '🛍️', label: '10% Dang Lifestyle discount' },
-    ],
-  },
-  inner_circle: {
-    label: 'Inner Circle',
-    description:
-      'The full Dang experience, with direct access to Ifedayo and VIP perks.',
+  leader: {
+    label: 'Dang Leader',
     monthly: 25000,
-    features: [
-      { emoji: '💬', label: 'Daily faith posts & reflections' },
-      { emoji: '👥', label: 'All 5 community Spaces' },
-      { emoji: '🌿', label: 'Founder exclusive content' },
-      { emoji: '📱', label: 'Learning Hub & live sessions' },
-      { emoji: '🌐', label: 'Sisters Near You matching' },
-      { emoji: '🛍️', label: '10% Dang Lifestyle discount' },
-      { emoji: '📞', label: '1:1 mentorship calls with Ifedayo' },
-      { emoji: '🎟️', label: 'VIP access to in-person events' },
+    // TODO: replace with the Dang Leader benefit list once it is confirmed.
+    benefits: [
+      'Daily faith posts & reflections',
+      'Community access & streaks',
+      '1:1 mentorship calls',
+      'VIP access to in-person events',
+    ],
+  },
+  boss: {
+    label: 'Dang Boss',
+    recommended: true,
+    monthly: 10000,
+    benefits: [
+      'Free expert led classes- 90 minutes',
+      'Exclusive DANG product testing',
+      'Monthly therapy session',
+      'Member spotlight',
+      'Access to newsletter',
+      'BTS content',
+      'Early access to resources',
+      'Discount on products',
+    ],
+  },
+  baby: {
+    label: 'Dang Baby',
+    monthly: 4000,
+    // TODO: replace with the Dang Baby benefit list once it is confirmed.
+    benefits: [
+      'Daily faith posts & reflections',
+      'Community access & streaks',
+      'Basic prayer library',
     ],
   },
 }
+
+const PLAN_ORDER: PlanKey[] = ['leader', 'boss', 'baby']
 
 function formatNaira(amount: number) {
   return `₦${amount.toLocaleString('en-US')}`
@@ -74,41 +73,48 @@ function formatNaira(amount: number) {
 export default function PlanStepScreen() {
   const router = useRouter()
   const params = useLocalSearchParams<{
+    firstName?: string
+    lastName?: string
+    handle?: string
     email?: string
     password?: string
     phone?: string
-    name?: string
-    city?: string
-    country?: string
     industry?: string
-    faithTradition?: string
   }>()
-  const { mutateAsync: register, isPending: isLoading } = useRegisterMutation()
+  const { mutateAsync: register, isPending } = useRegisterMutation()
   const showToast = useUIStore((s) => s.showToast)
-  const [planKey, setPlanKey] = useState<PlanKey>('growth')
+  const [planKey, setPlanKey] = useState<PlanKey>('boss')
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
 
   const plan = PLANS[planKey]
-  const yearly = Math.round(plan.monthly * 12 * 0.8)
-  const yearlyMonthlyEquivalent = Math.round(yearly / 12)
+  const yearlyTotal = Math.round(plan.monthly * 12 * 0.8)
+  const yearlyPerMonth = Math.round(yearlyTotal / 12)
 
-  const goNext = async () => {
-    if (!params.email || !params.password || !params.name) {
-      router.push('/(onboarding)/welcome')
+  const handleContinue = async () => {
+    const { firstName, lastName, handle, email, password } = params
+    if (!firstName || !lastName || !handle || !email || !password) {
+      showToast(
+        'Some details are missing. Please start sign-up again.',
+        'error',
+      )
+      router.replace('/(auth)/email')
       return
     }
     try {
       await register({
-        email: params.email,
-        password: params.password,
-        displayName: params.name,
+        email,
+        password,
+        displayName: handle,
+        firstName,
+        lastName,
+        termsVersion: TERMS_VERSION,
         phone: params.phone,
-        city: params.city,
-        country: params.country,
         industry: params.industry,
-        faithTradition: params.faithTradition,
       })
-      router.push('/(auth)/verify-email-code')
+      router.push({
+        pathname: '/(auth)/verify-email-code',
+        params: { firstName, plan: plan.label },
+      })
     } catch (err) {
       const message =
         err instanceof ApiError
@@ -120,7 +126,7 @@ export default function PlanStepScreen() {
 
   return (
     <FlowScreen>
-      <StepHeader />
+      <StepHeader onBack={() => router.back()} />
 
       <ScrollView
         style={styles.scroll}
@@ -135,27 +141,26 @@ export default function PlanStepScreen() {
           Upgrade anytime.
         </Text>
 
-        <View style={styles.segmentTrack}>
-          {(Object.keys(PLANS) as PlanKey[]).map((key) => {
-            const isSelected = key === planKey
+        <View style={styles.tabs}>
+          {PLAN_ORDER.map((key) => {
+            const selected = key === planKey
             return (
-              <View key={key} style={styles.segmentItemWrapper}>
+              <View key={key} style={styles.tabWrapper}>
                 {PLANS[key].recommended && (
                   <View style={styles.recommendedBadge}>
                     <Text style={styles.recommendedText}>recommended</Text>
                   </View>
                 )}
                 <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
                   onPress={() => setPlanKey(key)}
-                  style={[
-                    styles.segmentItem,
-                    isSelected && styles.segmentItemSelected,
-                  ]}
+                  style={[styles.tab, selected && styles.tabSelected]}
                 >
                   <Text
                     style={[
-                      styles.segmentLabel,
-                      isSelected && styles.segmentLabelSelected,
+                      styles.tabLabel,
+                      selected && styles.tabLabelSelected,
                     ]}
                     numberOfLines={1}
                   >
@@ -168,48 +173,39 @@ export default function PlanStepScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text variant="h3">{plan.label}</Text>
-          <Text style={styles.cardDescription}>{plan.description}</Text>
+          <Text style={styles.planName}>{plan.label}</Text>
+          <Text style={styles.benefitsTitle}>Benefits</Text>
           <View style={styles.divider} />
-
-          <View style={styles.featureList}>
-            {plan.features.map((feature) => (
-              <View key={feature.label} style={styles.featureRow}>
-                <View style={styles.featureIcon}>
-                  <Text style={styles.featureEmoji}>{feature.emoji}</Text>
-                </View>
-                <Text style={styles.featureLabel}>{feature.label}</Text>
+          {plan.benefits.map((benefit) => (
+            <View key={benefit} style={styles.benefitRow}>
+              <View style={styles.benefitIcon}>
                 <Icon
-                  name="checkmark.circle.fill"
-                  size={18}
-                  tintColor={colors.light.semantic.success}
+                  name="checkmark"
+                  size={14}
+                  weight="bold"
+                  tintColor={colors.light.primary[500]}
                 />
               </View>
-            ))}
-          </View>
+              <Text style={styles.benefitText}>{benefit}</Text>
+            </View>
+          ))}
         </View>
 
         <View style={styles.pricingRow}>
           <Pressable
             onPress={() => setCycle('monthly')}
             style={[
-              styles.pricingCard,
-              cycle === 'monthly' && styles.pricingCardSelected,
+              styles.pricing,
+              cycle === 'monthly' && styles.pricingSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
               <Text style={styles.pricingLabel}>Monthly</Text>
-              <View
-                style={[
-                  styles.radio,
-                  cycle === 'monthly' && styles.radioSelected,
-                ]}
-              >
-                {cycle === 'monthly' && <View style={styles.radioDot} />}
-              </View>
+              <Radio selected={cycle === 'monthly'} />
             </View>
             <Text style={styles.pricingPrice}>
-              {formatNaira(plan.monthly)}/mo
+              {formatNaira(plan.monthly)}
+              <Text style={styles.pricingUnit}>/mo</Text>
             </Text>
             <Text style={styles.pricingCaption}>Billed monthly</Text>
           </Pressable>
@@ -217,49 +213,46 @@ export default function PlanStepScreen() {
           <Pressable
             onPress={() => setCycle('yearly')}
             style={[
-              styles.pricingCard,
-              cycle === 'yearly' && styles.pricingCardSelected,
+              styles.pricing,
+              cycle === 'yearly' && styles.pricingSelected,
             ]}
           >
             <View style={styles.pricingHeader}>
               <View style={styles.saveBadge}>
-                <Text style={styles.saveBadgeText}>Save 20%</Text>
+                <Text style={styles.saveText}>Save 20%</Text>
               </View>
-              <View
-                style={[
-                  styles.radio,
-                  cycle === 'yearly' && styles.radioSelected,
-                ]}
-              >
-                {cycle === 'yearly' && <View style={styles.radioDot} />}
-              </View>
+              <Radio selected={cycle === 'yearly'} />
             </View>
-            <Text style={styles.pricingStrike}>
-              {formatNaira(plan.monthly * 12)}
-            </Text>
             <Text style={styles.pricingPrice}>
-              {formatNaira(yearlyMonthlyEquivalent)}/mo
+              {formatNaira(yearlyTotal)}
+              <Text style={styles.pricingUnit}>/yr</Text>
             </Text>
             <Text style={styles.pricingCaption}>
-              {formatNaira(yearly)}/mo · Billed annually
+              {formatNaira(yearlyPerMonth)}/mo · Billed annually
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
 
-      <View style={styles.footer}>
         <Button
           title={`Continue with ${plan.label}`}
-          size="lg"
-          loading={isLoading}
+          onPress={handleContinue}
+          loading={isPending}
+          disabled={isPending}
           style={styles.cta}
-          onPress={goNext}
         />
-        <Text style={styles.legal}>
+        <Text style={styles.cancelNote}>
           Cancel anytime. Plans auto-renew until cancelled.
         </Text>
-      </View>
+      </ScrollView>
     </FlowScreen>
+  )
+}
+
+function Radio({ selected }: { selected: boolean }) {
+  return (
+    <View style={[styles.radio, selected && styles.radioSelected]}>
+      {selected && <View style={styles.radioDot} />}
+    </View>
   )
 }
 
@@ -268,9 +261,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
   },
   title: {
     textAlign: 'center',
@@ -281,104 +273,101 @@ const styles = StyleSheet.create({
     color: colors.light.textMuted,
     marginTop: 8,
     marginBottom: 20,
-    paddingHorizontal: 8,
   },
-  segmentTrack: {
+  tabs: {
     flexDirection: 'row',
-    backgroundColor: colors.light.neutral.surface,
-    borderRadius: 999,
     padding: 4,
+    borderRadius: 16,
+    backgroundColor: colors.light.surface,
     marginBottom: 16,
   },
-  segmentItemWrapper: {
+  tabWrapper: {
     flex: 1,
-    position: 'relative',
+  },
+  tab: {
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  tabSelected: {
+    backgroundColor: colors.light.neutral.white,
+  },
+  tabLabel: {
+    fontSize: 14,
+    color: colors.light.textMuted,
+  },
+  tabLabelSelected: {
+    color: colors.light.text,
+    fontWeight: '600',
   },
   recommendedBadge: {
     position: 'absolute',
-    top: -14,
+    top: -10,
     alignSelf: 'center',
-    backgroundColor: colors.light.primary[500],
-    borderRadius: 999,
+    zIndex: 1,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    zIndex: 1,
+    borderRadius: 999,
+    backgroundColor: colors.light.primary[100],
   },
   recommendedText: {
     fontSize: 10,
-    fontWeight: '700',
-    color: colors.light.neutral.white,
-  },
-  segmentItem: {
-    paddingVertical: 10,
-    borderRadius: 999,
-    alignItems: 'center',
-  },
-  segmentItemSelected: {
-    backgroundColor: colors.light.neutral.white,
-  },
-  segmentLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.light.textMuted,
-  },
-  segmentLabelSelected: {
-    color: colors.light.text,
+    color: colors.light.primary[500],
   },
   card: {
-    backgroundColor: colors.light.neutral.white,
+    padding: 20,
     borderRadius: 20,
-    padding: 18,
+    backgroundColor: colors.light.surface,
+    marginBottom: 16,
   },
-  cardDescription: {
-    color: colors.light.textMuted,
-    marginTop: 6,
+  planName: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.light.text,
+  },
+  benefitsTitle: {
+    color: colors.light.textSoft,
+    marginTop: 2,
   },
   divider: {
     height: 1,
     backgroundColor: colors.light.border,
-    marginVertical: 16,
+    marginVertical: 14,
   },
-  featureList: {
-    gap: 14,
-  },
-  featureRow: {
+  benefitRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginBottom: 14,
   },
-  featureIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+  benefitIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
     backgroundColor: colors.light.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
   },
-  featureEmoji: {
-    fontSize: 15,
-  },
-  featureLabel: {
+  benefitText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: colors.light.text,
   },
   pricingRow: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 16,
   },
-  pricingCard: {
+  pricing: {
     flex: 1,
-    borderRadius: 16,
     padding: 14,
-    backgroundColor: colors.light.neutral.white,
+    borderRadius: 16,
     borderWidth: 1.5,
     borderColor: colors.light.border,
+    backgroundColor: colors.light.surface,
+    gap: 4,
   },
-  pricingCardSelected: {
+  pricingSelected: {
     borderColor: colors.light.primary[500],
-    backgroundColor: colors.light.primary[50],
   },
   pricingHeader: {
     flexDirection: 'row',
@@ -386,67 +375,57 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   pricingLabel: {
+    color: colors.light.textMuted,
+  },
+  pricingPrice: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.light.text,
+  },
+  pricingUnit: {
     fontSize: 13,
+    fontWeight: '400',
+    color: colors.light.textMuted,
+  },
+  pricingCaption: {
+    fontSize: 12,
     color: colors.light.textMuted,
   },
   saveBadge: {
-    backgroundColor: colors.light.semantic.successBg,
-    borderRadius: 999,
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     paddingVertical: 2,
+    borderRadius: 6,
+    backgroundColor: colors.light.semantic.success + '22',
   },
-  saveBadgeText: {
+  saveText: {
     fontSize: 11,
-    fontWeight: '700',
     color: colors.light.semantic.success,
   },
   radio: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 1.5,
     borderColor: colors.light.border,
-  },
-  radioSelected: {
-    borderColor: colors.light.primary[500],
     alignItems: 'center',
     justifyContent: 'center',
   },
+  radioSelected: {
+    borderColor: colors.light.primary[500],
+  },
   radioDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
     backgroundColor: colors.light.primary[500],
   },
-  pricingStrike: {
-    fontSize: 12,
-    color: colors.light.textSoft,
-    textDecorationLine: 'line-through',
-    marginTop: 10,
-  },
-  pricingPrice: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.light.text,
-    marginTop: 2,
-  },
-  pricingCaption: {
-    fontSize: 11,
-    color: colors.light.textMuted,
-    marginTop: 2,
-  },
-  footer: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    paddingTop: 12,
-  },
   cta: {
-    borderRadius: 999,
+    marginTop: 20,
   },
-  legal: {
+  cancelNote: {
     textAlign: 'center',
-    fontSize: 12,
     color: colors.light.textSoft,
+    fontSize: 12,
     marginTop: 10,
   },
 })

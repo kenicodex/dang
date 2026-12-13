@@ -21,10 +21,12 @@ import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { initialsOf } from '@/lib/initials'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DetailTab = 'about' | 'agenda' | 'speakers' | 'requirements' | 'faq'
 
 export default function EventDetailScreen() {
+  const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvents()
   const event = eventsQuery.data?.items.find((e) => e.id === id)
@@ -55,6 +57,7 @@ export default function EventDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom']}>
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

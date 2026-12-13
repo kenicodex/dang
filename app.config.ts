@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '16',
+    buildNumber: '18',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
@@ -63,6 +63,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
+    versionCode: 18,
   },
   web: {
     output: 'static',
@@ -83,11 +84,6 @@ const config: ExpoConfig = {
       },
     ],
     'expo-secure-store',
-    // Uploads source maps for readable crash stacks. Needs SENTRY_AUTH_TOKEN at build time.
-    [
-      '@sentry/react-native/expo',
-      { url: 'https://sentry.io/', organization: 'kenny-dev', project: 'dang' },
-    ],
     'expo-apple-authentication',
     // Google sign-in plugin: only added once the reversed iOS client ID is set in EAS.
     ...(process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME

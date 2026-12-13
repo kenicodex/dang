@@ -1,6 +1,6 @@
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { FlowScreen } from '@/components/flow/FlowScreen'
@@ -10,34 +10,34 @@ import { Text } from '@/components/ui/Text'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 
-const MEMBERSHIP_LABEL = 'Growth Member'
-
 const NEXT_STEPS = [
-  {
-    key: 'prayer',
-    emoji: '📖',
-    title: 'Read today’s prayer',
-    subtitle: 'Your daily faith post is waiting for you',
-    recommended: true,
-  },
   {
     key: 'space',
     emoji: '👥',
-    title: 'Join your first Space',
+    title: 'Join first Space',
     subtitle: 'Pick a topic and say hello',
+    recommended: true,
   },
   {
-    key: 'sisters',
-    emoji: '☕',
-    title: 'Find sisters near you',
+    key: 'friends',
+    emoji: '🫖',
+    title: 'Find friends near you',
     subtitle: 'See who shares your city and more',
   },
 ]
 
 export default function WelcomeStepScreen() {
   const router = useRouter()
+  const params = useLocalSearchParams<{ firstName?: string; plan?: string }>()
   const user = useAuthStore((s) => s.user)
-  const firstName = user?.displayName?.split(' ')[0] ?? 'there'
+
+  // The first name comes from the sign-up form. The profile is the fallback.
+  const firstName =
+    params.firstName || user?.displayName?.split(' ')[0] || 'there'
+  // "Dang Boss" becomes "DANG Boss Member".
+  const membership = params.plan
+    ? `DANG ${params.plan.replace(/^Dang\s+/i, '')} Member`
+    : 'DANG Member'
 
   const goHome = () => router.replace('/(tabs)/home')
 
@@ -55,10 +55,12 @@ export default function WelcomeStepScreen() {
         <Text style={styles.sparkles}>✨ 💜 🎉 ✨</Text>
 
         <View style={styles.avatarArea}>
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarInitial}>
-              {firstName.charAt(0).toUpperCase()}
-            </Text>
+          <View style={styles.avatarRing}>
+            <View style={styles.avatarCircle}>
+              <Text style={styles.avatarInitial}>
+                {firstName.charAt(0).toUpperCase()}
+              </Text>
+            </View>
           </View>
           <View style={styles.verifiedBadge}>
             <Icon
@@ -70,10 +72,8 @@ export default function WelcomeStepScreen() {
           </View>
         </View>
 
-        <Text style={styles.welcomeText}>
-          welcome,{'\n'}
-          <Text style={styles.welcomeName}>{firstName}</Text>
-        </Text>
+        <Text style={styles.welcomeText}>welcome,</Text>
+        <Text style={styles.welcomeName}>{firstName}</Text>
         <Text style={styles.subtitle}>
           You&rsquo;re officially in. Your sisters are waiting, and your first
           prayer is already live
@@ -81,12 +81,10 @@ export default function WelcomeStepScreen() {
 
         <View style={styles.membershipBadge}>
           <Text style={styles.membershipEmoji}>✨</Text>
-          <Text style={styles.membershipText}>{MEMBERSHIP_LABEL}</Text>
+          <Text style={styles.membershipText}>{membership}</Text>
         </View>
 
-        <Text variant="label" style={styles.sectionLabel}>
-          Start with one of these
-        </Text>
+        <Text style={styles.sectionLabel}>START WITH ONE OF THESE</Text>
 
         <View style={styles.list}>
           {NEXT_STEPS.map((step) => (
@@ -121,12 +119,7 @@ export default function WelcomeStepScreen() {
       </View>
 
       <View style={styles.footer}>
-        <Button
-          title="Continue to home"
-          size="lg"
-          style={styles.cta}
-          onPress={goHome}
-        />
+        <Button title="Continue to home" size="lg" onPress={goHome} />
       </View>
     </FlowScreen>
   )
@@ -144,84 +137,86 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sparkles: {
-    fontSize: 20,
-    letterSpacing: 10,
-    marginBottom: 16,
+    fontSize: 18,
+    marginBottom: 12,
   },
   avatarArea: {
-    width: 96,
-    height: 96,
+    width: 120,
+    height: 120,
+    marginBottom: 16,
   },
-  avatarCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.light.secondary[400],
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
+  avatarRing: {
+    flex: 1,
+    borderRadius: 60,
+    padding: 4,
+    borderWidth: 2,
     borderColor: colors.light.primary[200],
   },
+  avatarCircle: {
+    flex: 1,
+    borderRadius: 60,
+    backgroundColor: '#C9A27E',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   avatarInitial: {
-    fontSize: 36,
-    lineHeight: 44,
-    fontWeight: '700',
+    fontSize: 40,
     color: colors.light.neutral.white,
-    textAlign: 'center',
-    textAlignVertical: 'center',
   },
   verifiedBadge: {
     position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    right: 2,
+    bottom: 2,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: colors.light.semantic.success,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderWidth: 3,
     borderColor: colors.light.bg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   welcomeText: {
-    fontSize: 26,
-    fontWeight: '700',
+    fontSize: 30,
     color: colors.light.text,
     textAlign: 'center',
-    marginTop: 20,
-    lineHeight: 32,
   },
   welcomeName: {
+    fontSize: 34,
+    fontWeight: '600',
     color: colors.light.primary[500],
+    textAlign: 'center',
   },
   subtitle: {
     textAlign: 'center',
     color: colors.light.textMuted,
-    marginTop: 8,
+    marginTop: 10,
     paddingHorizontal: 8,
   },
   membershipBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.light.primary[50],
-    borderRadius: 999,
+    marginTop: 18,
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    marginTop: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: colors.light.primary[50],
   },
   membershipEmoji: {
     fontSize: 13,
   },
   membershipText: {
-    fontSize: 13,
-    fontWeight: '700',
     color: colors.light.primary[500],
+    fontWeight: '600',
   },
   sectionLabel: {
     alignSelf: 'flex-start',
-    marginTop: 32,
-    marginBottom: 12,
+    fontSize: 12,
+    letterSpacing: 0.5,
+    color: colors.light.textSoft,
+    marginTop: 28,
+    marginBottom: 10,
   },
   list: {
     alignSelf: 'stretch',
@@ -231,25 +226,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: colors.light.neutral.white,
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: colors.light.surface,
     borderWidth: 1,
     borderColor: colors.light.border,
   },
   rowIcon: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 12,
     backgroundColor: colors.light.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowEmoji: {
-    fontSize: 18,
+    fontSize: 20,
   },
   rowText: {
     flex: 1,
+    gap: 2,
   },
   rowTitleLine: {
     flexDirection: 'row',
@@ -258,31 +254,25 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.light.text,
+  },
+  recommendedBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 6,
+    backgroundColor: colors.light.semantic.success + '22',
+  },
+  recommendedText: {
+    fontSize: 10,
+    color: colors.light.semantic.success,
   },
   rowSubtitle: {
     fontSize: 13,
     color: colors.light.textMuted,
-    marginTop: 2,
-  },
-  recommendedBadge: {
-    backgroundColor: colors.light.primary[100],
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  recommendedText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.light.primary[700],
   },
   footer: {
     paddingHorizontal: 24,
     paddingBottom: 16,
-    paddingTop: 12,
-  },
-  cta: {
-    borderRadius: 999,
   },
 })

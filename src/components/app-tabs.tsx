@@ -6,7 +6,8 @@ import {
   TabTriggerSlotProps,
 } from 'expo-router/ui'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Text } from '@/components/ui/Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { GlassView } from '@/components/ui/GlassView'

@@ -9,28 +9,38 @@ import { FlowScreen } from '@/components/flow/FlowScreen'
 import { StepHeader } from '@/components/flow/StepHeader'
 import { NextFab } from '@/components/flow/NextFab'
 import { FooterNote } from '@/components/flow/FooterNote'
-import { NIGERIA_STATES } from '@/constants/nigeriaStates'
+import { COUNTRIES, statesFor, type Country } from '@/constants/countries'
 import { colors } from '@/theme/colors'
 
-const COUNTRY = 'Nigeria'
-
+/** Country first, then the state or region for that country. */
 export default function LocationStepScreen() {
   const router = useRouter()
   const params = useLocalSearchParams<{
+    firstName?: string
+    lastName?: string
+    handle?: string
     email?: string
     password?: string
     phone?: string
-    name?: string
   }>()
+  const [country, setCountry] = useState<Country | null>(null)
   const [state, setState] = useState('')
-  const [sheetVisible, setSheetVisible] = useState(false)
+  const [countrySheet, setCountrySheet] = useState(false)
+  const [stateSheet, setStateSheet] = useState(false)
 
-  const canSubmit = !!state
+  const states = country ? statesFor(country.iso) : []
+  // Countries without state data skip the state step.
+  const needsState = states.length > 0
+  const canSubmit = !!country && (!needsState || !!state)
 
   const goNext = () =>
     router.push({
       pathname: '/(onboarding)/field',
-      params: { ...params, city: state, country: COUNTRY },
+      params: {
+        ...params,
+        country: country?.name,
+        city: needsState ? state : undefined,
+      },
     })
 
   return (
@@ -41,23 +51,23 @@ export default function LocationStepScreen() {
         <Text style={styles.emoji}>📍</Text>
         <Text variant="h2">Where are you based?</Text>
         <Text style={styles.subtitle}>
-          We&rsquo;ll connect you with sisters in your state. Your exact
-          location is never shared.
+          We&rsquo;ll connect you with sisters near you. Your exact location is
+          never shared.
         </Text>
 
+        <Text style={styles.label}>Country</Text>
         <Pressable
           style={styles.selector}
-          onPress={() => setSheetVisible(true)}
+          onPress={() => setCountrySheet(true)}
         >
-          <Icon
-            name="magnifyingglass"
-            size={16}
-            tintColor={colors.light.textSoft}
-          />
+          <Text style={styles.flag}>{country?.flag ?? '🌍'}</Text>
           <Text
-            style={[styles.selectorText, !state && styles.selectorPlaceholder]}
+            style={[
+              styles.selectorText,
+              !country && styles.selectorPlaceholder,
+            ]}
           >
-            {state || 'select your state'}
+            {country?.name ?? 'Select your country'}
           </Text>
           <Icon
             name="chevron.down"
@@ -65,11 +75,42 @@ export default function LocationStepScreen() {
             tintColor={colors.light.textMuted}
           />
         </Pressable>
+
+        {needsState && (
+          <>
+            <Text style={[styles.label, styles.stateLabel]}>
+              {country?.name === 'Nigeria' ? 'State' : 'Region'}
+            </Text>
+            <Pressable
+              style={styles.selector}
+              onPress={() => setStateSheet(true)}
+            >
+              <Icon
+                name="magnifyingglass"
+                size={16}
+                tintColor={colors.light.textSoft}
+              />
+              <Text
+                style={[
+                  styles.selectorText,
+                  !state && styles.selectorPlaceholder,
+                ]}
+              >
+                {state || 'Select your state'}
+              </Text>
+              <Icon
+                name="chevron.down"
+                size={12}
+                tintColor={colors.light.textMuted}
+              />
+            </Pressable>
+          </>
+        )}
       </View>
 
       <View style={styles.footer}>
         <FooterNote icon="lock.shield.fill">
-          Only your state is shown, never your address
+          Only your country and state are shown, never your address
         </FooterNote>
         <View style={styles.fabRow}>
           <NextFab onPress={goNext} disabled={!canSubmit} />
@@ -77,24 +118,52 @@ export default function LocationStepScreen() {
       </View>
 
       <Sheet
-        visible={sheetVisible}
-        onClose={() => setSheetVisible(false)}
-        title="Choose your state"
+        visible={countrySheet}
+        onClose={() => setCountrySheet(false)}
+        title="Choose your country"
       >
-        <ScrollView
-          style={styles.stateList}
-          keyboardShouldPersistTaps="handled"
-        >
-          {NIGERIA_STATES.map((s) => (
+        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+          {COUNTRIES.map((c) => (
             <Pressable
-              key={s}
-              style={styles.stateRow}
+              key={c.iso}
+              style={styles.row}
               onPress={() => {
-                setState(s)
-                setSheetVisible(false)
+                if (country?.iso !== c.iso) setState('')
+                setCountry(c)
+                setCountrySheet(false)
               }}
             >
-              <Text style={styles.stateRowText}>{s}</Text>
+              <Text style={styles.flag}>{c.flag}</Text>
+              <Text style={styles.rowText}>{c.name}</Text>
+              {country?.iso === c.iso && (
+                <Icon
+                  name="checkmark"
+                  size={16}
+                  weight="bold"
+                  tintColor={colors.light.primary[500]}
+                />
+              )}
+            </Pressable>
+          ))}
+        </ScrollView>
+      </Sheet>
+
+      <Sheet
+        visible={stateSheet}
+        onClose={() => setStateSheet(false)}
+        title="Choose your state"
+      >
+        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+          {states.map((s) => (
+            <Pressable
+              key={s}
+              style={styles.row}
+              onPress={() => {
+                setState(s)
+                setStateSheet(false)
+              }}
+            >
+              <Text style={styles.rowText}>{s}</Text>
               {state === s && (
                 <Icon
                   name="checkmark"
@@ -127,6 +196,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 28,
   },
+  label: {
+    color: colors.light.textMuted,
+    marginBottom: 6,
+  },
+  stateLabel: {
+    marginTop: 20,
+  },
   selector: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -138,6 +214,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.light.border,
   },
+  flag: {
+    fontSize: 18,
+  },
   selectorText: {
     flex: 1,
     fontSize: 15,
@@ -146,18 +225,20 @@ const styles = StyleSheet.create({
   selectorPlaceholder: {
     color: colors.light.textSoft,
   },
-  stateList: {
-    maxHeight: 360,
+  list: {
+    maxHeight: 420,
   },
-  stateRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     justifyContent: 'space-between',
     paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: colors.light.border,
   },
-  stateRowText: {
+  rowText: {
+    flex: 1,
     fontSize: 15,
     color: colors.light.text,
   },

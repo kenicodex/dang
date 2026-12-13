@@ -1,7 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useEffect, useState } from 'react'
-import { Image } from 'expo-image'
-import { LinearGradient } from 'expo-linear-gradient'
 import {
   Pressable,
   ScrollView,
@@ -17,7 +15,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
-import { GlassView } from '@/components/ui/GlassView'
+import { Sheet } from '@/components/ui/Sheet'
 import { ActionSheet } from '@/components/ui/ActionSheet'
 import {
   NO_PROFILE,
@@ -29,14 +27,13 @@ import {
   useUpdateProfileMutation,
 } from '@/api/hooks/users.hooks'
 import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
+import { initialsOf } from '@/lib/initials'
+import { COUNTRIES, DEFAULT_COUNTRY, type Country } from '@/constants/countries'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
-import { initialsOf } from '@/lib/initials'
 
-const COVER_HEIGHT = 240
-const AVATAR_BOX = 104
-const FOOTER_SPACE = 80
+const BIO_LIMIT = 2000
 
 export default function EditProfileScreen() {
   const authUser = useAuthStore((s) => s.user)
@@ -47,11 +44,14 @@ export default function EditProfileScreen() {
 
   const [name, setName] = useState(profile.displayName)
   const [username, setUsername] = useState(profile.handle)
+  const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY)
+  const [phone, setPhone] = useState('')
   const [location, setLocation] = useState(profile.location ?? '')
   const [website, setWebsite] = useState(profile.website ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
   const [interests, setInterests] = useState<string[]>(profile.interests ?? [])
   const [photoSheetVisible, setPhotoSheetVisible] = useState(false)
+  const [countrySheetVisible, setCountrySheetVisible] = useState(false)
   const [photoUri, setPhotoUri] = useState<string | null>(null)
 
   const handlePickFromLibrary = async () => {
@@ -108,7 +108,7 @@ export default function EditProfileScreen() {
         : undefined
 
   const handleSave = async () => {
-    const [city, country] = location
+    const [city, countryName] = location
       .split(',')
       .map((part) => part.trim())
       .filter(Boolean)
@@ -119,7 +119,7 @@ export default function EditProfileScreen() {
         websiteUrl: website.trim() || undefined,
         bio: bio.trim() || undefined,
         city,
-        country,
+        country: countryName,
         interests,
       })
       router.back()
@@ -133,86 +133,57 @@ export default function EditProfileScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <View style={styles.header}>
+        <Pressable
+          style={styles.headerButton}
+          onPress={() => router.back()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+        >
+          <Icon name="chevron.left" size={18} tintColor={colors.light.text} />
+        </Pressable>
+        <Text style={styles.headerTitle}>Edit Profile</Text>
+        <Pressable
+          style={styles.headerButton}
+          accessibilityRole="button"
+          accessibilityLabel="More options"
+          onPress={() => comingSoon('More options')}
+        >
+          <Icon name="ellipsis" size={18} tintColor={colors.light.text} />
+        </Pressable>
+      </View>
+
       <ScrollView
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.coverWrap}>
-          <Image
-            source={{ uri: profile.coverImageUrl }}
-            style={styles.cover}
-            contentFit="cover"
-          />
-          <LinearGradient
-            colors={['rgba(255,255,255,0)', colors.light.bgAlt]}
-            style={styles.coverFade}
-          />
-
-          <SafeAreaView edges={['top']} style={styles.coverBar}>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
+        <View style={styles.avatarSection}>
+          <View style={styles.avatarWrap}>
+            <Avatar
+              uri={photoUri ?? profile.avatarUrl}
+              initials={initialsOf(profile.displayName)}
+              size="xl"
+            />
+            <Pressable
+              style={styles.cameraBadge}
+              onPress={() => setPhotoSheetVisible(true)}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Change photo"
             >
-              <Pressable
-                style={styles.circleButtonInner}
-                onPress={() => router.back()}
-              >
-                <Icon
-                  name="chevron.left"
-                  size={18}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
-            <Text style={styles.headerTitle}>Edit Profile</Text>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
-            >
-              <Pressable
-                style={styles.circleButtonInner}
-                accessibilityRole="button"
-                accessibilityLabel="More options"
-                onPress={() => comingSoon('More options')}
-              >
-                <Icon
-                  name="ellipsis"
-                  size={18}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
-          </SafeAreaView>
-
-          <View style={styles.avatarSection}>
-            <View style={styles.avatarWrap}>
-              <Avatar
-                uri={photoUri ?? profile.avatarUrl}
-                initials={initialsOf(profile.displayName)}
-                size="xl"
+              <Icon
+                name="camera.fill"
+                size={12}
+                tintColor={colors.light.neutral.white}
               />
-              <Pressable
-                style={styles.cameraBadge}
-                onPress={() => setPhotoSheetVisible(true)}
-                hitSlop={4}
-              >
-                <Icon
-                  name="camera.fill"
-                  size={14}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </View>
-            <Pressable onPress={() => setPhotoSheetVisible(true)}>
-              <Text style={styles.changePhoto}>Change Photo</Text>
             </Pressable>
           </View>
+          <Pressable onPress={() => setPhotoSheetVisible(true)}>
+            <Text style={styles.changePhoto}>Change Photo</Text>
+          </Pressable>
         </View>
 
         <View style={styles.form}>
@@ -231,22 +202,52 @@ export default function EditProfileScreen() {
             helperText={usernameHelper}
             autoCapitalize="none"
           />
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Phone</Text>
+            <View style={styles.phoneRow}>
+              <Pressable
+                style={styles.countryPill}
+                onPress={() => setCountrySheetVisible(true)}
+                accessibilityRole="button"
+                accessibilityLabel="Country code"
+              >
+                <Text style={styles.countryCode}>{country.dialCode}</Text>
+                <Icon
+                  name="chevron.down"
+                  size={10}
+                  tintColor={colors.light.textMuted}
+                />
+              </Pressable>
+              <TextInput
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                placeholder="Phone number"
+                placeholderTextColor={colors.light.textSoft}
+                style={styles.phoneInput}
+              />
+            </View>
+          </View>
+
           <Input
             label="Location"
             value={location}
             onChangeText={setLocation}
             containerStyle={styles.field}
+            placeholder="City, Country"
           />
           <Input
             label="Website"
             value={website}
             onChangeText={setWebsite}
             containerStyle={styles.field}
+            autoCapitalize="none"
           />
 
           <View style={styles.field}>
-            <Text style={styles.bioLabel}>
-              Bio <Text style={styles.bioOptional}>(Optional)</Text>
+            <Text style={styles.label}>
+              Bio <Text style={styles.optional}>(Optional)</Text>
             </Text>
             <TextInput
               value={bio}
@@ -254,31 +255,40 @@ export default function EditProfileScreen() {
               placeholder="Enter a description..."
               placeholderTextColor={colors.light.textSoft}
               multiline
+              maxLength={BIO_LIMIT}
               textAlignVertical="top"
               style={styles.bioInput}
             />
+            <Text style={styles.counter}>
+              {bio.length}/{BIO_LIMIT}
+            </Text>
           </View>
 
-          <View style={styles.tagsRow}>
-            {PROFILE_INTERESTS.map((interest) => {
-              const selected = interests.includes(interest)
-              return (
-                <Pressable
-                  key={interest}
-                  style={[styles.tag, selected && styles.tagSelected]}
-                  onPress={() => toggleInterest(interest)}
-                >
-                  <Text
-                    style={[
-                      styles.tagLabel,
-                      selected && styles.tagLabelSelected,
-                    ]}
+          <View style={styles.interestsCard}>
+            <Text style={styles.interestsTitle}>My Interest</Text>
+            <View style={styles.tagsRow}>
+              {PROFILE_INTERESTS.map((interest) => {
+                const selected = interests.includes(interest)
+                return (
+                  <Pressable
+                    key={interest}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: selected }}
+                    style={[styles.tag, selected && styles.tagSelected]}
+                    onPress={() => toggleInterest(interest)}
                   >
-                    {interest}
-                  </Text>
-                </Pressable>
-              )
-            })}
+                    <Text
+                      style={[
+                        styles.tagLabel,
+                        selected && styles.tagLabelSelected,
+                      ]}
+                    >
+                      {interest}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
           </View>
 
           <Button
@@ -304,7 +314,31 @@ export default function EditProfileScreen() {
           },
         ]}
       />
-    </View>
+
+      <Sheet
+        visible={countrySheetVisible}
+        onClose={() => setCountrySheetVisible(false)}
+        title="Country code"
+      >
+        <ScrollView style={styles.countryList}>
+          {COUNTRIES.map((c) => (
+            <Pressable
+              key={c.iso}
+              style={styles.countryRow}
+              onPress={() => {
+                setCountry(c)
+                setCountrySheetVisible(false)
+              }}
+            >
+              <Text style={styles.countryName}>
+                {c.flag} {c.name}
+              </Text>
+              <Text style={styles.countryDial}>{c.dialCode}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </Sheet>
+    </SafeAreaView>
   )
 }
 
@@ -313,111 +347,130 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.light.bgAlt,
   },
-  scrollContent: {
-    paddingBottom: 60,
-  },
-  coverWrap: {
-    height: COVER_HEIGHT + FOOTER_SPACE,
-  },
-  cover: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: COVER_HEIGHT,
-  },
-  coverFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: COVER_HEIGHT * 0.6 + FOOTER_SPACE,
-  },
-  coverBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  headerButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.light.surface,
   },
   headerTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: colors.light.neutral.white,
+    color: colors.light.text,
   },
-  circleButtonGlass: {
-    width: 36,
-    height: 36,
-  },
-  circleButtonInner: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+  scrollContent: {
+    paddingBottom: 40,
   },
   avatarSection: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: COVER_HEIGHT - AVATAR_BOX / 2,
     alignItems: 'center',
+    marginTop: 8,
+    marginBottom: 20,
+    gap: 8,
   },
   avatarWrap: {
-    padding: 4,
-    backgroundColor: colors.light.bgAlt,
-    borderRadius: 999,
+    width: 104,
+    height: 104,
   },
   cameraBadge: {
     position: 'absolute',
-    right: 2,
-    bottom: 2,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    right: 0,
+    bottom: 0,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: colors.light.primary[500],
-    alignItems: 'center',
-    justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.light.bgAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   changePhoto: {
-    marginTop: 10,
-    fontSize: 14,
-    fontWeight: '600',
     color: colors.light.primary[500],
+    fontWeight: '600',
   },
   form: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 18,
+    paddingHorizontal: 24,
   },
   field: {
-    gap: 0,
+    marginBottom: 14,
   },
-  bioLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.light.textAlt,
-    marginBottom: 8,
+  label: {
+    color: colors.light.textMuted,
+    marginBottom: 6,
   },
-  bioOptional: {
-    fontWeight: '400',
+  optional: {
     fontStyle: 'italic',
     color: colors.light.textSoft,
   },
-  bioInput: {
-    height: 130,
-    borderWidth: 1.5,
-    borderColor: colors.light.border,
-    borderRadius: 16,
+  phoneRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  countryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: colors.light.surface,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: colors.light.border,
+  },
+  countryCode: {
     fontSize: 15,
     color: colors.light.text,
+  },
+  phoneInput: {
+    flex: 1,
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: colors.light.surface,
+    borderWidth: 1,
+    borderColor: colors.light.border,
+    fontSize: 15,
+    color: colors.light.text,
+  },
+  bioInput: {
+    minHeight: 110,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: colors.light.surface,
+    borderWidth: 1,
+    borderColor: colors.light.border,
+    fontSize: 15,
+    color: colors.light.text,
+  },
+  counter: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    fontSize: 12,
+    color: colors.light.textSoft,
+  },
+  interestsCard: {
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: colors.light.surface,
+    borderWidth: 1,
+    borderColor: colors.light.border,
+    marginTop: 6,
+    marginBottom: 20,
+  },
+  interestsTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.light.text,
+    marginBottom: 12,
   },
   tagsRow: {
     flexDirection: 'row',
@@ -425,25 +478,41 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tag: {
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: colors.light.surface,
+    backgroundColor: colors.light.primary[50],
   },
   tagSelected: {
     backgroundColor: colors.light.primary[500],
   },
   tagLabel: {
     fontSize: 13,
-    fontWeight: '600',
-    color: colors.light.text,
+    color: colors.light.textMuted,
   },
   tagLabelSelected: {
     color: colors.light.neutral.white,
+    fontWeight: '600',
   },
   saveButton: {
-    borderRadius: 999,
-    marginTop: 8,
-    backgroundColor: colors.light.primary[500],
+    marginTop: 4,
+  },
+  countryList: {
+    maxHeight: 420,
+  },
+  countryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.light.border,
+  },
+  countryName: {
+    fontSize: 15,
+    color: colors.light.text,
+  },
+  countryDial: {
+    fontSize: 15,
+    color: colors.light.textMuted,
   },
 })

@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { useRef } from 'react'
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from './Text'
@@ -23,12 +24,21 @@ export function ActionSheet({
   actions,
   cancelLabel = 'Cancel',
 }: ActionSheetProps) {
+  // On iOS a picker (camera or photo library) cannot open while this modal is still dismissing,
+  // so the chosen action waits for onDismiss. Android runs it straight away.
+  const pendingAction = useRef<(() => void) | null>(null)
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
       onRequestClose={onClose}
+      onDismiss={() => {
+        const run = pendingAction.current
+        pendingAction.current = null
+        run?.()
+      }}
     >
       <Pressable style={styles.overlay} onPress={onClose}>
         <SafeAreaView edges={['bottom']} style={styles.container}>
@@ -38,8 +48,10 @@ export function ActionSheet({
                 key={action.label}
                 style={[styles.item, i > 0 && styles.itemDivider]}
                 onPress={() => {
+                  if (Platform.OS === 'ios')
+                    pendingAction.current = action.onPress
                   onClose()
-                  action.onPress()
+                  if (Platform.OS !== 'ios') action.onPress()
                 }}
               >
                 <Text

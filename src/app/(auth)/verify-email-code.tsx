@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -30,7 +30,12 @@ export default function VerifyEmailCodeScreen() {
   const [secondsLeft, setSecondsLeft] = useState(0)
   const hasSentInitialCode = useRef(false)
 
-  const goNext = () => router.replace('/(onboarding)/welcome')
+  const params = useLocalSearchParams<{ firstName?: string; plan?: string }>()
+  const goNext = () =>
+    router.replace({
+      pathname: '/(onboarding)/welcome',
+      params: { firstName: params.firstName, plan: params.plan },
+    })
 
   const sendCode = async (isManualResend: boolean) => {
     try {

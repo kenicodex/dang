@@ -37,6 +37,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import type { AuthSessionInfo } from '@/types/auth'
 import { initialsOf } from '@/lib/initials'
+import { EmptyState } from '@/components/ui/EmptyState'
 
 type RowTone = 'default' | 'warning' | 'danger'
 
@@ -171,6 +172,7 @@ export default function SettingsScreen() {
   const { mutateAsync: revokeSession } = useRevokeSessionMutation()
   const { mutateAsync: revokeOtherSessions } = useRevokeOtherSessionsMutation()
   const showToast = useUIStore((s) => s.showToast)
+  const openDrawer = useUIStore((s) => s.openDrawer)
   const profile = authUser ?? NO_PROFILE
 
   const [pushEnabled, setPushEnabled] = useState(true)
@@ -299,7 +301,15 @@ export default function SettingsScreen() {
         <Text variant="h3" style={styles.headerTitle}>
           Settings
         </Text>
-        <View style={styles.headerSpacer} />
+        <Pressable
+          style={styles.headerSpacer}
+          onPress={openDrawer}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Open menu"
+        >
+          <Icon name="list.bullet" size={18} tintColor={colors.light.text} />
+        </Pressable>
       </View>
 
       <ScrollView
@@ -636,7 +646,7 @@ export default function SettingsScreen() {
               </View>
             ))}
             {sessions.length === 0 && (
-              <Text style={styles.sheetHelper}>No active sessions found.</Text>
+              <EmptyState compact title="No active sessions found" />
             )}
           </View>
         )}
@@ -663,7 +673,7 @@ export default function SettingsScreen() {
                 tintColor={colors.light.primary[400]}
               />
             </View>
-            <Text style={styles.blockedTitle}>No blocked accounts</Text>
+            <EmptyState compact title="No blocked accounts" />
             <Text style={styles.blockedDescription}>
               Block someone from their profile to prevent them from seeing your
               posts or messaging you.
@@ -733,6 +743,9 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     paddingHorizontal: 20,

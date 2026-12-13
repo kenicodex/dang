@@ -184,6 +184,10 @@ const styles = StyleSheet.create({
   },
   podiumBlockNumber: {
     fontSize: 36,
+    // Line height must be at least the font size, or the Text's default body line height clips the digits.
+    lineHeight: 44,
+    textAlign: 'center',
+    includeFontPadding: false,
     fontWeight: '800',
     color: colors.light.neutral.white,
   },

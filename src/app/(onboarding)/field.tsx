@@ -33,12 +33,22 @@ export default function FieldStepScreen() {
     city?: string
     country?: string
   }>()
-  const [selected, setSelected] = useState<string | null>(null)
+  // Several fields can be picked. They are sent together as one comma-separated list.
+  const [selected, setSelected] = useState<string[]>([])
+
+  const toggle = (key: string) =>
+    setSelected((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    )
+
+  const industryValue = FIELDS.filter((f) => selected.includes(f.key))
+    .map((f) => f.label)
+    .join(', ')
 
   const goNext = () =>
     router.push({
-      pathname: '/(onboarding)/faith',
-      params: { ...params, industry: selected ?? undefined },
+      pathname: '/(onboarding)/business',
+      params: { ...params, industry: industryValue || undefined },
     })
 
   return (
@@ -47,7 +57,14 @@ export default function FieldStepScreen() {
         onBack={() => router.back()}
         progress={4 / 5}
         rightSlot={
-          <Pressable onPress={goNext}>
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: '/(onboarding)/business',
+                params: { ...params, industry: undefined },
+              })
+            }
+          >
             <Text style={styles.skip}>Skip</Text>
           </Pressable>
         }
@@ -57,17 +74,19 @@ export default function FieldStepScreen() {
         <Text style={styles.emoji}>💼</Text>
         <Text variant="h2">What&rsquo;s your world?</Text>
         <Text style={styles.subtitle}>
-          Pick the field closest to what you do. We&rsquo;ll match you with
-          women building in the same space.
+          Pick every field that describes what you do. We&rsquo;ll match you
+          with women building in the same spaces.
         </Text>
 
         <View style={styles.grid}>
           {FIELDS.map((field) => {
-            const isSelected = selected === field.key
+            const isSelected = selected.includes(field.key)
             return (
               <Pressable
                 key={field.key}
-                onPress={() => setSelected(field.key)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isSelected }}
+                onPress={() => toggle(field.key)}
                 style={[styles.pill, isSelected && styles.pillSelected]}
               >
                 <Text style={styles.pillEmoji}>{field.emoji}</Text>

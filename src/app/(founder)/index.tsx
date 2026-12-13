@@ -17,6 +17,8 @@ import {
 import type { Space } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 interface SpaceFormState {
   name: string
@@ -35,6 +37,7 @@ const EMPTY_FORM: SpaceFormState = {
 }
 
 export default function FounderContentScreen() {
+  const { refreshControl } = usePullToRefresh()
   const showToast = useUIStore((s) => s.showToast)
   const { data: spacesPage, isLoading } = useSpaces()
   const { mutateAsync: createSpace, isPending: isCreating } =
@@ -106,13 +109,17 @@ export default function FounderContentScreen() {
       </View>
 
       <ScrollView
+        refreshControl={refreshControl}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         {isLoading && <Text style={styles.empty}>Loading spaces…</Text>}
         {!isLoading && (spacesPage?.items.length ?? 0) === 0 && (
-          <Text style={styles.empty}>No spaces yet. Create the first one.</Text>
+          <EmptyState
+            title="No spaces yet"
+            description="Create the first one."
+          />
         )}
         {spacesPage?.items.map((space) => (
           <Pressable
