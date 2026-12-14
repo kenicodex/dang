@@ -1,6 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
 import { useTheme } from '@/hooks/use-theme'
-import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -125,23 +124,19 @@ export default function SpaceDetailScreen() {
   const [rulesVisible, setRulesVisible] = useState(false)
   const [leaveVisible, setLeaveVisible] = useState(false)
   const [showAllMembers, setShowAllMembers] = useState(false)
-  const likedIds = useEngagementStore((s) => s.likedIds)
 
   const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', {
     sort: 'NEW',
   })
 
   const posts = useMemo(
-    () =>
-      (spacePostsPage?.items ?? []).map((post) => toLegacyPost(post, likedIds)),
-    [spacePostsPage, likedIds],
+    () => (spacePostsPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [spacePostsPage],
   )
   const mediaPosts = useMemo(
     () => posts.filter((post) => post.attachments?.length),
     [posts],
   )
-
-  const toggleLike = (postId: string) => toggleLikeQueued(postId)
   const guidelines = useMemo(
     () =>
       (space?.guidelines ?? '')
@@ -366,7 +361,6 @@ export default function SpaceDetailScreen() {
                         onPress={() =>
                           router.push(`/(community)/thread/${post.id}`)
                         }
-                        onLike={() => toggleLike(post.id)}
                         onReply={() =>
                           router.push(`/(community)/thread/${post.id}`)
                         }

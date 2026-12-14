@@ -339,7 +339,6 @@ export default function ProfileScreen() {
                       key={post.id}
                       post={post}
                       onPress={() => handlePostPress(post)}
-                      onLike={() => {}}
                     />
                   ))
                 ))}

@@ -65,7 +65,6 @@ export default function SearchScreen() {
           <PostCard
             post={post}
             onPress={() => router.push(`/(community)/thread/${post.id}`)}
-            onLike={() => {}}
           />
         )}
         contentContainerStyle={styles.content}

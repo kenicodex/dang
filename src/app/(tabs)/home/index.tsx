@@ -28,7 +28,6 @@ import { StreakModal } from '@/components/home'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
-import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useEngagementStore } from '@/store/useEngagementStore'
@@ -113,7 +112,6 @@ export default function HomeScreen() {
     isFetchingNextPage,
   } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
-  const likedIds = useEngagementStore((s) => s.likedIds)
   const authorIds = useMemo(
     () =>
       (feedPage?.items ?? [])
@@ -127,7 +125,7 @@ export default function HomeScreen() {
   const forYouPosts = useMemo(
     () =>
       (feedPage?.items ?? []).map((post) => {
-        const legacy = toLegacyPost(post, likedIds)
+        const legacy = toLegacyPost(post)
         const author =
           !post.isAnonymous && post.authorId
             ? authors.get(post.authorId)
@@ -144,7 +142,7 @@ export default function HomeScreen() {
             }
           : legacy
       }),
-    [feedPage, authors, likedIds],
+    [feedPage, authors],
   )
   const followingPosts = useMemo(() => {
     const followingIds = new Set(following.map((member) => member.id))
@@ -163,14 +161,9 @@ export default function HomeScreen() {
       <FlashList
         refreshControl={refreshControl}
         data={data}
-        extraData={likedIds}
         keyExtractor={(post) => post.id}
         renderItem={({ item: post }) => (
-          <PostCard
-            post={post}
-            onPress={() => handlePostPress(post)}
-            onLike={() => toggleLikeQueued(post.id)}
-          />
+          <PostCard post={post} onPress={() => handlePostPress(post)} />
         )}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

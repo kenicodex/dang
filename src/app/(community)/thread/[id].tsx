@@ -1,6 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
 import { useTheme } from '@/hooks/use-theme'
-import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import {
   PageError,
   PageLoading,
@@ -48,18 +47,15 @@ export default function PostDetailScreen() {
     refetch,
   } = usePostThread(id ?? '')
   const { mutateAsync: createPost } = useCreatePostMutation()
-
-  const likedIds = useEngagementStore((s) => s.likedIds)
   const [replyTarget, setReplyTarget] = useState<Reply | null>(null)
 
   const post = useMemo(
-    () => (thread ? toLegacyPost(thread.post, likedIds) : undefined),
-    [thread, likedIds],
+    () => (thread ? toLegacyPost(thread.post) : undefined),
+    [thread],
   )
   const replies = useMemo(
-    () =>
-      thread ? buildReplyTree(thread.post.id, thread.replies, likedIds) : [],
-    [thread, likedIds],
+    () => (thread ? buildReplyTree(thread.post.id, thread.replies) : []),
+    [thread],
   )
 
   if (threadPending) return <PageLoading />
@@ -74,8 +70,6 @@ export default function PostDetailScreen() {
       />
     )
   }
-
-  const toggleLike = (postId: string) => toggleLikeQueued(postId)
 
   const handleSubmitReply = async (content: string) => {
     try {
@@ -129,12 +123,7 @@ export default function PostDetailScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <PostDetail
-            post={post}
-            onLike={() => toggleLike(post.id)}
-            onReply={() => setReplyTarget(null)}
-            onBookmark={() => {}}
-          />
+          <PostDetail post={post} onReply={() => setReplyTarget(null)} />
 
           <View
             style={[
@@ -150,7 +139,6 @@ export default function PostDetailScreen() {
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  onLike={(r) => toggleLike(r.id)}
                   onReply={setReplyTarget}
                 />
               ))

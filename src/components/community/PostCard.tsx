@@ -2,10 +2,8 @@ import React, { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { Share, View, Pressable, StyleSheet } from 'react-native'
-import { useRepostMutation, useSavePostMutation } from '@/api/hooks/posts.hooks'
-import { ApiError } from '@/api/client'
-import { useUIStore } from '@/store/useUIStore'
 import { Icon } from '@/components/ui/Icon'
+import { usePostEngagement } from './usePostEngagement'
 
 import { Card } from '@/components/ui/Card'
 import { Text } from '@/components/ui/Text'
@@ -41,44 +39,12 @@ function PostCardBase({
 }: PostCardProps) {
   const theme = useTheme()
   const tag = post.tags?.[0]
-  const hasEngagement = (post.replyCount || 0) > 0 || (post.likeCount || 0) > 0
-  const showToast = useUIStore((s) => s.showToast)
-  const repost = useRepostMutation()
-  const saveMutation = useSavePostMutation()
+  const engagement = usePostEngagement(post)
+  const { liked, saved, reposted, likeCount } = engagement
+  const hasEngagement = (post.replyCount || 0) > 0 || likeCount > 0
 
   // Defaults, used when the parent does not pass its own handler.
   const defaultReply = () => router.push(`/(community)/thread/${post.id}`)
-  const defaultRepost = () =>
-    repost.mutate(
-      { id: post.id },
-      {
-        onSuccess: () => showToast('Reposted to your profile.', 'success'),
-        onError: (err) =>
-          showToast(
-            err instanceof ApiError
-              ? err.message
-              : 'Could not repost. Please try again.',
-            'error',
-          ),
-      },
-    )
-  const defaultBookmark = () => {
-    const saved = !post.hasBookmarked
-    saveMutation.mutate(
-      { id: post.id, saved },
-      {
-        onSuccess: () =>
-          showToast(saved ? 'Saved.' : 'Removed from saved.', 'success'),
-        onError: (err) =>
-          showToast(
-            err instanceof ApiError
-              ? `Could not save: ${err.message}`
-              : 'Could not update saved posts. Please try again.',
-            'error',
-          ),
-      },
-    )
-  }
   const defaultShare = () => {
     void Share.share({ message: post.content }).catch(() => {})
   }
@@ -164,16 +130,16 @@ function PostCardBase({
           <View style={styles.actionsLeft}>
             <Pressable
               style={styles.action}
-              onPress={onLike}
+              onPress={onLike ?? engagement.like}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={post.hasLiked ? 'Unlike' : 'Like'}
-              accessibilityState={{ selected: !!post.hasLiked }}
+              accessibilityLabel={liked ? 'Unlike' : 'Like'}
+              accessibilityState={{ selected: !!liked }}
             >
               <Icon
-                name={post.hasLiked ? 'heart.fill' : 'heart'}
+                name={liked ? 'heart.fill' : 'heart'}
                 size={18}
-                tintColor={post.hasLiked ? theme.danger : theme.textMuted}
+                tintColor={liked ? theme.danger : theme.textMuted}
               />
             </Pressable>
             <Pressable
@@ -187,7 +153,7 @@ function PostCardBase({
             </Pressable>
             <Pressable
               style={styles.action}
-              onPress={onRepost ?? defaultRepost}
+              onPress={onRepost ?? engagement.repost}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Repost"
@@ -202,21 +168,15 @@ function PostCardBase({
           <View style={styles.actionsRight}>
             <Pressable
               style={styles.action}
-              onPress={onBookmark ?? defaultBookmark}
+              onPress={onBookmark ?? engagement.save}
               hitSlop={6}
               accessibilityRole="button"
-              accessibilityLabel={
-                post.hasBookmarked ? 'Remove bookmark' : 'Bookmark'
-              }
+              accessibilityLabel={saved ? 'Remove bookmark' : 'Bookmark'}
             >
               <Icon
-                name={post.hasBookmarked ? 'bookmark.fill' : 'bookmark'}
+                name={saved ? 'bookmark.fill' : 'bookmark'}
                 size={18}
-                tintColor={
-                  post.hasBookmarked
-                    ? colors.light.primary[500]
-                    : theme.textMuted
-                }
+                tintColor={saved ? colors.light.primary[500] : theme.textMuted}
               />
             </Pressable>
             <Pressable
@@ -244,7 +204,7 @@ function PostCardBase({
               ))}
             </View>
             <Text variant="caption">
-              {post.replyCount} replies · {post.likeCount} Likes
+              {post.replyCount} replies · {likeCount} Likes
             </Text>
           </View>
         )}

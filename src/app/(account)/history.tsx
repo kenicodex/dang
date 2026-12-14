@@ -13,6 +13,7 @@ import { LoadingState } from '@/components/ui/ContentState'
 import { PostCard } from '@/components/community'
 import type { Post } from '@/types/community'
 import { useLikedPosts, useSavedPosts } from '@/api/hooks/posts.hooks'
+import { useEngagementStore } from '@/store/useEngagementStore'
 import { toLegacyPost } from '@/components/community/postAdapters'
 
 type HistoryTab = 'bookmark' | 'videos' | 'likes'
@@ -42,12 +43,14 @@ export default function HistoryScreen() {
   const [tab, setTab] = useState<HistoryTab>('bookmark')
   const savedQuery = useSavedPosts()
   const likedQuery = useLikedPosts()
-  const savedPosts = (savedQuery.data?.items ?? []).map((post) =>
-    toLegacyPost(post),
-  )
-  const likedPosts = (likedQuery.data?.items ?? []).map((post) =>
-    toLegacyPost(post),
-  )
+  const overrides = useEngagementStore((st) => st.overrides)
+  // Posts the user has just un-saved or un-liked leave the list at once.
+  const savedPosts = (savedQuery.data?.items ?? [])
+    .filter((post) => overrides[post.id]?.saved !== false)
+    .map((post) => toLegacyPost(post))
+  const likedPosts = (likedQuery.data?.items ?? [])
+    .filter((post) => overrides[post.id]?.liked !== false)
+    .map((post) => toLegacyPost(post))
   const tabData: Record<HistoryTab, Post[]> = {
     bookmark: savedPosts,
     likes: likedPosts,
@@ -120,7 +123,6 @@ export default function HistoryScreen() {
                   key={post.id}
                   post={post}
                   onPress={() => handlePostPress(post)}
-                  onLike={() => {}}
                 />
               ))
             )}

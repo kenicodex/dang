@@ -1,4 +1,5 @@
 import { useTheme } from '@/hooks/use-theme'
+import { usePostEngagement } from './usePostEngagement'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
@@ -33,6 +34,7 @@ export function ReplyItem({
   onMore,
 }: ReplyItemProps) {
   const theme = useTheme()
+  const engagement = usePostEngagement(reply)
   const name = reply.isAnonymous
     ? reply.anonymousHandle || 'Anonymous'
     : (reply.author?.displayName ?? 'Member')
@@ -78,17 +80,17 @@ export function ReplyItem({
             <View style={styles.actionsLeft}>
               <Pressable
                 style={styles.action}
-                onPress={() => onLike?.(reply)}
+                onPress={() => (onLike ? onLike(reply) : engagement.like())}
                 hitSlop={6}
               >
                 <Icon
-                  name={reply.hasLiked ? 'heart.fill' : 'heart'}
+                  name={engagement.liked ? 'heart.fill' : 'heart'}
                   size={16}
-                  tintColor={reply.hasLiked ? theme.danger : theme.textMuted}
+                  tintColor={engagement.liked ? theme.danger : theme.textMuted}
                 />
-                {reply.likeCount > 0 && (
+                {engagement.likeCount > 0 && (
                   <Text variant="caption" style={styles.actionCount}>
-                    {reply.likeCount}
+                    {engagement.likeCount}
                   </Text>
                 )}
               </Pressable>

@@ -1,7 +1,6 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
-import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { EmptyState, LoadingState } from '@/components/ui'
 import { FlashList } from '@shopify/flash-list'
 import { Avatar } from '@/components/ui/Avatar'
@@ -54,7 +53,6 @@ export default function FeedScreen() {
   const authUser = useAuthStore((s) => s.user)
   const [tab, setTab] = useState<FeedTab>('forYou')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
-  const likedIds = useEngagementStore((s) => s.likedIds)
   const [rejectedPost, setRejectedPost] = useState<Post | null>(null)
 
   const {
@@ -70,15 +68,13 @@ export default function FeedScreen() {
   const { mutateAsync: deletePost } = useDeletePostMutation()
 
   const forYouPosts = useMemo(
-    () => (feedPage?.items ?? []).map((post) => toLegacyPost(post, likedIds)),
-    [feedPage, likedIds],
+    () => (feedPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [feedPage],
   )
   const visibleMyPosts = useMemo(
-    () => myApiPosts.map((post) => toLegacyPost(post, likedIds)),
-    [myApiPosts, likedIds],
+    () => myApiPosts.map((post) => toLegacyPost(post)),
+    [myApiPosts],
   )
-
-  const toggleLike = (post: Post) => toggleLikeQueued(post.id)
 
   const handlePostPress = (post: Post) => {
     if (post.moderationStatus === 'rejected') {
@@ -138,14 +134,12 @@ export default function FeedScreen() {
           <FlashList
             refreshControl={refreshControl}
             data={page === 'forYou' ? forYouPosts : visibleMyPosts}
-            extraData={likedIds}
             keyExtractor={(post) => post.id}
             renderItem={({ item: post }) => (
               <PostCard
                 post={post}
                 showStatus={page === 'myPosts'}
                 onPress={() => handlePostPress(post)}
-                onLike={() => toggleLike(post)}
               />
             )}
             ListHeaderComponent={

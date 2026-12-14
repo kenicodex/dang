@@ -40,10 +40,7 @@ function attachmentsFor(post: ApiPost): PostAttachment[] | undefined {
  * engagement counts (likes/replies/reposts), so those render as absent/zero here
  * until the real contract is known — this only adapts the fields we do have.
  */
-export function toLegacyPost(
-  post: ApiPost,
-  likedIds?: Set<string>,
-): LegacyPost {
+export function toLegacyPost(post: ApiPost): LegacyPost {
   return {
     id: post.id,
     channelId: post.spaceId,
@@ -63,7 +60,7 @@ export function toLegacyPost(
     likeCount: post.reactionCounts?.LIKE ?? 0,
     replyCount: post.replyCount ?? 0,
     repostCount: post.repostCount ?? 0,
-    hasLiked: post.likedByMe ?? likedIds?.has(post.id) ?? false,
+    hasLiked: post.likedByMe ?? false,
     hasBookmarked: post.savedByMe ?? false,
     timeAgo: timeAgo(post.createdAt),
     attachments: attachmentsFor(post),
@@ -74,11 +71,7 @@ export function toLegacyPost(
 }
 
 /** Builds a nested reply tree from the flat `parentId`-linked list `GET /posts/{id}/thread` returns. */
-export function buildReplyTree(
-  rootId: string,
-  posts: ApiPost[],
-  likedIds?: Set<string>,
-): Reply[] {
+export function buildReplyTree(rootId: string, posts: ApiPost[]): Reply[] {
   const byParent = new Map<string, ApiPost[]>()
   posts.forEach((post) => {
     const parent = post.parentId ?? rootId
@@ -96,7 +89,7 @@ export function buildReplyTree(
       content: post.body,
       isAnonymous: post.isAnonymous,
       likeCount: post.reactionCounts?.LIKE ?? 0,
-      hasLiked: post.likedByMe ?? likedIds?.has(post.id) ?? false,
+      hasLiked: post.likedByMe ?? false,
       timeAgo: timeAgo(post.createdAt),
       replies: build(post.id),
       createdAt: new Date(post.createdAt),

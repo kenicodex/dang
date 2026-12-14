@@ -1,5 +1,6 @@
 import React from 'react'
 import { useTheme } from '@/hooks/use-theme'
+import { usePostEngagement } from './usePostEngagement'
 import { View, Pressable, StyleSheet } from 'react-native'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -31,6 +32,7 @@ export function PostDetail({
   onMore,
 }: PostDetailProps) {
   const theme = useTheme()
+  const engagement = usePostEngagement(post)
   const image = post.attachments?.find((a) => a.type === 'image')
 
   return (
@@ -94,11 +96,11 @@ export function PostDetail({
 
       <View style={styles.actions}>
         <View style={styles.actionsLeft}>
-          <Pressable onPress={onLike} hitSlop={8}>
+          <Pressable onPress={onLike ?? engagement.like} hitSlop={8}>
             <Icon
-              name={post.hasLiked ? 'heart.fill' : 'heart'}
+              name={engagement.liked ? 'heart.fill' : 'heart'}
               size={22}
-              tintColor={post.hasLiked ? theme.danger : theme.text}
+              tintColor={engagement.liked ? theme.danger : theme.text}
             />
           </Pressable>
           <Pressable onPress={onReply} hitSlop={8}>
@@ -109,9 +111,9 @@ export function PostDetail({
           </Pressable>
         </View>
         <View style={styles.actionsRight}>
-          <Pressable hitSlop={8} onPress={onBookmark}>
+          <Pressable hitSlop={8} onPress={onBookmark ?? engagement.save}>
             <Icon
-              name={post.hasBookmarked ? 'bookmark.fill' : 'bookmark'}
+              name={engagement.saved ? 'bookmark.fill' : 'bookmark'}
               size={20}
               tintColor={theme.text}
             />

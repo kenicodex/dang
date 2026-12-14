@@ -1,21 +1,32 @@
 const mockShowToast = jest.fn()
-const mockAdd = jest.fn()
-const mockRemove = jest.fn()
+const mockAddReaction = jest.fn()
+const mockRemoveReaction = jest.fn()
+const mockSave = jest.fn()
+const mockUnsave = jest.fn()
+const mockRepost = jest.fn()
 
 jest.mock('@/api/client', () => ({
   ApiError: class ApiError extends Error {},
 }))
 jest.mock('@/api/services/posts.service', () => ({
   postsApi: {
-    addReaction: (...args: unknown[]) => mockAdd(...args),
-    removeReaction: (...args: unknown[]) => mockRemove(...args),
+    addReaction: (...args: unknown[]) => mockAddReaction(...args),
+    removeReaction: (...args: unknown[]) => mockRemoveReaction(...args),
+    savePost: (...args: unknown[]) => mockSave(...args),
+    unsavePost: (...args: unknown[]) => mockUnsave(...args),
+    repostPost: (...args: unknown[]) => mockRepost(...args),
   },
 }))
 jest.mock('@/store/useUIStore', () => ({
   useUIStore: { getState: () => ({ showToast: mockShowToast }) },
 }))
 
-import { toggleLike, resetEngagementQueue } from '../engagementQueue'
+import {
+  repostPost,
+  resetEngagementQueue,
+  toggleLike,
+  toggleSave,
+} from '../engagementQueue'
 import { useEngagementStore } from '@/store/useEngagementStore'
 
 const flush = async () => {
@@ -24,70 +35,86 @@ const flush = async () => {
   }
 }
 
-const liked = (id: string) => useEngagementStore.getState().likedIds.has(id)
+const override = (id: string) => useEngagementStore.getState().overrides[id]
 
 function deferred<T>() {
   let resolve!: (v: T) => void
-  let reject!: (e: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
+  const promise = new Promise<T>((res) => {
     resolve = res
-    reject = rej
   })
-  return { promise, resolve, reject }
+  return { promise, resolve }
 }
 
 beforeEach(() => {
   jest.clearAllMocks()
   resetEngagementQueue()
-  useEngagementStore.setState({ likedIds: new Set() })
+  useEngagementStore.setState({ overrides: {} })
 })
 
-describe('engagement queue', () => {
-  it('updates the UI at once and sends the like', async () => {
-    mockAdd.mockResolvedValue(undefined)
-    toggleLike('p1')
-    expect(liked('p1')).toBe(true)
+describe('like', () => {
+  it('shows the change at once and sends it', async () => {
+    mockAddReaction.mockResolvedValue(undefined)
+    toggleLike('p1', false)
+    expect(override('p1')?.liked).toBe(true)
     await flush()
-    expect(mockAdd).toHaveBeenCalledWith('p1', 'LIKE')
-    expect(liked('p1')).toBe(true)
+    expect(mockAddReaction).toHaveBeenCalledWith('p1', 'LIKE')
     expect(mockShowToast).not.toHaveBeenCalled()
   })
 
-  it('reverts the like and shows an error when the backend fails', async () => {
-    mockAdd.mockRejectedValue(new Error('down'))
-    toggleLike('p1')
-    expect(liked('p1')).toBe(true)
+  it('rolls back and shows an error when the backend fails', async () => {
+    mockAddReaction.mockRejectedValue(new Error('down'))
+    toggleLike('p1', false)
     await flush()
-    expect(liked('p1')).toBe(false)
+    expect(override('p1')?.liked).toBe(false)
+    expect(mockShowToast).toHaveBeenCalledWith(expect.any(String), 'error')
+  })
+
+  it('merges taps made while a request is in flight', async () => {
+    const first = deferred<void>()
+    mockAddReaction.mockReturnValueOnce(first.promise)
+    mockRemoveReaction.mockResolvedValue(undefined)
+    toggleLike('p1', false) // on, request starts
+    toggleLike('p1', true) // off again while in flight
+    first.resolve()
+    await flush()
+    expect(mockAddReaction).toHaveBeenCalledTimes(1)
+    expect(mockRemoveReaction).toHaveBeenCalledWith('p1', 'LIKE')
+    expect(override('p1')?.liked).toBe(false)
+  })
+})
+
+describe('save', () => {
+  it('saves and unsaves through the save routes', async () => {
+    mockSave.mockResolvedValue(undefined)
+    mockUnsave.mockResolvedValue(undefined)
+    toggleSave('p2', false)
+    expect(override('p2')?.saved).toBe(true)
+    await flush()
+    expect(mockSave).toHaveBeenCalledWith('p2')
+    toggleSave('p2', true)
+    await flush()
+    expect(mockUnsave).toHaveBeenCalledWith('p2')
+  })
+
+  it('rolls back a failed save', async () => {
+    mockSave.mockRejectedValue(new Error('down'))
+    toggleSave('p2', false)
+    await flush()
+    expect(override('p2')?.saved).toBe(false)
+  })
+})
+
+describe('repost', () => {
+  it('reposts once and says so on a second tap instead of sending again', async () => {
+    mockRepost.mockResolvedValue(undefined)
+    repostPost('p3', false)
+    repostPost('p3', true)
+    await flush()
+    expect(mockRepost).toHaveBeenCalledTimes(1)
+    expect(override('p3')?.reposted).toBe(true)
     expect(mockShowToast).toHaveBeenCalledWith(
-      'Could not update this like. Please try again.',
-      'error',
+      'You already reposted this.',
+      'info',
     )
-  })
-
-  it('sends a tap-and-untap in order, so the server ends unliked', async () => {
-    const first = deferred<void>()
-    mockAdd.mockReturnValueOnce(first.promise)
-    mockRemove.mockResolvedValue(undefined)
-    toggleLike('p1') // like, request in flight
-    toggleLike('p1') // unlike, queued behind it
-    expect(liked('p1')).toBe(false)
-    first.resolve(undefined)
-    await flush()
-    expect(mockAdd).toHaveBeenCalledTimes(1)
-    expect(mockRemove).toHaveBeenCalledWith('p1', 'LIKE')
-    expect(liked('p1')).toBe(false)
-  })
-
-  it('drops queued taps after a failure and returns to the confirmed state', async () => {
-    const first = deferred<void>()
-    mockAdd.mockReturnValueOnce(first.promise)
-    toggleLike('p1') // like, in flight
-    toggleLike('p1') // unlike, queued
-    first.reject(new Error('down'))
-    await flush()
-    expect(mockRemove).not.toHaveBeenCalled()
-    expect(liked('p1')).toBe(false)
-    expect(mockShowToast).toHaveBeenCalledTimes(1)
   })
 })
