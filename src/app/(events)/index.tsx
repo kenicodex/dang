@@ -1,30 +1,29 @@
 import { EmptyState, LoadingState } from '@/components/ui'
+import { Icon } from '@/components/ui/Icon'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
-import { useState } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
+import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { Text } from '@/components/ui/Text'
-import {} from '@/components/ui/'
+import { useEvents, useSaveEvent } from '@/api/hooks'
 import {
   EventCard,
   FeaturedEventCard,
-  MyEventsView,
   HOME_CATEGORIES,
+  MyEventsView,
 } from '@/components/events'
-import { useEvents, useSaveEvent } from '@/api/hooks'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { initialsOf } from '@/lib/initials'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DiscoverTab = 'discover' | 'myEvents'
 

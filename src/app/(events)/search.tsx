@@ -16,7 +16,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { useEvents } from '@/api/hooks'
+import { useEvents, useSaveEvent } from '@/api/hooks'
+import { useEventsStore } from '@/store'
+import { summarise } from '@/components/events/eventSummary'
 import {
   FILTER_CATEGORIES,
   POPULAR_SEARCHES,
@@ -74,6 +76,14 @@ function daysUntil(event: Event) {
 }
 
 export default function EventSearchScreen() {
+  const savedEventIds = useEventsStore((st) => st.savedEventIds)
+  const toggleSave = useEventsStore((st) => st.toggleSave)
+  const saveMutation = useSaveEvent()
+  const toggleSaveEvent = (id: string) =>
+    saveMutation.mutate(
+      { id, saved: !savedEventIds.includes(id) },
+      { onSuccess: () => toggleSave(id) },
+    )
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
@@ -383,7 +393,12 @@ export default function EventSearchScreen() {
               <LoadingState variant="card" count={3} />
             ) : results.length > 0 ? (
               results.map((event) => (
-                <SearchResultCard key={event.id} event={event} />
+                <SearchResultCard
+                  key={event.id}
+                  event={event}
+                  saved={savedEventIds.includes(event.id)}
+                  onToggleSave={() => toggleSaveEvent(event.id)}
+                />
               ))
             ) : (
               <EmptyState
@@ -399,72 +414,218 @@ export default function EventSearchScreen() {
   )
 }
 
-function SearchResultCard({ event }: { event: Event }) {
+function SearchResultCard({
+  event,
+  saved,
+  onToggleSave,
+}: {
+  event: Event
+  saved: boolean
+  onToggleSave: () => void
+}) {
   const theme = useTheme()
-  const urgent = seatsUrgent(event)
+  const s = summarise(event)
+  const isFree = s.price === 'Free'
   return (
     <Pressable
-      style={[
-        styles.resultCard,
-        { backgroundColor: theme.surface },
-        { backgroundColor: theme.surface },
-      ]}
+      style={[cardStyles.card, shadows.sm, { backgroundColor: theme.surface }]}
       onPress={() => router.push(`/(events)/${event.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`Open event ${event.title}`}
     >
-      <View style={styles.resultImageWrap}>
-        <Image
-          source={{ uri: event.coverUrl }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-        />
-        <View style={styles.resultBookmark}>
-          <Icon
-            name="bookmark"
-            size={12}
-            tintColor={colors.light.neutral.white}
+      <View style={cardStyles.cover}>
+        {event.coverUrl ? (
+          <Image
+            source={{ uri: event.coverUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
           />
-        </View>
-        {event.seatsRemaining != null && (
-          <View style={styles.resultSeatsRow}>
-            <View
-              style={[
-                styles.resultSeatsDot,
-                { backgroundColor: urgent ? '#F87171' : '#34D399' },
-              ]}
+        ) : (
+          <View style={[StyleSheet.absoluteFill, cardStyles.placeholder]}>
+            <Icon
+              name="calendar"
+              size={24}
+              tintColor={colors.light.primary[300]}
             />
-            <Text style={styles.resultSeatsText}>
-              {event.seatsRemaining} seats left
-            </Text>
           </View>
         )}
+        <View style={cardStyles.scrim} />
+        {event.month && event.day ? (
+          <View style={cardStyles.dateBlock}>
+            <Text style={cardStyles.dateMonth}>{event.month}</Text>
+            <Text style={cardStyles.dateDay}>{event.day}</Text>
+          </View>
+        ) : null}
+        <Pressable
+          style={cardStyles.saveButton}
+          onPress={onToggleSave}
+          hitSlop={10}
+          accessibilityRole="button"
+          accessibilityLabel={saved ? 'Remove from saved' : 'Save event'}
+        >
+          <Icon
+            name={saved ? 'bookmark.fill' : 'bookmark'}
+            size={13}
+            tintColor="#FFFFFF"
+          />
+        </Pressable>
       </View>
-      <View style={styles.resultBody}>
+
+      <View style={cardStyles.body}>
         <Text
-          style={[styles.resultTitle, { color: theme.text }]}
+          style={[cardStyles.title, { color: theme.text }]}
           numberOfLines={2}
         >
           {event.title}
         </Text>
-        <View style={styles.resultMetaRow}>
-          <Icon
-            name="calendar"
-            size={12}
-            tintColor={colors.light.primary[500]}
-          />
-          <Text style={[styles.resultMetaText, { color: theme.textMuted }]}>
-            {event.date} · {event.time}
+        <View style={cardStyles.meta}>
+          <Icon name="clock" size={12} tintColor={colors.light.primary[500]} />
+          <Text
+            style={[cardStyles.metaText, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
+            {s.when}
           </Text>
         </View>
-        <View style={styles.resultMetaRow}>
+        <View style={cardStyles.meta}>
           <Icon name="mappin" size={12} tintColor={colors.light.primary[500]} />
-          <Text style={[styles.resultMetaText, { color: theme.textMuted }]}>
-            {event.isVirtual ? 'Virtual' : event.venue}
+          <Text
+            style={[cardStyles.metaText, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
+            {s.where}
           </Text>
+        </View>
+
+        <View style={cardStyles.footer}>
+          <View
+            style={[cardStyles.pricePill, isFree && cardStyles.pricePillFree]}
+          >
+            <Text
+              style={[
+                cardStyles.priceText,
+                { color: isFree ? theme.success : theme.text },
+              ]}
+            >
+              {s.price}
+            </Text>
+          </View>
+          {s.capacity ? (
+            <Text
+              style={[
+                cardStyles.capacityText,
+                { color: s.capacity.urgent ? theme.danger : theme.textMuted },
+              ]}
+              numberOfLines={1}
+            >
+              {s.capacity.text}
+            </Text>
+          ) : null}
         </View>
       </View>
     </Pressable>
   )
 }
+
+const cardStyles = StyleSheet.create({
+  card: {
+    borderRadius: 18,
+    overflow: 'hidden',
+  },
+  cover: {
+    height: 120,
+  },
+  placeholder: {
+    backgroundColor: colors.light.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(15,23,42,0.15)',
+  },
+  dateBlock: {
+    position: 'absolute',
+    left: 10,
+    bottom: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    alignItems: 'center',
+    minWidth: 44,
+  },
+  dateMonth: {
+    color: colors.light.primary[600],
+    fontSize: 10,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  dateDay: {
+    color: '#111827',
+    fontSize: 17,
+    fontWeight: '800',
+    lineHeight: 20,
+  },
+  saveButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: 'rgba(15,23,42,0.55)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  body: {
+    padding: 12,
+    gap: 5,
+  },
+  title: {
+    fontSize: 15,
+    fontWeight: '800',
+    lineHeight: 20,
+  },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  metaText: {
+    fontSize: 12,
+    flexShrink: 1,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 4,
+  },
+  pricePill: {
+    backgroundColor: colors.light.primary[50],
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  pricePillFree: {
+    backgroundColor: 'rgba(52,211,153,0.15)',
+  },
+  priceText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  capacityText: {
+    fontSize: 11,
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+})
 
 function SearchEmptyIcon() {
   const decorations: { name: SymbolViewProps['name']; style: object }[] = [

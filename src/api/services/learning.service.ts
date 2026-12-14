@@ -3,6 +3,7 @@ import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { CursorPaginated } from '@/api/services/posts.service'
 import type { Course, Lesson, LiveSession, Replay } from '@/types/learning'
+import { toCourse, type ApiCourse } from '@/lib/learning/courseMapping'
 import type { BuyCourseInput } from '@/types/payments'
 
 export interface CourseListParams {
@@ -102,9 +103,12 @@ export function createLearningService(
     listCourses: (params) =>
       client
         .get('/learning/courses', params as any)
-        .then((v) => toArray<Course>(v)),
+        .then((v) => toArray<ApiCourse>(v).map(toCourse)),
     getCourse: (id) =>
-      client.get(`/learning/courses/${id}`).then((v) => toObject<Course>(v)),
+      client.get(`/learning/courses/${id}`).then((v) => {
+        const raw = toObject<ApiCourse>(v)
+        return raw ? toCourse(raw) : undefined
+      }),
     getLesson: (id) =>
       client.get(`/learning/lessons/${id}`).then((v) => toObject<Lesson>(v)),
     saveLessonPosition: (id, positionSeconds) =>

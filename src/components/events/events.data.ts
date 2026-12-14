@@ -44,7 +44,8 @@ export function formatNaira(amount: number) {
 }
 
 export function seatsUrgent(event: Event) {
-  return (event.seatsRemaining ?? 0) < 10
+  // null means unlimited seats, so never urgent.
+  return event.seatsRemaining != null && event.seatsRemaining < 10
 }
 
 export function ticketIdFor(eventId: string) {

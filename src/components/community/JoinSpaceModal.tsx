@@ -21,6 +21,7 @@ interface JoinSpaceModalProps {
   space: Space | null
   onClose: () => void
   onAgree: () => void
+  loading?: boolean
 }
 
 export function JoinSpaceModal({
@@ -28,6 +29,7 @@ export function JoinSpaceModal({
   space,
   onClose,
   onAgree,
+  loading = false,
 }: JoinSpaceModalProps) {
   const theme = useTheme()
   if (!space) return null
@@ -137,6 +139,8 @@ export function JoinSpaceModal({
           <Button
             title="Agree & Join"
             onPress={onAgree}
+            loading={loading}
+            disabled={loading}
             style={styles.agreeButton}
           />
         </View>

@@ -19,9 +19,24 @@ export interface Course extends Auditable {
   progress?: number
   tags?: string[]
   isLive?: boolean
-  category:
-    'faith' | 'wellness' | 'career' | 'relationships' | 'business' | 'lifestyle'
+  /** Free text from the API (e.g. "Finance", "Career"). */
+  category: string
   publishedAt?: Date
+  // Fields from the courses response, kept so every detail can be shown.
+  instructorAvatarUrl?: string | null
+  language?: string | null
+  minTier?: string | null
+  currency?: string | null
+  priceMinorUnits?: number | null
+  pointsPrice?: number | null
+  priceLabel?: string
+  certificateEnabled?: boolean | null
+  totalModules?: number | null
+  durationMinutes?: number | null
+  totalDurationMinutes?: number | null
+  requirements?: string[] | null
+  whatYoullLearn?: string[] | null
+  thumbnailUrl?: string | null
 }
 
 export type LessonStatus =

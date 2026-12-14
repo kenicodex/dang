@@ -53,6 +53,39 @@ function CourseListCardBase({ course, onPress }: CourseListCardProps) {
           <Text style={[styles.metaText, { color: theme.textSoft }]}>
             {course.duration}
           </Text>
+          {!!course.totalModules && (
+            <>
+              <View style={styles.dot} />
+              <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                {course.totalModules}{' '}
+                {course.totalModules === 1 ? 'module' : 'modules'}
+              </Text>
+            </>
+          )}
+        </View>
+
+        <View style={styles.tagRow}>
+          {!!course.category && (
+            <View style={[styles.tag, { backgroundColor: theme.brandSoft }]}>
+              <Text style={[styles.tagText, { color: theme.brandText }]}>
+                {course.category}
+              </Text>
+            </View>
+          )}
+          {!!course.priceLabel && (
+            <View style={[styles.tag, { backgroundColor: theme.surfaceAlt }]}>
+              <Text style={[styles.tagText, { color: theme.text }]}>
+                {course.priceLabel}
+              </Text>
+            </View>
+          )}
+          {!!course.certificateEnabled && (
+            <View style={[styles.tag, { backgroundColor: theme.surfaceAlt }]}>
+              <Text style={[styles.tagText, { color: theme.text }]}>
+                Certificate
+              </Text>
+            </View>
+          )}
         </View>
 
         {showProgress && (
@@ -112,6 +145,21 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 1.5,
     backgroundColor: colors.light.textSoft,
+  },
+  tagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  tag: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  tagText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
   progressRow: {
     flexDirection: 'row',

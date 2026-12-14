@@ -1,24 +1,23 @@
-import { LoadingState } from '@/components/ui/ContentState'
-import { useTheme } from '@/hooks/use-theme'
-import { comingSoon } from '@/components/ui/comingSoon'
 import { BackButton } from '@/components/ui/BackButton'
-import { useMemo, useState } from 'react'
-import { useRouter } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { comingSoon } from '@/components/ui/comingSoon'
+import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
+import { useRouter } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { FilterChips } from '@/components/ui'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { useContinueWatching, useCourses, useEnrollments } from '@/api/hooks'
 import {
-  CATEGORIES,
-  FeaturedCourseCard,
   CourseListCard,
+  FeaturedCourseCard,
   MY_COURSES_FILTERS,
   type CourseListItem,
 } from '@/components/learning'
-import { useContinueWatching, useCourses, useEnrollments } from '@/api/hooks'
+import { FilterChips } from '@/components/ui'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type HubTab = 'discover' | 'myCourses'
@@ -28,7 +27,7 @@ export default function LearningHubScreen() {
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const [tab, setTab] = useState<HubTab>('discover')
-  const [category, setCategory] = useState(CATEGORIES[0])
+  const [category, setCategory] = useState('All')
   const [myCoursesFilter, setMyCoursesFilter] = useState(MY_COURSES_FILTERS[0])
 
   const coursesQuery = useCourses()
@@ -48,6 +47,14 @@ export default function LearningHubScreen() {
   )
   const allCourses: CourseListItem[] = (coursesQuery.data ?? []).map(
     (course) => ({ ...course, coverUrl: course.coverUrl ?? '' }),
+  )
+  // Categories come from the courses themselves, so every category the API uses is listed.
+  const categories = useMemo(
+    () => [
+      'All',
+      ...Array.from(new Set(allCourses.map((c) => c.category).filter(Boolean))),
+    ],
+    [allCourses],
   )
   const featuredCourse = allCourses[0]
 
@@ -123,7 +130,7 @@ export default function LearningHubScreen() {
                 )}
 
                 <FilterChips
-                  chips={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                  chips={categories.map((c) => ({ value: c, label: c }))}
                   value={category}
                   onChange={setCategory}
                 />

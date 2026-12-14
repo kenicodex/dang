@@ -18,10 +18,22 @@ export type SpaceMeetingTab = 'upcoming' | 'past'
  * The real `/spaces` API's `guidelines` is a single freeform string, unlike the
  * `Channel.guidelines: string[]` it otherwise mirrors.
  */
+/** The signed-in member's own membership, as the space detail returns it. */
+export interface SpaceMembership {
+  role?: string
+  status?: string
+  joinedAt?: string
+  guidelinesAcceptedAt?: string | null
+  mutedUntil?: string | null
+}
+
 export interface Space extends Omit<Channel, 'guidelines'> {
   type: SpaceType | string
   minTier?: string
   guidelines?: string
+  isMember?: boolean
+  membership?: SpaceMembership | null
+  myRole?: string | null
 }
 
 export interface CreateSpaceInput {
@@ -51,12 +63,67 @@ export interface SpaceMembersParams {
   q?: string
 }
 
-export interface SpaceMember extends Auditable {
-  spaceId: string
-  memberId: string
-  role: SpaceMemberRole
+/**
+ * The list endpoint returns members in two shapes: the documented one
+ * (memberId + nested profile) and a flat one (userId + displayName/handle/avatarUrl).
+ * Read through `spaceMemberKey` and the optional fields, never assume one.
+ */
+export interface SpaceMemberUser {
+  id?: string
+  /** Current shape: profile fields nested under the user. */
+  profile?: Pick<
+    MemberProfile,
+    'id' | 'displayName' | 'handle' | 'avatarUrl'
+  > | null
+  displayName?: string
+  handle?: string
+  avatarUrl?: string | null
+}
+
+export interface SpaceMember extends Partial<Auditable> {
+  /** Membership row id (the members endpoint's `id`). */
+  id?: string
+  spaceId?: string
+  memberId?: string
+  userId?: string
+  role?: SpaceMemberRole
   profile?: Pick<MemberProfile, 'id' | 'displayName' | 'handle' | 'avatarUrl'>
-  joinedAt: string
+  /** Current shape: the member's user record. */
+  user?: SpaceMemberUser | null
+  displayName?: string
+  handle?: string
+  avatarUrl?: string | null
+  joinedAt?: string
+}
+
+/** Stable identity for a member row, whichever shape the API returned. */
+export function spaceMemberKey(member: SpaceMember): string {
+  return (
+    member.memberId ?? member.id ?? member.userId ?? member.profile?.id ?? ''
+  )
+}
+
+/** The member's user id, whichever shape the API returned. */
+export function spaceMemberUserId(member: SpaceMember): string | undefined {
+  return (
+    member.userId ?? member.user?.id ?? member.profile?.id ?? member.memberId
+  )
+}
+
+/** Display fields for a member row, whichever shape the API returned. */
+export function spaceMemberView(member: SpaceMember) {
+  const user = member.user ?? undefined
+  const profile = member.profile ?? user?.profile ?? undefined
+  return {
+    displayName:
+      profile?.displayName ??
+      user?.displayName ??
+      member.displayName ??
+      'Member',
+    handle: profile?.handle ?? user?.handle ?? member.handle,
+    avatarUrl:
+      profile?.avatarUrl ?? user?.avatarUrl ?? member.avatarUrl ?? undefined,
+  }
 }
 
 export interface ApplyToJoinInput {

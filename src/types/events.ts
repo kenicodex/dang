@@ -58,7 +58,8 @@ export interface Event extends Auditable {
   isFeatured?: boolean
   priceLabel?: string
   priceAmount?: number
-  seatsRemaining?: number
+  /** null means no seat limit. */
+  seatsRemaining?: number | null
   durationLabel?: string
   goingLabel?: string
   agenda?: EventAgendaItem[]

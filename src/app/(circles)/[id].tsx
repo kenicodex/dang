@@ -48,7 +48,7 @@ export default function CircleDetailScreen() {
   const handleApply = async () => {
     if (!id) return
     try {
-      await applyToSpace(id)
+      await applyToSpace({ id, acceptGuidelines: true })
       setApplied(true)
       showToast('Your application has been sent for review.', 'success')
     } catch (err) {

@@ -66,11 +66,13 @@ export default function EventDetailScreen() {
 
   const isGoing = rsvpedEventIds.includes(event.id)
   const capacity = event.capacity ?? 0
+  // null means unlimited seats: no sold-out state and no progress bar.
+  const unlimited = event.seatsRemaining === null
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const urgent = seatsUrgent(event)
   const isSaved = savedEventIds.includes(event.id)
-  const isFull = !isGoing && capacity > 0 && remaining <= 0
+  const isFull = !isGoing && !unlimited && capacity > 0 && remaining <= 0
 
   const toggleSave = () =>
     saveMutation.mutate(
@@ -243,7 +245,7 @@ export default function EventDetailScreen() {
                 />
               </View>
 
-              {capacity > 0 && (
+              {(unlimited || capacity > 0) && (
                 <View
                   style={[
                     [styles.seatsCard, { backgroundColor: theme.successSoft }],
@@ -268,36 +270,40 @@ export default function EventDetailScreen() {
                         ],
                       ]}
                     >
-                      {remaining} seats remaining
+                      {unlimited
+                        ? 'Unlimited seats'
+                        : `${remaining} seats remaining`}
                     </Text>
                   </View>
-                  <View style={styles.seatsBarRow}>
-                    <View
-                      style={[
-                        styles.seatsBarTrack,
-                        urgent && styles.seatsBarTrackUrgent,
-                      ]}
-                    >
+                  {!unlimited && (
+                    <View style={styles.seatsBarRow}>
                       <View
                         style={[
-                          [
-                            styles.seatsBarFill,
-                            { backgroundColor: theme.success },
-                          ],
-                          urgent && [
-                            styles.seatsBarFillUrgent,
-                            { backgroundColor: theme.danger },
-                          ],
-                          { width: `${progress * 100}%` },
+                          styles.seatsBarTrack,
+                          urgent && styles.seatsBarTrackUrgent,
                         ]}
-                      />
+                      >
+                        <View
+                          style={[
+                            [
+                              styles.seatsBarFill,
+                              { backgroundColor: theme.success },
+                            ],
+                            urgent && [
+                              styles.seatsBarFillUrgent,
+                              { backgroundColor: theme.danger },
+                            ],
+                            { width: `${progress * 100}%` },
+                          ]}
+                        />
+                      </View>
+                      <Text
+                        style={[styles.seatsTotal, { color: theme.textMuted }]}
+                      >
+                        {capacity}
+                      </Text>
                     </View>
-                    <Text
-                      style={[styles.seatsTotal, { color: theme.textMuted }]}
-                    >
-                      {capacity}
-                    </Text>
-                  </View>
+                  )}
                 </View>
               )}
 

@@ -1,15 +1,15 @@
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
+import { LinearGradient } from 'expo-linear-gradient'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { seatsUrgent } from './events.data'
 import type { Event } from '@/types/events'
+import { summarise, URGENT_SEATS } from './eventSummary'
 
 interface EventCardProps {
   event: Event
@@ -27,72 +27,77 @@ function EventCardBase({
   onRSVP,
 }: EventCardProps) {
   const theme = useTheme()
-  const urgent = seatsUrgent(event)
+  const s = summarise(event)
+  const isFree = s.price === 'Free'
 
   return (
     <Pressable
-      style={[
-        styles.card,
-        { backgroundColor: theme.surface },
-        { backgroundColor: theme.surface },
-      ]}
+      style={[styles.card, shadows.sm, { backgroundColor: theme.surface }]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open event ${event.title}`}
     >
-      <View style={styles.imageWrap}>
-        <Image
-          source={{ uri: event.coverUrl }}
-          style={styles.image}
-          contentFit="cover"
+      <View style={styles.cover}>
+        {event.coverUrl ? (
+          <Image
+            source={{ uri: event.coverUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+        ) : (
+          <View style={[StyleSheet.absoluteFill, styles.coverPlaceholder]}>
+            <Icon
+              name="calendar"
+              size={32}
+              tintColor={colors.light.primary[300]}
+            />
+          </View>
+        )}
+        <LinearGradient
+          colors={['rgba(15,23,42,0)', 'rgba(15,23,42,0.55)']}
+          style={StyleSheet.absoluteFill}
         />
 
-        <View style={styles.topRow}>
-          <View style={styles.badgeRow}>
-            {event.category && (
-              <View style={styles.categoryBadge}>
-                <Text style={styles.categoryBadgeText}>{event.category}</Text>
+        <View style={styles.coverTop}>
+          <View style={styles.chips}>
+            {event.category ? (
+              <View style={styles.chip}>
+                <Text style={styles.chipText}>{event.category}</Text>
               </View>
-            )}
-            {event.isVirtual && (
-              <View style={styles.virtualBadge}>
-                <Icon
-                  name="video.fill"
-                  size={11}
-                  tintColor={colors.light.neutral.white}
-                />
-                <Text style={styles.virtualBadgeText}>Virtual</Text>
+            ) : null}
+            {event.isVirtual ? (
+              <View style={styles.chip}>
+                <Icon name="video.fill" size={11} tintColor="#FFFFFF" />
+                <Text style={styles.chipText}>Virtual</Text>
               </View>
-            )}
+            ) : null}
+            {event.isFeatured ? (
+              <View style={[styles.chip, styles.chipAccent]}>
+                <Text style={styles.chipText}>Featured</Text>
+              </View>
+            ) : null}
           </View>
           <Pressable
             style={styles.saveButton}
             onPress={onToggleSave}
-            hitSlop={8}
+            hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={saved ? 'Remove from saved' : 'Save event'}
           >
             <Icon
               name={saved ? 'bookmark.fill' : 'bookmark'}
-              size={14}
-              tintColor={colors.light.neutral.white}
+              size={15}
+              tintColor="#FFFFFF"
             />
           </Pressable>
         </View>
 
-        {event.seatsRemaining != null && (
-          <View style={styles.seatsRow}>
-            <View
-              style={[
-                styles.seatsDot,
-                { backgroundColor: urgent ? '#F87171' : '#34D399' },
-              ]}
-            />
-            <Text style={styles.seatsText}>
-              {event.seatsRemaining} seats left
-            </Text>
+        {event.month && event.day ? (
+          <View style={styles.dateBlock}>
+            <Text style={styles.dateMonth}>{event.month}</Text>
+            <Text style={styles.dateDay}>{event.day}</Text>
           </View>
-        )}
+        ) : null}
       </View>
 
       <View style={styles.body}>
@@ -100,165 +105,280 @@ function EventCardBase({
           {event.title}
         </Text>
 
-        <View style={styles.metaRow}>
-          <Icon
-            name="calendar"
-            size={13}
-            tintColor={colors.light.primary[500]}
-          />
-          <Text style={[styles.metaText, { color: theme.textMuted }]}>
-            {event.date} · {event.time}
+        <View style={styles.meta}>
+          <Icon name="clock" size={13} tintColor={colors.light.primary[500]} />
+          <Text
+            style={[styles.metaText, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
+            {s.when}
           </Text>
         </View>
-        <View style={styles.metaRow}>
+        <View style={styles.meta}>
           <Icon name="mappin" size={13} tintColor={colors.light.primary[500]} />
-          <Text style={[styles.metaText, { color: theme.textMuted }]}>
-            {event.isVirtual ? 'Virtual' : event.venue}
+          <Text
+            style={[styles.metaText, { color: theme.textMuted }]}
+            numberOfLines={1}
+          >
+            {s.where}
           </Text>
         </View>
-        {event.host && (
-          <View style={styles.metaRow}>
+        {s.host ? (
+          <View style={styles.meta}>
             <Icon
               name="person.2"
               size={13}
               tintColor={colors.light.primary[500]}
             />
-            <Text style={[styles.metaText, { color: theme.textMuted }]}>
-              {event.host}
+            <Text
+              style={[styles.metaText, { color: theme.textMuted }]}
+              numberOfLines={1}
+            >
+              {s.host}
             </Text>
           </View>
-        )}
+        ) : null}
+
+        <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
         <View style={styles.footer}>
-          <Text
-            style={[
-              [styles.price, { color: theme.text }],
-              event.priceLabel === 'Free' && [
-                styles.priceFree,
-                { color: theme.success },
-              ],
-            ]}
-          >
-            {event.priceLabel ?? 'Free'}
-          </Text>
-          <Button
-            title="RSVP"
-            size="sm"
-            onPress={onRSVP}
-            style={styles.rsvpButton}
-          />
+          <View style={styles.footerInfo}>
+            <View style={styles.priceRow}>
+              <View style={[styles.pricePill, isFree && styles.pricePillFree]}>
+                <Text
+                  style={[
+                    styles.priceText,
+                    { color: isFree ? theme.success : theme.text },
+                  ]}
+                >
+                  {s.price}
+                </Text>
+              </View>
+              {s.attendance ? (
+                <Text style={[styles.attendance, { color: theme.textMuted }]}>
+                  {s.attendance}
+                </Text>
+              ) : null}
+            </View>
+            {s.capacity ? (
+              <View style={styles.capacityRow}>
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      backgroundColor: s.capacity.urgent
+                        ? theme.danger
+                        : theme.success,
+                    },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.capacityText,
+                    {
+                      color: s.capacity.urgent ? theme.danger : theme.textMuted,
+                    },
+                  ]}
+                >
+                  {s.capacity.text}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          {s.going ? (
+            <View style={[styles.goingButton, { borderColor: theme.success }]}>
+              <Icon
+                name="checkmark.circle.fill"
+                size={14}
+                tintColor={theme.success}
+              />
+              <Text style={[styles.goingText, { color: theme.success }]}>
+                Going
+              </Text>
+            </View>
+          ) : (
+            <Pressable
+              style={[styles.rsvpButton, { backgroundColor: theme.text }]}
+              onPress={onRSVP}
+              accessibilityRole="button"
+              accessibilityLabel={s.waitlist ? 'Join waitlist' : 'RSVP'}
+            >
+              <Text style={[styles.rsvpText, { color: theme.bg }]}>
+                {s.waitlist ? 'Join waitlist' : s.soldOut ? 'Sold out' : 'RSVP'}
+              </Text>
+            </Pressable>
+          )}
         </View>
       </View>
     </Pressable>
   )
 }
 
+export const EventCard = memo(EventCardBase)
+
 const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     overflow: 'hidden',
-    marginBottom: 16,
-    ...shadows.sm,
   },
-  imageWrap: {
-    height: 170,
+  cover: {
+    height: 150,
   },
-  image: {
-    ...StyleSheet.absoluteFill,
+  coverPlaceholder: {
+    backgroundColor: colors.light.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  topRow: {
+  coverTop: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     padding: 12,
   },
-  badgeRow: {
+  chips: {
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: 6,
+    flex: 1,
+    marginRight: 8,
   },
-  categoryBadge: {
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  categoryBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.light.neutral.white,
-  },
-  virtualBadge: {
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: colors.light.primary[500],
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: 'rgba(15,23,42,0.55)',
     borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
   },
-  virtualBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.light.neutral.white,
+  chipAccent: {
+    backgroundColor: colors.light.primary[500],
+  },
+  chipText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   saveButton: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(15,23,42,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  seatsRow: {
+  dateBlock: {
     position: 'absolute',
     left: 12,
     bottom: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    alignItems: 'center',
+    minWidth: 52,
+  },
+  dateMonth: {
+    color: colors.light.primary[600],
+    fontSize: 11,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  dateDay: {
+    color: '#111827',
+    fontSize: 20,
+    fontWeight: '800',
+    lineHeight: 24,
+  },
+  body: {
+    padding: 14,
+    gap: 6,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '800',
+    lineHeight: 21,
+  },
+  meta: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  seatsDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  seatsText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.light.neutral.white,
-  },
-  body: {
-    padding: 16,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 10,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
   metaText: {
     fontSize: 13,
+    flexShrink: 1,
+  },
+  divider: {
+    height: 1,
+    marginTop: 4,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 8,
+    gap: 12,
+    marginTop: 4,
   },
-  price: {
-    fontSize: 16,
+  footerInfo: {
+    flex: 1,
+    gap: 5,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  pricePill: {
+    backgroundColor: colors.light.primary[50],
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  pricePillFree: {
+    backgroundColor: 'rgba(52,211,153,0.15)',
+  },
+  priceText: {
+    fontSize: 13,
     fontWeight: '800',
   },
-  priceFree: {},
+  attendance: {
+    fontSize: 12,
+  },
+  capacityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  capacityText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
   rsvpButton: {
     borderRadius: 999,
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  rsvpText: {
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  goingButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1.5,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  goingText: {
+    fontSize: 13,
+    fontWeight: '800',
   },
 })
-
-export const EventCard = memo(EventCardBase)

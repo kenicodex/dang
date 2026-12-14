@@ -84,10 +84,27 @@ export function useUpdateSpaceMutation() {
   })
 }
 
+/** Upper bound on pages fetched for one space's member list. */
+const MAX_MEMBER_PAGES = 20
+
 export function useSpaceMembers(id: string) {
   return useQuery({
     queryKey: spacesKeys.members(id),
-    queryFn: () => spacesApi.listSpaceMembers(id).then((page) => page.items),
+    queryFn: async () => {
+      // Walk every cursor page so large spaces show all members, not just the first 20.
+      const all: SpaceMember[] = []
+      let cursor: string | undefined
+      for (let page = 0; page < MAX_MEMBER_PAGES; page++) {
+        const result = await spacesApi.listSpaceMembers(id, {
+          limit: 100,
+          cursor,
+        })
+        all.push(...result.items)
+        if (!result.hasMore || !result.nextCursor) break
+        cursor = result.nextCursor
+      }
+      return all
+    },
     enabled: !!id,
   })
 }
@@ -95,8 +112,14 @@ export function useSpaceMembers(id: string) {
 export function useJoinSpaceMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => spacesApi.joinSpace(id),
-    onSuccess: (_data, id) => {
+    mutationFn: ({
+      id,
+      acceptGuidelines,
+    }: {
+      id: string
+      acceptGuidelines: boolean
+    }) => spacesApi.joinSpace(id, { acceptGuidelines }),
+    onSuccess: (_data, { id }) => {
       patchSpaceMemberCount(queryClient, id, 1)
       queryClient.invalidateQueries({ queryKey: spacesKeys.members(id) })
       useCommunityStore.getState().joinSpace(id)
@@ -125,7 +148,13 @@ export function useInviteToSpaceMutation() {
 
 export function useApplyToSpaceMutation() {
   return useMutation({
-    mutationFn: (id: string) => spacesApi.applyToSpace(id),
+    mutationFn: ({
+      id,
+      acceptGuidelines,
+    }: {
+      id: string
+      acceptGuidelines: boolean
+    }) => spacesApi.applyToSpace(id, { acceptGuidelines }),
   })
 }
 

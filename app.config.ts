@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '21',
+    buildNumber: '23',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
@@ -63,7 +63,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
-    versionCode: 21,
+    versionCode: 23,
   },
   web: {
     output: 'static',
@@ -94,6 +94,13 @@ const config: ExpoConfig = {
           ] as [string, Record<string, unknown>],
         ]
       : []),
+    [
+      'expo-calendar',
+      {
+        calendarPermission:
+          'Allow $(PRODUCT_NAME) to add events you RSVP to into your calendar.',
+      },
+    ],
     [
       'expo-image-picker',
       {

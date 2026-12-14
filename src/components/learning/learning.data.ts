@@ -7,6 +7,10 @@ export interface CourseListItem {
   duration: string
   category: string
   progress?: number
+  totalModules?: number | null
+  priceLabel?: string
+  certificateEnabled?: boolean | null
+  language?: string | null
 }
 
 export interface FeaturedCourse extends Omit<CourseListItem, 'coverUrl'> {

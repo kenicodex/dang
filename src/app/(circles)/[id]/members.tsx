@@ -18,9 +18,10 @@ import {
   useSpaceApplications,
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
-import type {
-  AssignableSpaceRole,
-  SpaceMemberRole,
+import {
+  spaceMemberKey,
+  type AssignableSpaceRole,
+  type SpaceMemberRole,
 } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -197,13 +198,13 @@ export default function CircleMembersScreen() {
             const displayName = member.profile?.displayName ?? 'Member'
             return (
               <Pressable
-                key={member.memberId}
+                key={spaceMemberKey(member)}
                 style={[
                   styles.row,
                   { backgroundColor: theme.surface },
                   { backgroundColor: theme.surface },
                 ]}
-                onPress={() => setRoleSheetMemberId(member.memberId)}
+                onPress={() => setRoleSheetMemberId(spaceMemberKey(member))}
               >
                 <Avatar initials={initialsFor(displayName)} size="md" />
                 <View style={styles.rowText}>
@@ -220,7 +221,7 @@ export default function CircleMembersScreen() {
                 </View>
                 <View style={styles.roleBadge}>
                   <Text style={styles.roleBadgeText}>
-                    {ROLE_LABEL[member.role]}
+                    {member.role ? ROLE_LABEL[member.role] : ''}
                   </Text>
                 </View>
               </Pressable>

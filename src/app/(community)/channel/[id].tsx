@@ -1,11 +1,10 @@
-import { useEngagementStore } from '@/store/useEngagementStore'
-import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
@@ -17,7 +16,12 @@ import {
   useSpace,
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
-import type { SpaceMember } from '@/api/services/spaces.service'
+import {
+  spaceMemberKey,
+  spaceMemberUserId,
+  spaceMemberView,
+  type SpaceMember,
+} from '@/api/services/spaces.service'
 import { JoinSpaceModal } from '@/components/community/JoinSpaceModal'
 import { LeaveSpaceSheet } from '@/components/community/LeaveSpaceSheet'
 import { toLegacyPost } from '@/components/community/postAdapters'
@@ -30,10 +34,10 @@ import { GlassView } from '@/components/ui/GlassView'
 import { NotFoundState } from '@/components/ui/NotFoundState'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DetailTab = 'trending' | 'media' | 'about'
 
@@ -49,8 +53,9 @@ function initialsFor(name: string) {
 
 function MemberRow({ member }: { member: SpaceMember }) {
   const theme = useTheme()
-  const displayName = member.profile?.displayName ?? 'Member'
-  const handle = member.profile?.handle ? `@${member.profile.handle}` : ''
+  const view = spaceMemberView(member)
+  const displayName = view.displayName
+  const handle = view.handle ? `@${view.handle}` : ''
   return (
     <View style={styles.memberListRow}>
       <Avatar initials={initialsFor(displayName)} size="md" />
@@ -102,28 +107,39 @@ export default function SpaceDetailScreen() {
     isError: isSpaceError,
     refetch: refetchSpace,
   } = useSpace(id ?? '')
-  const { data: members = [] } = useSpaceMembers(id ?? '')
+  const {
+    data: members = [],
+    isPending: membersLoading,
+    isError: membersError,
+    refetch: refetchMembers,
+  } = useSpaceMembers(id ?? '')
   const { mutateAsync: joinSpace, isPending: isJoining } =
     useJoinSpaceMutation()
   const { mutateAsync: applyToSpace, isPending: isApplying } =
     useApplyToSpaceMutation()
   const { mutateAsync: leaveSpace } = useLeaveSpaceMutation()
 
+  // The space detail says whether I'm a member; the member list is the fallback.
   const isJoined =
-    !!currentUserId &&
-    members.some((member) => member.memberId === currentUserId)
+    !!space?.isMember ||
+    !!space?.membership ||
+    (!!currentUserId &&
+      members.some((member) => spaceMemberUserId(member) === currentUserId))
+  const joinedOn = space?.membership?.joinedAt
+    ? new Date(space.membership.joinedAt).toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : undefined
   const moderator = members.find(
     (member) => member.role === 'LEADER' || member.role === 'MODERATOR',
   )
-  const otherMembers = useMemo(
-    () => members.filter((member) => member !== moderator),
-    [members, moderator],
-  )
+  const allMembers = useMemo(() => members, [members])
 
   const [tab, setTab] = useState<DetailTab>('trending')
   const [rulesVisible, setRulesVisible] = useState(false)
   const [leaveVisible, setLeaveVisible] = useState(false)
-  const [showAllMembers, setShowAllMembers] = useState(false)
 
   const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', {
     sort: 'NEW',
@@ -344,6 +360,12 @@ export default function SpaceDetailScreen() {
                   />
                 )}
               </View>
+
+              {isJoined && joinedOn && (
+                <Text style={[styles.tagline, { color: theme.textMuted }]}>
+                  Joined {joinedOn}
+                </Text>
+              )}
             </View>
           </>
         }
@@ -399,41 +421,65 @@ export default function SpaceDetailScreen() {
                       </View>
                     ))}
 
-                    {moderator && (
-                      <>
-                        <View style={styles.aboutDivider} />
+                    <View style={styles.aboutDivider} />
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      Moderated by
+                    </Text>
+                    {membersLoading ? (
+                      <LoadingState variant="list" count={1} />
+                    ) : membersError ? (
+                      <View style={styles.membersStatus}>
                         <Text
-                          style={[styles.aboutHeading, { color: theme.text }]}
+                          style={[styles.aboutRule, { color: theme.textAlt }]}
                         >
-                          Moderated by
+                          Couldn&apos;t load moderators.
                         </Text>
-                        <MemberRow member={moderator} />
-                      </>
+                        <Button
+                          title="Try again"
+                          variant="outline"
+                          size="sm"
+                          onPress={() => refetchMembers()}
+                        />
+                      </View>
+                    ) : moderator ? (
+                      <MemberRow member={moderator} />
+                    ) : (
+                      <Text
+                        style={[styles.aboutRule, { color: theme.textAlt }]}
+                      >
+                        No moderators yet.
+                      </Text>
                     )}
 
-                    {!!otherMembers.length && (
-                      <>
-                        <View style={styles.aboutDivider} />
+                    <View style={styles.aboutDivider} />
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      Members
+                    </Text>
+                    {membersLoading ? (
+                      <LoadingState variant="list" count={3} />
+                    ) : membersError ? (
+                      <View style={styles.membersStatus}>
                         <Text
-                          style={[styles.aboutHeading, { color: theme.text }]}
+                          style={[styles.aboutRule, { color: theme.textAlt }]}
                         >
-                          Members
+                          Couldn&apos;t load members. Check your connection and
+                          try again.
                         </Text>
-                        {(showAllMembers
-                          ? otherMembers
-                          : otherMembers.slice(0, 2)
-                        ).map((member) => (
-                          <MemberRow key={member.memberId} member={member} />
+                        <Button
+                          title="Try again"
+                          variant="outline"
+                          size="sm"
+                          onPress={() => refetchMembers()}
+                        />
+                      </View>
+                    ) : allMembers.length ? (
+                      <>
+                        {allMembers.map((member, index) => (
+                          <MemberRow
+                            key={spaceMemberKey(member) || `member-${index}`}
+                            member={member}
+                          />
                         ))}
-                        {otherMembers.length > 2 && (
-                          <Pressable
-                            onPress={() => setShowAllMembers((v) => !v)}
-                          >
-                            <Text style={styles.seeMore}>
-                              {showAllMembers ? 'see less' : 'see more'}
-                            </Text>
-                          </Pressable>
-                        )}
                         <Pressable
                           onPress={() =>
                             router.push(`/(circles)/${space.id}/members`)
@@ -442,6 +488,12 @@ export default function SpaceDetailScreen() {
                           <Text style={styles.seeMore}>Manage members</Text>
                         </Pressable>
                       </>
+                    ) : (
+                      <Text
+                        style={[styles.aboutRule, { color: theme.textAlt }]}
+                      >
+                        No members yet. Invite someone to get started.
+                      </Text>
                     )}
 
                     <Pressable
@@ -474,13 +526,14 @@ export default function SpaceDetailScreen() {
         visible={rulesVisible}
         space={space}
         onClose={() => setRulesVisible(false)}
+        loading={isJoining || isApplying}
         onAgree={async () => {
           try {
             if (space.isPrivate) {
-              await applyToSpace(space.id)
+              await applyToSpace({ id: space.id, acceptGuidelines: true })
               showToast('Your application has been sent for review.', 'success')
             } else {
-              await joinSpace(space.id)
+              await joinSpace({ id: space.id, acceptGuidelines: true })
             }
           } catch (err) {
             const message =
@@ -615,6 +668,10 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 40,
+  },
+  membersStatus: {
+    gap: 10,
+    alignItems: 'flex-start',
   },
   aboutSection: {
     gap: 12,

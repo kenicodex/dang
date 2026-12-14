@@ -33,6 +33,7 @@ import { eventsApi, type EventPrice } from '@/api/services/events.service'
 import { ApiError } from '@/api/client'
 import { seatsUrgent, formatNaira } from '@/components/events'
 import { useEventsStore, useUIStore } from '@/store'
+import { addIcsEventToCalendar } from '@/lib/calendarSync'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
@@ -109,6 +110,8 @@ export default function EventRSVPScreen() {
   const total = quote?.total ?? ticketPrice + processingFee - discount
 
   const capacity = event.capacity ?? 0
+  // null means unlimited seats: no sold-out state and no progress bar.
+  const unlimited = event.seatsRemaining === null
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const canConfirm = fullName.trim().length > 0 && email.trim().length > 0
@@ -116,6 +119,25 @@ export default function EventRSVPScreen() {
     cardNumber.trim().length > 0 &&
     expiry.trim().length > 0 &&
     cvv.trim().length > 0
+
+  // Adds the event's date, time and location to the device calendar
+  // straight after RSVP, using the server's .ics file as the source.
+  const addToCalendarAutomatically = (eventId: string, title: string) => {
+    calendarMutation.mutate(eventId, {
+      onSuccess: async (ics) => {
+        const outcome = await addIcsEventToCalendar(ics, title)
+        if (outcome === 'added') {
+          showToast('Added to your calendar.', 'success')
+        } else if (outcome === 'denied') {
+          showToast(
+            'Allow calendar access in Settings to add events automatically.',
+            'info',
+          )
+        }
+      },
+      onError: () => undefined,
+    })
+  }
 
   const goBack = () => {
     if (step === 'payment') setStep('details')
@@ -382,7 +404,7 @@ export default function EventRSVPScreen() {
           </View>
         </View>
 
-        {capacity > 0 && (
+        {(unlimited || capacity > 0) && (
           <View
             style={[
               [styles.seatsCard, { backgroundColor: theme.successSoft }],
@@ -404,31 +426,33 @@ export default function EventRSVPScreen() {
                   urgent && [styles.seatsLabelUrgent, { color: theme.danger }],
                 ]}
               >
-                {remaining} seats remaining
+                {unlimited ? 'Unlimited seats' : `${remaining} seats remaining`}
               </Text>
             </View>
-            <View style={styles.seatsBarRow}>
-              <View
-                style={[
-                  styles.seatsBarTrack,
-                  urgent && styles.seatsBarTrackUrgent,
-                ]}
-              >
+            {!unlimited && (
+              <View style={styles.seatsBarRow}>
                 <View
                   style={[
-                    [styles.seatsBarFill, { backgroundColor: theme.success }],
-                    urgent && [
-                      styles.seatsBarFillUrgent,
-                      { backgroundColor: theme.danger },
-                    ],
-                    { width: `${progress * 100}%` },
+                    styles.seatsBarTrack,
+                    urgent && styles.seatsBarTrackUrgent,
                   ]}
-                />
+                >
+                  <View
+                    style={[
+                      [styles.seatsBarFill, { backgroundColor: theme.success }],
+                      urgent && [
+                        styles.seatsBarFillUrgent,
+                        { backgroundColor: theme.danger },
+                      ],
+                      { width: `${progress * 100}%` },
+                    ]}
+                  />
+                </View>
+                <Text style={[styles.seatsTotal, { color: theme.textMuted }]}>
+                  {capacity}
+                </Text>
               </View>
-              <Text style={[styles.seatsTotal, { color: theme.textMuted }]}>
-                {capacity}
-              </Text>
-            </View>
+            )}
           </View>
         )}
 
@@ -715,6 +739,7 @@ export default function EventRSVPScreen() {
                 if (result.checkoutUrl)
                   await Linking.openURL(result.checkoutUrl)
                 setStep('success')
+                addToCalendarAutomatically(event.id, event.title)
               } catch (err) {
                 showToast(
                   err instanceof ApiError
