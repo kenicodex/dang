@@ -131,6 +131,7 @@ export default function OnboardingScreen() {
           title="Get started"
           size="lg"
           style={styles.ctaButton}
+          textStyle={styles.ctaText}
           onPress={() => router.push('/(auth)/sign-up')}
         />
         <Text style={styles.signInRow}>
@@ -211,6 +212,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B0B0F',
     borderRadius: 30,
     paddingVertical: 16,
+  },
+  // The button's fill is fixed dark, so its label stays white in both schemes.
+  ctaText: {
+    color: '#FFFFFF',
   },
   signInRow: {
     color: '#F3F4F6',

@@ -1,4 +1,4 @@
-import { useTheme } from '@/hooks/use-theme'
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
@@ -13,16 +13,21 @@ import { GOOGLE_SIGN_IN_ENABLED } from '@/constants/features'
 
 export default function SignInChooserScreen() {
   const theme = useTheme()
+  const scheme = useResolvedScheme()
   const router = useRouter()
   const { appleAvailable, handleAppleSignIn, handleGoogleSignIn, isLoading } =
     useOAuthSignIn()
 
   return (
-    <FlowScreen>
+    <FlowScreen gradient={false}>
       <View style={styles.container}>
         <View style={styles.header}>
           <Image
-            source={require('@/assets/images/dang-logo-black.svg')}
+            source={
+              scheme === 'dark'
+                ? require('@/assets/images/dang-logo-white.svg')
+                : require('@/assets/images/dang-logo-black.svg')
+            }
             contentFit="contain"
             style={styles.logo}
           />
@@ -60,11 +65,15 @@ export default function SignInChooserScreen() {
           />
 
           <View style={styles.divider}>
-            <View style={styles.dividerLine} />
+            <View
+              style={[styles.dividerLine, { backgroundColor: theme.border }]}
+            />
             <Text style={[styles.dividerText, { color: theme.textSoft }]}>
               or
             </Text>
-            <View style={styles.dividerLine} />
+            <View
+              style={[styles.dividerLine, { backgroundColor: theme.border }]}
+            />
           </View>
 
           {appleAvailable && (
@@ -151,7 +160,6 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.light.border,
   },
   dividerText: {
     fontSize: 13,

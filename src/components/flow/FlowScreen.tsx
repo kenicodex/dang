@@ -8,12 +8,25 @@ import { colors } from '@/theme/colors'
 
 interface FlowScreenProps {
   children: ReactNode
+  /** Set to false for a flat background. @default true */
+  gradient?: boolean
 }
 
-export function FlowScreen({ children }: FlowScreenProps) {
+export function FlowScreen({ children, gradient = true }: FlowScreenProps) {
   const theme = useTheme()
+  if (!gradient) {
+    return (
+      <SafeAreaView style={[styles.fill, { backgroundColor: theme.bg }]}>
+        {children}
+      </SafeAreaView>
+    )
+  }
   return (
-    <LinearGradient colors={[theme.brandSoft, theme.bg]} style={styles.fill}>
+    // Ends at the surface colour, not the background, so the bottom is not pure black in dark mode.
+    <LinearGradient
+      colors={[theme.brandSoft, theme.surface]}
+      style={styles.fill}
+    >
       <SafeAreaView style={styles.fill}>{children}</SafeAreaView>
     </LinearGradient>
   )

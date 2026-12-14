@@ -1,4 +1,4 @@
-import { useTheme } from '@/hooks/use-theme'
+import { useResolvedScheme, useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
 import {
   ActivityIndicator,
@@ -40,12 +40,37 @@ export function Button({
   ...props
 }: ButtonProps) {
   const theme = useTheme()
+  const scheme = useResolvedScheme()
+  // Dark mode: the dark border token is nearly black on a black screen, so outlines use textSoft.
+  const outlineBorder = scheme === 'dark' ? theme.textSoft : theme.border
+  const variantStyle = (
+    {
+      primary: { backgroundColor: theme.text },
+      outline: {
+        backgroundColor: theme.surface,
+        borderColor: outlineBorder,
+      },
+      secondary: { borderColor: theme.brand },
+      ghost: {},
+      danger: { backgroundColor: theme.danger },
+    } as const
+  )[variant]
+  const labelColor = (
+    {
+      primary: theme.bg,
+      outline: theme.text,
+      secondary: theme.brandText,
+      ghost: theme.brandText,
+      danger: '#FFFFFF',
+    } as const
+  )[variant]
   return (
     <Pressable
       disabled={disabled || loading}
       style={[
         styles.base,
         styles[`variant_${variant}`],
+        variantStyle,
         styles[`size_${size}`],
         (disabled || loading) && styles.disabled,
         style as ViewStyle,
@@ -55,13 +80,18 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator
-          color={variant === 'outline' ? theme.text : '#FFFFFF'}
-        />
+        <ActivityIndicator color={labelColor} />
       ) : (
         <View style={styles.content}>
           {icon}
-          <Text style={[styles.text, styles[`text_${variant}`], textStyle]}>
+          <Text
+            style={[
+              styles.text,
+              { color: labelColor },
+              styles[`text_${variant}`],
+              textStyle,
+            ]}
+          >
             {title}
           </Text>
         </View>

@@ -2,7 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { Appearance, useColorScheme, type ColorSchemeName } from 'react-native'
+import { Appearance } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon'
@@ -21,7 +21,6 @@ import { themes } from '@/theme/themes'
 SplashScreen.preventAutoHideAsync()
 
 function RootLayout() {
-  const preference = useAppearanceStore((s) => s.preference)
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
   const resolved = useResolvedScheme()
   useEffect(() => {
@@ -31,12 +30,11 @@ function RootLayout() {
     hydrateAppearance()
   }, [hydrateAppearance])
   // Setting the app-wide scheme makes React Navigation and useColorScheme follow the choice.
+  // Always pass a concrete scheme: passing null crashes the Android bridge (non-null parameter).
+  // "System" passes the device's current scheme, and this effect re-runs when it changes.
   useEffect(() => {
-    // null hands control back to the device setting (React Native's documented reset).
-    Appearance.setColorScheme(
-      (preference === 'system' ? null : preference) as ColorSchemeName,
-    )
-  }, [preference])
+    Appearance.setColorScheme(resolved)
+  }, [resolved])
   // Screens with no explicit background fall back to the navigation theme, so it uses the same tokens.
   const tokens = themes[resolved]
   const navigationTheme =
