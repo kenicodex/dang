@@ -1,5 +1,6 @@
 import { BackButton } from '@/components/ui/BackButton'
 import { useTheme } from '@/hooks/use-theme'
+import { useMemo } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -10,6 +11,7 @@ import type { LeaderboardEntry } from '@/components/leaderboard'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
+import { useLeaderboard } from '@/api/hooks/rewards.hooks'
 
 const PODIUM_ORDER = [
   { rank: 3, ringColor: '#F9D6DE' },
@@ -17,10 +19,38 @@ const PODIUM_ORDER = [
   { rank: 2, ringColor: '#CFF3E0' },
 ]
 
+/**
+ * Maps one API leaderboard item to a row. The spec publishes no response schema
+ * for /rewards/leaderboard, so this reads the likely field names and skips
+ * anything without an id.
+ */
+function toEntry(raw: unknown): LeaderboardEntry | null {
+  if (!raw || typeof raw !== 'object') return null
+  const item = raw as Record<string, unknown>
+  const id = item.id ?? item.memberId
+  if (typeof id !== 'string' || id.length === 0) return null
+  const name =
+    typeof item.displayName === 'string' ? item.displayName : 'Member'
+  return {
+    id,
+    displayName: name,
+    avatarUrl: typeof item.avatarUrl === 'string' ? item.avatarUrl : '',
+    points: typeof item.points === 'number' ? item.points : 0,
+  }
+}
+
 export default function LeaderboardScreen() {
   const theme = useTheme()
-  // No API endpoint yet.
-  const leaderboard: LeaderboardEntry[] = []
+  const { data, isPending, isError, refetch } = useLeaderboard({
+    period: 'week',
+    limit: 50,
+  })
+  const leaderboard = useMemo(() => {
+    const rawEntries = Array.isArray(data?.entries) ? data.entries : []
+    return rawEntries
+      .map(toEntry)
+      .filter((e): e is LeaderboardEntry => e !== null)
+  }, [data])
   const podium = leaderboard.slice(0, 3)
 
   return (
@@ -104,7 +134,16 @@ export default function LeaderboardScreen() {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
         >
-          {leaderboard.length === 0 ? (
+          {isPending ? (
+            <EmptyState title="Loading rankings…" />
+          ) : isError ? (
+            <EmptyState
+              title="Couldn't load rankings"
+              description="Check your connection and try again."
+              actionLabel="Try again"
+              onAction={() => refetch()}
+            />
+          ) : leaderboard.length === 0 ? (
             <EmptyState title="No rankings yet" />
           ) : (
             leaderboard.map((entry, i) => (

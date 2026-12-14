@@ -14,6 +14,9 @@ export default function LearningLayout() {
       <Stack.Screen name="sessions" />
       <Stack.Screen name="session/[id]" />
       <Stack.Screen name="certificate/[id]" />
+      <Stack.Screen name="certificate/verify/[code]" />
+      <Stack.Screen name="certificates" />
+      <Stack.Screen name="quiz/[moduleId]" />
       <Stack.Screen name="replays" />
     </Stack>
   )

@@ -17,16 +17,20 @@ import { Badge } from '@/components/ui/Badge'
 import { Text } from '@/components/ui/Text'
 import { ActionSheet } from '@/components/ui/ActionSheet'
 import { STATUS_META } from '@/components/support/support.data'
-import { useSupportStore } from '@/store/useSupportStore'
+import { useReplyToTicket, useSupportTicket } from '@/api/hooks/support.hooks'
+import { toSupportRequest } from '@/lib/support/tickets'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
 export default function SupportChatScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
-  const sendMessage = useSupportStore((s) => s.sendMessage)
-  const resolveRequest = useSupportStore((s) => s.resolveRequest)
-  const reopenRequest = useSupportStore((s) => s.reopenRequest)
+  const ticketQuery = useSupportTicket(id)
+  const replyToTicket = useReplyToTicket()
+  const showToast = useUIStore((s) => s.showToast)
+  const request = ticketQuery.data
+    ? toSupportRequest(ticketQuery.data)
+    : undefined
   const insets = useSafeAreaInsets()
 
   const [draft, setDraft] = useState('')
@@ -50,12 +54,15 @@ export default function SupportChatScreen() {
   }
 
   const status = STATUS_META[request.status]
-  const isResolved = request.status === 'resolved'
-
-  const handleSend = () => {
-    if (!draft.trim()) return
-    sendMessage(request.id, draft.trim())
-    setDraft('')
+  const handleSend = async () => {
+    const body = draft.trim()
+    if (!body) return
+    try {
+      await replyToTicket.mutateAsync({ id: request.id, input: { body } })
+      setDraft('')
+    } catch {
+      showToast('Could not send your message. Please try again.', 'error')
+    }
   }
 
   return (
@@ -200,111 +207,42 @@ export default function SupportChatScreen() {
               </View>
             </View>
           ))}
-
-          {isResolved && (
-            <View
-              style={[
-                [styles.feedbackCard, { borderColor: theme.border }],
-                { backgroundColor: theme.surface },
-                { backgroundColor: theme.surface },
-              ]}
-            >
-              <Text style={[styles.feedbackTitle, { color: theme.text }]}>
-                Was Your Issue Resolved?
-              </Text>
-              <Text
-                style={[styles.feedbackSubtitle, { color: theme.textMuted }]}
-              >
-                Your feedback helps us improve
-              </Text>
-              <View style={styles.feedbackRow}>
-                <Pressable
-                  style={[styles.feedbackButton, styles.feedbackButtonYes]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Yes, the issue is resolved"
-                  onPress={() => resolveRequest(request.id, true)}
-                >
-                  <Icon
-                    name="hand.thumbsup"
-                    size={16}
-                    tintColor={theme.success}
-                  />
-                  <Text
-                    style={[
-                      styles.feedbackButtonText,
-                      { color: theme.success },
-                    ]}
-                  >
-                    Yes
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.feedbackButton, styles.feedbackButtonNo]}
-                  onPress={() => resolveRequest(request.id, false)}
-                >
-                  <Icon
-                    name="hand.thumbsdown"
-                    size={16}
-                    tintColor={theme.danger}
-                  />
-                  <Text
-                    style={[styles.feedbackButtonText, { color: theme.danger }]}
-                  >
-                    No
-                  </Text>
-                </Pressable>
-              </View>
-              <Pressable
-                style={styles.reopenRow}
-                onPress={() => reopenRequest(request.id)}
-              >
-                <Icon
-                  name="arrow.clockwise"
-                  size={13}
-                  tintColor={colors.light.primary[600]}
-                />
-                <Text style={styles.reopenText}>Reopen Issue</Text>
-              </Pressable>
-            </View>
-          )}
         </ScrollView>
 
-        {!isResolved && (
-          <View
+        <View
+          style={[
+            [styles.composer, { borderTopColor: theme.border }],
+            { backgroundColor: theme.bg },
+            { paddingBottom: insets.bottom + 10 },
+          ]}
+        >
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Type a message..."
+            placeholderTextColor={theme.textSoft}
             style={[
-              [styles.composer, { borderTopColor: theme.border }],
-              { backgroundColor: theme.bg },
-              { paddingBottom: insets.bottom + 10 },
+              [styles.composerInput, { color: theme.text }],
+              { backgroundColor: theme.surfaceAlt },
+              { backgroundColor: theme.surfaceAlt },
             ]}
+            multiline
+          />
+          <Pressable
+            style={[
+              styles.sendButton,
+              !draft.trim() && styles.sendButtonDisabled,
+            ]}
+            disabled={!draft.trim() || replyToTicket.isPending}
+            onPress={handleSend}
           >
-            <TextInput
-              value={draft}
-              onChangeText={setDraft}
-              placeholder="Type a message..."
-              placeholderTextColor={theme.textSoft}
-              style={[
-                [styles.composerInput, { color: theme.text }],
-                { backgroundColor: theme.surfaceAlt },
-                { backgroundColor: theme.surfaceAlt },
-              ]}
-              multiline
+            <Icon
+              name="paperplane.fill"
+              size={16}
+              tintColor={colors.light.neutral.white}
             />
-            <Pressable
-              style={[
-                styles.sendButton,
-                !draft.trim() && styles.sendButtonDisabled,
-              ]}
-              disabled={!draft.trim()}
-              onPress={handleSend}
-            >
-              <Icon
-                name="paperplane.fill"
-                size={16}
-                tintColor={colors.light.neutral.white}
-              />
-            </Pressable>
-          </View>
-        )}
+          </Pressable>
+        </View>
       </KeyboardAvoidingView>
 
       <ActionSheet

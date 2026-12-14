@@ -1,6 +1,6 @@
-import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
+import { Alert } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import {
   Pressable,
@@ -17,25 +17,86 @@ import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { ActionSheet } from '@/components/ui/ActionSheet'
 import { DangFooter } from '@/components/account/DangFooter'
-import { SUPPORT_CATEGORIES } from '@/components/support/support.data'
-import { useSupportStore } from '@/store/useSupportStore'
 import { colors } from '@/theme/colors'
+import { useHelpCategories } from '@/api/hooks/help.hooks'
+import { useCreateSupportTicket } from '@/api/hooks/support.hooks'
+import { uploadsApi } from '@/api/services/uploads.service'
+import { pickImageFromLibrary } from '@/lib/imagePicker'
+import { useUIStore } from '@/store/useUIStore'
+
+const MAX_ATTACHMENTS = 5
+
+interface Attachment {
+  uploadId: string
+  uri: string
+}
 
 export default function ContactSupportScreen() {
   const theme = useTheme()
-  const params = useLocalSearchParams<{ category?: string }>()
+  const params = useLocalSearchParams<{
+    category?: string
+    categoryId?: string
+  }>()
+  const categoriesQuery = useHelpCategories()
+  const categories = categoriesQuery.data ?? []
+  const [categoryId, setCategoryId] = useState(params.categoryId ?? '')
   const [category, setCategory] = useState(params.category ?? '')
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [uploading, setUploading] = useState(false)
   const [categorySheetVisible, setCategorySheetVisible] = useState(false)
-  const submitRequest = useSupportStore((s) => s.submitRequest)
+  const createTicket = useCreateSupportTicket()
+  const showToast = useUIStore((s) => s.showToast)
 
-  const canSubmit = !!category
+  const canSubmit =
+    !!categoryId &&
+    message.trim().length > 0 &&
+    !uploading &&
+    !createTicket.isPending
 
-  const handleSubmit = () => {
+  const handleAddAttachment = async () => {
+    if (attachments.length >= MAX_ATTACHMENTS) {
+      showToast(`You can attach up to ${MAX_ATTACHMENTS} files`, 'info')
+      return
+    }
+    const picked = await pickImageFromLibrary()
+    if (picked.status === 'denied') {
+      Alert.alert('Photos access needed', 'Allow photo access to attach files.')
+      return
+    }
+    if (picked.status !== 'success') return
+    setUploading(true)
+    try {
+      const uploaded = await uploadsApi.uploadImage(
+        picked.uri,
+        'SUPPORT_ATTACHMENT',
+      )
+      setAttachments((prev) => [
+        ...prev,
+        { uploadId: uploaded.uploadId, uri: picked.uri },
+      ])
+    } catch {
+      showToast('Could not upload that file. Please try again.', 'error')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const handleSubmit = async () => {
     if (!canSubmit) return
-    const request = submitRequest({ category, subject, message })
-    router.replace(`/(account)/help/request-submitted?id=${request.id}`)
+    try {
+      const ticket = await createTicket.mutateAsync({
+        body: message.trim(),
+        subject: subject.trim() || undefined,
+        categoryId,
+        attachmentUploadIds: attachments.map((a) => a.uploadId),
+        source: 'APP',
+      })
+      router.replace(`/(account)/help/request-submitted?id=${ticket.id}`)
+    } catch {
+      showToast('Could not send your request. Please try again.', 'error')
+    }
   }
 
   return (
@@ -119,7 +180,7 @@ export default function ContactSupportScreen() {
         />
 
         <Text style={[styles.fieldLabel, { color: theme.textAlt }]}>
-          Tell us more (Optional)
+          Tell us more
         </Text>
         <TextInput
           value={message}
@@ -142,22 +203,27 @@ export default function ContactSupportScreen() {
           style={[
             [styles.selectField, { borderColor: theme.border }],
             { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
           ]}
           accessibilityRole="button"
           accessibilityLabel="Add attachment"
-          onPress={() => comingSoon('Attachments')}
+          disabled={uploading}
+          onPress={handleAddAttachment}
         >
           <Icon name="paperclip" size={16} tintColor={theme.textSoft} />
           <Text
             style={[styles.attachmentPlaceholder, { color: theme.textSoft }]}
           >
-            Upload a screenshot or file
+            {uploading
+              ? 'Uploading...'
+              : attachments.length > 0
+                ? `${attachments.length} of ${MAX_ATTACHMENTS} attached, tap to add`
+                : 'Upload a screenshot or file'}
           </Text>
         </Pressable>
 
         <Button
-          title="Send request"
+          title={createTicket.isPending ? 'Sending...' : 'Send request'}
+          loading={createTicket.isPending}
           disabled={!canSubmit}
           onPress={handleSubmit}
           style={styles.submitButton}
@@ -169,9 +235,12 @@ export default function ContactSupportScreen() {
       <ActionSheet
         visible={categorySheetVisible}
         onClose={() => setCategorySheetVisible(false)}
-        actions={SUPPORT_CATEGORIES.map((c) => ({
-          label: c,
-          onPress: () => setCategory(c),
+        actions={categories.map((c) => ({
+          label: c.name,
+          onPress: () => {
+            setCategoryId(c.id)
+            setCategory(c.name)
+          },
         }))}
       />
     </SafeAreaView>

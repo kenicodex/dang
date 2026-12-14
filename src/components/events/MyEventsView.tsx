@@ -14,7 +14,7 @@ import { Text } from '@/components/ui/Text'
 import { useAuthStore, useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { useEvents } from '@/api/hooks'
+import { useMyEvents } from '@/api/hooks'
 import { daysRemaining } from './events.data'
 import { TicketSheet } from './TicketSheet'
 import type { Event } from '@/types/events'
@@ -37,24 +37,22 @@ export function MyEventsView({
 }) {
   const theme = useTheme()
   const user = useAuthStore((s) => s.user)
-  const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
-  const savedEventIds = useEventsStore((s) => s.savedEventIds)
-  const cancelledEventIds = useEventsStore((s) => s.cancelledEventIds)
   const reminderEnabled = useEventsStore((s) => s.reminderEnabled)
   const toggleReminder = useEventsStore((s) => s.toggleReminder)
   const toggleSave = useEventsStore((s) => s.toggleSave)
 
-  const eventsQuery = useEvents()
-  const pastEventsQuery = useEvents({ past: true })
-  const events = eventsQuery.data?.items ?? []
-  const pastEvents = pastEventsQuery.data?.items ?? []
+  // One server list per tab. Each tab loads its own events when first shown.
+  const upcomingQuery = useMyEvents('upcoming')
+  const savedQuery = useMyEvents('saved')
+  const completedQuery = useMyEvents('completed')
+  const cancelledQuery = useMyEvents('cancelled')
+  const upcoming = upcomingQuery.data ?? []
+  const saved = savedQuery.data ?? []
+  const pastEvents = completedQuery.data ?? []
+  const cancelled = cancelledQuery.data ?? []
 
   const [subTab, setSubTab] = useState<MySubTab>('upcoming')
   const [ticketEvent, setTicketEvent] = useState<Event | null>(null)
-
-  const upcoming = events.filter((e) => rsvpedEventIds.includes(e.id))
-  const saved = events.filter((e) => savedEventIds.includes(e.id))
-  const cancelled = events.filter((e) => cancelledEventIds.includes(e.id))
 
   return (
     <View>
@@ -85,7 +83,7 @@ export function MyEventsView({
       </View>
 
       {subTab === 'upcoming' &&
-        (eventsQuery.isLoading ? (
+        (upcomingQuery.isLoading ? (
           <LoadingState variant="card" count={2} />
         ) : upcoming.length > 0 ? (
           upcoming.map((event) => (
@@ -105,7 +103,7 @@ export function MyEventsView({
         ))}
 
       {subTab === 'saved' &&
-        (eventsQuery.isLoading ? (
+        (savedQuery.isLoading ? (
           <LoadingState variant="card" count={2} />
         ) : saved.length > 0 ? (
           saved.map((event) => (
@@ -123,7 +121,7 @@ export function MyEventsView({
         ))}
 
       {subTab === 'completed' &&
-        (pastEventsQuery.isLoading ? (
+        (completedQuery.isLoading ? (
           <LoadingState variant="card" count={2} />
         ) : pastEvents.length > 0 ? (
           pastEvents.map((pe) => (

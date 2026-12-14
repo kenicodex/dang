@@ -1,4 +1,5 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Image } from 'expo-image'
@@ -10,7 +11,6 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
-import { Tabs } from '@/components/ui'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import type { CircleSession, MediaItem } from '@/types/chat'
@@ -92,7 +92,7 @@ export default function ChatMediaScreen() {
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'gallery', label: 'Gallery' },
           { value: 'docs', label: 'Docs' },
@@ -102,155 +102,88 @@ export default function ChatMediaScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
-        {tab === 'gallery' && (
-          <View style={styles.grid}>
-            {galleryItems.map((item) => (
-              <View key={item.id} style={styles.gridTile}>
-                <Image
-                  source={{ uri: item.imageUrl }}
-                  style={styles.gridImage}
-                  contentFit="cover"
-                />
-                {item.kind === 'video' && (
-                  <View style={styles.playOverlay}>
-                    <Icon
-                      name="play.fill"
-                      size={20}
-                      tintColor={colors.light.neutral.white}
+        {(page) => (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            {page === 'gallery' && (
+              <View style={styles.grid}>
+                {galleryItems.map((item) => (
+                  <View key={item.id} style={styles.gridTile}>
+                    <Image
+                      source={{ uri: item.imageUrl }}
+                      style={styles.gridImage}
+                      contentFit="cover"
                     />
+                    {item.kind === 'video' && (
+                      <View style={styles.playOverlay}>
+                        <Icon
+                          name="play.fill"
+                          size={20}
+                          tintColor={colors.light.neutral.white}
+                        />
+                      </View>
+                    )}
                   </View>
-                )}
+                ))}
               </View>
-            ))}
-          </View>
-        )}
-
-        {tab === 'docs' &&
-          Object.entries(docsItems).map(([group, groupItems]) => (
-            <View key={group}>
-              <Text variant="label" style={styles.groupLabel}>
-                {group}
-              </Text>
-              {groupItems.map((item) => (
-                <FileRow key={item.id} item={item} />
-              ))}
-            </View>
-          ))}
-
-        {tab === 'links' &&
-          Object.entries(linksItems).map(([group, groupItems]) => (
-            <View key={group}>
-              <Text variant="label" style={styles.groupLabel}>
-                {group}
-              </Text>
-              {groupItems.map((item) =>
-                item.kind === 'link' && item.imageUrl ? (
-                  <LinkPreviewCard key={item.id} item={item} />
-                ) : (
-                  <FileRow key={item.id} item={item} />
-                ),
-              )}
-            </View>
-          ))}
-
-        {tab === 'events' && session && (
-          <>
-            {session.upcomingEvent && (
-              <>
-                <Text variant="label" style={styles.groupLabel}>
-                  Upcoming
-                </Text>
-                <View
-                  style={[
-                    styles.upcomingCard,
-                    { backgroundColor: theme.surfaceAlt },
-                    { backgroundColor: theme.surfaceAlt },
-                  ]}
-                >
-                  <Avatar
-                    uri={session.upcomingEvent.hostAvatarUrl}
-                    initials="EV"
-                    size="md"
-                  />
-                  <View style={styles.upcomingInfo}>
-                    <Text style={[styles.upcomingTitle, { color: theme.text }]}>
-                      {session.upcomingEvent.title}
-                    </Text>
-                    <View style={styles.upcomingDateRow}>
-                      <Icon
-                        name="calendar"
-                        size={11}
-                        tintColor={theme.textSoft}
-                      />
-                      <Text
-                        style={[styles.upcomingDate, { color: theme.textSoft }]}
-                      >
-                        {session.upcomingEvent.date}
-                      </Text>
-                    </View>
-                  </View>
-                  <Button
-                    title="Going"
-                    size="sm"
-                    onPress={() => comingSoon('RSVP')}
-                    icon={
-                      <Icon
-                        name="paperplane.fill"
-                        size={11}
-                        tintColor={colors.light.neutral.white}
-                      />
-                    }
-                    style={styles.upcomingGoingButton}
-                  />
-                  <Pressable
-                    style={[
-                      styles.upcomingCancelButton,
-                      { backgroundColor: theme.dangerSoft },
-                    ]}
-                    hitSlop={6}
-                    accessibilityRole="button"
-                    accessibilityLabel="Cancel RSVP"
-                    onPress={() => comingSoon('Cancelling RSVPs')}
-                  >
-                    <Icon name="xmark" size={13} tintColor={theme.danger} />
-                  </Pressable>
-                </View>
-              </>
             )}
 
-            {!!session.pastRecordings?.length && (
-              <>
-                <View style={styles.pastHeaderRow}>
-                  <Text variant="label" style={styles.groupLabelNoMargin}>
-                    Past
+            {page === 'docs' &&
+              Object.entries(docsItems).map(([group, groupItems]) => (
+                <View key={group}>
+                  <Text variant="label" style={styles.groupLabel}>
+                    {group}
                   </Text>
-                  <Icon
-                    name="chevron.right"
-                    size={13}
-                    tintColor={theme.textSoft}
-                  />
+                  {groupItems.map((item) => (
+                    <FileRow key={item.id} item={item} />
+                  ))}
                 </View>
-                {session.pastRecordings.map((rec) => (
-                  <View key={rec.id} style={styles.recordingCard}>
-                    <Text style={styles.recordingBadge}>Session Ended</Text>
-                    <View style={styles.recordingHeaderRow}>
+              ))}
+
+            {page === 'links' &&
+              Object.entries(linksItems).map(([group, groupItems]) => (
+                <View key={group}>
+                  <Text variant="label" style={styles.groupLabel}>
+                    {group}
+                  </Text>
+                  {groupItems.map((item) =>
+                    item.kind === 'link' && item.imageUrl ? (
+                      <LinkPreviewCard key={item.id} item={item} />
+                    ) : (
+                      <FileRow key={item.id} item={item} />
+                    ),
+                  )}
+                </View>
+              ))}
+
+            {page === 'events' && session && (
+              <>
+                {session.upcomingEvent && (
+                  <>
+                    <Text variant="label" style={styles.groupLabel}>
+                      Upcoming
+                    </Text>
+                    <View
+                      style={[
+                        styles.upcomingCard,
+                        { backgroundColor: theme.surfaceAlt },
+                        { backgroundColor: theme.surfaceAlt },
+                      ]}
+                    >
                       <Avatar
-                        uri={rec.hostAvatarUrl}
-                        initials={initialsOf(rec.hostName)}
+                        uri={session.upcomingEvent.hostAvatarUrl}
+                        initials="EV"
                         size="md"
                       />
-                      <View style={styles.recordingInfo}>
+                      <View style={styles.upcomingInfo}>
                         <Text
-                          style={[styles.recordingTitle, { color: theme.text }]}
+                          style={[styles.upcomingTitle, { color: theme.text }]}
                         >
-                          {rec.title}
+                          {session.upcomingEvent.title}
                         </Text>
                         <View style={styles.upcomingDateRow}>
                           <Icon
@@ -264,52 +197,129 @@ export default function ChatMediaScreen() {
                               { color: theme.textSoft },
                             ]}
                           >
-                            {rec.date}
+                            {session.upcomingEvent.date}
                           </Text>
                         </View>
-                        <Text
-                          style={[
-                            styles.recordingHost,
-                            { color: theme.textMuted },
-                          ]}
-                        >
-                          Hosted by{' '}
-                          <Text
-                            style={[
-                              styles.recordingHostBold,
-                              { color: theme.textAlt },
-                            ]}
-                          >
-                            {rec.hostName}
-                          </Text>
-                        </Text>
-                        <Text
-                          style={[
-                            styles.recordingAttendees,
-                            { color: theme.textMuted },
-                          ]}
-                        >
-                          {rec.attendeeCount} members attended
-                        </Text>
                       </View>
+                      <Button
+                        title="Going"
+                        size="sm"
+                        onPress={() => comingSoon('RSVP')}
+                        icon={
+                          <Icon
+                            name="paperplane.fill"
+                            size={11}
+                            tintColor={colors.light.neutral.white}
+                          />
+                        }
+                        style={styles.upcomingGoingButton}
+                      />
+                      <Pressable
+                        style={[
+                          styles.upcomingCancelButton,
+                          { backgroundColor: theme.dangerSoft },
+                        ]}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        accessibilityLabel="Cancel RSVP"
+                        onPress={() => comingSoon('Cancelling RSVPs')}
+                      >
+                        <Icon name="xmark" size={13} tintColor={theme.danger} />
+                      </Pressable>
                     </View>
-                    <Button
-                      title="Watch Recording"
-                      variant="secondary"
-                      style={[
-                        styles.watchButton,
-                        { backgroundColor: theme.bg },
-                        { backgroundColor: theme.bg },
-                      ]}
-                      onPress={() => comingSoon('Recordings')}
-                    />
-                  </View>
-                ))}
+                  </>
+                )}
+
+                {!!session.pastRecordings?.length && (
+                  <>
+                    <View style={styles.pastHeaderRow}>
+                      <Text variant="label" style={styles.groupLabelNoMargin}>
+                        Past
+                      </Text>
+                      <Icon
+                        name="chevron.right"
+                        size={13}
+                        tintColor={theme.textSoft}
+                      />
+                    </View>
+                    {session.pastRecordings.map((rec) => (
+                      <View key={rec.id} style={styles.recordingCard}>
+                        <Text style={styles.recordingBadge}>Session Ended</Text>
+                        <View style={styles.recordingHeaderRow}>
+                          <Avatar
+                            uri={rec.hostAvatarUrl}
+                            initials={initialsOf(rec.hostName)}
+                            size="md"
+                          />
+                          <View style={styles.recordingInfo}>
+                            <Text
+                              style={[
+                                styles.recordingTitle,
+                                { color: theme.text },
+                              ]}
+                            >
+                              {rec.title}
+                            </Text>
+                            <View style={styles.upcomingDateRow}>
+                              <Icon
+                                name="calendar"
+                                size={11}
+                                tintColor={theme.textSoft}
+                              />
+                              <Text
+                                style={[
+                                  styles.upcomingDate,
+                                  { color: theme.textSoft },
+                                ]}
+                              >
+                                {rec.date}
+                              </Text>
+                            </View>
+                            <Text
+                              style={[
+                                styles.recordingHost,
+                                { color: theme.textMuted },
+                              ]}
+                            >
+                              Hosted by{' '}
+                              <Text
+                                style={[
+                                  styles.recordingHostBold,
+                                  { color: theme.textAlt },
+                                ]}
+                              >
+                                {rec.hostName}
+                              </Text>
+                            </Text>
+                            <Text
+                              style={[
+                                styles.recordingAttendees,
+                                { color: theme.textMuted },
+                              ]}
+                            >
+                              {rec.attendeeCount} members attended
+                            </Text>
+                          </View>
+                        </View>
+                        <Button
+                          title="Watch Recording"
+                          variant="secondary"
+                          style={[
+                            styles.watchButton,
+                            { backgroundColor: theme.bg },
+                            { backgroundColor: theme.bg },
+                          ]}
+                          onPress={() => comingSoon('Recordings')}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
               </>
             )}
-          </>
+          </ScrollView>
         )}
-      </ScrollView>
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

@@ -58,6 +58,12 @@ export function DailyIntentionSheet({
       onRequestClose={() => onDone([])}
     >
       <View style={styles.overlay}>
+        {/* Tapping the dimmed backdrop closes the sheet, like "Not today". */}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={() => onDone([])}
+          accessibilityLabel="Close daily intention"
+        />
         <View
           style={[
             styles.sheet,

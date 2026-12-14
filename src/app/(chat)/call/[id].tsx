@@ -1,8 +1,8 @@
 import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -10,7 +10,12 @@ import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import type { ChatThreadSummary } from '@/types/chat'
+import type { ChatCallSession } from '@/types/chat'
+import { useEndCall, useJoinCall, useStartCall } from '@/api/hooks/chat.hooks'
+import { useChatClient, useChatThread } from '@/lib/chat/useChat'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
+import { LoadingState } from '@/components/ui/ContentState'
 import { colors } from '@/theme/colors'
 
 const WAVEFORM_HEIGHTS = [
@@ -26,25 +31,87 @@ function formatTimer(totalSeconds: number) {
 
 export default function ActiveCallScreen() {
   const theme = useTheme()
-  const { id, kind } = useLocalSearchParams<{ id: string; kind?: string }>()
-  // No API endpoint yet.
-  const thread = undefined as ChatThreadSummary | undefined
+  const { id, kind, mode } = useLocalSearchParams<{
+    id: string
+    kind?: string
+    mode?: string
+  }>()
+  const { client, userId } = useChatClient()
+  const { thread, loading } = useChatThread(client, id, userId)
+  const showToast = useUIStore((s) => s.showToast)
+  const startCall = useStartCall()
+  const joinCall = useJoinCall()
+  const endCall = useEndCall()
+
+  const [session, setSession] = useState<ChatCallSession | null>(null)
+  const [sessionError, setSessionError] = useState<string | null>(null)
   const [videoOn, setVideoOn] = useState(kind === 'video')
   const [micOn, setMicOn] = useState(true)
   const [speakerOn, setSpeakerOn] = useState(false)
-  const [seconds, setSeconds] = useState(4525)
+  const [now, setNow] = useState(() => Date.now())
+  const [startedAt, setStartedAt] = useState<number | null>(null)
+  const attempted = useRef(false)
+
+  // Join the live call if there is one, otherwise start a new one. mode=start always starts.
+  useEffect(() => {
+    if (!id || attempted.current) return
+    attempted.current = true
+    const begin = async () => {
+      try {
+        const next =
+          mode === 'start'
+            ? await startCall.mutateAsync(id)
+            : await joinCall
+                .mutateAsync(id)
+                .catch(() => startCall.mutateAsync(id))
+        setSession(next)
+        setStartedAt(
+          next.startedAt ? new Date(next.startedAt).getTime() : Date.now(),
+        )
+      } catch (e) {
+        setSessionError(
+          e instanceof ApiError ? e.message : "Couldn't start the call.",
+        )
+      }
+    }
+    begin()
+  }, [id, mode, startCall, joinCall])
 
   useEffect(() => {
-    const interval = setInterval(() => setSeconds((s) => s + 1), 1000)
+    const interval = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(interval)
   }, [])
+
+  const seconds = startedAt
+    ? Math.max(0, Math.floor((now - startedAt) / 1000))
+    : 0
+
+  const leave = () => {
+    if (!session) {
+      router.back()
+      return
+    }
+    endCall.mutate(id, {
+      onSuccess: () => router.back(),
+      onError: (e) => {
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't end the call.",
+          'error',
+        )
+      },
+    })
+  }
 
   if (!thread) {
     return (
       <SafeAreaView style={styles.safeArea} edges={['top']}>
-        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
-          This call is no longer available.
-        </Text>
+        {loading ? (
+          <LoadingState variant="list" count={1} />
+        ) : (
+          <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
+            {sessionError ?? 'This call is no longer available.'}
+          </Text>
+        )}
       </SafeAreaView>
     )
   }
@@ -103,6 +170,25 @@ export default function ActiveCallScreen() {
               />
               <Text style={styles.timerText}>{formatTimer(seconds)}</Text>
             </View>
+            {session?.joinUrl ? (
+              <Pressable
+                style={styles.addPersonButton}
+                hitSlop={6}
+                accessibilityRole="link"
+                accessibilityLabel="Open call link"
+                onPress={() => {
+                  Linking.openURL(session.joinUrl as string).catch(() =>
+                    showToast("Couldn't open the call link.", 'error'),
+                  )
+                }}
+              >
+                <Icon
+                  name="link"
+                  size={15}
+                  tintColor={colors.light.neutral.white}
+                />
+              </Pressable>
+            ) : null}
             <Pressable
               style={styles.addPersonButton}
               hitSlop={6}
@@ -135,11 +221,7 @@ export default function ActiveCallScreen() {
             active={videoOn}
             onPress={() => setVideoOn((v) => !v)}
           />
-          <CallControlButton
-            icon="phone.down.fill"
-            danger
-            onPress={() => router.back()}
-          />
+          <CallControlButton icon="phone.down.fill" danger onPress={leave} />
         </View>
       </SafeAreaView>
     </View>

@@ -39,3 +39,34 @@ export const MOODS: Mood[] = [
     message: 'Gratitude looks good on you.',
   },
 ]
+
+/**
+ * The API's check-in moods. "grateful" has no API equivalent, so it is sent as GOOD.
+ * STRUGGLING has no app option; the app's "low" maps to LOW.
+ */
+export const API_MOOD: Record<MoodKey, 'GREAT' | 'GOOD' | 'OKAY' | 'LOW'> = {
+  great: 'GREAT',
+  good: 'GOOD',
+  okay: 'OKAY',
+  low: 'LOW',
+  grateful: 'GOOD',
+}
+
+/** Reads a saved API mood back to the app's option (STRUGGLING shows as low). */
+export function moodKeyFromApi(
+  mood: string | null | undefined,
+): MoodKey | null {
+  switch (mood) {
+    case 'GREAT':
+      return 'great'
+    case 'GOOD':
+      return 'good'
+    case 'OKAY':
+      return 'okay'
+    case 'LOW':
+    case 'STRUGGLING':
+      return 'low'
+    default:
+      return null
+  }
+}

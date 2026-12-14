@@ -214,3 +214,95 @@ export interface AuthSessionInfo {
   createdAt?: string
   isCurrent: boolean
 }
+
+// Two-step sign-in (/auth/login/2fa*, /auth/2fa*)
+
+export interface CompleteTwoFactorLoginRequest {
+  challengeToken: string
+  code: string
+}
+
+export interface TwoFactorChallengeRequest {
+  challengeToken: string
+}
+
+export interface TwoFactorChallengeResponse {
+  /** Returned by the resend call; use it for the next code. */
+  challengeToken: string
+}
+
+export type TwoFactorMethod = 'APP' | 'SMS'
+
+/**
+ * GET /auth/2fa publishes no response schema. These fields are a guess from the
+ * endpoint description (on or off, how, backup codes left). Verify against the backend.
+ */
+export interface TwoFactorStatus {
+  enabled: boolean
+  method?: TwoFactorMethod
+  backupCodesRemaining?: number
+}
+
+export interface StartTwoFactorRequest {
+  method: TwoFactorMethod
+  currentPassword?: string
+}
+
+/** POST /auth/2fa/setup publishes no response schema (guessed fields). */
+export interface StartTwoFactorResponse {
+  secret?: string
+  otpauthUrl?: string
+  [key: string]: unknown
+}
+
+export interface TwoFactorCodeRequest {
+  code: string
+}
+
+export interface TwoFactorPasswordRequest {
+  currentPassword?: string
+}
+
+// Admin MFA (/auth/mfa/*)
+
+export interface SetupMfaRequest {
+  currentPassword: string
+}
+
+export interface SetupMfaResponse {
+  secret: string
+  otpauthUrl: string
+}
+
+export interface TotpRequest {
+  totp: string
+}
+
+export interface MfaStatusResponse {
+  enabled: boolean
+}
+
+export interface MfaTokenResponse {
+  mfaToken: string
+}
+
+// Password reset code check and email change code (/auth/password/reset/check, /auth/email/change/verify)
+
+export interface CheckResetCodeRequest {
+  email?: string
+  phone?: string
+  code: string
+}
+
+export interface CheckResetCodeResponse {
+  valid: boolean
+  expiresInSeconds: number
+}
+
+export interface ConfirmEmailChangeCodeRequest {
+  code: string
+}
+
+export interface ConfirmEmailChangeCodeResponse {
+  updated: boolean
+}

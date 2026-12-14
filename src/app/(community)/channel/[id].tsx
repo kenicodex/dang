@@ -29,7 +29,7 @@ import { Button } from '@/components/ui/Button'
 import { LoadingState } from '@/components/ui/ContentState'
 import { GlassView } from '@/components/ui/GlassView'
 import { NotFoundState } from '@/components/ui/NotFoundState'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
@@ -235,221 +235,237 @@ export default function SpaceDetailScreen() {
       ]}
       edges={['bottom']}
     >
-      <ScrollView
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <LinearGradient colors={style.gradient} style={styles.banner}>
-          <SafeAreaView edges={['top']} style={styles.bannerBar}>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
-            >
-              <Pressable
-                style={styles.circleButtonInner}
-                onPress={() => router.back()}
-              >
-                <Icon
-                  name="chevron.left"
-                  size={18}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
-            >
-              <Pressable
-                style={styles.circleButtonInner}
-                onPress={() => router.push('/(community)/search')}
-              >
-                <Icon
-                  name="magnifyingglass"
-                  size={16}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
-          </SafeAreaView>
-          <Text style={styles.bannerEmoji}>{style.emoji}</Text>
-        </LinearGradient>
-
-        <View style={styles.body}>
-          <Text variant="h1" style={styles.name}>
-            {space.name}
-          </Text>
-
-          <View style={styles.categoryRow}>
-            <View
-              style={[styles.dot, { backgroundColor: style.gradient[1] }]}
-            />
-            <Text style={[styles.categoryText, { color: theme.textMuted }]}>
-              {space.category}
-            </Text>
-          </View>
-
-          <View style={styles.memberRow}>
-            <View style={styles.avatarRow}>
-              {(space.memberAvatars ?? []).slice(0, 3).map((initials, i) => (
-                <View
-                  key={initials + i}
-                  style={[
-                    [styles.avatarWrap, { borderColor: theme.bg }],
-                    i > 0 && styles.avatarOverlap,
-                  ]}
+      <SwipeTabs
+        tabs={[
+          { value: 'trending', label: 'Trending' },
+          { value: 'media', label: 'Media' },
+          { value: 'about', label: 'About' },
+        ]}
+        value={tab}
+        onChange={setTab}
+        style={styles.tabRow}
+        scrollProps={{ refreshControl: refreshControl }}
+        header={
+          <>
+            <LinearGradient colors={style.gradient} style={styles.banner}>
+              <SafeAreaView edges={['top']} style={styles.bannerBar}>
+                <GlassView
+                  style={styles.circleButtonGlass}
+                  radius="full"
+                  glassEffectStyle="clear"
+                  isInteractive
                 >
-                  <Avatar initials={initials} size="xs" />
-                </View>
-              ))}
-            </View>
-            <Text style={[styles.memberCount, { color: theme.text }]}>
-              {formatMemberCount(space.memberCount)} Members
-            </Text>
-          </View>
+                  <Pressable
+                    style={styles.circleButtonInner}
+                    onPress={() => router.back()}
+                  >
+                    <Icon
+                      name="chevron.left"
+                      size={18}
+                      tintColor={colors.light.neutral.white}
+                    />
+                  </Pressable>
+                </GlassView>
+                <GlassView
+                  style={styles.circleButtonGlass}
+                  radius="full"
+                  glassEffectStyle="clear"
+                  isInteractive
+                >
+                  <Pressable
+                    style={styles.circleButtonInner}
+                    onPress={() => router.push('/(community)/search')}
+                  >
+                    <Icon
+                      name="magnifyingglass"
+                      size={16}
+                      tintColor={colors.light.neutral.white}
+                    />
+                  </Pressable>
+                </GlassView>
+              </SafeAreaView>
+              <Text style={styles.bannerEmoji}>{style.emoji}</Text>
+            </LinearGradient>
 
-          <Text style={[styles.tagline, { color: theme.textMuted }]}>
-            {space.tagline}
-          </Text>
+            <View style={styles.body}>
+              <Text variant="h1" style={styles.name}>
+                {space.name}
+              </Text>
 
-          <View style={styles.actionsRow}>
-            <Button
-              title="Share"
-              variant="outline"
-              style={styles.actionButton}
-              onPress={() => comingSoon('Sharing spaces')}
-            />
-            {isJoined ? (
-              <Button
-                title="Joined"
-                variant="outline"
-                style={styles.actionButton}
-                onPress={() => setLeaveVisible(true)}
-              />
-            ) : (
-              <Button
-                title={space.isPrivate ? 'Request to Join' : 'Join Space'}
-                loading={isJoining || isApplying}
-                style={[styles.actionButton, styles.joinButton]}
-                onPress={() => setRulesVisible(true)}
-              />
-            )}
-          </View>
-
-          <Tabs
-            tabs={[
-              { value: 'trending', label: 'Trending' },
-              { value: 'media', label: 'Media' },
-              { value: 'about', label: 'About' },
-            ]}
-            value={tab}
-            onChange={setTab}
-            style={styles.tabRow}
-          />
-
-          <View style={styles.tabContent}>
-            {(tab === 'trending' || tab === 'media') &&
-              ((tab === 'trending' ? posts : mediaPosts).length > 0 ? (
-                (tab === 'trending' ? posts : mediaPosts).map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onPress={() =>
-                      router.push(`/(community)/thread/${post.id}`)
-                    }
-                    onLike={() => toggleLike(post.id)}
-                    onReply={() =>
-                      router.push(`/(community)/thread/${post.id}`)
-                    }
-                  />
-                ))
-              ) : (
-                <Text style={[styles.empty, { color: theme.textMuted }]}>
-                  No posts yet. Be the first to share something.
+              <View style={styles.categoryRow}>
+                <View
+                  style={[styles.dot, { backgroundColor: style.gradient[1] }]}
+                />
+                <Text style={[styles.categoryText, { color: theme.textMuted }]}>
+                  {space.category}
                 </Text>
-              ))}
+              </View>
 
-            {tab === 'about' && (
-              <View style={styles.aboutSection}>
-                <Text style={[styles.aboutHeading, { color: theme.text }]}>
-                  About this space
-                </Text>
-                <Text style={[styles.aboutText, { color: theme.textAlt }]}>
-                  {space.description}
-                </Text>
-
-                <View style={styles.aboutDivider} />
-
-                <Text style={[styles.aboutHeading, { color: theme.text }]}>
-                  Space Guidelines
-                </Text>
-                {guidelines.map((rule, i) => (
-                  <View key={rule} style={styles.guidelineRow}>
-                    <View style={styles.guidelineBubble}>
-                      <Text style={styles.guidelineNumber}>{i + 1}</Text>
-                    </View>
-                    <Text style={[styles.aboutRule, { color: theme.textAlt }]}>
-                      {rule}
-                    </Text>
-                  </View>
-                ))}
-
-                {moderator && (
-                  <>
-                    <View style={styles.aboutDivider} />
-                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
-                      Moderated by
-                    </Text>
-                    <MemberRow member={moderator} />
-                  </>
-                )}
-
-                {!!otherMembers.length && (
-                  <>
-                    <View style={styles.aboutDivider} />
-                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
-                      Members
-                    </Text>
-                    {(showAllMembers
-                      ? otherMembers
-                      : otherMembers.slice(0, 2)
-                    ).map((member) => (
-                      <MemberRow key={member.memberId} member={member} />
+              <View style={styles.memberRow}>
+                <View style={styles.avatarRow}>
+                  {(space.memberAvatars ?? [])
+                    .slice(0, 3)
+                    .map((initials, i) => (
+                      <View
+                        key={initials + i}
+                        style={[
+                          [styles.avatarWrap, { borderColor: theme.bg }],
+                          i > 0 && styles.avatarOverlap,
+                        ]}
+                      >
+                        <Avatar initials={initials} size="xs" />
+                      </View>
                     ))}
-                    {otherMembers.length > 2 && (
-                      <Pressable onPress={() => setShowAllMembers((v) => !v)}>
-                        <Text style={styles.seeMore}>
-                          {showAllMembers ? 'see less' : 'see more'}
+                </View>
+                <Text style={[styles.memberCount, { color: theme.text }]}>
+                  {formatMemberCount(space.memberCount)} Members
+                </Text>
+              </View>
+
+              <Text style={[styles.tagline, { color: theme.textMuted }]}>
+                {space.tagline}
+              </Text>
+
+              <View style={styles.actionsRow}>
+                <Button
+                  title="Share"
+                  variant="outline"
+                  style={styles.actionButton}
+                  onPress={() => comingSoon('Sharing spaces')}
+                />
+                {isJoined ? (
+                  <Button
+                    title="Joined"
+                    variant="outline"
+                    style={styles.actionButton}
+                    onPress={() => setLeaveVisible(true)}
+                  />
+                ) : (
+                  <Button
+                    title={space.isPrivate ? 'Request to Join' : 'Join Space'}
+                    loading={isJoining || isApplying}
+                    style={[styles.actionButton, styles.joinButton]}
+                    onPress={() => setRulesVisible(true)}
+                  />
+                )}
+              </View>
+            </View>
+          </>
+        }
+      >
+        {(page) => (
+          <>
+            <View style={styles.body}>
+              <View style={styles.tabContent}>
+                {(page === 'trending' || page === 'media') &&
+                  ((page === 'trending' ? posts : mediaPosts).length > 0 ? (
+                    (page === 'trending' ? posts : mediaPosts).map((post) => (
+                      <PostCard
+                        key={post.id}
+                        post={post}
+                        onPress={() =>
+                          router.push(`/(community)/thread/${post.id}`)
+                        }
+                        onLike={() => toggleLike(post.id)}
+                        onReply={() =>
+                          router.push(`/(community)/thread/${post.id}`)
+                        }
+                      />
+                    ))
+                  ) : (
+                    <Text style={[styles.empty, { color: theme.textMuted }]}>
+                      No posts yet. Be the first to share something.
+                    </Text>
+                  ))}
+
+                {page === 'about' && (
+                  <View style={styles.aboutSection}>
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      About this space
+                    </Text>
+                    <Text style={[styles.aboutText, { color: theme.textAlt }]}>
+                      {space.description}
+                    </Text>
+
+                    <View style={styles.aboutDivider} />
+
+                    <Text style={[styles.aboutHeading, { color: theme.text }]}>
+                      Space Guidelines
+                    </Text>
+                    {guidelines.map((rule, i) => (
+                      <View key={rule} style={styles.guidelineRow}>
+                        <View style={styles.guidelineBubble}>
+                          <Text style={styles.guidelineNumber}>{i + 1}</Text>
+                        </View>
+                        <Text
+                          style={[styles.aboutRule, { color: theme.textAlt }]}
+                        >
+                          {rule}
                         </Text>
-                      </Pressable>
+                      </View>
+                    ))}
+
+                    {moderator && (
+                      <>
+                        <View style={styles.aboutDivider} />
+                        <Text
+                          style={[styles.aboutHeading, { color: theme.text }]}
+                        >
+                          Moderated by
+                        </Text>
+                        <MemberRow member={moderator} />
+                      </>
                     )}
+
+                    {!!otherMembers.length && (
+                      <>
+                        <View style={styles.aboutDivider} />
+                        <Text
+                          style={[styles.aboutHeading, { color: theme.text }]}
+                        >
+                          Members
+                        </Text>
+                        {(showAllMembers
+                          ? otherMembers
+                          : otherMembers.slice(0, 2)
+                        ).map((member) => (
+                          <MemberRow key={member.memberId} member={member} />
+                        ))}
+                        {otherMembers.length > 2 && (
+                          <Pressable
+                            onPress={() => setShowAllMembers((v) => !v)}
+                          >
+                            <Text style={styles.seeMore}>
+                              {showAllMembers ? 'see less' : 'see more'}
+                            </Text>
+                          </Pressable>
+                        )}
+                        <Pressable
+                          onPress={() =>
+                            router.push(`/(circles)/${space.id}/members`)
+                          }
+                        >
+                          <Text style={styles.seeMore}>Manage members</Text>
+                        </Pressable>
+                      </>
+                    )}
+
                     <Pressable
                       onPress={() =>
-                        router.push(`/(circles)/${space.id}/members`)
+                        router.push(`/(circles)/${space.id}/invite`)
                       }
                     >
-                      <Text style={styles.seeMore}>Manage members</Text>
+                      <Text style={styles.seeMore}>
+                        Invite someone to this space
+                      </Text>
                     </Pressable>
-                  </>
+                  </View>
                 )}
-
-                <Pressable
-                  onPress={() => router.push(`/(circles)/${space.id}/invite`)}
-                >
-                  <Text style={styles.seeMore}>
-                    Invite someone to this space
-                  </Text>
-                </Pressable>
               </View>
-            )}
-          </View>
-        </View>
-      </ScrollView>
+            </View>
+          </>
+        )}
+      </SwipeTabs>
 
       <Pressable style={styles.fab} onPress={onComposePress}>
         <Icon

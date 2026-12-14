@@ -1,3 +1,4 @@
+import { disconnectChat } from '@/lib/chat/chatClient'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { ApiError, setUnauthorizedHandler } from '@/api/client'
@@ -40,6 +41,7 @@ async function performLogout(allSessions?: boolean) {
     }
   }
   await authStorage.clearSession()
+  await disconnectChat().catch(() => undefined)
   useAuthStore.setState((prev) => ({
     ...prev,
     user: null,

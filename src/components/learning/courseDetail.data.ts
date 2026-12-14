@@ -43,6 +43,37 @@ export interface CourseDetail {
   requirements: string[]
   hasCertificate: boolean
   modules: CourseModule[]
+  /** Price from the course-details response. Free when isFree is true or no price is set. */
+  isFree?: boolean
+  priceMinorUnits?: number
+  pointsPrice?: number
+  currency?: string
+}
+
+/**
+ * What GET /learning/courses/{id} may return beyond the list item. The response schema is
+ * not published, so every field here is optional and read only when present.
+ */
+export interface CourseDetailApi {
+  whatYoullLearn?: string[] | string
+  requirements?: string[] | string
+  durationMinutes?: number
+  certificateEnabled?: boolean
+  isFree?: boolean
+  priceMinorUnits?: number
+  pointsPrice?: number
+  currency?: string
+  modules?: {
+    id: string
+    title: string
+    lessons?: {
+      id: string
+      title: string
+      durationMinutes?: number
+      content?: string
+      resources?: { id?: string; fileUrl?: string; title?: string }[]
+    }[]
+  }[]
 }
 
 export interface LessonContext {
@@ -59,8 +90,30 @@ export function countCourseLessons(course: CourseDetail) {
   return course.modules.reduce((sum, module) => sum + module.lessons.length, 0)
 }
 
-/** Builds the detail shape from a list item. No API endpoint yet for modules, outcomes or requirements. */
-export function toCourseDetail(course: Course): CourseDetail {
+function asList(value: string[] | string | undefined): string[] {
+  if (Array.isArray(value)) return value
+  return value ? value.split('\n').filter((line) => line.trim().length > 0) : []
+}
+
+/** Builds the detail shape from the list item plus the course-details response. */
+export function toCourseDetail(
+  course: Course,
+  detail?: CourseDetailApi,
+): CourseDetail {
+  const modules: CourseModule[] = (detail?.modules ?? []).map((m) => {
+    const lessons = (m.lessons ?? []).map<CourseLesson>((l) => ({
+      id: l.id,
+      title: l.title,
+      duration: l.durationMinutes ? `${l.durationMinutes} min` : '',
+      content: l.content ? [{ type: 'paragraph', text: l.content }] : undefined,
+      resources: (l.resources ?? []).map((r, i) => ({
+        id: r.id ?? r.fileUrl ?? `${l.id}-${i}`,
+        label: r.title ?? r.fileUrl ?? 'Resource',
+      })),
+    }))
+    return { id: m.id, title: m.title, lessonCount: lessons.length, lessons }
+  })
+  const lessonCount = modules.reduce((sum, m) => sum + m.lessonCount, 0)
   return {
     id: course.id,
     title: course.title,
@@ -69,21 +122,42 @@ export function toCourseDetail(course: Course): CourseDetail {
     instructor: course.instructor,
     instructorAvatarUrl: '',
     description: course.description,
-    moduleCount: 0,
-    lessonCount: course.lessonCount,
-    duration: course.duration,
+    moduleCount: modules.length,
+    lessonCount: lessonCount || course.lessonCount,
+    duration: detail?.durationMinutes
+      ? `${detail.durationMinutes} min`
+      : course.duration,
     studentsCount: 0,
-    whatYouLearn: [],
-    requirements: [],
-    hasCertificate: false,
-    modules: [],
+    whatYouLearn: asList(detail?.whatYoullLearn),
+    requirements: asList(detail?.requirements),
+    hasCertificate: detail?.certificateEnabled === true,
+    modules,
+    isFree: detail?.isFree,
+    priceMinorUnits: detail?.priceMinorUnits,
+    pointsPrice: detail?.pointsPrice,
+    currency: detail?.currency,
   }
 }
 
 /** No API endpoint yet for lesson content. */
-export function findLessonContext(
-  _courseId?: string,
-  _lessonId?: string,
+/** Finds a lesson inside a loaded course and the neighbours used by the prev/next bar. */
+export function buildLessonContext(
+  course: CourseDetail,
+  lessonId: string,
 ): LessonContext | undefined {
-  return undefined
+  const flat = course.modules.flatMap((module) =>
+    module.lessons.map((lesson) => ({ module, lesson })),
+  )
+  const index = flat.findIndex((entry) => entry.lesson.id === lessonId)
+  if (index < 0) return undefined
+  const current = flat[index]
+  return {
+    course,
+    module: current.module,
+    lesson: current.lesson,
+    index,
+    totalLessons: flat.length,
+    prevLesson: flat[index - 1]?.lesson,
+    nextLesson: flat[index + 1]?.lesson,
+  }
 }

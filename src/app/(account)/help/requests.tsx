@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { ActivityIndicator } from 'react-native'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -6,10 +8,11 @@ import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui/Tabs'
+import {} from '@/components/ui/'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { RequestCard } from '@/components/support/RequestCard'
-import { useSupportStore } from '@/store/useSupportStore'
+import { useSupportTickets } from '@/api/hooks/support.hooks'
+import { toSupportRequest } from '@/lib/support/tickets'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
@@ -17,16 +20,14 @@ type RequestsTab = 'all' | 'resolved'
 
 export default function MyRequestsScreen() {
   const theme = useTheme()
-  const requests = useSupportStore((s) => s.requests)
+  const ticketsQuery = useSupportTickets()
+  const requests = (ticketsQuery.data?.items ?? []).map(toSupportRequest)
   const [tab, setTab] = useState<RequestsTab>('all')
 
-  const visibleRequests = useMemo(
-    () =>
-      tab === 'resolved'
-        ? requests.filter((r) => r.status === 'resolved')
-        : requests,
-    [requests, tab],
-  )
+  const visibleFor = (page: RequestsTab) =>
+    page === 'resolved'
+      ? requests.filter((r) => r.status === 'resolved')
+      : requests
 
   return (
     <SafeAreaView
@@ -55,7 +56,7 @@ export default function MyRequestsScreen() {
         <View style={styles.headerSpacer} />
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'all', label: 'All' },
           { value: 'resolved', label: 'Resolved' },
@@ -64,39 +65,52 @@ export default function MyRequestsScreen() {
         onChange={setTab}
         stretch={false}
         style={styles.tabs}
-      />
-
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
-        {visibleRequests.length > 0 ? (
-          visibleRequests.map((request) => (
-            <RequestCard
-              key={request.id}
-              request={request}
-              onPress={() =>
-                router.push(`/(account)/help/request/${request.id}`)
-              }
-            />
-          ))
-        ) : (
-          <EmptyState
-            icon={
-              <Icon
-                name="bubble.left"
-                size={40}
-                tintColor={colors.light.primary[300]}
+        {(page) => (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            {ticketsQuery.isPending ? (
+              <ActivityIndicator
+                style={styles.loading}
+                color={colors.light.primary[500]}
               />
-            }
-            title="Start your message"
-            description="Start a conversation with our support team."
-            actionLabel="Contact support"
-            onAction={() => router.push('/(account)/help/contact')}
-          />
+            ) : ticketsQuery.isError ? (
+              <Pressable onPress={() => ticketsQuery.refetch()}>
+                <Text style={[styles.loading, { color: theme.textMuted }]}>
+                  Could not load your requests. Tap to try again.
+                </Text>
+              </Pressable>
+            ) : visibleFor(page).length > 0 ? (
+              visibleFor(page).map((request) => (
+                <RequestCard
+                  key={request.id}
+                  request={request}
+                  onPress={() =>
+                    router.push(`/(account)/help/request/${request.id}`)
+                  }
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon={
+                  <Icon
+                    name="bubble.left"
+                    size={40}
+                    tintColor={colors.light.primary[300]}
+                  />
+                }
+                title="Start your message"
+                description="Start a conversation with our support team."
+                actionLabel="Contact support"
+                onAction={() => router.push('/(account)/help/contact')}
+              />
+            )}
+          </ScrollView>
         )}
-      </ScrollView>
+      </SwipeTabs>
 
       <Pressable
         style={styles.fab}
@@ -141,6 +155,10 @@ const styles = StyleSheet.create({
   tabs: {
     paddingHorizontal: 20,
     marginTop: 16,
+  },
+  loading: {
+    marginTop: 40,
+    textAlign: 'center',
   },
   content: {
     paddingHorizontal: 20,

@@ -13,8 +13,29 @@ export interface Streak {
   lastActiveAt?: string
 }
 
+/**
+ * Mood values are partly confirmed: LOW and STRUGGLING return support lines
+ * (per the docs). The other values are a guess from the example ("GREAT") and
+ * need checking against the backend.
+ */
+export type CheckInMood = 'GREAT' | 'GOOD' | 'OKAY' | 'LOW' | 'STRUGGLING'
+
+export interface CheckInInput {
+  mood?: CheckInMood
+  moodNote?: string
+  /** Daily intention, private to the member. Send again later to change it. */
+  intention?: string
+}
+
+export interface CheckInResult {
+  /** Support lines returned for LOW or STRUGGLING moods. Shape not published. */
+  support?: unknown
+  [key: string]: unknown
+}
+
 export interface StreaksService {
   getMyStreak: () => Promise<Streak | undefined>
+  checkIn: (input: CheckInInput) => Promise<CheckInResult>
 }
 
 export function createStreaksService(
@@ -23,6 +44,7 @@ export function createStreaksService(
   return {
     getMyStreak: () =>
       client.get('/streaks/me').then((v) => toObject<Streak>(v)),
+    checkIn: (input) => client.post<CheckInResult>('/streaks/check-in', input),
   }
 }
 

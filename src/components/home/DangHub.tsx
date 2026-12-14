@@ -6,6 +6,10 @@ import { router } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { useCourses } from '@/api/hooks/learning.hooks'
+import { useCheckInMutation } from '@/api/hooks/streaks.hooks'
+import { useJourneyToday } from '@/api/hooks/journey.hooks'
+import { API_MOOD, moodKeyFromApi, type MoodKey } from '@/components/home/moods'
+import { useUIStore } from '@/store/useUIStore'
 import { useRecommendations } from '@/api/hooks/users.hooks'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { Avatar } from '@/components/ui/Avatar'
@@ -16,7 +20,7 @@ import { initialsOf } from '@/lib/initials'
 import { useCommunityStore } from '@/store/useCommunityStore'
 import { colors } from '@/theme/colors'
 
-const MOODS = [
+const MOODS: { key: MoodKey; emoji: string; label: string }[] = [
   { key: 'great', emoji: '😊', label: 'great' },
   { key: 'good', emoji: '🙂', label: 'good' },
   { key: 'okay', emoji: '😐', label: 'okay' },
@@ -38,7 +42,25 @@ export function DangHub() {
   const { data: matchesData, isLoading: matchesLoading } = useRecommendations()
   const { data: coursesPage } = useCourses()
   const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
-  const [mood, setMood] = useState<string | null>(null)
+  const { data: today } = useJourneyToday()
+  const checkIn = useCheckInMutation()
+  const showToast = useUIStore((s) => s.showToast)
+  const [pickedMood, setPickedMood] = useState<MoodKey | null>(null)
+  // A tap this visit wins; otherwise show the mood already saved today.
+  const mood = pickedMood ?? moodKeyFromApi(today?.mood)
+
+  const chooseMood = (key: MoodKey) => {
+    setPickedMood(key)
+    checkIn.mutate(
+      { mood: API_MOOD[key] },
+      {
+        onError: () => {
+          setPickedMood(null)
+          showToast('Could not save your mood. Please try again.', 'error')
+        },
+      },
+    )
+  }
 
   // Any value can be missing or the wrong shape, so each list is checked before use.
   const spaces = useMemo(
@@ -63,8 +85,8 @@ export function DangHub() {
   const nearby = matches
     .filter((m) => !!m?.profile?.id && !!m.profile.location)
     .slice(0, 8)
-  const latestCourse = Array.isArray(coursesPage?.items)
-    ? coursesPage.items.find((c) => !!c?.id)
+  const latestCourse = Array.isArray(coursesPage)
+    ? coursesPage.find((c) => !!c?.id)
     : undefined
 
   return (
@@ -123,7 +145,7 @@ export function DangHub() {
                 key={m.key}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                onPress={() => setMood(m.key)}
+                onPress={() => chooseMood(m.key)}
                 style={[styles.mood, selected && styles.moodSelected]}
               >
                 <Text style={styles.moodEmoji}>{m.emoji}</Text>

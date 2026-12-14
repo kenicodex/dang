@@ -1,6 +1,6 @@
 import { EmptyState, LoadingState } from '@/components/ui'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
-import { comingSoon } from '@/components/ui/comingSoon'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -12,14 +12,14 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui/Tabs'
+import {} from '@/components/ui/'
 import {
   EventCard,
   FeaturedEventCard,
   MyEventsView,
   HOME_CATEGORIES,
 } from '@/components/events'
-import { useEvents } from '@/api/hooks'
+import { useEvents, useSaveEvent } from '@/api/hooks'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -38,6 +38,14 @@ export default function EventsScreen() {
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const eventsQuery = useEvents()
   const events = eventsQuery.data?.items ?? []
+  const pastQuery = useEvents({ when: 'past' })
+  const pastEvents = pastQuery.data?.items ?? []
+  const saveMutation = useSaveEvent()
+  const toggleSaveEvent = (id: string) =>
+    saveMutation.mutate(
+      { id, saved: !savedEventIds.includes(id) },
+      { onSuccess: () => toggleSave(id) },
+    )
   const FEATURED = events.find((e) => e.isFeatured) ?? events[0]
   const GRID = events.filter((e) => e.id !== FEATURED?.id).slice(0, 2)
 
@@ -92,7 +100,7 @@ export default function EventsScreen() {
         </View>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'discover', label: 'Discover' },
           { value: 'myEvents', label: 'My Events' },
@@ -101,154 +109,178 @@ export default function EventsScreen() {
         onChange={setTab}
         stretch={false}
         style={styles.tabsRow}
-      />
-
-      <ScrollView
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
-        {tab === 'discover' ? (
-          <>
-            {FEATURED && (
-              <Pressable
-                style={styles.featuredCard}
-                onPress={() => router.push(`/(events)/${FEATURED.id}`)}
-              >
-                <Image
-                  source={{ uri: FEATURED.coverUrl }}
-                  style={StyleSheet.absoluteFill}
-                  contentFit="cover"
-                />
-                <LinearGradient
-                  colors={[
-                    'rgba(15,23,42,0.85)',
-                    'rgba(15,23,42,0.25)',
-                    'rgba(15,23,42,0)',
-                  ]}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 0.7, y: 0 }}
-                  style={StyleSheet.absoluteFill}
-                />
-                <Text style={styles.featuredEyebrow}>FEATURED</Text>
-                <Text style={styles.featuredTitle}>{FEATURED.title}</Text>
-                <View style={styles.featuredBottomRow}>
-                  <Text style={styles.featuredMeta}>
-                    {FEATURED.date} · {FEATURED.venue ?? 'Virtual'}
-                  </Text>
-                  <Button
-                    title="View"
-                    size="sm"
+        {(page) => (
+          <ScrollView
+            refreshControl={refreshControl}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            {page === 'discover' ? (
+              <>
+                {FEATURED && (
+                  <Pressable
+                    style={styles.featuredCard}
                     onPress={() => router.push(`/(events)/${FEATURED.id}`)}
-                    style={styles.featuredButton}
-                  />
+                  >
+                    <Image
+                      source={{ uri: FEATURED.coverUrl }}
+                      style={StyleSheet.absoluteFill}
+                      contentFit="cover"
+                    />
+                    <LinearGradient
+                      colors={[
+                        'rgba(15,23,42,0.85)',
+                        'rgba(15,23,42,0.25)',
+                        'rgba(15,23,42,0)',
+                      ]}
+                      start={{ x: 0, y: 1 }}
+                      end={{ x: 0.7, y: 0 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <Text style={styles.featuredEyebrow}>FEATURED</Text>
+                    <Text style={styles.featuredTitle}>{FEATURED.title}</Text>
+                    <View style={styles.featuredBottomRow}>
+                      <Text style={styles.featuredMeta}>
+                        {FEATURED.date} · {FEATURED.venue ?? 'Virtual'}
+                      </Text>
+                      <Button
+                        title="View"
+                        size="sm"
+                        onPress={() => router.push(`/(events)/${FEATURED.id}`)}
+                        style={styles.featuredButton}
+                      />
+                    </View>
+                  </Pressable>
+                )}
+
+                <View style={styles.sectionHeaderRow}>
+                  <Text variant="h3">Upcoming Events</Text>
+                  <Pressable
+                    onPress={() => router.push('/(events)/search')}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.seeAllLink}>See all ›</Text>
+                  </Pressable>
                 </View>
-              </Pressable>
-            )}
 
-            <View style={styles.sectionHeaderRow}>
-              <Text variant="h3">Upcoming Events</Text>
-              <Pressable
-                onPress={() => router.push('/(events)/search')}
-                hitSlop={8}
-              >
-                <Text style={styles.seeAllLink}>See all ›</Text>
-              </Pressable>
-            </View>
-
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.categoryScroll}
-            >
-              {HOME_CATEGORIES.map((c) => (
-                <Pressable
-                  key={c}
-                  style={[
-                    [styles.categoryChip, { backgroundColor: theme.surface }],
-                    category === c && styles.categoryChipActive,
-                  ]}
-                  onPress={() => setCategory(c)}
+                <ScrollView
+                  keyboardShouldPersistTaps="handled"
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.categoryScroll}
                 >
-                  <Text
+                  {HOME_CATEGORIES.map((c) => (
+                    <Pressable
+                      key={c}
+                      style={[
+                        [
+                          styles.categoryChip,
+                          { backgroundColor: theme.surface },
+                        ],
+                        category === c && styles.categoryChipActive,
+                      ]}
+                      onPress={() => setCategory(c)}
+                    >
+                      <Text
+                        style={[
+                          [styles.categoryChipText, { color: theme.textAlt }],
+                          category === c && styles.categoryChipTextActive,
+                        ]}
+                      >
+                        {c}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </ScrollView>
+
+                {upcoming.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    saved={savedEventIds.includes(event.id)}
+                    onPress={() => router.push(`/(events)/${event.id}`)}
+                    onToggleSave={() => toggleSaveEvent(event.id)}
+                    onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
+                  />
+                ))}
+                {eventsQuery.isPending && (
+                  <LoadingState variant="card" count={2} />
+                )}
+                {!eventsQuery.isPending && upcoming.length === 0 && (
+                  <EmptyState
+                    compact
+                    title="No events in this category yet"
+                    description="Check back soon, or try another category."
+                  />
+                )}
+
+                <View style={styles.sectionHeaderRow}>
+                  <Text variant="h3">Featured Events</Text>
+                  <Pressable
+                    onPress={() => router.push('/(events)/search')}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.seeAllLink}>See all ›</Text>
+                  </Pressable>
+                </View>
+                <View style={styles.gridRow}>
+                  {GRID.map((event) => (
+                    <FeaturedEventCard
+                      key={event.id}
+                      event={event}
+                      onPress={() => router.push(`/(events)/${event.id}`)}
+                    />
+                  ))}
+                </View>
+
+                <View style={styles.sectionHeaderRow}>
+                  <Text variant="h3">Past Events</Text>
+                  <Pressable
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    onPress={() => router.push('/(events)/past')}
+                  >
+                    <Text style={styles.seeAllLink}>See all ›</Text>
+                  </Pressable>
+                </View>
+                {pastEvents.length > 0 ? (
+                  pastEvents
+                    .slice(0, 3)
+                    .map((event) => (
+                      <EventCard
+                        key={event.id}
+                        event={event}
+                        saved={savedEventIds.includes(event.id)}
+                        onPress={() => router.push(`/(events)/${event.id}`)}
+                        onToggleSave={() => toggleSaveEvent(event.id)}
+                        onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
+                      />
+                    ))
+                ) : (
+                  <View
                     style={[
-                      [styles.categoryChipText, { color: theme.textAlt }],
-                      category === c && styles.categoryChipTextActive,
+                      styles.pastEmptyCard,
+                      { backgroundColor: theme.surface },
+                      { backgroundColor: theme.surface },
                     ]}
                   >
-                    {c}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-
-            {upcoming.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                saved={savedEventIds.includes(event.id)}
-                onPress={() => router.push(`/(events)/${event.id}`)}
-                onToggleSave={() => toggleSave(event.id)}
-                onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
-              />
-            ))}
-            {eventsQuery.isPending && <LoadingState variant="card" count={2} />}
-            {!eventsQuery.isPending && upcoming.length === 0 && (
-              <EmptyState
-                compact
-                title="No events in this category yet"
-                description="Check back soon, or try another category."
-              />
+                    <Icon name="star" size={26} tintColor={theme.textSoft} />
+                    <Text
+                      style={[styles.pastEmptyText, { color: theme.textSoft }]}
+                    >
+                      Your past events will appear here
+                    </Text>
+                  </View>
+                )}
+              </>
+            ) : (
+              <MyEventsView onBrowseEvents={() => setTab('discover')} />
             )}
-
-            <View style={styles.sectionHeaderRow}>
-              <Text variant="h3">Featured Events</Text>
-              <Pressable
-                onPress={() => router.push('/(events)/search')}
-                hitSlop={8}
-              >
-                <Text style={styles.seeAllLink}>See all ›</Text>
-              </Pressable>
-            </View>
-            <View style={styles.gridRow}>
-              {GRID.map((event) => (
-                <FeaturedEventCard
-                  key={event.id}
-                  event={event}
-                  onPress={() => router.push(`/(events)/${event.id}`)}
-                />
-              ))}
-            </View>
-
-            <View style={styles.sectionHeaderRow}>
-              <Text variant="h3">Past Events</Text>
-              <Pressable
-                hitSlop={8}
-                accessibilityRole="button"
-                onPress={() => comingSoon('Past events list')}
-              >
-                <Text style={styles.seeAllLink}>See all ›</Text>
-              </Pressable>
-            </View>
-            <View
-              style={[
-                styles.pastEmptyCard,
-                { backgroundColor: theme.surface },
-                { backgroundColor: theme.surface },
-              ]}
-            >
-              <Icon name="star" size={26} tintColor={theme.textSoft} />
-              <Text style={[styles.pastEmptyText, { color: theme.textSoft }]}>
-                Your past events will appear here
-              </Text>
-            </View>
-          </>
-        ) : (
-          <MyEventsView onBrowseEvents={() => setTab('discover')} />
+          </ScrollView>
         )}
-      </ScrollView>
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

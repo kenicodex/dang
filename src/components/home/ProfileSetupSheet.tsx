@@ -83,6 +83,12 @@ export function ProfileSetupSheet({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
+        {/* Tapping the dimmed backdrop closes the checklist. */}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityLabel="Close profile setup"
+        />
         <View style={[styles.sheet, { backgroundColor: theme.surface }]}>
           <View style={styles.hero}>
             <View style={styles.heroTop}>

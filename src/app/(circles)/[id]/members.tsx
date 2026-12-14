@@ -18,7 +18,10 @@ import {
   useSpaceApplications,
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
-import type { SpaceMemberRole } from '@/api/services/spaces.service'
+import type {
+  AssignableSpaceRole,
+  SpaceMemberRole,
+} from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
@@ -81,7 +84,10 @@ export default function CircleMembersScreen() {
     }
   }
 
-  const handleAssignRole = async (memberId: string, role: SpaceMemberRole) => {
+  const handleAssignRole = async (
+    memberId: string,
+    role: AssignableSpaceRole,
+  ) => {
     if (!id) return
     try {
       await assignRole({ id, memberId, role })
@@ -226,7 +232,7 @@ export default function CircleMembersScreen() {
       <ActionSheet
         visible={!!roleSheetMemberId}
         onClose={() => setRoleSheetMemberId(null)}
-        actions={(['LEADER', 'MODERATOR', 'MEMBER'] as SpaceMemberRole[]).map(
+        actions={(['MODERATOR', 'MEMBER'] as AssignableSpaceRole[]).map(
           (role) => ({
             label: `Make ${ROLE_LABEL[role]}`,
             onPress: () => {

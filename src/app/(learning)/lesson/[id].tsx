@@ -1,4 +1,4 @@
-import { PageNotFound } from '@/components/ui/PageStates'
+import { PageLoading, PageNotFound } from '@/components/ui/PageStates'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -8,14 +8,25 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { EmptyState } from '@/components/ui/EmptyState'
 import {
-  findLessonContext,
+  buildLessonContext,
+  toCourseDetail,
+  type CourseDetailApi,
   ContentBlocks,
   PrevNextBar,
 } from '@/components/learning'
-import { useLearningStore } from '@/store'
+import {
+  useCompleteLesson,
+  useCourse,
+  useCourses,
+  useEnrollments,
+  useLesson,
+  useWatchedLessons,
+} from '@/api/hooks'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
@@ -30,14 +41,33 @@ export default function LessonPlayerScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
 
-  const completedLessonIds = useLearningStore((s) => s.completedLessonIds)
-  const toggleLessonCompleted = useLearningStore((s) => s.toggleLessonCompleted)
+  const coursesQuery = useCourses()
+  const courseQuery = useCourse(courseId ?? '')
+  const lessonQuery = useLesson(id)
+  const enrollmentsQuery = useEnrollments()
+  const watchedQuery = useWatchedLessons()
+  const completeLesson = useCompleteLesson()
+  const showToast = useUIStore((s) => s.showToast)
 
   const [tab, setTab] = useState<LessonTab>('content')
 
-  const context = findLessonContext(courseId, id)
+  const listCourse = coursesQuery.data?.find((c) => c.id === courseId)
+  const courseDetail = listCourse
+    ? toCourseDetail(
+        listCourse,
+        courseQuery.data as CourseDetailApi | undefined,
+      )
+    : undefined
+  const context = courseDetail
+    ? buildLessonContext(courseDetail, id)
+    : undefined
+  const completedLessonIds = (watchedQuery.data?.items ?? []).map((l) => l.id)
+  const enrollment = (enrollmentsQuery.data ?? []).find(
+    (e) => e.courseId === courseId,
+  )
 
   if (!context) {
+    if (coursesQuery.isPending || courseQuery.isPending) return <PageLoading />
     return (
       <PageNotFound
         title="Lesson not found"
@@ -46,28 +76,108 @@ export default function LessonPlayerScreen() {
     )
   }
 
-  const { course, lesson, index, prevLesson, nextLesson } = context
+  const { course, index, prevLesson, nextLesson } = context
+  // The lesson endpoint carries the content, which the course outline may not.
+  const apiContent = (lessonQuery.data as { content?: string } | undefined)
+    ?.content
+  const lesson = apiContent
+    ? {
+        ...context.lesson,
+        content: [{ type: 'paragraph' as const, text: apiContent }],
+      }
+    : context.lesson
   const completed = completedLessonIds.includes(lesson.id)
 
   const goTo = (lessonId: string) =>
     router.replace(`/(learning)/lesson/${lessonId}?courseId=${courseId}` as any)
 
   const handleToggleComplete = () => {
-    const wasCompleted = completed
-    toggleLessonCompleted(lesson.id)
-
-    if (!wasCompleted) {
-      const courseLessonIds = course.modules.flatMap((m) =>
-        m.lessons.map((l) => l.id),
-      )
-      const willBeComplete = courseLessonIds.every(
-        (lid) => lid === lesson.id || completedLessonIds.includes(lid),
-      )
-      if (willBeComplete) {
-        router.replace(`/(learning)/course/${course.id}?justCompleted=1` as any)
-      }
+    if (completed) return
+    if (!enrollment) {
+      showToast('Enroll in this course to track your progress.', 'info')
+      return
     }
+    completeLesson.mutate(
+      { enrollmentId: enrollment.id, lessonId: lesson.id },
+      {
+        onSuccess: () => {
+          const courseLessonIds = course.modules.flatMap((m) =>
+            m.lessons.map((l) => l.id),
+          )
+          const willBeComplete = courseLessonIds.every(
+            (lid) => lid === lesson.id || completedLessonIds.includes(lid),
+          )
+          if (willBeComplete) {
+            router.replace(
+              `/(learning)/course/${course.id}?justCompleted=1` as any,
+            )
+          }
+        },
+        onError: (e) =>
+          showToast(
+            e instanceof ApiError ? e.message : "Couldn't save your progress.",
+            'error',
+          ),
+      },
+    )
   }
+
+  const lessonHeader = (
+    <>
+      {lesson.coverUrl ? (
+        <Image
+          source={{ uri: lesson.coverUrl }}
+          style={[
+            styles.hero,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+          contentFit="cover"
+        />
+      ) : (
+        <View
+          style={[
+            styles.heroEmpty,
+            { backgroundColor: theme.surfaceAlt },
+            { backgroundColor: theme.surfaceAlt },
+          ]}
+        >
+          <View
+            style={[
+              styles.playCircle,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Icon name="play.fill" size={18} tintColor={theme.textSoft} />
+          </View>
+          <EmptyState compact title="No video content available" />
+        </View>
+      )}
+
+      <Pressable
+        style={[styles.completeButton, completed && styles.completeButtonDone]}
+        onPress={handleToggleComplete}
+      >
+        {completed && (
+          <Icon
+            name="checkmark"
+            size={14}
+            tintColor={colors.light.primary[600]}
+            weight="bold"
+          />
+        )}
+        <Text
+          style={[
+            styles.completeButtonText,
+            completed && styles.completeButtonTextDone,
+          ]}
+        >
+          {completed ? 'Completed' : 'Mark as completed'}
+        </Text>
+      </Pressable>
+    </>
+  )
 
   return (
     <SafeAreaView
@@ -101,143 +211,93 @@ export default function LessonPlayerScreen() {
         />
       </View>
 
-      <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + 100 },
+      <SwipeTabs
+        tabs={[
+          { value: 'content', label: 'Content' },
+          { value: 'resources', label: 'Resources' },
         ]}
-        showsVerticalScrollIndicator={false}
+        value={tab}
+        onChange={setTab}
+        style={styles.tabRow}
+        header={lessonHeader}
+        scrollProps={{
+          contentContainerStyle: [
+            styles.content,
+            { paddingBottom: insets.bottom + 100 },
+          ],
+          showsVerticalScrollIndicator: false,
+        }}
       >
-        {lesson.coverUrl ? (
-          <Image
-            source={{ uri: lesson.coverUrl }}
-            style={[
-              styles.hero,
-              { backgroundColor: theme.surfaceAlt },
-              { backgroundColor: theme.surfaceAlt },
-            ]}
-            contentFit="cover"
-          />
-        ) : (
-          <View
-            style={[
-              styles.heroEmpty,
-              { backgroundColor: theme.surfaceAlt },
-              { backgroundColor: theme.surfaceAlt },
-            ]}
-          >
-            <View
-              style={[
-                styles.playCircle,
-                { backgroundColor: theme.surface },
-                { backgroundColor: theme.surface },
-              ]}
-            >
-              <Icon name="play.fill" size={18} tintColor={theme.textSoft} />
-            </View>
-            <EmptyState compact title="No video content available" />
-          </View>
-        )}
-
-        <Pressable
-          style={[
-            styles.completeButton,
-            completed && styles.completeButtonDone,
-          ]}
-          onPress={handleToggleComplete}
-        >
-          {completed && (
-            <Icon
-              name="checkmark"
-              size={14}
-              tintColor={colors.light.primary[600]}
-              weight="bold"
-            />
-          )}
-          <Text
-            style={[
-              styles.completeButtonText,
-              completed && styles.completeButtonTextDone,
-            ]}
-          >
-            {completed ? 'Completed' : 'Mark as completed'}
-          </Text>
-        </Pressable>
-
-        <Tabs
-          tabs={[
-            { value: 'content', label: 'Content' },
-            { value: 'resources', label: 'Resources' },
-          ]}
-          value={tab}
-          onChange={setTab}
-          style={styles.tabRow}
-        />
-
-        {tab === 'content' &&
-          (lesson.content ? (
-            <View style={styles.contentCard}>
-              <Text style={[styles.lessonTitle, { color: theme.text }]}>
-                {lesson.title}
-              </Text>
-              <ContentBlocks blocks={lesson.content} />
-            </View>
-          ) : (
-            <EmptyState
-              icon={
-                <Icon
-                  name="cloud.fill"
-                  size={40}
-                  tintColor={colors.light.primary[300]}
-                />
-              }
-              title="No written content for this lesson"
-              description="This lesson is available as a video. Continue watching to complete the lesson."
-            />
-          ))}
-
-        {tab === 'resources' &&
-          (lesson.resources?.length ? (
-            <View style={styles.resourceList}>
-              {lesson.resources.map((resource) => (
-                <View
-                  key={resource.id}
-                  style={[
-                    styles.resourceRow,
-                    { backgroundColor: theme.surface },
-                    { backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Icon
-                    name="doc.text"
-                    size={16}
-                    tintColor={colors.light.primary[500]}
-                  />
-                  <Text style={[styles.resourceLabel, { color: theme.text }]}>
-                    {resource.label}
+        {(page) => (
+          <>
+            {page === 'content' &&
+              (lesson.content ? (
+                <View style={styles.contentCard}>
+                  <Text style={[styles.lessonTitle, { color: theme.text }]}>
+                    {lesson.title}
                   </Text>
-                  <Icon
-                    name="arrow.down.circle"
-                    size={18}
-                    tintColor={theme.textSoft}
-                  />
+                  <ContentBlocks blocks={lesson.content} />
                 </View>
-              ))}
-            </View>
-          ) : (
-            <EmptyState
-              icon={
-                <Icon
-                  name="cloud.fill"
-                  size={40}
-                  tintColor={colors.light.primary[300]}
+              ) : (
+                <EmptyState
+                  icon={
+                    <Icon
+                      name="cloud.fill"
+                      size={40}
+                      tintColor={colors.light.primary[300]}
+                    />
+                  }
+                  title="No written content for this lesson"
+                  description="This lesson is available as a video. Continue watching to complete the lesson."
                 />
-              }
-              title="No resources available"
-              description="This lesson doesn't include any additional resources."
-            />
-          ))}
-      </ScrollView>
+              ))}
+
+            {page === 'resources' &&
+              (lesson.resources?.length ? (
+                <View style={styles.resourceList}>
+                  {lesson.resources.map((resource) => (
+                    <View
+                      key={resource.id}
+                      style={[
+                        styles.resourceRow,
+                        { backgroundColor: theme.surface },
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <Icon
+                        name="doc.text"
+                        size={16}
+                        tintColor={colors.light.primary[500]}
+                      />
+                      <Text
+                        style={[styles.resourceLabel, { color: theme.text }]}
+                      >
+                        {resource.label}
+                      </Text>
+                      <Icon
+                        name="arrow.down.circle"
+                        size={18}
+                        tintColor={theme.textSoft}
+                      />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <EmptyState
+                  icon={
+                    <Icon
+                      name="cloud.fill"
+                      size={40}
+                      tintColor={colors.light.primary[300]}
+                    />
+                  }
+                  title="No resources available"
+                  description="This lesson doesn't include any additional resources."
+                />
+              ))}
+          </>
+        )}
+      </SwipeTabs>
 
       <View style={[styles.navBarWrap, { bottom: insets.bottom + 20 }]}>
         <PrevNextBar

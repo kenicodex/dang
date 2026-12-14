@@ -8,6 +8,9 @@ export default function ChatDetailLayout() {
       }}
     >
       <Stack.Screen name="new" />
+      <Stack.Screen name="starred" />
+      <Stack.Screen name="group/[id]" />
+      <Stack.Screen name="join/[token]" />
       <Stack.Screen name="calls" />
       <Stack.Screen name="thread/[id]" />
       <Stack.Screen name="profile/[id]" />

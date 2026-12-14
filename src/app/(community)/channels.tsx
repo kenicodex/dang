@@ -3,7 +3,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
 import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -11,7 +11,7 @@ import { SpaceCard } from '@/components/community/SpaceCard'
 import { CATEGORIES } from '@/components/community/spaces.data'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { useAuthStore, useCommunityStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -35,11 +35,11 @@ export default function SpacesScreen() {
   )
   const spaces = spacesPage?.items ?? []
 
-  const visibleSpaces = useMemo(() => {
-    if (tab === 'mine')
-      return spaces.filter((s) => joinedSpaceIds.includes(s.id))
-    return spaces
-  }, [tab, spaces, joinedSpaceIds])
+  // Each page filters its own list, so swiping never shows the other tab's spaces.
+  const visibleFor = (page: Tab) =>
+    page === 'mine'
+      ? spaces.filter((s) => joinedSpaceIds.includes(s.id))
+      : spaces
 
   return (
     <SafeAreaView
@@ -72,7 +72,7 @@ export default function SpacesScreen() {
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'discover', label: 'Discover' },
           { value: 'mine', label: 'My spaces' },
@@ -81,70 +81,79 @@ export default function SpacesScreen() {
         onChange={setTab}
         indicatorColor={colors.light.secondary[500]}
         style={styles.tabRow}
-      />
-
-      {tab === 'discover' && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.categoryScroll}
-          contentContainerStyle={styles.categoryContent}
-        >
-          {CATEGORIES.map((c) => {
-            const isSelected = category === c
-            return (
-              <Pressable
-                key={c}
-                onPress={() => setCategory(c)}
-                style={[
-                  [styles.categoryPill, { backgroundColor: theme.surfaceAlt }],
-                  isSelected && styles.categoryPillSelected,
-                ]}
-              >
-                <Text
-                  style={[
-                    [styles.categoryLabel, { color: theme.text }],
-                    isSelected && styles.categoryLabelSelected,
-                  ]}
-                >
-                  {c}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </ScrollView>
-      )}
-
-      <ScrollView
-        refreshControl={refreshControl}
-        style={styles.listScroll}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
       >
-        {visibleSpaces.map((space) => (
-          <SpaceCard
-            key={space.id}
-            space={space}
-            newCount={tab === 'mine' ? 99 : undefined}
-            onPress={() => router.push(`/(community)/channel/${space.id}`)}
-          />
-        ))}
-        {isLoading && <SpacesListSkeleton />}
-        {!isLoading && visibleSpaces.length === 0 && (
-          <EmptyState
-            title={
-              tab === 'mine'
-                ? "You haven't joined any spaces yet"
-                : 'No spaces in this category yet'
-            }
-            description={
-              tab === 'mine'
-                ? 'Join a space to see its posts and events here.'
-                : 'Try another category.'
-            }
-          />
+        {(page) => (
+          <>
+            {page === 'discover' && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.categoryScroll}
+                contentContainerStyle={styles.categoryContent}
+              >
+                {CATEGORIES.map((c) => {
+                  const isSelected = category === c
+                  return (
+                    <Pressable
+                      key={c}
+                      onPress={() => setCategory(c)}
+                      style={[
+                        [
+                          styles.categoryPill,
+                          { backgroundColor: theme.surfaceAlt },
+                        ],
+                        isSelected && styles.categoryPillSelected,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          [styles.categoryLabel, { color: theme.text }],
+                          isSelected && styles.categoryLabelSelected,
+                        ]}
+                      >
+                        {c}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </ScrollView>
+            )}
+
+            <ScrollView
+              refreshControl={refreshControl}
+              style={styles.listScroll}
+              contentContainerStyle={styles.list}
+              showsVerticalScrollIndicator={false}
+            >
+              {visibleFor(page).map((space) => (
+                <SpaceCard
+                  key={space.id}
+                  space={space}
+                  newCount={page === 'mine' ? 99 : undefined}
+                  onPress={() =>
+                    router.push(`/(community)/channel/${space.id}`)
+                  }
+                />
+              ))}
+              {isLoading && <SpacesListSkeleton />}
+              {!isLoading && visibleFor(page).length === 0 && (
+                <EmptyState
+                  title={
+                    page === 'mine'
+                      ? "You haven't joined any spaces yet"
+                      : 'No spaces in this category yet'
+                  }
+                  description={
+                    page === 'mine'
+                      ? 'Join a space to see its posts and events here.'
+                      : 'Try another category.'
+                  }
+                />
+              )}
+            </ScrollView>
+          </>
         )}
-      </ScrollView>
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

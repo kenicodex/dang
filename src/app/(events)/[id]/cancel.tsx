@@ -12,8 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { useEvents } from '@/api/hooks'
-import { useEventsStore } from '@/store'
+import { useCancelTicket, useEvent } from '@/api/hooks'
+import { ApiError } from '@/api/client'
+import { useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 const REASONS = [
@@ -27,9 +28,12 @@ const REASONS = [
 export default function CancelRSVPScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const eventsQuery = useEvents()
-  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const eventsQuery = useEvent(id)
+  const event = eventsQuery.data
   const cancelRsvp = useEventsStore((s) => s.cancelRsvp)
+  const ticketId = useEventsStore((s) => s.ticketIds[id])
+  const cancelTicket = useCancelTicket()
+  const showToast = useUIStore((s) => s.showToast)
   const [reason, setReason] = useState<string | null>(null)
 
   if (eventsQuery.isPending) return <PageLoading />
@@ -142,10 +146,30 @@ export default function CancelRSVPScreen() {
         />
         <Button
           title="✕ Confirm Cancel"
-          disabled={!reason}
-          onPress={() => {
-            cancelRsvp(event.id, reason ?? 'Other')
-            router.replace('/(events)')
+          disabled={!reason || cancelTicket.isPending}
+          onPress={async () => {
+            if (!ticketId) {
+              showToast(
+                "We can't find your ticket on this device. Please contact support to cancel.",
+                'error',
+              )
+              return
+            }
+            try {
+              await cancelTicket.mutateAsync({
+                ticketId,
+                reason: reason ?? 'Other',
+              })
+              cancelRsvp(event.id, reason ?? 'Other')
+              router.replace('/(events)')
+            } catch (err) {
+              showToast(
+                err instanceof ApiError
+                  ? err.message
+                  : 'Could not cancel your RSVP. Please try again.',
+                'error',
+              )
+            }
           }}
           style={[styles.cancelButton, { backgroundColor: theme.danger }]}
           textStyle={styles.cancelButtonText}

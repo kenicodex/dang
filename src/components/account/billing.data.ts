@@ -2,7 +2,9 @@ import type {
   Subscription,
   SubscriptionTier,
   Invoice,
+  InvoiceStatus,
 } from '@/types/subscriptions'
+import type { PaymentRecord } from '@/types/payments'
 
 export interface CurrentPlan {
   name: string
@@ -109,4 +111,44 @@ export function addMonths(date: Date, months: number) {
   const next = new Date(date)
   next.setMonth(next.getMonth() + months)
   return next
+}
+
+/**
+ * Shows a payment record with the invoice cards. The payments endpoint has no
+ * invoice numbers or periods, so the record's id and date stand in for them.
+ */
+export function paymentToInvoice(payment: PaymentRecord): Invoice {
+  const when = payment.createdAt ? new Date(payment.createdAt) : new Date(0)
+  const status: InvoiceStatus =
+    payment.status === 'SUCCESS'
+      ? 'paid'
+      : payment.status === 'REFUNDED'
+        ? 'refunded'
+        : payment.status === 'FAILED'
+          ? 'void'
+          : 'open'
+  const amount = typeof payment.amount === 'number' ? payment.amount : 0
+  return {
+    id: payment.id,
+    memberId: '',
+    subscriptionId: '',
+    number: payment.id,
+    status,
+    amount,
+    currency: (payment.currency ?? 'NGN') as Invoice['currency'],
+    periodStart: when,
+    periodEnd: when,
+    paidAt: status === 'paid' ? when : undefined,
+    paymentAttempts: 0,
+    lineItems: [
+      {
+        description: payment.description ?? payment.kind ?? 'Payment',
+        quantity: 1,
+        unitAmount: amount,
+        totalAmount: amount,
+      },
+    ],
+    createdAt: when,
+    updatedAt: when,
+  }
 }

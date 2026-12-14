@@ -1,12 +1,6 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { communityApi } from '@/api/services/community.service'
-import type { SearchFilters } from '@/types/community'
 import type { PaginationParams } from '@/types/common'
 
 export const communityKeys = {
@@ -17,8 +11,6 @@ export const communityKeys = {
     [...communityKeys.all, 'threads', channelId, params ?? {}] as const,
   thread: (threadId: string) =>
     [...communityKeys.all, 'thread', threadId] as const,
-  search: (query: string, filters?: SearchFilters) =>
-    [...communityKeys.all, 'search', query, filters ?? {}] as const,
 }
 
 export function useChannels(params?: PaginationParams) {
@@ -44,15 +36,6 @@ export function useThread(threadId: string) {
   })
 }
 
-export function useCommunitySearch(query: string, filters?: SearchFilters) {
-  return useQuery({
-    queryKey: communityKeys.search(query, filters),
-    queryFn: () => communityApi.search(query, filters),
-    enabled: query.trim().length > 0,
-    placeholderData: keepPreviousData,
-  })
-}
-
 export function useCreateThread() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -62,5 +45,13 @@ export function useCreateThread() {
         queryKey: communityKeys.threads(thread.channelId),
       })
     },
+  })
+}
+
+export function useCommunityInfo() {
+  return useQuery({
+    queryKey: [...communityKeys.all, 'info'] as const,
+    queryFn: () => communityApi.getCommunity(),
+    staleTime: 10 * 60 * 1000,
   })
 }

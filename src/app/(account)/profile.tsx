@@ -13,7 +13,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { GlassView } from '@/components/ui/GlassView'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
@@ -98,319 +98,326 @@ export default function ProfileScreen() {
         { backgroundColor: theme.bg },
       ]}
     >
-      <ScrollView
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={styles.coverWrap}>
-          <Image
-            source={{ uri: profile.coverImageUrl }}
-            style={styles.cover}
-            contentFit="cover"
-          />
-          <LinearGradient
-            colors={['rgba(255,255,255,0)', theme.bg]}
-            style={styles.coverFade}
-          />
+      <SwipeTabs
+        tabs={[
+          { value: 'posts', label: 'Posts', icon: 'pencil' },
+          { value: 'reposts', label: 'Reposts', icon: 'arrow.2.squarepath' },
+          { value: 'media', label: 'Media', icon: 'photo.on.rectangle' },
+        ]}
+        value={tab}
+        onChange={setTab}
+        style={styles.tabsRow}
+        scrollProps={{
+          refreshControl: refreshControl,
+          contentContainerStyle: styles.scrollContent,
+        }}
+        header={
+          <>
+            <View style={styles.coverWrap}>
+              <Image
+                source={{ uri: profile.coverImageUrl }}
+                style={styles.cover}
+                contentFit="cover"
+              />
+              <LinearGradient
+                colors={['rgba(255,255,255,0)', theme.bg]}
+                style={styles.coverFade}
+              />
 
-          <SafeAreaView edges={['top']} style={styles.coverBar}>
-            <GlassView
-              style={styles.circleButtonGlass}
-              radius="full"
-              glassEffectStyle="clear"
-              isInteractive
-            >
-              <Pressable
-                style={styles.circleButtonInner}
-                onPress={() => router.back()}
-              >
-                <Icon
-                  name="chevron.left"
-                  size={18}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            </GlassView>
-            <View style={styles.coverActions}>
-              <GlassView
-                style={styles.circleButtonGlass}
-                radius="full"
-                glassEffectStyle="clear"
-                isInteractive
-              >
-                <Pressable
-                  style={styles.circleButtonInner}
-                  onPress={() => router.push('/(community)/search')}
+              <SafeAreaView edges={['top']} style={styles.coverBar}>
+                <GlassView
+                  style={styles.circleButtonGlass}
+                  radius="full"
+                  glassEffectStyle="clear"
+                  isInteractive
                 >
-                  <Icon
-                    name="magnifyingglass"
-                    size={16}
-                    tintColor={colors.light.neutral.white}
-                  />
-                </Pressable>
-              </GlassView>
-              <GlassView
-                style={styles.circleButtonGlass}
-                radius="full"
-                glassEffectStyle="clear"
-                isInteractive
-              >
-                <Pressable
-                  style={styles.circleButtonInner}
-                  onPress={openDrawer}
-                  accessibilityRole="button"
-                  accessibilityLabel="Open menu"
-                >
-                  <Icon
-                    name="list.bullet"
-                    size={16}
-                    tintColor={colors.light.neutral.white}
-                  />
-                </Pressable>
-              </GlassView>
-            </View>
-          </SafeAreaView>
-
-          <View
-            style={[
-              styles.avatarWrap,
-              { backgroundColor: theme.bg },
-              { backgroundColor: theme.bg },
-            ]}
-          >
-            <Avatar
-              uri={profile.avatarUrl}
-              initials={initialsOf(profile.displayName)}
-              size="xl"
-            />
-          </View>
-        </View>
-
-        <View style={styles.body}>
-          <Text variant="h2" style={styles.name}>
-            {profile.displayName}
-          </Text>
-          <Text style={[styles.handle, { color: theme.textMuted }]}>
-            {profile.handle}
-          </Text>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <View style={styles.statAvatars}>
-                {following.slice(0, 2).map((member, i) => (
-                  <Avatar
-                    key={member.id}
-                    uri={member.avatarUrl}
-                    initials={initialsOf(member.displayName)}
-                    size="xs"
-                    style={
-                      i === 0
-                        ? [styles.statAvatar, { borderColor: theme.bg }]
-                        : [
-                            [styles.statAvatar, { borderColor: theme.bg }],
-                            styles.statAvatarOverlap,
-                          ]
-                    }
-                  />
-                ))}
-              </View>
-              <Text style={[styles.statText, { color: theme.textMuted }]}>
-                <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(profile.followingCount ?? 0)}
-                </Text>{' '}
-                Following
-              </Text>
-            </View>
-            <View style={styles.statItem}>
-              <View style={styles.statAvatars}>
-                {followers.slice(0, 2).map((member, i) => (
-                  <Avatar
-                    key={member.id}
-                    uri={member.avatarUrl}
-                    initials={initialsOf(member.displayName)}
-                    size="xs"
-                    style={
-                      i === 0
-                        ? [styles.statAvatar, { borderColor: theme.bg }]
-                        : [
-                            [styles.statAvatar, { borderColor: theme.bg }],
-                            styles.statAvatarOverlap,
-                          ]
-                    }
-                  />
-                ))}
-              </View>
-              <Text style={[styles.statText, { color: theme.textMuted }]}>
-                <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(profile.followerCount ?? 0)}
-                </Text>{' '}
-                Followers
-              </Text>
-            </View>
-          </View>
-
-          {!!profile.bio && (
-            <Text style={[styles.bio, { color: theme.textAlt }]}>
-              {profile.bio}
-            </Text>
-          )}
-
-          <View style={styles.metaRow}>
-            {!!profile.website && (
-              <View style={styles.metaItem}>
-                <Icon name="link" size={13} tintColor={theme.textSoft} />
-                <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                  {profile.website}
-                </Text>
-              </View>
-            )}
-            {!!profile.location && (
-              <View style={styles.metaItem}>
-                <Icon name="mappin" size={13} tintColor={theme.textSoft} />
-                <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                  {profile.location}
-                </Text>
-              </View>
-            )}
-            <View style={styles.metaItem}>
-              <Icon name="calendar" size={13} tintColor={theme.textSoft} />
-              <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                Joined {formatJoined(profile.createdAt)}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.actionsRow}>
-            <Button
-              title="Edit Profile"
-              icon={
-                <Icon
-                  name="pencil"
-                  size={15}
-                  tintColor={colors.light.neutral.white}
-                />
-              }
-              style={styles.editButton}
-              onPress={() => router.push('/(account)/profile/edit')}
-            />
-            <Pressable
-              style={[
-                styles.shareButton,
-                { backgroundColor: theme.surface },
-                { backgroundColor: theme.surface },
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Share profile"
-              onPress={() => comingSoon('Sharing profiles')}
-            >
-              <Icon name="paperplane" size={17} tintColor={theme.text} />
-            </Pressable>
-          </View>
-        </View>
-
-        <Tabs
-          tabs={[
-            { value: 'posts', label: 'Posts', icon: 'pencil' },
-            { value: 'reposts', label: 'Reposts', icon: 'arrow.2.squarepath' },
-            { value: 'media', label: 'Media', icon: 'photo.on.rectangle' },
-          ]}
-          value={tab}
-          onChange={setTab}
-          style={styles.tabsRow}
-        />
-
-        <View style={styles.tabContent}>
-          {tab === 'posts' &&
-            (postsLoading ? (
-              <LoadingState variant="card" count={2} />
-            ) : profilePosts.length === 0 ? (
-              <EmptyState title="No post yet 🌱" />
-            ) : (
-              profilePosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  onPress={() => handlePostPress(post)}
-                  onLike={() => {}}
-                  onReply={() => {}}
-                  onRepost={() => {}}
-                  onBookmark={() => {}}
-                  onShare={() => {}}
-                />
-              ))
-            ))}
-
-          {tab === 'reposts' &&
-            (repostsLoading ? (
-              <LoadingState variant="card" count={2} />
-            ) : profileReposts.length === 0 ? (
-              <EmptyState title="No reposts yet" />
-            ) : (
-              profileReposts.map((post) => (
-                <View key={post.id} style={styles.repostWrap}>
-                  <View style={styles.repostLabelRow}>
+                  <Pressable
+                    style={styles.circleButtonInner}
+                    onPress={() => router.back()}
+                  >
                     <Icon
-                      name="arrow.2.squarepath"
-                      size={13}
-                      tintColor={theme.textSoft}
+                      name="chevron.left"
+                      size={18}
+                      tintColor={colors.light.neutral.white}
                     />
-                    <Text
-                      style={[styles.repostLabel, { color: theme.textSoft }]}
+                  </Pressable>
+                </GlassView>
+                <View style={styles.coverActions}>
+                  <GlassView
+                    style={styles.circleButtonGlass}
+                    radius="full"
+                    glassEffectStyle="clear"
+                    isInteractive
+                  >
+                    <Pressable
+                      style={styles.circleButtonInner}
+                      onPress={() => router.push('/(community)/search')}
                     >
-                      Reposted
+                      <Icon
+                        name="magnifyingglass"
+                        size={16}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    </Pressable>
+                  </GlassView>
+                  <GlassView
+                    style={styles.circleButtonGlass}
+                    radius="full"
+                    glassEffectStyle="clear"
+                    isInteractive
+                  >
+                    <Pressable
+                      style={styles.circleButtonInner}
+                      onPress={openDrawer}
+                      accessibilityRole="button"
+                      accessibilityLabel="Open menu"
+                    >
+                      <Icon
+                        name="list.bullet"
+                        size={16}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    </Pressable>
+                  </GlassView>
+                </View>
+              </SafeAreaView>
+
+              <View
+                style={[
+                  styles.avatarWrap,
+                  { backgroundColor: theme.bg },
+                  { backgroundColor: theme.bg },
+                ]}
+              >
+                <Avatar
+                  uri={profile.avatarUrl}
+                  initials={initialsOf(profile.displayName)}
+                  size="xl"
+                />
+              </View>
+            </View>
+
+            <View style={styles.body}>
+              <Text variant="h2" style={styles.name}>
+                {profile.displayName}
+              </Text>
+              <Text style={[styles.handle, { color: theme.textMuted }]}>
+                {profile.handle}
+              </Text>
+
+              <View style={styles.statsRow}>
+                <View style={styles.statItem}>
+                  <View style={styles.statAvatars}>
+                    {following.slice(0, 2).map((member, i) => (
+                      <Avatar
+                        key={member.id}
+                        uri={member.avatarUrl}
+                        initials={initialsOf(member.displayName)}
+                        size="xs"
+                        style={
+                          i === 0
+                            ? [styles.statAvatar, { borderColor: theme.bg }]
+                            : [
+                                [styles.statAvatar, { borderColor: theme.bg }],
+                                styles.statAvatarOverlap,
+                              ]
+                        }
+                      />
+                    ))}
+                  </View>
+                  <Text style={[styles.statText, { color: theme.textMuted }]}>
+                    <Text style={[styles.statNumber, { color: theme.text }]}>
+                      {formatCount(profile.followingCount ?? 0)}
+                    </Text>{' '}
+                    Following
+                  </Text>
+                </View>
+                <View style={styles.statItem}>
+                  <View style={styles.statAvatars}>
+                    {followers.slice(0, 2).map((member, i) => (
+                      <Avatar
+                        key={member.id}
+                        uri={member.avatarUrl}
+                        initials={initialsOf(member.displayName)}
+                        size="xs"
+                        style={
+                          i === 0
+                            ? [styles.statAvatar, { borderColor: theme.bg }]
+                            : [
+                                [styles.statAvatar, { borderColor: theme.bg }],
+                                styles.statAvatarOverlap,
+                              ]
+                        }
+                      />
+                    ))}
+                  </View>
+                  <Text style={[styles.statText, { color: theme.textMuted }]}>
+                    <Text style={[styles.statNumber, { color: theme.text }]}>
+                      {formatCount(profile.followerCount ?? 0)}
+                    </Text>{' '}
+                    Followers
+                  </Text>
+                </View>
+              </View>
+
+              {!!profile.bio && (
+                <Text style={[styles.bio, { color: theme.textAlt }]}>
+                  {profile.bio}
+                </Text>
+              )}
+
+              <View style={styles.metaRow}>
+                {!!profile.website && (
+                  <View style={styles.metaItem}>
+                    <Icon name="link" size={13} tintColor={theme.textSoft} />
+                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                      {profile.website}
                     </Text>
                   </View>
-                  <PostCard
-                    post={post}
-                    onPress={() => handlePostPress(post)}
-                    onLike={() => {}}
-                    onReply={() => {}}
-                    onRepost={() => {}}
-                    onBookmark={() => {}}
-                    onShare={() => {}}
-                  />
+                )}
+                {!!profile.location && (
+                  <View style={styles.metaItem}>
+                    <Icon name="mappin" size={13} tintColor={theme.textSoft} />
+                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                      {profile.location}
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.metaItem}>
+                  <Icon name="calendar" size={13} tintColor={theme.textSoft} />
+                  <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                    Joined {formatJoined(profile.createdAt)}
+                  </Text>
                 </View>
-              ))
-            ))}
+              </View>
 
-          {tab === 'media' &&
-            (mediaLoading ? (
-              <LoadingState variant="card" count={2} />
-            ) : profileMedia.length === 0 ? (
-              <EmptyState title="No media yet" />
-            ) : (
-              <View style={styles.mediaGrid}>
-                {profileMedia.map((item) => (
-                  <View
-                    key={item.id}
-                    style={[
-                      styles.mediaTile,
-                      { backgroundColor: theme.surfaceAlt },
-                      { backgroundColor: theme.surfaceAlt },
-                    ]}
-                  >
-                    <Image
-                      source={{ uri: item.url }}
-                      style={styles.mediaImage}
-                      contentFit="cover"
+              <View style={styles.actionsRow}>
+                <Button
+                  title="Edit Profile"
+                  icon={
+                    <Icon
+                      name="pencil"
+                      size={15}
+                      tintColor={colors.light.neutral.white}
                     />
-                    {item.type === 'video' && (
-                      <View style={styles.mediaPlayBadge}>
+                  }
+                  style={styles.editButton}
+                  onPress={() => router.push('/(account)/profile/edit')}
+                />
+                <Pressable
+                  style={[
+                    styles.shareButton,
+                    { backgroundColor: theme.surface },
+                    { backgroundColor: theme.surface },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel="Share profile"
+                  onPress={() => comingSoon('Sharing profiles')}
+                >
+                  <Icon name="paperplane" size={17} tintColor={theme.text} />
+                </Pressable>
+              </View>
+            </View>
+          </>
+        }
+      >
+        {(page) => (
+          <>
+            <View style={styles.tabContent}>
+              {page === 'posts' &&
+                (postsLoading ? (
+                  <LoadingState variant="card" count={2} />
+                ) : profilePosts.length === 0 ? (
+                  <EmptyState title="No post yet 🌱" />
+                ) : (
+                  profilePosts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      onPress={() => handlePostPress(post)}
+                      onLike={() => {}}
+                      onReply={() => {}}
+                      onRepost={() => {}}
+                      onBookmark={() => {}}
+                      onShare={() => {}}
+                    />
+                  ))
+                ))}
+
+              {page === 'reposts' &&
+                (repostsLoading ? (
+                  <LoadingState variant="card" count={2} />
+                ) : profileReposts.length === 0 ? (
+                  <EmptyState title="No reposts yet" />
+                ) : (
+                  profileReposts.map((post) => (
+                    <View key={post.id} style={styles.repostWrap}>
+                      <View style={styles.repostLabelRow}>
                         <Icon
-                          name="play.fill"
-                          size={12}
-                          tintColor={colors.light.neutral.white}
+                          name="arrow.2.squarepath"
+                          size={13}
+                          tintColor={theme.textSoft}
                         />
+                        <Text
+                          style={[
+                            styles.repostLabel,
+                            { color: theme.textSoft },
+                          ]}
+                        >
+                          Reposted
+                        </Text>
                       </View>
-                    )}
+                      <PostCard
+                        post={post}
+                        onPress={() => handlePostPress(post)}
+                        onLike={() => {}}
+                        onReply={() => {}}
+                        onRepost={() => {}}
+                        onBookmark={() => {}}
+                        onShare={() => {}}
+                      />
+                    </View>
+                  ))
+                ))}
+
+              {page === 'media' &&
+                (mediaLoading ? (
+                  <LoadingState variant="card" count={2} />
+                ) : profileMedia.length === 0 ? (
+                  <EmptyState title="No media yet" />
+                ) : (
+                  <View style={styles.mediaGrid}>
+                    {profileMedia.map((item) => (
+                      <View
+                        key={item.id}
+                        style={[
+                          styles.mediaTile,
+                          { backgroundColor: theme.surfaceAlt },
+                          { backgroundColor: theme.surfaceAlt },
+                        ]}
+                      >
+                        <Image
+                          source={{ uri: item.url }}
+                          style={styles.mediaImage}
+                          contentFit="cover"
+                        />
+                        {item.type === 'video' && (
+                          <View style={styles.mediaPlayBadge}>
+                            <Icon
+                              name="play.fill"
+                              size={12}
+                              tintColor={colors.light.neutral.white}
+                            />
+                          </View>
+                        )}
+                      </View>
+                    ))}
                   </View>
                 ))}
-              </View>
-            ))}
-        </View>
-      </ScrollView>
+            </View>
+          </>
+        )}
+      </SwipeTabs>
 
       <Pressable
         style={styles.fab}

@@ -4,6 +4,20 @@ import { apiClient } from '@/api/client'
 import type { AuthApiProfile, AuthApiUser } from '@/types/auth'
 import type { MemberMatch, MemberProfile } from '@/types/members'
 import type { Paginated, PaginationParams } from '@/types/common'
+import type {
+  DataExportSummary,
+  HistoryCounts,
+  LocationSharing,
+  MemberReportInput,
+  MemberSettings,
+  NearbyParams,
+  ProfileCompleteness,
+  RequestDataExportInput,
+  SeenTipsInput,
+  SetLocationInput,
+  TipsState,
+  UpdateMemberSettingsInput,
+} from '@/types/users'
 
 export type UpdateProfileInput = Partial<
   Omit<AuthApiProfile, 'onboardingStep' | 'onboardingCompletedAt'>
@@ -90,6 +104,30 @@ export interface UsersService {
   listFollowing: (id: string) => Promise<MemberProfile[]>
   listGroupsInCommon: (id: string) => Promise<SharedGroup[]>
   getMemberProfile: (id: string) => Promise<MemberProfile | undefined>
+  // Added from the API docs
+  listInterests: () => Promise<string[]>
+  getTips: () => Promise<TipsState>
+  resetTips: () => Promise<void>
+  markTipsSeen: (input: SeenTipsInput) => Promise<void>
+  getProfileCompleteness: () => Promise<ProfileCompleteness>
+  getHistoryCounts: () => Promise<HistoryCounts>
+  getSettings: () => Promise<MemberSettings>
+  updateSettings: (input: UpdateMemberSettingsInput) => Promise<MemberSettings>
+  getLocationSharing: () => Promise<LocationSharing>
+  shareLocation: (input: SetLocationInput) => Promise<void>
+  stopSharingLocation: () => Promise<void>
+  listNearby: (params?: NearbyParams) => Promise<MemberProfile[]>
+  listDataExports: () => Promise<DataExportSummary[]>
+  requestDataExport: (
+    input: RequestDataExportInput,
+  ) => Promise<DataExportSummary>
+  getDataExport: (exportId: string) => Promise<DataExportSummary>
+  reportMember: (id: string, input: MemberReportInput) => Promise<void>
+  listMutuals: (
+    id: string,
+    params?: PaginationParams & { q?: string },
+  ) => Promise<MemberProfile[]>
+  listOpenSpacesIn: (id: string) => Promise<SharedGroup[]>
 }
 
 export function createUsersService(
@@ -153,6 +191,31 @@ export function createUsersService(
       client.get(`/users/${id}/groups-in-common`).then((v) => toArray(v)),
     getMemberProfile: (id) =>
       client.get(`/users/${id}`).then((v) => toObject<MemberProfile>(v)),
+    listInterests: () =>
+      client.get('/users/interests').then((v) => toArray<string>(v)),
+    getTips: () => client.get('/users/me/tips'),
+    resetTips: () => client.delete('/users/me/tips'),
+    markTipsSeen: (input) => client.post('/users/me/tips/seen', input),
+    getProfileCompleteness: () => client.get('/users/me/completeness'),
+    getHistoryCounts: () => client.get('/users/me/history'),
+    getSettings: () => client.get('/users/me/settings'),
+    updateSettings: (input) => client.patch('/users/me/settings', input),
+    getLocationSharing: () => client.get('/users/me/location'),
+    shareLocation: (input) => client.put('/users/me/location', input),
+    stopSharingLocation: () => client.delete('/users/me/location'),
+    listNearby: (params) =>
+      client
+        .get('/users/nearby', params as any)
+        .then((v) => toPage<MemberProfile>(v).items),
+    listDataExports: () =>
+      client.get('/users/me/exports').then((v) => toArray(v)),
+    requestDataExport: (input) => client.post('/users/me/exports', input),
+    getDataExport: (exportId) => client.get(`/users/me/exports/${exportId}`),
+    reportMember: (id, input) => client.post(`/users/${id}/report`, input),
+    listMutuals: (id, params) =>
+      client.get(`/users/${id}/mutuals`, params as any).then((v) => toArray(v)),
+    listOpenSpacesIn: (id) =>
+      client.get(`/users/${id}/spaces`).then((v) => toArray(v)),
   }
 }
 

@@ -8,7 +8,14 @@ import { useState } from 'react'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Linking,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 
@@ -16,7 +23,14 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ActionSheet } from '@/components/ui/ActionSheet'
-import { useEvents } from '@/api/hooks'
+import {
+  useDownloadCalendarFile,
+  useEvent,
+  useEventPrice,
+  useRsvp,
+} from '@/api/hooks'
+import { eventsApi, type EventPrice } from '@/api/services/events.service'
+import { ApiError } from '@/api/client'
 import { seatsUrgent, formatNaira } from '@/components/events'
 import { useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -32,14 +46,14 @@ const DISABILITY_OPTIONS = [
   'Prefer not to say',
 ]
 
-const COUPON_CODE = 'WOMEN10'
-
 export default function EventRSVPScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const eventsQuery = useEvents()
-  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const eventsQuery = useEvent(id)
+  const event = eventsQuery.data
   const rsvp = useEventsStore((s) => s.rsvp)
+  const setTicket = useEventsStore((s) => s.setTicket)
+  const rsvpMutation = useRsvp()
   const showToast = useUIStore((s) => s.showToast)
 
   const [step, setStep] = useState<RSVPStep>('details')
@@ -51,7 +65,12 @@ export default function EventRSVPScreen() {
   const [expiry, setExpiry] = useState('')
   const [cvv, setCvv] = useState('')
   const [couponCode, setCouponCode] = useState('')
-  const [couponApplied, setCouponApplied] = useState(false)
+  const [appliedCoupon, setAppliedCoupon] = useState('')
+  const [couponPrice, setCouponPrice] = useState<EventPrice | null>(null)
+  const couponApplied = appliedCoupon.length > 0
+  const baseQuery = useEventPrice(id)
+  const calendarMutation = useDownloadCalendarFile()
+  const ticketId = useEventsStore((s) => s.ticketIds[id])
 
   if (eventsQuery.isPending) return <PageLoading />
   if (eventsQuery.isError) {
@@ -82,10 +101,12 @@ export default function EventRSVPScreen() {
   const stepIndex = steps.findIndex((s) => s.key === step)
   const urgent = seatsUrgent(event)
 
-  const ticketPrice = event.priceAmount ?? 0
-  const processingFee = event.processingFee ?? 0
-  const discount = couponApplied ? Math.round(ticketPrice * 0.1) : 0
-  const total = ticketPrice + processingFee - discount
+  // Prices come from GET /events/{id}/price; the coupon quote replaces the base quote once applied.
+  const quote = couponPrice ?? baseQuery.data
+  const ticketPrice = quote?.price ?? event.priceAmount ?? 0
+  const processingFee = quote?.processingFee ?? event.processingFee ?? 0
+  const discount = quote?.discount ?? 0
+  const total = quote?.total ?? ticketPrice + processingFee - discount
 
   const capacity = event.capacity ?? 0
   const remaining = event.seatsRemaining ?? 0
@@ -164,7 +185,19 @@ export default function EventRSVPScreen() {
           >
             <Button
               title="Add to Calendar"
-              onPress={() => showToast('Added to your calendar.', 'success')}
+              onPress={() =>
+                calendarMutation.mutate(event.id, {
+                  onSuccess: (ics) =>
+                    Share.share({
+                      title: `${event.title}.ics`,
+                      message: ics,
+                    }).catch(() =>
+                      showToast("Couldn't open the calendar file.", 'error'),
+                    ),
+                  onError: () =>
+                    showToast("Couldn't get the calendar file.", 'error'),
+                })
+              }
               style={styles.calendarButton}
             />
           </LinearGradient>
@@ -176,7 +209,11 @@ export default function EventRSVPScreen() {
                 { backgroundColor: theme.surface },
                 { backgroundColor: theme.surface },
               ]}
-              onPress={() => showToast('Invite link ready to share.', 'info')}
+              onPress={() =>
+                Share.share({
+                  message: `I'm going to ${event.title}. Join me!`,
+                }).catch(() => undefined)
+              }
             >
               <Icon name="person.badge.plus" size={15} tintColor={theme.text} />
               <Text style={[styles.successActionText, { color: theme.text }]}>
@@ -189,7 +226,11 @@ export default function EventRSVPScreen() {
                 { backgroundColor: theme.surface },
                 { backgroundColor: theme.surface },
               ]}
-              onPress={() => showToast('Invite shared.', 'info')}
+              onPress={() =>
+                ticketId
+                  ? router.push(`/(events)/ticket/${ticketId}`)
+                  : Share.share({ message: event.title }).catch(() => undefined)
+              }
             >
               <Icon
                 name="square.and.arrow.up"
@@ -511,12 +552,16 @@ export default function EventRSVPScreen() {
                 <Pressable
                   style={styles.applyButton}
                   onPress={() => {
-                    if (couponCode.trim().toUpperCase() === COUPON_CODE) {
-                      setCouponApplied(true)
-                      showToast('Coupon applied — 10% off.', 'success')
-                    } else {
-                      showToast('Invalid coupon code.', 'error')
-                    }
+                    const code = couponCode.trim().toUpperCase()
+                    if (!code) return
+                    eventsApi
+                      .getPrice(event.id, code)
+                      .then((price) => {
+                        setCouponPrice(price)
+                        setAppliedCoupon(code)
+                        showToast('Coupon applied.', 'success')
+                      })
+                      .catch(() => showToast('Invalid coupon code.', 'error'))
                   }}
                 >
                   <Text style={styles.applyButtonText}>Apply</Text>
@@ -556,7 +601,7 @@ export default function EventRSVPScreen() {
                   <Text
                     style={[styles.priceRowLabel, { color: theme.textMuted }]}
                   >
-                    Coupon ({COUPON_CODE})
+                    Coupon ({appliedCoupon})
                   </Text>
                   <Text
                     style={[styles.discountValue, { color: theme.success }]}
@@ -651,9 +696,33 @@ export default function EventRSVPScreen() {
         ) : (
           <Button
             title="Confirm Registration"
-            onPress={() => {
-              rsvp(event.id)
-              setStep('success')
+            disabled={rsvpMutation.isPending}
+            loading={rsvpMutation.isPending}
+            onPress={async () => {
+              try {
+                const result = await rsvpMutation.mutateAsync({
+                  id: event.id,
+                  input: {
+                    fullName: fullName.trim(),
+                    email: email.trim(),
+                    // Paid events go through a hosted checkout; no card details are sent here.
+                    ...(isPaid ? { provider: 'PAYSTACK', method: 'CARD' } : {}),
+                    ...(couponApplied ? { couponCode: appliedCoupon } : {}),
+                  },
+                })
+                rsvp(event.id)
+                if (result.ticketId) setTicket(event.id, result.ticketId)
+                if (result.checkoutUrl)
+                  await Linking.openURL(result.checkoutUrl)
+                setStep('success')
+              } catch (err) {
+                showToast(
+                  err instanceof ApiError
+                    ? err.message
+                    : 'Could not complete your registration. Please try again.',
+                  'error',
+                )
+              }
             }}
             style={styles.footerButton}
           />

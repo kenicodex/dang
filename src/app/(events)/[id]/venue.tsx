@@ -13,7 +13,7 @@ import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { useEvents } from '@/api/hooks'
+import { useEvent } from '@/api/hooks'
 import { ticketIdFor } from '@/components/events'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -23,8 +23,8 @@ export default function EventVenueScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const eventsQuery = useEvents()
-  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const eventsQuery = useEvent(id)
+  const event = eventsQuery.data
 
   if (eventsQuery.isPending) return <PageLoading />
   if (eventsQuery.isError) {

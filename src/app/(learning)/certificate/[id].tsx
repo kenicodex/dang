@@ -12,7 +12,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { toCourseDetail, CertificatePreview } from '@/components/learning'
-import { useCourses } from '@/api/hooks'
+import { useCertificate, useCourses } from '@/api/hooks'
+import { ApiError } from '@/api/client'
+import { Share } from 'react-native'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
@@ -25,15 +27,28 @@ export default function CourseCertificateScreen() {
   const user = useAuthStore((s) => s.user)
   const showToast = useUIStore((s) => s.showToast)
 
+  const certificateQuery = useCertificate(id)
+  const certificate = certificateQuery.data
   const coursesQuery = useCourses()
-  const listCourse = coursesQuery.data?.items.find((c) => c.id === id)
+  const listCourse = coursesQuery.data?.find(
+    (c) => c.id === certificate?.courseId,
+  )
   const course = listCourse ? toCourseDetail(listCourse) : undefined
+  const courseTitle = course?.title ?? certificate?.courseTitle ?? 'Course'
+  const issuedOn = certificate?.issuedAt
+    ? new Date(certificate.issuedAt).toLocaleDateString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    : ''
 
-  if (coursesQuery.isPending) return <PageLoading />
-  if (coursesQuery.isError) {
-    return <PageError onRetry={() => coursesQuery.refetch()} />
+  if (certificateQuery.isPending || coursesQuery.isPending)
+    return <PageLoading />
+  if (certificateQuery.isError) {
+    return <PageError onRetry={() => certificateQuery.refetch()} />
   }
-  if (!course) {
+  if (!certificate) {
     return (
       <PageNotFound
         title="Certificate not found"
@@ -81,39 +96,41 @@ export default function CourseCertificateScreen() {
         showsVerticalScrollIndicator={false}
       >
         <CertificatePreview
-          courseTitle={course.title}
+          courseTitle={courseTitle}
           recipientName={user?.displayName ?? ''}
-          completedOn={new Date().toLocaleDateString('en-US', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-          })}
+          completedOn={issuedOn}
         />
 
         <Text style={[styles.congrats, { color: theme.text }]}>
           Congratulations on successfully completing the &ldquo;
-          <Text style={styles.congratsBold}>{course.title}</Text>&rdquo; course
+          <Text style={styles.congratsBold}>{courseTitle}</Text>&rdquo; course
           and earning your certificate!
         </Text>
+        {!!certificate.verifyCode && (
+          <Text style={[styles.congrats, { color: theme.textMuted }]}>
+            Verification code: {certificate.verifyCode}
+          </Text>
+        )}
       </ScrollView>
 
       <View style={styles.footer}>
         <Button
-          title="Download Certificate"
-          onPress={() => showToast('Downloading your certificate…', 'success')}
-          icon={
-            <Icon
-              name="arrow.down.circle"
-              size={18}
-              tintColor={colors.light.neutral.white}
-            />
-          }
-          style={styles.downloadButton}
-        />
-        <Button
           title="Share Certificate"
           variant="ghost"
-          onPress={() => showToast('Share sheet coming soon.', 'info')}
+          onPress={() =>
+            Share.share({
+              message: `I earned my certificate for ${courseTitle}.${
+                certificate.verifyCode
+                  ? ` Verify it with code ${certificate.verifyCode}.`
+                  : ''
+              }`,
+            }).catch((e) =>
+              showToast(
+                e instanceof ApiError ? e.message : "Couldn't open sharing.",
+                'error',
+              ),
+            )
+          }
           icon={
             <Icon
               name="square.and.arrow.up"

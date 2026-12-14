@@ -5,6 +5,9 @@ export interface EventsState {
   savedEventIds: string[]
   cancelledEventIds: string[]
   cancelReasons: Record<string, string>
+  /** Ticket id from the RSVP response, needed to cancel. Kept on this device. */
+  ticketIds: Record<string, string>
+  setTicket: (eventId: string, ticketId: string) => void
   reminderEnabled: Record<string, boolean>
   rsvp: (id: string) => void
   cancelRsvp: (id: string, reason: string) => void
@@ -17,6 +20,9 @@ export const useEventsStore = create<EventsState>((set, get) => ({
   savedEventIds: [],
   cancelledEventIds: [],
   cancelReasons: {},
+  ticketIds: {},
+  setTicket: (eventId, ticketId) =>
+    set({ ticketIds: { ...get().ticketIds, [eventId]: ticketId } }),
   reminderEnabled: {},
   rsvp: (id) => {
     if (get().rsvpedEventIds.includes(id)) return

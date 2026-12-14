@@ -1,20 +1,50 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useTheme } from '@/hooks/use-theme'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { DangFooter } from '@/components/account/DangFooter'
-import { FAQAccordionItem } from '@/components/support/FAQAccordionItem'
-import { HELP_TOPICS } from '@/components/support/support.data'
+import { useHelpCategory } from '@/api/hooks/help.hooks'
 import { colors } from '@/theme/colors'
 
 export default function HelpTopicScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const topic = HELP_TOPICS.find((t) => t.id === id)
+  const categoryQuery = useHelpCategory(id)
+  const topic = categoryQuery.data
+
+  if (categoryQuery.isPending) {
+    return (
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: theme.bgAlt }]}
+        edges={['top']}
+      >
+        <View style={styles.header}>
+          <Pressable
+            style={[styles.backButton, { backgroundColor: theme.surface }]}
+            onPress={() => router.back()}
+            hitSlop={8}
+          >
+            <Icon name="chevron.left" size={18} tintColor={theme.text} />
+          </Pressable>
+          <Text variant="h3" style={styles.headerTitle}>
+            Topic
+          </Text>
+          <View style={styles.headerSpacer} />
+        </View>
+        <ActivityIndicator style={styles.empty} />
+      </SafeAreaView>
+    )
+  }
 
   if (!topic) {
     return (
@@ -44,7 +74,9 @@ export default function HelpTopicScreen() {
           <View style={styles.headerSpacer} />
         </View>
         <Text style={[styles.empty, { color: theme.textMuted }]}>
-          This topic is no longer available.
+          {categoryQuery.isError
+            ? 'Could not load this topic. Try again later.'
+            : 'This topic is no longer available.'}
         </Text>
       </SafeAreaView>
     )
@@ -72,7 +104,7 @@ export default function HelpTopicScreen() {
           <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
-          {topic.title}
+          {topic.name}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -85,14 +117,16 @@ export default function HelpTopicScreen() {
         <View style={styles.heroCard}>
           <View style={[styles.heroIcon, { backgroundColor: theme.surface }]}>
             <Icon
-              name={topic.icon as SymbolViewProps['name']}
+              name={'questionmark.circle.fill' as SymbolViewProps['name']}
               size={20}
               tintColor={colors.light.primary[600]}
             />
           </View>
           <View style={styles.heroText}>
-            <Text style={styles.heroTitle}>{topic.title}</Text>
-            <Text style={styles.heroDescription}>{topic.description}</Text>
+            <Text style={styles.heroTitle}>{topic.name}</Text>
+            {topic.description ? (
+              <Text style={styles.heroDescription}>{topic.description}</Text>
+            ) : null}
           </View>
         </View>
 
@@ -101,13 +135,30 @@ export default function HelpTopicScreen() {
         </Text>
 
         <View style={styles.faqList}>
-          {topic.faqs.map((faq, index) => (
-            <FAQAccordionItem
-              key={faq.id}
-              faq={faq}
-              defaultOpen={index === 0}
-            />
-          ))}
+          {(topic.questions ?? []).length === 0 ? (
+            <Text style={[styles.empty, { color: theme.textMuted }]}>
+              No questions in this topic yet.
+            </Text>
+          ) : (
+            (topic.questions ?? []).map((question) => (
+              <Pressable
+                key={question.id}
+                style={[styles.questionRow, { backgroundColor: theme.surface }]}
+                onPress={() =>
+                  router.push(`/(account)/help/article/${question.id}`)
+                }
+              >
+                <Text style={[styles.questionText, { color: theme.text }]}>
+                  {question.question}
+                </Text>
+                <Icon
+                  name="chevron.right"
+                  size={16}
+                  tintColor={theme.textSoft}
+                />
+              </Pressable>
+            ))
+          )}
         </View>
 
         <View style={styles.helpCard}>
@@ -121,7 +172,7 @@ export default function HelpTopicScreen() {
             style={[styles.helpButton, { backgroundColor: theme.surface }]}
             onPress={() =>
               router.push(
-                `/(account)/help/contact?category=${encodeURIComponent(topic.title)}`,
+                `/(account)/help/contact?categoryId=${encodeURIComponent(topic.id)}&category=${encodeURIComponent(topic.name)}`,
               )
             }
           >
@@ -236,5 +287,17 @@ const styles = StyleSheet.create({
   empty: {
     textAlign: 'center',
     marginTop: 40,
+  },
+  questionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 16,
+    padding: 16,
+  },
+  questionText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
   },
 })

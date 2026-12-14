@@ -1,4 +1,5 @@
 import { FlashList } from '@shopify/flash-list'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -8,9 +9,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui'
 import { ThreadRow, ChatEmptyState } from '@/components/chat'
-import type { ChatThreadSummary } from '@/types/chat'
+import { LoadingState } from '@/components/ui/ContentState'
+import {
+  useChatChannels,
+  useChatClient,
+  toThreadSummary,
+} from '@/lib/chat/useChat'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { initialsOf } from '@/lib/initials'
@@ -24,10 +29,11 @@ export default function MessagesScreen() {
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const [tab, setTab] = useState<MessagesTab>('personal')
 
-  // No API endpoint yet for chat threads.
-  const personalThreads: ChatThreadSummary[] = []
-  const groupThreads: ChatThreadSummary[] = []
-  const threads = tab === 'personal' ? personalThreads : groupThreads
+  const { client, userId } = useChatClient()
+  const { channels, loading, error, reload } = useChatChannels(client, userId)
+  const threads = channels.map((channel) => toThreadSummary(channel, userId))
+  const personalThreads = threads.filter((t) => t.kind === 'personal')
+  const groupThreads = threads.filter((t) => t.kind === 'group')
   const totalUnread = personalThreads.reduce(
     (sum, t) => sum + (t.unreadCount ?? 0),
     0,
@@ -75,14 +81,16 @@ export default function MessagesScreen() {
           </Pressable>
           <Pressable
             style={styles.headerButton}
-            onPress={() => router.push('/(chat)/new')}
+            onPress={() => router.push('/(chat)/starred')}
+            accessibilityRole="button"
+            accessibilityLabel="Starred chats"
           >
-            <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
+            <Icon name="star.fill" size={17} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           {
             value: 'personal',
@@ -94,30 +102,54 @@ export default function MessagesScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      <FlashList
-        data={threads}
-        keyExtractor={(thread) => thread.id}
-        renderItem={({ item: thread }) => (
-          <ThreadRow thread={thread} onPress={() => openThread(thread.id)} />
-        )}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <ChatEmptyState
-            title="Start your message"
-            description={
-              tab === 'personal'
-                ? 'Start conversation with other friends.'
-                : 'Make your conversations with divisions or friends more structured and organized'
+      >
+        {(page) => (
+          <FlashList
+            data={page === 'personal' ? personalThreads : groupThreads}
+            keyExtractor={(thread) => thread.id}
+            renderItem={({ item: thread }) => (
+              <ThreadRow
+                thread={thread}
+                onPress={() => openThread(thread.id)}
+              />
+            )}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              loading ? (
+                <LoadingState variant="list" count={3} />
+              ) : error ? (
+                <ChatEmptyState
+                  title="Couldn't load your chats"
+                  description="Check your connection and reopen this tab."
+                  actionLabel="Try again"
+                  onAction={reload}
+                />
+              ) : (
+                <ChatEmptyState
+                  title="Start your message"
+                  description={
+                    page === 'personal'
+                      ? 'Start conversation with other friends.'
+                      : 'Make your conversations with divisions or friends more structured and organized'
+                  }
+                  actionLabel={
+                    page === 'personal' ? 'Add New Message' : 'Start Group'
+                  }
+                  onAction={() =>
+                    router.push(
+                      page === 'personal'
+                        ? '/(chat)/new'
+                        : '/(chat)/new?mode=group',
+                    )
+                  }
+                />
+              )
             }
-            actionLabel={tab === 'personal' ? 'Add New Message' : 'Start Group'}
-            onAction={() => router.push('/(chat)/new')}
           />
-        }
-      />
+        )}
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

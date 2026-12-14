@@ -8,7 +8,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { useEvents } from '@/api/hooks'
+import { useEventCalendar } from '@/api/hooks'
+import type { EventCalendarDay } from '@/api/services/events.service'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -32,28 +33,23 @@ const MONTH_NAMES = [
   'December',
 ]
 
+/** Events on one day, from the calendar endpoint's per-day groups (date is YYYY-MM-DD). */
 function eventsOnDay(
-  events: Event[],
+  days: EventCalendarDay[],
   month: number,
   year: number,
   day: number,
-) {
-  return events.filter((e) => {
-    const start = new Date(e.date)
-    return (
-      start.getFullYear() === year &&
-      start.getMonth() === month &&
-      start.getDate() === day
-    )
-  })
+): Event[] {
+  const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+  return days
+    .filter((d) => d.date.slice(0, 10) === key)
+    .flatMap((d) => d.events ?? [])
 }
 
 export default function EventCalendarScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
-  const eventsQuery = useEvents()
-  const events = eventsQuery.data?.items ?? []
   const now = new Date()
   const [viewDate, setViewDate] = useState(
     new Date(now.getFullYear(), now.getMonth(), 1),
@@ -62,6 +58,9 @@ export default function EventCalendarScreen() {
 
   const year = viewDate.getFullYear()
   const month = viewDate.getMonth()
+  const monthParam = `${year}-${String(month + 1).padStart(2, '0')}`
+  const eventsQuery = useEventCalendar(monthParam)
+  const calendarDays = eventsQuery.data ?? []
 
   const weeks = useMemo(() => {
     const firstWeekday = new Date(year, month, 1).getDay()
@@ -78,7 +77,7 @@ export default function EventCalendarScreen() {
   }, [year, month])
 
   const dayStatus = (day: number) => {
-    const dayEvents = eventsOnDay(events, month, year, day)
+    const dayEvents = eventsOnDay(calendarDays, month, year, day)
     const isRegistered = dayEvents.some((e) => rsvpedEventIds.includes(e.id))
     const isPast =
       new Date(year, month, day) <
@@ -89,7 +88,7 @@ export default function EventCalendarScreen() {
     return 'none'
   }
 
-  const selectedEvents = eventsOnDay(events, month, year, selectedDay)
+  const selectedEvents = eventsOnDay(calendarDays, month, year, selectedDay)
 
   const changeMonth = (delta: number) => {
     setViewDate(new Date(year, month + delta, 1))

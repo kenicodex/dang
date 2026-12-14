@@ -15,10 +15,11 @@ import {
   formatMoney,
   formatPlanDate,
   invoiceDate,
+  paymentToInvoice,
   invoiceDescription,
   type PaymentHistoryItem,
 } from '@/components/account'
-import { useInvoices } from '@/api/hooks/subscriptions.hooks'
+import { usePayments } from '@/api/hooks/subscriptions.hooks'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -30,8 +31,8 @@ export default function PaymentHistoryScreen() {
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
-  const { data: invoicesPage, isLoading: invoicesLoading } = useInvoices()
-  const invoices = invoicesPage?.items ?? []
+  const { data: payments, isLoading: invoicesLoading } = usePayments()
+  const invoices = (payments ?? []).map(paymentToInvoice)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   return (

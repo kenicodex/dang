@@ -5,13 +5,14 @@ import type {
   Channel,
   CreateThreadInput,
   Post,
-  SearchFilters,
-  SearchResults,
   Thread,
 } from '@/types/community'
 import type { Paginated, PaginationParams } from '@/types/common'
+import type { CommunityInfo } from '@/types/support'
 
 export interface CommunityService {
+  /** Community name, tagline, default home tab, guidelines, support email and branding. */
+  getCommunity: () => Promise<CommunityInfo>
   listChannels: (params?: PaginationParams) => Promise<Paginated<Channel>>
   listThreads: (
     channelId: string,
@@ -21,13 +22,13 @@ export interface CommunityService {
     threadId: string,
   ) => Promise<(Thread & { posts: Post[] }) | undefined>
   createThread: (input: CreateThreadInput) => Promise<Thread>
-  search: (query: string, filters?: SearchFilters) => Promise<SearchResults>
 }
 
 export function createCommunityService(
   client: ApiClientInterface = apiClient,
 ): CommunityService {
   return {
+    getCommunity: () => client.get<CommunityInfo>('/community'),
     listChannels: (params) =>
       client.get('/channels', params as any).then((v) => toPage(v)),
     listThreads: (channelId, params) =>
@@ -39,8 +40,6 @@ export function createCommunityService(
         .get(`/threads/${threadId}`)
         .then((v) => toObject<Thread & { posts: Post[] }>(v)),
     createThread: (input) => client.post('/threads', input),
-    search: (query, filters) =>
-      client.get('/search', { q: query, ...(filters as any) }),
   }
 }
 

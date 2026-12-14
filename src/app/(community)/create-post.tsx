@@ -1,8 +1,9 @@
+import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import type { SymbolViewProps } from 'expo-symbols'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -18,6 +19,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { ApiError } from '@/api/client'
 import { useCreatePostMutation } from '@/api/hooks/posts.hooks'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { uploadsApi } from '@/api/services/uploads.service'
+import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import {
   ALL_SISTERS,
   AudienceSheet,
@@ -66,6 +69,30 @@ export default function CreatePostScreen() {
   const [selection, setSelection] = useState({ start: 0, end: 0 })
   const [selectedCommunityId, setCommunityId] = useState<string>(ALL_SISTERS)
   const [audienceVisible, setAudienceVisible] = useState(false)
+  const [keyboardVisible, setKeyboardVisible] = useState(false)
+  const [imageUri, setImageUri] = useState<string | null>(null)
+
+  const attachImage = async (
+    pick: () => ReturnType<typeof pickImageFromLibrary>,
+    deniedMessage: string,
+  ) => {
+    const result = await pick()
+    if (result.status === 'success') setImageUri(result.uri)
+    else if (result.status === 'denied') showToast(deniedMessage, 'error')
+  }
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () =>
+      setKeyboardVisible(true),
+    )
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardVisible(false),
+    )
+    return () => {
+      show.remove()
+      hide.remove()
+    }
+  }, [])
   const [isAnonymous, setIsAnonymous] = useState(false)
 
   // Derive the default space during render rather than syncing it into state in an effect.
@@ -86,10 +113,14 @@ export default function CreatePostScreen() {
   const handlePost = async () => {
     if (communityId === ALL_SISTERS) return
     try {
+      const mediaUploadIds = imageUri
+        ? [(await uploadsApi.uploadImage(imageUri)).uploadId]
+        : undefined
       await createPost({
         spaceId: communityId,
         contentType: 'TEXT',
         body: content.trim(),
+        mediaUploadIds,
         isAnonymous,
       })
       router.back()
@@ -220,6 +251,28 @@ export default function CreatePostScreen() {
             </View>
             <Toggle value={isAnonymous} onChange={setIsAnonymous} />
           </Pressable>
+          {imageUri && (
+            <View style={styles.imagePreview}>
+              <Image
+                source={{ uri: imageUri }}
+                style={styles.imagePreviewImage}
+                contentFit="cover"
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Remove photo"
+                hitSlop={8}
+                onPress={() => setImageUri(null)}
+                style={styles.imageRemove}
+              >
+                <Icon
+                  name="xmark"
+                  size={12}
+                  tintColor={colors.light.neutral.white}
+                />
+              </Pressable>
+            </View>
+          )}
         </ScrollView>
 
         <View style={[styles.footer, { borderTopColor: theme.border }]}>
@@ -228,10 +281,44 @@ export default function CreatePostScreen() {
             maxLength={MAX_LENGTH}
             onFormat={applyFormat}
           />
+          {keyboardVisible && (
+            <View style={styles.dismissRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Dismiss keyboard"
+                hitSlop={8}
+                onPress={Keyboard.dismiss}
+                style={[
+                  styles.dismissButton,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+              >
+                <Icon name="chevron.down" size={18} tintColor={theme.text} />
+              </Pressable>
+            </View>
+          )}
 
           <View style={styles.iconRow}>
-            <RowIconButton icon="photo" />
-            <RowIconButton icon="camera" />
+            <RowIconButton
+              icon="photo"
+              accessibilityLabel="Add photo from library"
+              onPress={() =>
+                attachImage(
+                  pickImageFromLibrary,
+                  'Please allow photo library access in Settings to choose a photo.',
+                )
+              }
+            />
+            <RowIconButton
+              icon="camera"
+              accessibilityLabel="Take a photo"
+              onPress={() =>
+                attachImage(
+                  pickImageFromCamera,
+                  'Please allow camera access in Settings to take a photo.',
+                )
+              }
+            />
             <RowIconButton
               icon="at"
               onPress={() => setContent((c) => `${c}@`)}
@@ -270,13 +357,17 @@ export default function CreatePostScreen() {
 function RowIconButton({
   icon,
   onPress,
+  accessibilityLabel,
 }: {
   icon: SymbolViewProps['name']
   onPress?: () => void
+  accessibilityLabel?: string
 }) {
   const theme = useTheme()
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={[
         styles.rowIconButton,
         { backgroundColor: theme.surface },
@@ -346,9 +437,42 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 14,
   },
+  imagePreview: {
+    width: 120,
+    height: 120,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  imagePreviewImage: {
+    width: '100%',
+    height: '100%',
+  },
+  imageRemove: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
   dismissSpace: {
     height: 28,
     marginHorizontal: -20,
+  },
+  dismissRow: {
+    alignItems: 'flex-end',
+    paddingTop: 6,
+  },
+  dismissButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     flexGrow: 1,

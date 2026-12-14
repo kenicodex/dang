@@ -1,17 +1,127 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { eventsApi } from '@/api/services/events.service'
-import type { PaginationParams } from '@/types/common'
+import {
+  eventsApi,
+  type EventListParams,
+  type MyEventsTab,
+  type RsvpInput,
+} from '@/api/services/events.service'
 
 export const eventsKeys = {
   all: ['events'] as const,
-  list: (params?: PaginationParams & { past?: boolean }) =>
+  list: (params?: EventListParams) =>
     [...eventsKeys.all, 'list', params ?? {}] as const,
+  detail: (id: string) => [...eventsKeys.all, 'detail', id] as const,
+  mine: (tab: MyEventsTab) => [...eventsKeys.all, 'mine', tab] as const,
+  calendar: (month: string) => [...eventsKeys.all, 'calendar', month] as const,
+  price: (id: string, coupon?: string) =>
+    [...eventsKeys.all, 'price', id, coupon ?? ''] as const,
+  ticket: (ticketId: string) =>
+    [...eventsKeys.all, 'ticket', ticketId] as const,
 }
 
-export function useEvents(params?: PaginationParams & { past?: boolean }) {
+export function useEvents(params?: EventListParams) {
   return useQuery({
     queryKey: eventsKeys.list(params),
     queryFn: () => eventsApi.listEvents(params),
+  })
+}
+
+export function useEvent(id: string) {
+  return useQuery({
+    queryKey: eventsKeys.detail(id),
+    queryFn: () => eventsApi.getEvent(id),
+    enabled: id.length > 0,
+  })
+}
+
+export function useMyEvents(tab: MyEventsTab) {
+  return useQuery({
+    queryKey: eventsKeys.mine(tab),
+    queryFn: () => eventsApi.listMyEvents(tab),
+  })
+}
+
+export function useEventCalendar(month: string) {
+  return useQuery({
+    queryKey: eventsKeys.calendar(month),
+    queryFn: () => eventsApi.getCalendar(month),
+    enabled: month.length > 0,
+  })
+}
+
+export function useEventPrice(id: string, coupon?: string) {
+  return useQuery({
+    queryKey: eventsKeys.price(id, coupon),
+    queryFn: () => eventsApi.getPrice(id, coupon),
+    enabled: id.length > 0,
+  })
+}
+
+export function useTicket(ticketId: string) {
+  return useQuery({
+    queryKey: eventsKeys.ticket(ticketId),
+    queryFn: () => eventsApi.getTicket(ticketId),
+    enabled: ticketId.length > 0,
+  })
+}
+
+function useInvalidateEvents() {
+  const queryClient = useQueryClient()
+  return () => queryClient.invalidateQueries({ queryKey: eventsKeys.all })
+}
+
+export function useRsvp() {
+  const invalidate = useInvalidateEvents()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: RsvpInput }) =>
+      eventsApi.rsvp(id, input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useCancelTicket() {
+  const invalidate = useInvalidateEvents()
+  return useMutation({
+    mutationFn: ({ ticketId, reason }: { ticketId: string; reason: string }) =>
+      eventsApi.cancelTicket(ticketId, reason),
+    onSuccess: invalidate,
+  })
+}
+
+export function useSaveEvent() {
+  const invalidate = useInvalidateEvents()
+  return useMutation({
+    mutationFn: ({ id, saved }: { id: string; saved: boolean }) =>
+      saved ? eventsApi.saveEvent(id) : eventsApi.unsaveEvent(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useWaitlist() {
+  const invalidate = useInvalidateEvents()
+  return useMutation({
+    mutationFn: ({ id, joining }: { id: string; joining: boolean }) =>
+      joining ? eventsApi.joinWaitlist(id) : eventsApi.leaveWaitlist(id),
+    onSuccess: invalidate,
+  })
+}
+
+/** Downloads the .ics calendar file for an event, as text. */
+export function useDownloadCalendarFile() {
+  return useMutation({
+    mutationFn: (id: string) => eventsApi.downloadCalendarFile(id),
+  })
+}
+
+export function useRecordRecordingView() {
+  return useMutation({
+    mutationFn: (id: string) => eventsApi.recordRecordingView(id),
+  })
+}
+
+export function useCreateJoinToken() {
+  return useMutation({
+    mutationFn: (id: string) => eventsApi.createJoinToken(id),
   })
 }

@@ -9,14 +9,18 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Badge } from '@/components/ui/Badge'
 import { Text } from '@/components/ui/Text'
 import { STATUS_META } from '@/components/support/support.data'
-import { useSupportStore } from '@/store/useSupportStore'
+import { useSupportTicket } from '@/api/hooks/support.hooks'
+import { toSupportRequest } from '@/lib/support/tickets'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 
 export default function RequestDetailsScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const request = useSupportStore((s) => s.requests.find((r) => r.id === id))
+  const ticketQuery = useSupportTicket(id)
+  const request = ticketQuery.data
+    ? toSupportRequest(ticketQuery.data)
+    : undefined
 
   if (!request) {
     return (

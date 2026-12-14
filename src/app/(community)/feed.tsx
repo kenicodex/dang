@@ -1,4 +1,5 @@
 import { useEngagementStore } from '@/store/useEngagementStore'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { EmptyState, LoadingState } from '@/components/ui'
@@ -22,7 +23,7 @@ import {
 import type { PostModerationStatus as ApiPostModerationStatus } from '@/api/services/posts.service'
 import { PostCard, RejectionSheet } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
-import { FilterChips, Tabs, type FilterChip } from '@/components/ui'
+import { FilterChips, type FilterChip } from '@/components/ui'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -141,7 +142,7 @@ export default function FeedScreen() {
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'forYou', label: 'For ou' },
           { value: 'myPosts', label: 'My posts' },
@@ -149,58 +150,60 @@ export default function FeedScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      <FlashList
-        refreshControl={refreshControl}
-        data={tab === 'forYou' ? forYouPosts : visibleMyPosts}
-        extraData={likedIds}
-        keyExtractor={(post) => post.id}
-        renderItem={({ item: post }) => (
-          <PostCard
-            post={post}
-            showStatus={tab === 'myPosts'}
-            onPress={() => handlePostPress(post)}
-            onLike={() => toggleLike(post)}
-            onReply={() => handlePostPress(post)}
-            onRepost={() => handleRepost(post)}
-            onBookmark={noop}
-            onShare={noop}
+      >
+        {(page) => (
+          <FlashList
+            refreshControl={refreshControl}
+            data={page === 'forYou' ? forYouPosts : visibleMyPosts}
+            extraData={likedIds}
+            keyExtractor={(post) => post.id}
+            renderItem={({ item: post }) => (
+              <PostCard
+                post={post}
+                showStatus={page === 'myPosts'}
+                onPress={() => handlePostPress(post)}
+                onLike={() => toggleLike(post)}
+                onReply={() => handlePostPress(post)}
+                onRepost={() => handleRepost(post)}
+                onBookmark={noop}
+                onShare={noop}
+              />
+            )}
+            ListHeaderComponent={
+              page === 'myPosts' ? (
+                <FilterChips
+                  chips={STATUS_CHIPS}
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                />
+              ) : null
+            }
+            ListEmptyComponent={
+              (page === 'forYou' ? feedPending : myPending) ? (
+                <LoadingState variant="card" count={3} />
+              ) : (
+                <EmptyState
+                  title={
+                    page === 'forYou' ? 'No posts yet' : 'You have no posts yet'
+                  }
+                  description={
+                    page === 'forYou'
+                      ? 'Be the first to share something with the community.'
+                      : 'Posts you create will show up here.'
+                  }
+                />
+              )
+            }
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            onEndReached={() => {
+              if (page === 'forYou' && hasNextPage && !isFetchingNextPage)
+                fetchNextPage()
+            }}
+            onEndReachedThreshold={0.6}
           />
         )}
-        ListHeaderComponent={
-          tab === 'myPosts' ? (
-            <FilterChips
-              chips={STATUS_CHIPS}
-              value={statusFilter}
-              onChange={setStatusFilter}
-            />
-          ) : null
-        }
-        ListEmptyComponent={
-          (tab === 'forYou' ? feedPending : myPending) ? (
-            <LoadingState variant="card" count={3} />
-          ) : (
-            <EmptyState
-              title={
-                tab === 'forYou' ? 'No posts yet' : 'You have no posts yet'
-              }
-              description={
-                tab === 'forYou'
-                  ? 'Be the first to share something with the community.'
-                  : 'Posts you create will show up here.'
-              }
-            />
-          )
-        }
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        onEndReached={() => {
-          if (tab === 'forYou' && hasNextPage && !isFetchingNextPage)
-            fetchNextPage()
-        }}
-        onEndReachedThreshold={0.6}
-      />
+      </SwipeTabs>
 
       <Pressable style={styles.fab} onPress={() => router.push('/create-post')}>
         <Icon

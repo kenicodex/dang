@@ -9,17 +9,26 @@ import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChips } from '@/components/ui/FilterChips'
-import { useCourses } from '@/api/hooks'
+import {
+  useBuyCourse,
+  useCertificates,
+  useCourse,
+  useCourses,
+  useEnrollInCourse,
+  useEnrollments,
+  useWatchedLessons,
+} from '@/api/hooks'
 import {
   toCourseDetail,
+  type CourseDetailApi,
   countCourseLessons,
   CourseOverviewCard,
   ModuleAccordion,
@@ -32,7 +41,9 @@ import {
   type SessionEntry,
   type SessionStatus,
 } from '@/components/learning'
-import { useAuthStore, useLearningStore } from '@/store'
+import { useAuthStore } from '@/store'
+import { useUIStore } from '@/store/useUIStore'
+import { ApiError } from '@/api/client'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { initialsOf } from '@/lib/initials'
@@ -60,17 +71,37 @@ export default function CourseDetailScreen() {
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
 
-  const enrolledCourseIds = useLearningStore((s) => s.enrolledCourseIds)
-  const completedLessonIds = useLearningStore((s) => s.completedLessonIds)
-  const enroll = useLearningStore((s) => s.enroll)
-
+  const showToast = useUIStore((s) => s.showToast)
   const coursesQuery = useCourses()
-  const listCourse = coursesQuery.data?.items.find((c) => c.id === id)
+  const detailQuery = useCourse(id)
+  const listCourse = coursesQuery.data?.find((c) => c.id === id)
   const course = useMemo(
-    () => (listCourse ? toCourseDetail(listCourse) : undefined),
-    [listCourse],
+    () =>
+      listCourse
+        ? toCourseDetail(
+            listCourse,
+            detailQuery.data as CourseDetailApi | undefined,
+          )
+        : undefined,
+    [listCourse, detailQuery.data],
   )
-  const isEnrolled = !!course && enrolledCourseIds.includes(course.id)
+  const enrollmentsQuery = useEnrollments()
+  const watchedQuery = useWatchedLessons()
+  const certificatesQuery = useCertificates()
+  const enrollInCourse = useEnrollInCourse()
+  const buyCourse = useBuyCourse()
+  const enrollment = (enrollmentsQuery.data ?? []).find(
+    (e) => e.courseId === id,
+  )
+  const isEnrolled = !!enrollment
+  const completedLessonIds = (watchedQuery.data?.items ?? []).map((l) => l.id)
+  const myCertificate = (certificatesQuery.data ?? []).find(
+    (c) => c.courseId === id,
+  )
+  const openCertificate = () => {
+    if (myCertificate)
+      router.push(`/(learning)/certificate/${myCertificate.id}`)
+  }
 
   const [unenrolledTab, setUnenrolledTab] =
     useState<UnenrolledTab>('information')
@@ -233,9 +264,7 @@ export default function CourseDetailScreen() {
           </Text>
           <Pressable
             disabled={!courseCompleted}
-            onPress={() =>
-              router.push(`/(learning)/certificate/${course.id}` as any)
-            }
+            onPress={() => openCertificate()}
           >
             <CertificatePreview
               courseTitle={course.title}
@@ -269,7 +298,39 @@ export default function CourseDetailScreen() {
         onSelectLesson={goToLesson}
         defaultExpandedId={isEnrolled ? course.modules[0]?.id : undefined}
       />
+      {isEnrolled &&
+        course.modules.map((module) => (
+          <Pressable
+            key={module.id}
+            style={[styles.card, { backgroundColor: theme.surface }]}
+            accessibilityRole="button"
+            onPress={() => router.push(`/(learning)/quiz/${module.id}`)}
+          >
+            <Text style={[styles.cardTitle, { color: theme.text }]}>
+              Quiz: {module.title}
+            </Text>
+          </Pressable>
+        ))}
     </View>
+  )
+
+  const courseHeader = (
+    <>
+      <Text style={styles.category}>{course.category}</Text>
+      <Text variant="h2" style={styles.title}>
+        {course.title}
+      </Text>
+
+      <Image
+        source={{ uri: course.coverUrl }}
+        style={[
+          styles.hero,
+          { backgroundColor: theme.surfaceAlt },
+          { backgroundColor: theme.surfaceAlt },
+        ]}
+        contentFit="cover"
+      />
+    </>
   )
 
   return (
@@ -306,164 +367,123 @@ export default function CourseDetailScreen() {
         </Pressable>
       </View>
 
-      <ScrollView
-        refreshControl={refreshControl}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: insets.bottom + 100 },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={styles.category}>{course.category}</Text>
-        <Text variant="h2" style={styles.title}>
-          {course.title}
-        </Text>
-
-        <Image
-          source={{ uri: course.coverUrl }}
-          style={[
-            styles.hero,
-            { backgroundColor: theme.surfaceAlt },
-            { backgroundColor: theme.surfaceAlt },
+      {isEnrolled ? (
+        <SwipeTabs
+          tabs={[
+            { value: 'content', label: 'Content' },
+            { value: 'live', label: 'Live session' },
+            { value: 'resources', label: 'Resources' },
+            { value: 'information', label: 'Information' },
           ]}
-          contentFit="cover"
-        />
-
-        {isEnrolled ? (
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: theme.surface },
-              { backgroundColor: theme.surface },
-            ]}
-          >
-            <Text style={[styles.cardTitle, { color: theme.text }]}>
-              Course Progress
-            </Text>
-            <Text style={[styles.progressCaption, { color: theme.textMuted }]}>
-              {completedCount} of {totalLessons} lessons complete
-            </Text>
-            <View style={styles.progressRow}>
-              <View style={styles.progressTrack}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    { width: `${percentComplete}%` },
-                  ]}
-                />
-              </View>
-              <Text
-                style={[styles.progressPercent, { color: theme.textMuted }]}
-              >
-                {percentComplete}%
-              </Text>
-            </View>
-          </View>
-        ) : (
-          <CourseOverviewCard course={course} />
-        )}
-
-        {isEnrolled ? (
-          <>
-            <Tabs
-              tabs={[
-                { value: 'content', label: 'Content' },
-                { value: 'live', label: 'Live session' },
-                { value: 'resources', label: 'Resources' },
-                { value: 'information', label: 'Information' },
-              ]}
-              value={enrolledTab}
-              onChange={setEnrolledTab}
-              stretch={false}
-              style={styles.tabRow}
-            />
-
-            {enrolledTab === 'content' && contentContent}
-            {enrolledTab === 'information' && informationContent}
-            {enrolledTab === 'live' && (
-              <View style={styles.tabContent}>
-                <FilterChips
-                  chips={SESSION_FILTERS}
-                  value={sessionFilter}
-                  onChange={setSessionFilter}
-                />
-                {filteredSessions.length > 0 ? (
-                  <View style={styles.tabContent}>
-                    {filteredSessions.map((session) => (
-                      <SessionListCard
-                        key={session.id}
-                        session={session}
-                        onPress={() =>
-                          router.push(
-                            `/(learning)/session/${session.id}` as any,
-                          )
-                        }
-                      />
-                    ))}
-                  </View>
-                ) : (
-                  <EmptyState
-                    title="No sessions here"
-                    description="Try a different filter, or check back once new sessions are scheduled."
+          value={enrolledTab}
+          onChange={setEnrolledTab}
+          stretch={false}
+          style={styles.tabRow}
+          scrollProps={{
+            refreshControl: refreshControl,
+            contentContainerStyle: [
+              styles.content,
+              { paddingBottom: insets.bottom + 100 },
+            ],
+          }}
+          header={courseHeader}
+        >
+          {(page) => (
+            <>
+              {page === 'content' && contentContent}
+              {page === 'information' && informationContent}
+              {page === 'live' && (
+                <View style={styles.tabContent}>
+                  <FilterChips
+                    chips={SESSION_FILTERS}
+                    value={sessionFilter}
+                    onChange={setSessionFilter}
                   />
-                )}
-              </View>
-            )}
-            {enrolledTab === 'resources' && (
-              <View style={styles.tabContent}>
-                {allResources.length > 0 ? (
-                  allResources.map((resource) => (
-                    <View
-                      key={resource.id}
-                      style={[
-                        styles.resourceRow,
-                        { backgroundColor: theme.surface },
-                        { backgroundColor: theme.surface },
-                      ]}
-                    >
-                      <Icon
-                        name="doc.text"
-                        size={16}
-                        tintColor={colors.light.primary[500]}
-                      />
-                      <Text
-                        style={[styles.resourceLabel, { color: theme.text }]}
-                      >
-                        {resource.label}
-                      </Text>
-                      <Icon
-                        name="arrow.down.circle"
-                        size={18}
-                        tintColor={theme.textSoft}
-                      />
+                  {filteredSessions.length > 0 ? (
+                    <View style={styles.tabContent}>
+                      {filteredSessions.map((session) => (
+                        <SessionListCard
+                          key={session.id}
+                          session={session}
+                          onPress={() =>
+                            router.push(
+                              `/(learning)/session/${session.id}` as any,
+                            )
+                          }
+                        />
+                      ))}
                     </View>
-                  ))
-                ) : (
-                  <EmptyState
-                    title="No resources available"
-                    description="This course doesn't include any downloadable resources yet."
-                  />
-                )}
-              </View>
-            )}
-          </>
-        ) : (
-          <>
-            <Tabs
-              tabs={[
-                { value: 'information', label: 'Information' },
-                { value: 'content', label: 'Content' },
-              ]}
-              value={unenrolledTab}
-              onChange={setUnenrolledTab}
-              style={styles.tabRow}
-            />
-            {unenrolledTab === 'information'
-              ? informationContent
-              : contentContent}
-          </>
-        )}
-      </ScrollView>
+                  ) : (
+                    <EmptyState
+                      title="No sessions here"
+                      description="Try a different filter, or check back once new sessions are scheduled."
+                    />
+                  )}
+                </View>
+              )}
+              {page === 'resources' && (
+                <View style={styles.tabContent}>
+                  {allResources.length > 0 ? (
+                    allResources.map((resource) => (
+                      <View
+                        key={resource.id}
+                        style={[
+                          styles.resourceRow,
+                          { backgroundColor: theme.surface },
+                          { backgroundColor: theme.surface },
+                        ]}
+                      >
+                        <Icon
+                          name="doc.text"
+                          size={16}
+                          tintColor={colors.light.primary[500]}
+                        />
+                        <Text
+                          style={[styles.resourceLabel, { color: theme.text }]}
+                        >
+                          {resource.label}
+                        </Text>
+                        <Icon
+                          name="arrow.down.circle"
+                          size={18}
+                          tintColor={theme.textSoft}
+                        />
+                      </View>
+                    ))
+                  ) : (
+                    <EmptyState
+                      title="No resources available"
+                      description="This course doesn't include any downloadable resources yet."
+                    />
+                  )}
+                </View>
+              )}
+            </>
+          )}
+        </SwipeTabs>
+      ) : (
+        <SwipeTabs
+          tabs={[
+            { value: 'information', label: 'Information' },
+            { value: 'content', label: 'Content' },
+          ]}
+          value={unenrolledTab}
+          onChange={setUnenrolledTab}
+          style={styles.tabRow}
+          scrollProps={{
+            refreshControl: refreshControl,
+            contentContainerStyle: [
+              styles.content,
+              { paddingBottom: insets.bottom + 100 },
+            ],
+          }}
+          header={courseHeader}
+        >
+          {(page) => (
+            <>{page === 'information' ? informationContent : contentContent}</>
+          )}
+        </SwipeTabs>
+      )}
 
       <View style={[styles.floatingButtonWrap, { bottom: insets.bottom + 20 }]}>
         <Pressable
@@ -485,9 +505,40 @@ export default function CourseDetailScreen() {
         course={course}
         onClose={() => setEnrollModalVisible(false)}
         onEnroll={() => {
-          enroll(course.id)
-          setEnrollModalVisible(false)
-          setEnrolledTab('content')
+          const paid =
+            course.isFree === false || (course.priceMinorUnits ?? 0) > 0
+          const onError = (e: unknown) =>
+            showToast(
+              e instanceof ApiError ? e.message : "Couldn't complete that.",
+              'error',
+            )
+          if (paid) {
+            buyCourse.mutate(
+              {
+                courseId: course.id,
+                input: {
+                  payWith: 'MONEY',
+                  provider: 'PAYSTACK',
+                  method: 'CARD',
+                },
+              },
+              {
+                onSuccess: (result) => {
+                  setEnrollModalVisible(false)
+                  if (result.checkoutUrl) Linking.openURL(result.checkoutUrl)
+                },
+                onError,
+              },
+            )
+            return
+          }
+          enrollInCourse.mutate(course.id, {
+            onSuccess: () => {
+              setEnrollModalVisible(false)
+              setEnrolledTab('content')
+            },
+            onError,
+          })
         }}
       />
 
@@ -498,7 +549,7 @@ export default function CourseDetailScreen() {
         totalTime={course.duration}
         onViewCertificate={() => {
           setCompleteSheetVisible(false)
-          router.push(`/(learning)/certificate/${course.id}` as any)
+          openCertificate()
         }}
         onClose={() => setCompleteSheetVisible(false)}
       />

@@ -1,37 +1,55 @@
 import { toArray, toObject, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
+import type { CursorPaginated } from '@/api/services/posts.service'
 import type { Auditable, Paginated, PaginationParams } from '@/types/common'
 import type { Channel } from '@/types/community'
 import type { MemberProfile } from '@/types/members'
+
+// Request enums come from the spec's DTOs and query parameters.
+export type SpaceType = 'CHANNEL' | 'CIRCLE'
+export type SpaceMinTier = 'FREE' | 'BABY' | 'BOSS' | 'LEADER' | 'INNER_CIRCLE'
+export type SpaceMemberRole = 'MEMBER' | 'MODERATOR' | 'LEADER'
+export type AssignableSpaceRole = 'MEMBER' | 'MODERATOR'
+export type SpaceListTab = 'discover' | 'mine'
+export type SpaceMeetingTab = 'upcoming' | 'past'
 
 /**
  * The real `/spaces` API's `guidelines` is a single freeform string, unlike the
  * `Channel.guidelines: string[]` it otherwise mirrors.
  */
 export interface Space extends Omit<Channel, 'guidelines'> {
-  type: string
+  type: SpaceType | string
   minTier?: string
   guidelines?: string
 }
 
 export interface CreateSpaceInput {
   name: string
-  description: string
+  description?: string
   category?: string
   guidelines?: string
-  type: string
-  minTier?: string
+  type: SpaceType
+  minTier?: SpaceMinTier
   isPrivate?: boolean
 }
 
-export type UpdateSpaceInput = Partial<CreateSpaceInput>
+export type UpdateSpaceInput = Partial<Omit<CreateSpaceInput, 'type'>>
 
-export interface SpaceListFilters {
+export interface SpaceListParams extends PaginationParams {
   category?: string
+  q?: string
+  tab?: SpaceListTab
+  type?: SpaceType
+  sort?: 'popular'
 }
 
-export type SpaceMemberRole = 'LEADER' | 'MODERATOR' | 'MEMBER'
+export interface SpaceMembersParams {
+  cursor?: string
+  limit?: number
+  role?: 'MEMBER' | 'MODERATOR'
+  q?: string
+}
 
 export interface SpaceMember extends Auditable {
   spaceId: string
@@ -39,6 +57,10 @@ export interface SpaceMember extends Auditable {
   role: SpaceMemberRole
   profile?: Pick<MemberProfile, 'id' | 'displayName' | 'handle' | 'avatarUrl'>
   joinedAt: string
+}
+
+export interface ApplyToJoinInput {
+  acceptGuidelines?: boolean
 }
 
 export interface InviteToSpaceInput {
@@ -56,44 +78,129 @@ export interface SpaceApplication extends Auditable {
   appliedAt: string
 }
 
+export interface StartLiveRoomInput {
+  title: string
+  description?: string
+  startsAt?: string
+  durationMinutes?: number
+  timezone?: string
+  recordSession?: boolean
+  speakerIds?: string[]
+  notifyMembers?: boolean
+}
+
+/** Shape not published in the spec. Fields are a guess from the endpoint descriptions. */
+export interface SpaceMeeting {
+  id: string
+  title?: string
+  startsAt?: string
+  status?: string
+  [key: string]: unknown
+}
+
+export interface RaisedHand {
+  memberId: string
+  raisedAt?: string
+  [key: string]: unknown
+}
+
+/** Response shapes for these are not published. Fields are guesses. */
+export interface SpaceStanding {
+  strikes?: number
+  maxStrikes?: number
+  resetsAt?: string
+  muted?: boolean
+  [key: string]: unknown
+}
+
+export interface SpaceRules {
+  guidelines?: string
+  rules?: string[]
+  postingRules?: unknown
+  [key: string]: unknown
+}
+
 export interface SpacesService {
   createSpace: (input: CreateSpaceInput) => Promise<Space>
-  listSpaces: (
-    params?: SpaceListFilters & PaginationParams,
-  ) => Promise<Paginated<Space>>
+  listSpaces: (params?: SpaceListParams) => Promise<Paginated<Space>>
   updateSpace: (id: string, input: UpdateSpaceInput) => Promise<Space>
   getSpace: (id: string) => Promise<Space | undefined>
-  joinSpace: (id: string) => Promise<void>
+  markSpaceRead: (id: string) => Promise<void>
+  joinSpace: (id: string, input?: ApplyToJoinInput) => Promise<void>
   leaveSpace: (id: string) => Promise<void>
-  listSpaceMembers: (id: string) => Promise<SpaceMember[]>
+  listSpaceMembers: (
+    id: string,
+    params?: SpaceMembersParams,
+  ) => Promise<CursorPaginated<SpaceMember>>
   inviteToSpace: (id: string, input: InviteToSpaceInput) => Promise<void>
-  applyToSpace: (id: string) => Promise<void>
+  applyToSpace: (id: string, input?: ApplyToJoinInput) => Promise<void>
   listSpaceApplications: (id: string) => Promise<SpaceApplication[]>
   approveSpaceApplication: (id: string, memberId: string) => Promise<void>
   rejectSpaceApplication: (id: string, memberId: string) => Promise<void>
   assignSpaceMemberRole: (
     id: string,
     memberId: string,
-    role: SpaceMemberRole,
+    role: AssignableSpaceRole,
   ) => Promise<void>
+  // Meetings and live rooms
+  listSpaceMeetings: (
+    id: string,
+    tab?: SpaceMeetingTab,
+  ) => Promise<SpaceMeeting[]>
+  startLiveRoom: (
+    id: string,
+    input: StartLiveRoomInput,
+  ) => Promise<SpaceMeeting>
+  endLiveRoom: (id: string, eventId: string) => Promise<void>
+  cancelLiveRoom: (
+    id: string,
+    eventId: string,
+    reason?: string,
+  ) => Promise<void>
+  raiseHand: (id: string, eventId: string) => Promise<void>
+  lowerHand: (id: string, eventId: string) => Promise<void>
+  listRaisedHands: (id: string, eventId: string) => Promise<RaisedHand[]>
+  inviteSpeaker: (id: string, eventId: string, userId: string) => Promise<void>
+  moveSpeakerToListener: (
+    id: string,
+    eventId: string,
+    userId: string,
+  ) => Promise<void>
+  getMeetingRecording: (
+    id: string,
+    eventId: string,
+  ) => Promise<{ url?: string; [key: string]: unknown }>
+  remindMe: (id: string, eventId: string) => Promise<void>
+  cancelRemindMe: (id: string, eventId: string) => Promise<void>
+  joinMeeting: (id: string, eventId: string) => Promise<void>
+  // Circle rules and standing
+  getSpaceRules: (id: string) => Promise<SpaceRules>
+  getMyStanding: (id: string) => Promise<SpaceStanding>
+  acceptGuidelines: (id: string) => Promise<void>
 }
 
 export function createSpacesService(
   client: ApiClientInterface = apiClient,
 ): SpacesService {
+  const meeting = (id: string, eventId: string) =>
+    `/spaces/${id}/live-rooms/${eventId}`
   return {
     createSpace: (input) => client.post('/spaces', input),
     listSpaces: (params) =>
-      client.get('/spaces', params as any).then((v) => toPage(v)),
+      client.get('/spaces', params as any).then((v) => toPage<Space>(v)),
     updateSpace: (id, input) => client.patch(`/spaces/${id}`, input),
     getSpace: (id) =>
       client.get(`/spaces/${id}`).then((v) => toObject<Space>(v)),
-    joinSpace: (id) => client.post(`/spaces/${id}/join`),
+    markSpaceRead: (id) => client.post(`/spaces/${id}/read`),
+    joinSpace: (id, input) => client.post(`/spaces/${id}/join`, input ?? {}),
     leaveSpace: (id) => client.delete(`/spaces/${id}/members/me`),
-    listSpaceMembers: (id) =>
-      client.get(`/spaces/${id}/members`).then((v) => toArray(v)),
+    listSpaceMembers: (id, params) =>
+      client
+        .get(`/spaces/${id}/members`, params as any)
+        .then((v) => toPage<SpaceMember>(v) as CursorPaginated<SpaceMember>),
     inviteToSpace: (id, input) => client.post(`/spaces/${id}/invite`, input),
-    applyToSpace: (id) => client.post(`/spaces/${id}/apply`),
+    applyToSpace: (id, input) =>
+      client.post(`/spaces/${id}/apply`, input ?? {}),
     listSpaceApplications: (id) =>
       client.get(`/spaces/${id}/applications`).then((v) => toArray(v)),
     approveSpaceApplication: (id, memberId) =>
@@ -102,6 +209,36 @@ export function createSpacesService(
       client.patch(`/spaces/${id}/applications/${memberId}/reject`),
     assignSpaceMemberRole: (id, memberId, role) =>
       client.patch(`/spaces/${id}/members/${memberId}/role`, { role }),
+    listSpaceMeetings: (id, tab) =>
+      client
+        .get(`/spaces/${id}/meetings`, tab ? { tab } : undefined)
+        .then((v) => toArray<SpaceMeeting>(v)),
+    startLiveRoom: (id, input) =>
+      client.post(`/spaces/${id}/live-rooms`, input),
+    endLiveRoom: (id, eventId) => client.post(`${meeting(id, eventId)}/end`),
+    cancelLiveRoom: (id, eventId, reason) =>
+      client.post(`${meeting(id, eventId)}/cancel`, reason ? { reason } : {}),
+    raiseHand: (id, eventId) => client.post(`${meeting(id, eventId)}/hand`),
+    lowerHand: (id, eventId) => client.delete(`${meeting(id, eventId)}/hand`),
+    listRaisedHands: (id, eventId) =>
+      client
+        .get(`${meeting(id, eventId)}/hands`)
+        .then((v) => toArray<RaisedHand>(v)),
+    inviteSpeaker: (id, eventId, userId) =>
+      client.post(`${meeting(id, eventId)}/speakers/${userId}`),
+    moveSpeakerToListener: (id, eventId, userId) =>
+      client.delete(`${meeting(id, eventId)}/speakers/${userId}`),
+    getMeetingRecording: (id, eventId) =>
+      client.get(`/spaces/${id}/meetings/${eventId}/recording`),
+    remindMe: (id, eventId) =>
+      client.post(`/spaces/${id}/meetings/${eventId}/remind`),
+    cancelRemindMe: (id, eventId) =>
+      client.delete(`/spaces/${id}/meetings/${eventId}/remind`),
+    joinMeeting: (id, eventId) =>
+      client.post(`/spaces/${id}/meetings/${eventId}/join`),
+    getSpaceRules: (id) => client.get(`/spaces/${id}/rules`),
+    getMyStanding: (id) => client.get(`/spaces/${id}/standing`),
+    acceptGuidelines: (id) => client.post(`/spaces/${id}/guidelines/accept`),
   }
 }
 

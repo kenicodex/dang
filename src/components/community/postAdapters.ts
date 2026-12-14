@@ -19,16 +19,14 @@ const STATUS_MAP: Record<ApiPostModerationStatus, PostModerationStatus> = {
 const ATTACHMENT_TYPE: Partial<
   Record<ApiPost['contentType'], PostAttachment['type']>
 > = {
-  IMAGE: 'image',
   VIDEO: 'video',
   AUDIO: 'audio',
-  LINK: 'link',
 }
 
+// Text-only types carry no media. Any other post with a media URL is a photo.
 function attachmentsFor(post: ApiPost): PostAttachment[] | undefined {
   if (!post.mediaUrl) return undefined
-  const type = ATTACHMENT_TYPE[post.contentType]
-  if (!type) return undefined
+  const type = ATTACHMENT_TYPE[post.contentType] ?? 'image'
   return [{ id: post.id, type, url: post.mediaUrl }]
 }
 

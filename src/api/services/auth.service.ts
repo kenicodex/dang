@@ -24,6 +24,23 @@ import type {
   PhoneChangeVerifyInput,
   RefreshTokenRequest,
   RegisterRequest,
+  CompleteTwoFactorLoginRequest,
+  TwoFactorChallengeRequest,
+  TwoFactorChallengeResponse,
+  TwoFactorStatus,
+  StartTwoFactorRequest,
+  StartTwoFactorResponse,
+  TwoFactorCodeRequest,
+  TwoFactorPasswordRequest,
+  SetupMfaRequest,
+  SetupMfaResponse,
+  TotpRequest,
+  MfaStatusResponse,
+  MfaTokenResponse,
+  CheckResetCodeRequest,
+  CheckResetCodeResponse,
+  ConfirmEmailChangeCodeRequest,
+  ConfirmEmailChangeCodeResponse,
 } from '@/types/auth'
 
 export interface AuthService {
@@ -49,6 +66,32 @@ export interface AuthService {
   listSessions: () => Promise<AuthSessionInfo[]>
   revokeSession: (id: string) => Promise<void>
   revokeOtherSessions: () => Promise<void>
+  // Two-step sign-in
+  completeTwoFactorLogin: (
+    input: CompleteTwoFactorLoginRequest,
+  ) => Promise<AuthTokenResponse>
+  resendTwoFactorCode: (
+    input: TwoFactorChallengeRequest,
+  ) => Promise<TwoFactorChallengeResponse>
+  getTwoFactorStatus: () => Promise<TwoFactorStatus>
+  startTwoFactorSetup: (
+    input: StartTwoFactorRequest,
+  ) => Promise<StartTwoFactorResponse>
+  enableTwoFactor: (input: TwoFactorCodeRequest) => Promise<void>
+  disableTwoFactor: (input: TwoFactorPasswordRequest) => Promise<void>
+  regenerateBackupCodes: (input: TwoFactorPasswordRequest) => Promise<void>
+  // Admin MFA
+  setupMfa: (input: SetupMfaRequest) => Promise<SetupMfaResponse>
+  enableMfa: (input: TotpRequest) => Promise<MfaStatusResponse>
+  verifyMfa: (input: TotpRequest) => Promise<MfaTokenResponse>
+  disableMfa: (input: TotpRequest) => Promise<MfaStatusResponse>
+  // Reset and email-change codes
+  checkPasswordResetCode: (
+    input: CheckResetCodeRequest,
+  ) => Promise<CheckResetCodeResponse>
+  confirmEmailChangeCode: (
+    input: ConfirmEmailChangeCodeRequest,
+  ) => Promise<ConfirmEmailChangeCodeResponse>
 }
 
 export function createAuthService(
@@ -85,6 +128,24 @@ export function createAuthService(
     listSessions: () => client.get('/auth/sessions').then((v) => toArray(v)),
     revokeSession: (id) => client.delete(`/auth/sessions/${id}`),
     revokeOtherSessions: () => client.post('/auth/sessions/revoke-others'),
+    completeTwoFactorLogin: (input) =>
+      client.post('/auth/login/2fa', input, { auth: false }),
+    resendTwoFactorCode: (input) =>
+      client.post('/auth/login/2fa/resend', input, { auth: false }),
+    getTwoFactorStatus: () => client.get('/auth/2fa'),
+    startTwoFactorSetup: (input) => client.post('/auth/2fa/setup', input),
+    enableTwoFactor: (input) => client.post('/auth/2fa/enable', input),
+    disableTwoFactor: (input) => client.post('/auth/2fa/disable', input),
+    regenerateBackupCodes: (input) =>
+      client.post('/auth/2fa/backup-codes', input),
+    setupMfa: (input) => client.post('/auth/mfa/setup', input),
+    enableMfa: (input) => client.post('/auth/mfa/enable', input),
+    verifyMfa: (input) => client.post('/auth/mfa/verify', input),
+    disableMfa: (input) => client.post('/auth/mfa/disable', input),
+    checkPasswordResetCode: (input) =>
+      client.post('/auth/password/reset/check', input, { auth: false }),
+    confirmEmailChangeCode: (input) =>
+      client.post('/auth/email/change/verify', input),
   }
 }
 

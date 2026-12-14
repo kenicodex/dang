@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { streaksApi } from '@/api/services/streaks.service'
+import { streaksApi, type CheckInInput } from '@/api/services/streaks.service'
 
 export const streaksKeys = {
   mine: ['streaks', 'me'] as const,
@@ -11,5 +11,15 @@ export function useMyStreak(enabled = true) {
     queryKey: streaksKeys.mine,
     queryFn: () => streaksApi.getMyStreak(),
     enabled,
+  })
+}
+
+export function useCheckInMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: CheckInInput) => streaksApi.checkIn(input),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: streaksKeys.mine })
+    },
   })
 }

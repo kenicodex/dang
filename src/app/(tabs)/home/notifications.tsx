@@ -9,14 +9,24 @@ import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotifications,
+} from '@/api/hooks/notifications.hooks'
+import type {
+  NotificationItem as ApiNotification,
+  NotificationType,
+} from '@/types/notifications'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
-import { Tabs } from '@/components/ui/Tabs'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 
 type NotificationTab = 'all' | 'mentions' | 'updates'
-type NotificationDay = 'today' | 'yesterday'
+type NotificationDay = 'today' | 'yesterday' | 'earlier'
 
 type SocialVariant = 'reply' | 'repost' | 'like' | 'mention'
 type UpdateVariant =
@@ -112,12 +122,74 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-// No API endpoint yet for notifications.
-const TODAY: NotificationItem[] = []
-const YESTERDAY: NotificationItem[] = []
-const MENTIONS: NotificationItem[] = []
+const SOCIAL_TYPES: NotificationType[] = [
+  'LIKE',
+  'REPLY',
+  'REPOST',
+  'MENTION',
+  'FOLLOW',
+]
 
-const ALL_NOTIFICATIONS: NotificationItem[] = [...TODAY, ...YESTERDAY]
+// Maps each API notification type to the row style used on this screen.
+// Types not listed here show as a generic update.
+const TYPE_VARIANT: Partial<Record<NotificationType, NotificationVariant>> = {
+  LIKE: 'like',
+  REPLY: 'reply',
+  REPOST: 'repost',
+  MENTION: 'mention',
+  FOLLOW: 'follow',
+  LEARNING: 'course-complete',
+  EVENT: 'session',
+  EVENT_REMINDER: 'session',
+  PAYMENT: 'subscription',
+  REWARD: 'streak',
+  PERK: 'drop',
+  MODERATION: 'anon-rejected',
+}
+
+function dayOf(iso?: string): NotificationDay {
+  if (!iso) return 'earlier'
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return 'earlier'
+  const now = new Date()
+  const startToday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+  ).getTime()
+  if (t >= startToday) return 'today'
+  if (t >= startToday - 86_400_000) return 'yesterday'
+  return 'earlier'
+}
+
+function timeAgo(iso?: string): string {
+  if (!iso) return ''
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return ''
+  const minutes = Math.floor((Date.now() - t) / 60_000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return `${minutes}m`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h`
+  return `${Math.floor(hours / 24)}d`
+}
+
+function toRow(n: ApiNotification): NotificationItem {
+  const actorName =
+    typeof n.actorName === 'string' && n.actorName.trim()
+      ? n.actorName
+      : undefined
+  return {
+    id: n.id,
+    variant: (n.type && TYPE_VARIANT[n.type]) || 'session',
+    day: dayOf(n.createdAt),
+    timeAgo: timeAgo(n.createdAt),
+    unread: n.read === false,
+    actorName,
+    title: n.title ?? 'New notification',
+    body: n.body,
+  }
+}
 
 function renderBody(body: string) {
   const parts = body.split(/(@\w+)/g)
@@ -136,18 +208,11 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
   const theme = useTheme()
   if (item.variant === 'follow') {
     return (
-      <View style={styles.followAvatars}>
-        <View style={[styles.followAvatarWrap, { borderColor: theme.bg }]}>
-          <Avatar initials="JE" size="sm" />
-        </View>
-        <View
-          style={[
-            [styles.followAvatarWrap, { borderColor: theme.bg }],
-            styles.followAvatarOverlap,
-          ]}
-        >
-          <Avatar initials="AB" size="sm" />
-        </View>
+      <View style={[styles.followAvatarWrap, { borderColor: theme.bg }]}>
+        <Avatar
+          initials={item.actorName ? initials(item.actorName) : '?'}
+          size="sm"
+        />
       </View>
     )
   }
@@ -188,10 +253,20 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
   )
 }
 
-function NotificationRow({ item }: { item: NotificationItem }) {
+function NotificationRow({
+  item,
+  onPress,
+}: {
+  item: NotificationItem
+  onPress: (item: NotificationItem) => void
+}) {
   const theme = useTheme()
   return (
-    <View style={[styles.row, item.unread && styles.rowUnread]}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onPress(item)}
+      style={[styles.row, item.unread && styles.rowUnread]}
+    >
       <NotificationLeading item={item} />
       <View style={styles.rowContent}>
         <View style={styles.rowTopLine}>
@@ -226,16 +301,18 @@ function NotificationRow({ item }: { item: NotificationItem }) {
           />
         )}
       </View>
-    </View>
+    </Pressable>
   )
 }
 
 function NotificationGroup({
   label,
   items,
+  onRowPress,
 }: {
   label: string
   items: NotificationItem[]
+  onRowPress: (item: NotificationItem) => void
 }) {
   if (items.length === 0) return null
   return (
@@ -244,36 +321,76 @@ function NotificationGroup({
         {label}
       </Text>
       {items.map((item) => (
-        <NotificationRow key={item.id} item={item} />
+        <NotificationRow key={item.id} item={item} onPress={onRowPress} />
       ))}
     </View>
   )
 }
 
+function DayGroups({
+  items,
+  onRowPress,
+}: {
+  items: NotificationItem[]
+  onRowPress: (item: NotificationItem) => void
+}) {
+  const groups = useMemo(
+    () => ({
+      today: items.filter((n) => n.day === 'today'),
+      yesterday: items.filter((n) => n.day === 'yesterday'),
+      earlier: items.filter((n) => n.day === 'earlier'),
+    }),
+    [items],
+  )
+  return (
+    <>
+      <NotificationGroup
+        label="Today"
+        items={groups.today}
+        onRowPress={onRowPress}
+      />
+      <NotificationGroup
+        label="Yesterday"
+        items={groups.yesterday}
+        onRowPress={onRowPress}
+      />
+      <NotificationGroup
+        label="Earlier"
+        items={groups.earlier}
+        onRowPress={onRowPress}
+      />
+    </>
+  )
+}
+
 export default function NotificationsScreen() {
   const theme = useTheme()
-  const [notifications, setNotifications] = useState(ALL_NOTIFICATIONS)
-  const [mentions, setMentions] = useState(MENTIONS)
   const [tab, setTab] = useState<NotificationTab>('all')
+  const notificationsQuery = useNotifications()
+  const markRead = useMarkNotificationRead()
+  const markAllRead = useMarkAllNotificationsRead()
 
-  const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
-    setMentions((prev) => prev.map((n) => ({ ...n, unread: false })))
+  const notifications = useMemo(
+    () =>
+      (notificationsQuery.data?.pages ?? [])
+        .flatMap((page) => page.items)
+        .map(toRow),
+    [notificationsQuery.data],
+  )
+
+  const { mentions, updates } = useMemo(
+    () => ({
+      mentions: notifications.filter((n) => n.variant === 'mention'),
+      updates: notifications.filter(
+        (n) => !SOCIAL_VARIANTS.includes(n.variant) && n.variant !== 'follow',
+      ),
+    }),
+    [notifications],
+  )
+
+  const onRowPress = (item: NotificationItem) => {
+    if (item.unread) markRead.mutate(item.id)
   }
-
-  // Grouped once per change to the list, not on every render.
-  const { today, yesterday, updatesToday, updatesYesterday } = useMemo(() => {
-    const todayItems = notifications.filter((n) => n.day === 'today')
-    const yesterdayItems = notifications.filter((n) => n.day === 'yesterday')
-    const isUpdate = (n: (typeof notifications)[number]) =>
-      !SOCIAL_VARIANTS.includes(n.variant) && n.variant !== 'follow'
-    return {
-      today: todayItems,
-      yesterday: yesterdayItems,
-      updatesToday: todayItems.filter(isUpdate),
-      updatesYesterday: yesterdayItems.filter(isUpdate),
-    }
-  }, [notifications])
 
   return (
     <SafeAreaView
@@ -298,12 +415,16 @@ export default function NotificationsScreen() {
         <Text style={[styles.headerTitle, { color: theme.text }]}>
           Notification
         </Text>
-        <Pressable onPress={markAllRead} hitSlop={8}>
+        <Pressable
+          onPress={() => markAllRead.mutate()}
+          disabled={markAllRead.isPending || notifications.length === 0}
+          hitSlop={8}
+        >
           <Text style={styles.markAllText}>Mark all as read</Text>
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'all', label: 'All' },
           { value: 'mentions', label: 'Mentions' },
@@ -312,29 +433,54 @@ export default function NotificationsScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
-        {tab === 'all' && (
-          <>
-            <NotificationGroup label="Today" items={today} />
-            <NotificationGroup label="Yesterday" items={yesterday} />
-          </>
+        {(page) => (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            {notificationsQuery.isPending ? (
+              <EmptyState compact title="Loading notifications…" />
+            ) : notificationsQuery.isError ? (
+              <EmptyState
+                compact
+                title="Couldn't load notifications"
+                description="Check your connection and try again."
+                actionLabel="Try again"
+                onAction={() => notificationsQuery.refetch()}
+              />
+            ) : page === 'all' ? (
+              notifications.length === 0 ? (
+                <EmptyState compact title="No notifications yet" />
+              ) : (
+                <DayGroups items={notifications} onRowPress={onRowPress} />
+              )
+            ) : page === 'mentions' ? (
+              mentions.length === 0 ? (
+                <EmptyState compact title="No mentions yet" />
+              ) : (
+                <DayGroups items={mentions} onRowPress={onRowPress} />
+              )
+            ) : updates.length === 0 ? (
+              <EmptyState compact title="No updates yet" />
+            ) : (
+              <DayGroups items={updates} onRowPress={onRowPress} />
+            )}
+
+            {notificationsQuery.hasNextPage && (
+              <Button
+                title="Load more"
+                variant="secondary"
+                size="sm"
+                loading={notificationsQuery.isFetchingNextPage}
+                style={styles.loadMore}
+                onPress={() => notificationsQuery.fetchNextPage()}
+              />
+            )}
+          </ScrollView>
         )}
-        {tab === 'mentions' && (
-          <NotificationGroup label="Today" items={mentions} />
-        )}
-        {tab === 'updates' && (
-          <>
-            <NotificationGroup label="Today" items={updatesToday} />
-            <NotificationGroup label="Yesterday" items={updatesYesterday} />
-          </>
-        )}
-      </ScrollView>
+      </SwipeTabs>
     </SafeAreaView>
   )
 }
@@ -449,6 +595,10 @@ const styles = StyleSheet.create({
   bodyMention: {
     color: colors.light.primary[500],
     fontWeight: '600',
+  },
+  loadMore: {
+    alignSelf: 'center',
+    marginTop: 16,
   },
   followBackButton: {
     alignSelf: 'flex-start',

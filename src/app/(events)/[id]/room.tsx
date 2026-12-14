@@ -16,7 +16,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-import { useEvents } from '@/api/hooks'
+import {
+  useCreateJoinToken,
+  useEvent,
+  useRecordRecordingView,
+} from '@/api/hooks'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import type { EventParticipant } from '@/types/events'
 
@@ -25,12 +31,15 @@ type RoomState = 'waiting' | 'live' | 'ended'
 export default function EventRoomScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const eventsQuery = useEvents()
-  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const eventsQuery = useEvent(id)
+  const event = eventsQuery.data
   const [state, setState] = useState<RoomState>('waiting')
   const [muted, setMuted] = useState(true)
   const [cameraOn, setCameraOn] = useState(false)
   const [handRaised, setHandRaised] = useState(false)
+  const joinTokenMutation = useCreateJoinToken()
+  const recordViewMutation = useRecordRecordingView()
+  const showToast = useUIStore((s) => s.showToast)
 
   if (eventsQuery.isPending) return <PageLoading />
   if (eventsQuery.isError) {
@@ -187,7 +196,10 @@ export default function EventRoomScreen() {
             variant="outline"
             style={[styles.leaveButton, { backgroundColor: theme.surface }]}
             textStyle={styles.whiteText}
-            onPress={() => comingSoon('Recordings')}
+            onPress={() => {
+              recordViewMutation.mutate(id)
+              comingSoon('Recording playback')
+            }}
           />
           <Button
             title="View Discussion"
@@ -262,7 +274,19 @@ export default function EventRoomScreen() {
         <Button
           title="▷ Join Now"
           style={styles.joinButton}
-          onPress={() => setState('live')}
+          loading={joinTokenMutation.isPending}
+          onPress={() =>
+            joinTokenMutation.mutate(id, {
+              onSuccess: () => setState('live'),
+              onError: (e) =>
+                showToast(
+                  e instanceof ApiError
+                    ? e.message
+                    : "Couldn't join the livestream.",
+                  'error',
+                ),
+            })
+          }
         />
       </View>
     </SafeAreaView>

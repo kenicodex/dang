@@ -14,6 +14,8 @@ export default function HelpLayout() {
       <Stack.Screen name="requests" />
       <Stack.Screen name="request/[id]" />
       <Stack.Screen name="chat/[id]" />
+      <Stack.Screen name="search" />
+      <Stack.Screen name="article/[id]" />
     </Stack>
   )
 }

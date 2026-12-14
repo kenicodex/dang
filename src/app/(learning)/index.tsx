@@ -9,7 +9,8 @@ import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { FilterChips, Tabs } from '@/components/ui'
+import { FilterChips } from '@/components/ui'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import {
   CATEGORIES,
   FeaturedCourseCard,
@@ -17,8 +18,7 @@ import {
   MY_COURSES_FILTERS,
   type CourseListItem,
 } from '@/components/learning'
-import { useCourses } from '@/api/hooks'
-import { useLearningStore } from '@/store'
+import { useContinueWatching, useCourses, useEnrollments } from '@/api/hooks'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type HubTab = 'discover' | 'myCourses'
@@ -32,8 +32,21 @@ export default function LearningHubScreen() {
   const [myCoursesFilter, setMyCoursesFilter] = useState(MY_COURSES_FILTERS[0])
 
   const coursesQuery = useCourses()
-  const enrolledCourseIds = useLearningStore((s) => s.enrolledCourseIds)
-  const allCourses: CourseListItem[] = (coursesQuery.data?.items ?? []).map(
+  // The server filters enrollments by status: 'ongoing' or 'completed', or all when unset.
+  const enrollmentStatus =
+    myCoursesFilter === 'Ongoing'
+      ? 'ongoing'
+      : myCoursesFilter === 'Completed'
+        ? 'completed'
+        : undefined
+  const enrollmentsQuery = useEnrollments(enrollmentStatus)
+  const continueQuery = useContinueWatching()
+  const enrollmentByCourse = new Map(
+    (enrollmentsQuery.data ?? [])
+      .filter((e) => typeof e.courseId === 'string')
+      .map((e) => [e.courseId as string, e]),
+  )
+  const allCourses: CourseListItem[] = (coursesQuery.data ?? []).map(
     (course) => ({ ...course, coverUrl: course.coverUrl ?? '' }),
   )
   const featuredCourse = allCourses[0]
@@ -46,17 +59,12 @@ export default function LearningHubScreen() {
     [allCourses, category],
   )
 
-  const myCourses = useMemo(
-    () =>
-      allCourses
-        .filter((course) => enrolledCourseIds.includes(course.id))
-        .filter((course) => {
-          if (myCoursesFilter === 'Ongoing') return (course.progress ?? 0) < 100
-          if (myCoursesFilter === 'Completed') return course.progress === 100
-          return true
-        }),
-    [allCourses, enrolledCourseIds, myCoursesFilter],
-  )
+  const myCourses = allCourses
+    .filter((course) => enrollmentByCourse.has(course.id))
+    .map((course) => ({
+      ...course,
+      progress: enrollmentByCourse.get(course.id)?.progress ?? course.progress,
+    }))
 
   const goToCourse = (id: string) => router.push(`/(learning)/course/${id}`)
 
@@ -89,7 +97,7 @@ export default function LearningHubScreen() {
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'discover', label: 'Discover' },
           { value: 'myCourses', label: 'My Courses' },
@@ -97,73 +105,127 @@ export default function LearningHubScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabRow}
-      />
+      >
+        {(page) => (
+          <>
+            {page === 'discover' ? (
+              <ScrollView
+                refreshControl={refreshControl}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+              >
+                {featuredCourse && (
+                  <FeaturedCourseCard
+                    course={featuredCourse}
+                    onPress={() => goToCourse(featuredCourse.id)}
+                  />
+                )}
 
-      {tab === 'discover' ? (
-        <ScrollView
-          refreshControl={refreshControl}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
-          {featuredCourse && (
-            <FeaturedCourseCard
-              course={featuredCourse}
-              onPress={() => goToCourse(featuredCourse.id)}
-            />
-          )}
+                <FilterChips
+                  chips={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                  value={category}
+                  onChange={setCategory}
+                />
 
-          <FilterChips
-            chips={CATEGORIES.map((c) => ({ value: c, label: c }))}
-            value={category}
-            onChange={setCategory}
-          />
+                <View style={styles.list}>
+                  {coursesQuery.isLoading && (
+                    <LoadingState variant="card" count={3} />
+                  )}
+                  {discoverCourses.map((course) => (
+                    <CourseListCard
+                      key={course.id}
+                      course={course}
+                      onPress={() => goToCourse(course.id)}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
+            ) : (
+              <ScrollView
+                refreshControl={refreshControl}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.content}
+                showsVerticalScrollIndicator={false}
+              >
+                <FilterChips
+                  chips={MY_COURSES_FILTERS.map((c) => ({
+                    value: c,
+                    label: c,
+                  }))}
+                  value={myCoursesFilter}
+                  onChange={setMyCoursesFilter}
+                />
 
-          <View style={styles.list}>
-            {coursesQuery.isLoading && (
-              <LoadingState variant="card" count={3} />
+                <Pressable
+                  style={[
+                    styles.certificatesRow,
+                    { backgroundColor: theme.surface },
+                  ]}
+                  accessibilityRole="button"
+                  onPress={() => router.push('/(learning)/certificates')}
+                >
+                  <Icon name="star" size={16} tintColor={theme.text} />
+                  <Text variant="label">My certificates</Text>
+                </Pressable>
+
+                {(continueQuery.data ?? []).length > 0 && (
+                  <View style={styles.continueSection}>
+                    <Text variant="h3">Continue watching</Text>
+                    {(continueQuery.data ?? []).map((lesson) => (
+                      <Pressable
+                        key={lesson.id}
+                        style={[
+                          styles.continueRow,
+                          { backgroundColor: theme.surface },
+                        ]}
+                        accessibilityRole="button"
+                        onPress={() =>
+                          router.push(`/(learning)/lesson/${lesson.id}`)
+                        }
+                      >
+                        <Text variant="label">{lesson.title}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+
+                <View style={styles.list}>
+                  {coursesQuery.isLoading && (
+                    <LoadingState variant="card" count={3} />
+                  )}
+                  {myCourses.map((course) => (
+                    <CourseListCard
+                      key={course.id}
+                      course={course}
+                      onPress={() => goToCourse(course.id)}
+                    />
+                  ))}
+                </View>
+              </ScrollView>
             )}
-            {discoverCourses.map((course) => (
-              <CourseListCard
-                key={course.id}
-                course={course}
-                onPress={() => goToCourse(course.id)}
-              />
-            ))}
-          </View>
-        </ScrollView>
-      ) : (
-        <ScrollView
-          refreshControl={refreshControl}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
-          <FilterChips
-            chips={MY_COURSES_FILTERS.map((c) => ({ value: c, label: c }))}
-            value={myCoursesFilter}
-            onChange={setMyCoursesFilter}
-          />
-
-          <View style={styles.list}>
-            {coursesQuery.isLoading && (
-              <LoadingState variant="card" count={3} />
-            )}
-            {myCourses.map((course) => (
-              <CourseListCard
-                key={course.id}
-                course={course}
-                onPress={() => goToCourse(course.id)}
-              />
-            ))}
-          </View>
-        </ScrollView>
-      )}
+          </>
+        )}
+      </SwipeTabs>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
+  certificatesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 14,
+    padding: 14,
+  },
+  continueSection: {
+    gap: 8,
+  },
+  continueRow: {
+    borderRadius: 14,
+    padding: 14,
+  },
   safeArea: {
     flex: 1,
   },

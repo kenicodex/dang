@@ -9,14 +9,21 @@ import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui/Tabs'
-import { useEvents } from '@/api/hooks'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import {
+  useDownloadCalendarFile,
+  useEvent,
+  useSaveEvent,
+  useWaitlist,
+} from '@/api/hooks'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
 import { seatsUrgent } from '@/components/events'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -30,10 +37,17 @@ export default function EventDetailScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const eventsQuery = useEvents()
-  const event = eventsQuery.data?.items.find((e) => e.id === id)
+  const eventsQuery = useEvent(id)
+  const event = eventsQuery.data
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
+  const savedEventIds = useEventsStore((s) => s.savedEventIds)
+  const toggleSaveLocal = useEventsStore((s) => s.toggleSave)
   const [tab, setTab] = useState<DetailTab>('about')
+  const [onWaitlist, setOnWaitlist] = useState(false)
+  const saveMutation = useSaveEvent()
+  const waitlistMutation = useWaitlist()
+  const calendarMutation = useDownloadCalendarFile()
+  const showToast = useUIStore((s) => s.showToast)
 
   if (eventsQuery.isPending) return <PageLoading />
   if (eventsQuery.isError) {
@@ -55,6 +69,50 @@ export default function EventDetailScreen() {
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const urgent = seatsUrgent(event)
+  const isSaved = savedEventIds.includes(event.id)
+  const isFull = !isGoing && capacity > 0 && remaining <= 0
+
+  const toggleSave = () =>
+    saveMutation.mutate(
+      { id: event.id, saved: !isSaved },
+      {
+        onSuccess: () => toggleSaveLocal(event.id),
+        onError: (e) =>
+          showToast(
+            e instanceof ApiError ? e.message : "Couldn't update saved events.",
+            'error',
+          ),
+      },
+    )
+
+  const toggleWaitlist = () =>
+    waitlistMutation.mutate(
+      { id: event.id, joining: !onWaitlist },
+      {
+        onSuccess: () => {
+          setOnWaitlist((v) => !v)
+          showToast(
+            onWaitlist ? 'Left the waitlist.' : "You're on the waitlist.",
+            'success',
+          )
+        },
+        onError: (e) =>
+          showToast(
+            e instanceof ApiError ? e.message : "Couldn't update the waitlist.",
+            'error',
+          ),
+      },
+    )
+
+  const addToCalendar = () =>
+    calendarMutation.mutate(event.id, {
+      onSuccess: (ics) => {
+        Share.share({ title: `${event.title}.ics`, message: ics }).catch(() =>
+          showToast("Couldn't open the calendar file.", 'error'),
+        )
+      },
+      onError: () => showToast("Couldn't get the calendar file.", 'error'),
+    })
 
   return (
     <SafeAreaView
@@ -65,291 +123,319 @@ export default function EventDetailScreen() {
       ]}
       edges={['bottom']}
     >
-      <ScrollView
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.hero}>
-          <Image
-            source={{ uri: event.coverUrl }}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-          />
-          <SafeAreaView edges={['top']} style={styles.heroTopBar}>
-            <Pressable style={styles.backButton} onPress={() => router.back()}>
-              <Icon
-                name="chevron.left"
-                size={18}
-                tintColor={colors.light.neutral.white}
-              />
-            </Pressable>
-          </SafeAreaView>
-          <View style={styles.heroBottomBar}>
-            {event.category && (
-              <View style={styles.heroBadge}>
-                <Text style={styles.heroBadgeText}>{event.category}</Text>
-              </View>
-            )}
-            <View style={[styles.heroBadge, styles.heroBadgePrimary]}>
-              <Icon
-                name={event.isVirtual ? 'video.fill' : 'person.fill'}
-                size={11}
-                tintColor={colors.light.neutral.white}
-              />
-              <Text style={styles.heroBadgeText}>
-                {event.isVirtual ? 'Virtual' : 'In-person'}
-              </Text>
-            </View>
-            <View style={styles.heroSpacer} />
-            {event.goingLabel && (
-              <View style={styles.goingBadge}>
-                <Icon
-                  name="person.2.fill"
-                  size={11}
-                  tintColor={colors.light.primary[500]}
-                />
-                <Text style={[styles.goingBadgeText, { color: theme.text }]}>
-                  {event.goingLabel}
-                </Text>
-              </View>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.body}>
-          <Text variant="h2" style={styles.title}>
-            {event.title}
-          </Text>
-          {event.host && (
-            <Text style={[styles.hostText, { color: theme.textMuted }]}>
-              Hosted by <Text style={styles.hostName}>{event.host}</Text>
-            </Text>
-          )}
-
-          <View style={styles.detailGrid}>
-            <DetailPill icon="calendar" label="Date" value={event.date} />
-            <DetailPill icon="clock" label="Time" value={event.startTime} />
-            <DetailPill
-              icon="clock"
-              label="Duration"
-              value={event.durationLabel ?? '—'}
-            />
-            <DetailPill
-              icon="person.2"
-              label="Capacity"
-              value={capacity ? `${capacity} total` : '—'}
-            />
-            <DetailPill
-              icon="mappin"
-              label="Location"
-              value={event.isVirtual ? 'Virtual' : (event.venue ?? '—')}
-            />
-            <DetailPill
-              icon="dollarsign"
-              label="Price"
-              value={event.priceLabel ?? 'Free'}
-            />
-          </View>
-
-          {capacity > 0 && (
-            <View
-              style={[
-                [styles.seatsCard, { backgroundColor: theme.successSoft }],
-                urgent && [
-                  styles.seatsCardUrgent,
-                  { backgroundColor: theme.dangerSoft },
-                ],
-              ]}
-            >
-              <View style={styles.seatsRow}>
-                <Icon
-                  name="person.2.fill"
-                  size={14}
-                  tintColor={urgent ? theme.danger : theme.success}
-                />
-                <Text
-                  style={[
-                    [styles.seatsLabel, { color: theme.success }],
-                    urgent && [
-                      styles.seatsLabelUrgent,
-                      { color: theme.danger },
-                    ],
-                  ]}
-                >
-                  {remaining} seats remaining
-                </Text>
-              </View>
-              <View style={styles.seatsBarRow}>
-                <View
-                  style={[
-                    styles.seatsBarTrack,
-                    urgent && styles.seatsBarTrackUrgent,
-                  ]}
-                >
-                  <View
-                    style={[
-                      [styles.seatsBarFill, { backgroundColor: theme.success }],
-                      urgent && [
-                        styles.seatsBarFillUrgent,
-                        { backgroundColor: theme.danger },
-                      ],
-                      { width: `${progress * 100}%` },
-                    ]}
-                  />
-                </View>
-                <Text style={[styles.seatsTotal, { color: theme.textMuted }]}>
-                  {capacity}
-                </Text>
-              </View>
-            </View>
-          )}
-
-          {!!event.tags?.length && (
-            <View style={styles.tagRow}>
-              {event.tags.map((tag) => (
-                <View key={tag} style={styles.tagChip}>
-                  <Icon
-                    name="tag"
-                    size={11}
-                    tintColor={colors.light.primary[500]}
-                  />
-                  <Text style={styles.tagText}>{tag}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-
+      <SwipeTabs
+        tabs={[
+          { value: 'about', label: 'About' },
+          {
+            value: 'agenda',
+            label: `Agenda ${event.agenda?.length ?? 0}`,
+          },
+          {
+            value: 'speakers',
+            label: `Speakers ${event.speakers?.length ?? 0}`,
+          },
+          {
+            value: 'requirements',
+            label: `Requirements ${event.requirements?.length ?? 0}`,
+          },
+          { value: 'faq', label: `FAQ ${event.faqs?.length ?? 0}` },
+        ]}
+        value={tab}
+        onChange={setTab}
+        stretch={false}
+        tabsWrapper={(tabsEl) => (
           <ScrollView
             keyboardShouldPersistTaps="handled"
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.tabsScroll}
           >
-            <Tabs
-              tabs={[
-                { value: 'about', label: 'About' },
-                {
-                  value: 'agenda',
-                  label: `Agenda ${event.agenda?.length ?? 0}`,
-                },
-                {
-                  value: 'speakers',
-                  label: `Speakers ${event.speakers?.length ?? 0}`,
-                },
-                {
-                  value: 'requirements',
-                  label: `Requirements ${event.requirements?.length ?? 0}`,
-                },
-                { value: 'faq', label: `FAQ ${event.faqs?.length ?? 0}` },
-              ]}
-              value={tab}
-              onChange={setTab}
-              stretch={false}
-            />
+            {tabsEl}
           </ScrollView>
-
-          <View style={styles.tabContent}>
-            {tab === 'about' && (
-              <Text style={[styles.description, { color: theme.textAlt }]}>
-                {event.description}
-              </Text>
-            )}
-
-            {tab === 'agenda' &&
-              (event.agenda ?? []).map((item, i) => (
-                <View
-                  key={item.time + i}
-                  style={[
-                    styles.listRow,
-                    { backgroundColor: theme.surface },
-                    { backgroundColor: theme.surface },
-                  ]}
+        )}
+        scrollProps={{ refreshControl: refreshControl }}
+        header={
+          <>
+            <View style={styles.hero}>
+              <Image
+                source={{ uri: event.coverUrl }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+              />
+              <SafeAreaView edges={['top']} style={styles.heroTopBar}>
+                <Pressable
+                  style={styles.backButton}
+                  onPress={() => router.back()}
                 >
-                  <View style={styles.stepBubble}>
-                    <Text style={styles.stepBubbleText}>{i + 1}</Text>
+                  <Icon
+                    name="chevron.left"
+                    size={18}
+                    tintColor={colors.light.neutral.white}
+                  />
+                </Pressable>
+              </SafeAreaView>
+              <View style={styles.heroBottomBar}>
+                {event.category && (
+                  <View style={styles.heroBadge}>
+                    <Text style={styles.heroBadgeText}>{event.category}</Text>
                   </View>
-                  <Text style={[styles.listRowText, { color: theme.textAlt }]}>
-                    {item.time} — {item.label}
+                )}
+                <View style={[styles.heroBadge, styles.heroBadgePrimary]}>
+                  <Icon
+                    name={event.isVirtual ? 'video.fill' : 'person.fill'}
+                    size={11}
+                    tintColor={colors.light.neutral.white}
+                  />
+                  <Text style={styles.heroBadgeText}>
+                    {event.isVirtual ? 'Virtual' : 'In-person'}
                   </Text>
                 </View>
-              ))}
-
-            {tab === 'speakers' &&
-              (event.speakers ?? []).map((speaker) => (
-                <View
-                  key={speaker.name}
-                  style={[
-                    styles.speakerRow,
-                    { backgroundColor: theme.surface },
-                    { backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Avatar initials={initialsOf(speaker.name)} size="sm" />
-                  <View>
-                    <Text style={[styles.speakerName, { color: theme.text }]}>
-                      {speaker.name}
-                    </Text>
-                    <Text
-                      style={[styles.speakerRole, { color: theme.textMuted }]}
-                    >
-                      {speaker.role}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-
-            {tab === 'requirements' &&
-              (event.requirements && event.requirements.length > 0 ? (
-                event.requirements.map((req) => (
-                  <View
-                    key={req}
-                    style={[
-                      styles.listRow,
-                      { backgroundColor: theme.surface },
-                      { backgroundColor: theme.surface },
-                    ]}
-                  >
+                <View style={styles.heroSpacer} />
+                {event.goingLabel && (
+                  <View style={styles.goingBadge}>
                     <Icon
-                      name="checkmark"
-                      size={14}
-                      tintColor={theme.success}
-                      weight="bold"
+                      name="person.2.fill"
+                      size={11}
+                      tintColor={colors.light.primary[500]}
                     />
                     <Text
-                      style={[styles.listRowText, { color: theme.textAlt }]}
+                      style={[styles.goingBadgeText, { color: theme.text }]}
                     >
-                      {req}
+                      {event.goingLabel}
                     </Text>
                   </View>
-                ))
-              ) : (
-                <Text style={[styles.description, { color: theme.textAlt }]}>
-                  No requirements — just show up!
-                </Text>
-              ))}
+                )}
+              </View>
+            </View>
 
-            {tab === 'faq' &&
-              (event.faqs ?? []).map((faq) => (
+            <View style={styles.body}>
+              <Text variant="h2" style={styles.title}>
+                {event.title}
+              </Text>
+              {event.host && (
+                <Text style={[styles.hostText, { color: theme.textMuted }]}>
+                  Hosted by <Text style={styles.hostName}>{event.host}</Text>
+                </Text>
+              )}
+
+              <View style={styles.detailGrid}>
+                <DetailPill icon="calendar" label="Date" value={event.date} />
+                <DetailPill icon="clock" label="Time" value={event.startTime} />
+                <DetailPill
+                  icon="clock"
+                  label="Duration"
+                  value={event.durationLabel ?? '—'}
+                />
+                <DetailPill
+                  icon="person.2"
+                  label="Capacity"
+                  value={capacity ? `${capacity} total` : '—'}
+                />
+                <DetailPill
+                  icon="mappin"
+                  label="Location"
+                  value={event.isVirtual ? 'Virtual' : (event.venue ?? '—')}
+                />
+                <DetailPill
+                  icon="dollarsign"
+                  label="Price"
+                  value={event.priceLabel ?? 'Free'}
+                />
+              </View>
+
+              {capacity > 0 && (
                 <View
-                  key={faq.question}
                   style={[
-                    styles.faqCard,
-                    { backgroundColor: theme.surface },
-                    { backgroundColor: theme.surface },
+                    [styles.seatsCard, { backgroundColor: theme.successSoft }],
+                    urgent && [
+                      styles.seatsCardUrgent,
+                      { backgroundColor: theme.dangerSoft },
+                    ],
                   ]}
                 >
-                  <Text style={[styles.faqQuestion, { color: theme.text }]}>
-                    {faq.question}
-                  </Text>
-                  <Text style={[styles.faqAnswer, { color: theme.textMuted }]}>
-                    {faq.answer}
-                  </Text>
+                  <View style={styles.seatsRow}>
+                    <Icon
+                      name="person.2.fill"
+                      size={14}
+                      tintColor={urgent ? theme.danger : theme.success}
+                    />
+                    <Text
+                      style={[
+                        [styles.seatsLabel, { color: theme.success }],
+                        urgent && [
+                          styles.seatsLabelUrgent,
+                          { color: theme.danger },
+                        ],
+                      ]}
+                    >
+                      {remaining} seats remaining
+                    </Text>
+                  </View>
+                  <View style={styles.seatsBarRow}>
+                    <View
+                      style={[
+                        styles.seatsBarTrack,
+                        urgent && styles.seatsBarTrackUrgent,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          [
+                            styles.seatsBarFill,
+                            { backgroundColor: theme.success },
+                          ],
+                          urgent && [
+                            styles.seatsBarFillUrgent,
+                            { backgroundColor: theme.danger },
+                          ],
+                          { width: `${progress * 100}%` },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      style={[styles.seatsTotal, { color: theme.textMuted }]}
+                    >
+                      {capacity}
+                    </Text>
+                  </View>
                 </View>
-              ))}
-          </View>
-        </View>
-      </ScrollView>
+              )}
+
+              {!!event.tags?.length && (
+                <View style={styles.tagRow}>
+                  {event.tags.map((tag) => (
+                    <View key={tag} style={styles.tagChip}>
+                      <Icon
+                        name="tag"
+                        size={11}
+                        tintColor={colors.light.primary[500]}
+                      />
+                      <Text style={styles.tagText}>{tag}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          </>
+        }
+      >
+        {(page) => (
+          <>
+            <View style={styles.body}>
+              <View style={styles.tabContent}>
+                {page === 'about' && (
+                  <Text style={[styles.description, { color: theme.textAlt }]}>
+                    {event.description}
+                  </Text>
+                )}
+
+                {page === 'agenda' &&
+                  (event.agenda ?? []).map((item, i) => (
+                    <View
+                      key={item.time + i}
+                      style={[
+                        styles.listRow,
+                        { backgroundColor: theme.surface },
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <View style={styles.stepBubble}>
+                        <Text style={styles.stepBubbleText}>{i + 1}</Text>
+                      </View>
+                      <Text
+                        style={[styles.listRowText, { color: theme.textAlt }]}
+                      >
+                        {item.time} — {item.label}
+                      </Text>
+                    </View>
+                  ))}
+
+                {page === 'speakers' &&
+                  (event.speakers ?? []).map((speaker) => (
+                    <View
+                      key={speaker.name}
+                      style={[
+                        styles.speakerRow,
+                        { backgroundColor: theme.surface },
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <Avatar initials={initialsOf(speaker.name)} size="sm" />
+                      <View>
+                        <Text
+                          style={[styles.speakerName, { color: theme.text }]}
+                        >
+                          {speaker.name}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.speakerRole,
+                            { color: theme.textMuted },
+                          ]}
+                        >
+                          {speaker.role}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+
+                {page === 'requirements' &&
+                  (event.requirements && event.requirements.length > 0 ? (
+                    event.requirements.map((req) => (
+                      <View
+                        key={req}
+                        style={[
+                          styles.listRow,
+                          { backgroundColor: theme.surface },
+                          { backgroundColor: theme.surface },
+                        ]}
+                      >
+                        <Icon
+                          name="checkmark"
+                          size={14}
+                          tintColor={theme.success}
+                          weight="bold"
+                        />
+                        <Text
+                          style={[styles.listRowText, { color: theme.textAlt }]}
+                        >
+                          {req}
+                        </Text>
+                      </View>
+                    ))
+                  ) : (
+                    <Text
+                      style={[styles.description, { color: theme.textAlt }]}
+                    >
+                      No requirements — just show up!
+                    </Text>
+                  ))}
+
+                {page === 'faq' &&
+                  (event.faqs ?? []).map((faq) => (
+                    <View
+                      key={faq.question}
+                      style={[
+                        styles.faqCard,
+                        { backgroundColor: theme.surface },
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <Text style={[styles.faqQuestion, { color: theme.text }]}>
+                        {faq.question}
+                      </Text>
+                      <Text
+                        style={[styles.faqAnswer, { color: theme.textMuted }]}
+                      >
+                        {faq.answer}
+                      </Text>
+                    </View>
+                  ))}
+              </View>
+            </View>
+          </>
+        )}
+      </SwipeTabs>
 
       <View
         style={[
@@ -359,11 +445,48 @@ export default function EventDetailScreen() {
         ]}
       >
         <Button
-          title={isGoing ? "✓ You're Going" : 'RSVP Now'}
+          title={
+            isGoing
+              ? "✓ You're Going"
+              : isFull
+                ? onWaitlist
+                  ? 'Leave waitlist'
+                  : 'Join waitlist'
+                : 'RSVP Now'
+          }
           variant={isGoing ? 'outline' : 'primary'}
           style={styles.footerButton}
-          onPress={() => router.push(`/(events)/${event.id}/rsvp`)}
+          loading={waitlistMutation.isPending}
+          onPress={() =>
+            isFull
+              ? toggleWaitlist()
+              : router.push(`/(events)/${event.id}/rsvp`)
+          }
         />
+        <Pressable
+          style={styles.locationButton}
+          onPress={toggleSave}
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? 'Unsave event' : 'Save event'}
+        >
+          <Icon
+            name={isSaved ? 'bookmark.fill' : 'bookmark'}
+            size={18}
+            tintColor={colors.light.primary[500]}
+          />
+        </Pressable>
+        <Pressable
+          style={styles.locationButton}
+          onPress={addToCalendar}
+          accessibilityRole="button"
+          accessibilityLabel="Add to calendar"
+        >
+          <Icon
+            name="calendar.badge.plus"
+            size={18}
+            tintColor={colors.light.primary[500]}
+          />
+        </Pressable>
         <Pressable
           style={styles.locationButton}
           onPress={() =>

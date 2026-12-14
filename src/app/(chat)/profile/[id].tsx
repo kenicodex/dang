@@ -9,8 +9,15 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import type { ChatThreadSummary, GroupMemberEntry } from '@/types/chat'
-import type { MemberProfile } from '@/types/members'
+import { LoadingState } from '@/components/ui/ContentState'
+import { useMemberProfile } from '@/api/hooks/users.hooks'
+import {
+  useStarChat,
+  useStarredChats,
+  useStartDirectMessage,
+} from '@/api/hooks/chat.hooks'
+import { useChatClient, useChatThread } from '@/lib/chat/useChat'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
@@ -24,6 +31,7 @@ function formatJoined(date: Date) {
 const QUICK_ACTIONS: { icon: SymbolViewProps['name']; label: string }[] = [
   { icon: 'person', label: 'Profile' },
   { icon: 'magnifyingglass', label: 'Search' },
+  { icon: 'star', label: 'Star' },
   { icon: 'bell.slash', label: 'Mute' },
   { icon: 'clock.arrow.circlepath', label: 'Call history' },
 ]
@@ -72,11 +80,16 @@ const GROUP_MEDIA_ROWS: {
 export default function ChatProfileScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  // No API endpoint yet.
-  const thread = undefined as ChatThreadSummary | undefined
-  const member = undefined as MemberProfile | undefined
+  const { client, userId } = useChatClient()
+  const { thread, roster, loading } = useChatThread(client, id, userId)
   const isGroup = thread?.kind === 'group'
-  const roster: GroupMemberEntry[] = []
+  const otherMemberId = !isGroup ? thread?.memberId : undefined
+  const member = useMemberProfile(otherMemberId ?? '', !!otherMemberId).data
+  const starredQuery = useStarredChats()
+  const isStarred = (starredQuery.data ?? []).some((c) => c.channelId === id)
+  const starChat = useStarChat()
+  const startDirectMessage = useStartDirectMessage()
+  const showToast = useUIStore((s) => s.showToast)
   const [showAllMembers, setShowAllMembers] = useState(false)
   const visibleRoster = showAllMembers ? roster : roster.slice(0, 5)
   const remainingCount = Math.max(
@@ -94,9 +107,13 @@ export default function ChatProfileScreen() {
         ]}
         edges={['top']}
       >
-        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
-          This conversation is no longer available.
-        </Text>
+        {loading ? (
+          <LoadingState variant="list" count={2} />
+        ) : (
+          <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
+            This conversation is no longer available.
+          </Text>
+        )}
       </SafeAreaView>
     )
   }
@@ -243,11 +260,28 @@ export default function ChatProfileScreen() {
                 <Pressable
                   key={action.label}
                   style={styles.actionItem}
-                  onPress={
-                    action.label === 'Call history'
-                      ? () => router.push('/(chat)/calls')
-                      : undefined
-                  }
+                  onPress={() => {
+                    switch (action.label) {
+                      case 'Call history':
+                        router.push('/(chat)/calls')
+                        return
+                      case 'Profile':
+                        if (otherMemberId)
+                          router.push(`/(community)/profile/${otherMemberId}`)
+                        return
+                      case 'Star':
+                        starChat.mutate(
+                          { channelId: thread.id, starred: !isStarred },
+                          {
+                            onError: () =>
+                              showToast("Couldn't update the star.", 'error'),
+                          },
+                        )
+                        return
+                      default:
+                        comingSoon(action.label)
+                    }
+                  }}
                 >
                   <Icon name={action.icon} size={20} tintColor={theme.text} />
                   <Text style={[styles.actionLabel, { color: theme.textAlt }]}>
@@ -310,6 +344,40 @@ export default function ChatProfileScreen() {
             ))}
           </View>
 
+          {isGroup && (
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: theme.surfaceAlt },
+                { backgroundColor: theme.surfaceAlt },
+              ]}
+            >
+              <Pressable
+                style={styles.row}
+                accessibilityRole="button"
+                onPress={() => router.push(`/(chat)/group/${thread.id}`)}
+              >
+                <View style={styles.rowIconWrap}>
+                  <Icon
+                    name="gearshape"
+                    size={16}
+                    tintColor={colors.light.primary[500]}
+                  />
+                </View>
+                <View style={styles.rowInfo}>
+                  <Text style={[styles.rowLabel, { color: theme.text }]}>
+                    Group info
+                  </Text>
+                  <Text
+                    style={[styles.rowDescription, { color: theme.textMuted }]}
+                  >
+                    Name, invite link, members and leaving
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
+          )}
+
           {isGroup && roster.length > 0 && (
             <>
               <Text
@@ -361,7 +429,14 @@ export default function ChatProfileScreen() {
                       style={styles.memberActionButton}
                       accessibilityRole="button"
                       accessibilityLabel="Message member"
-                      onPress={() => comingSoon('Messaging')}
+                      onPress={() =>
+                        startDirectMessage.mutate(entry.memberId, {
+                          onSuccess: (channel) =>
+                            router.push(`/(chat)/thread/${channel.channelId}`),
+                          onError: () =>
+                            showToast("Couldn't start that chat.", 'error'),
+                        })
+                      }
                     >
                       <Icon
                         name="bubble.left"
@@ -374,7 +449,9 @@ export default function ChatProfileScreen() {
                       style={styles.memberActionButton}
                       accessibilityRole="button"
                       accessibilityLabel="Add member"
-                      onPress={() => comingSoon('Adding members')}
+                      onPress={() =>
+                        router.push(`/(chat)/new?mode=group&addTo=${thread.id}`)
+                      }
                     >
                       <Icon
                         name="person.badge.plus"

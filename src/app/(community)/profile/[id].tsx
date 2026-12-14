@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
-import { Tabs } from '@/components/ui/Tabs'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { ProfileSkeleton } from '@/components/ui/LoadingScreens'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Text } from '@/components/ui/Text'
@@ -131,287 +131,304 @@ export default function ProfileScreen() {
       ]}
       edges={['top']}
     >
-      <ScrollView
-        refreshControl={refreshControl}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.coverWrap}>
-          <Image
-            source={{ uri: member.coverImageUrl }}
-            style={styles.cover}
-            contentFit="cover"
-          />
-          <LinearGradient
-            colors={['rgba(255,255,255,0)', theme.bg]}
-            style={styles.coverFade}
-          />
-          <View style={styles.coverHeader}>
-            <Pressable
-              style={styles.iconButton}
-              onPress={() => router.back()}
-              hitSlop={8}
-            >
-              <Icon name="chevron.left" size={18} tintColor={theme.text} />
-            </Pressable>
-            <View style={styles.coverHeaderRight}>
-              <Pressable
-                style={styles.iconButton}
-                onPress={() => router.push('/(community)/sisters-search')}
-              >
-                <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
-              </Pressable>
-              <Pressable
-                style={styles.iconButton}
-                accessibilityRole="button"
-                accessibilityLabel="More options"
-                onPress={() => comingSoon('More options')}
-              >
-                <Icon name="ellipsis" size={16} tintColor={theme.text} />
-              </Pressable>
-            </View>
-          </View>
-          <View
-            style={[
-              styles.avatarWrap,
-              { backgroundColor: theme.bg },
-              { backgroundColor: theme.bg },
-            ]}
-          >
-            <Avatar
-              uri={member.avatarUrl}
-              initials={initialsOf(member.displayName)}
-              size="xl"
-              ring
-            />
-          </View>
-        </View>
-
-        <View style={styles.body}>
-          <View style={styles.nameRow}>
-            <Text style={[styles.name, { color: theme.text }]}>
-              {member.displayName}
-            </Text>
-            {member.isVerified && (
-              <Icon
-                name="checkmark.seal.fill"
-                size={16}
-                tintColor={colors.light.primary[500]}
+      <SwipeTabs
+        tabs={[
+          { value: 'posts', label: 'Posts' },
+          { value: 'replies', label: 'Replies' },
+          { value: 'media', label: 'Media' },
+          { value: 'reposts', label: 'Reposts' },
+        ]}
+        value={tab}
+        onChange={setTab}
+        style={styles.tabs}
+        scrollProps={{ refreshControl: refreshControl }}
+        header={
+          <>
+            <View style={styles.coverWrap}>
+              <Image
+                source={{ uri: member.coverImageUrl }}
+                style={styles.cover}
+                contentFit="cover"
               />
-            )}
-          </View>
-          <Text style={[styles.handle, { color: theme.textMuted }]}>
-            {member.handle}
-          </Text>
-
-          <View style={styles.statsRow}>
-            <Pressable
-              style={styles.statItem}
-              onPress={() =>
-                router.push(`/(community)/profile/${member.id}/following`)
-              }
-            >
-              <Text style={[styles.statCount, { color: theme.text }]}>
-                {member.followingCount ?? 0}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                Following
-              </Text>
-            </Pressable>
-            <Pressable
-              style={styles.statItem}
-              onPress={() =>
-                router.push(`/(community)/profile/${member.id}/followers`)
-              }
-            >
-              <Text style={[styles.statCount, { color: theme.text }]}>
-                {member.followerCount ?? 0}
-              </Text>
-              <Text style={[styles.statLabel, { color: theme.textMuted }]}>
-                Followers
-              </Text>
-            </Pressable>
-          </View>
-
-          {!!member.bio && (
-            <Text style={[styles.bio, { color: theme.textAlt }]}>
-              {member.bio}
-            </Text>
-          )}
-
-          <View style={styles.metaRow}>
-            {!!member.location && (
-              <View style={styles.metaItem}>
-                <Icon name="mappin" size={12} tintColor={theme.textSoft} />
-                <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                  {member.location}
-                </Text>
-              </View>
-            )}
-            <View style={styles.metaItem}>
-              <Icon name="calendar" size={12} tintColor={theme.textSoft} />
-              <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                {formatJoined(member.joinedAt)}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.commonRow}>
-            {!!member.mutualFriendCount && (
-              <View style={styles.mutualItem}>
-                <View style={styles.mutualAvatars}>
-                  {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
-                    <Avatar
-                      key={uri + i}
-                      uri={uri}
-                      size="xs"
-                      style={[styles.mutualAvatar, { borderColor: theme.bg }]}
-                    />
-                  ))}
-                </View>
-                <Text style={[styles.commonText, { color: theme.textMuted }]}>
-                  {member.mutualFriendCount} Mutual friends
-                </Text>
-              </View>
-            )}
-            <Pressable
-              style={styles.spacesItem}
-              onPress={() =>
-                router.push(`/(community)/profile/${member.id}/spaces`)
-              }
-            >
-              <Icon name="person.2" size={13} tintColor={theme.textSoft} />
-              <Text style={[styles.commonText, { color: theme.textMuted }]}>
-                {commonSpaceCount} spaces in common
-              </Text>
-              <Icon name="chevron.right" size={13} tintColor={theme.textSoft} />
-            </Pressable>
-          </View>
-
-          {isFollowing ? (
-            <View style={styles.actionRow}>
-              <Button
-                title="Following"
-                variant="outline"
-                onPress={() => toggleFollow(member.id)}
-                style={styles.actionButton}
+              <LinearGradient
+                colors={['rgba(255,255,255,0)', theme.bg]}
+                style={styles.coverFade}
               />
-              <Button
-                title="Message"
-                onPress={() => router.push('/(chat)/new')}
-                style={styles.actionButton}
-              />
-            </View>
-          ) : (
-            <Button
-              title="Follow"
-              onPress={() => toggleFollow(member.id)}
-              style={styles.followButton}
-            />
-          )}
-
-          <Tabs
-            tabs={[
-              { value: 'posts', label: 'Posts' },
-              { value: 'replies', label: 'Replies' },
-              { value: 'media', label: 'Media' },
-              { value: 'reposts', label: 'Reposts' },
-            ]}
-            value={tab}
-            onChange={setTab}
-            style={styles.tabs}
-          />
-
-          <View style={styles.tabContent}>
-            {tab === 'posts' && postsLoading && (
-              <LoadingState variant="card" count={2} />
-            )}
-            {tab === 'replies' && repliesLoading && (
-              <LoadingState variant="card" count={2} />
-            )}
-            {tab === 'media' && mediaLoading && (
-              <LoadingState variant="card" count={2} />
-            )}
-            {tab === 'posts' &&
-              posts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  onLike={() => {}}
-                  onReply={() => {}}
-                  onRepost={() => {}}
-                  onBookmark={() => {}}
-                  onShare={() => {}}
-                />
-              ))}
-
-            {tab === 'replies' &&
-              replies.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  onLike={() => {}}
-                  onReply={() => {}}
-                  onRepost={() => {}}
-                  onBookmark={() => {}}
-                  onShare={() => {}}
-                />
-              ))}
-
-            {tab === 'reposts' &&
-              reposts.map((post) => (
-                <View key={post.id} style={styles.repostWrap}>
-                  <View style={styles.repostLabel}>
+              <View style={styles.coverHeader}>
+                <Pressable
+                  style={styles.iconButton}
+                  onPress={() => router.back()}
+                  hitSlop={8}
+                >
+                  <Icon name="chevron.left" size={18} tintColor={theme.text} />
+                </Pressable>
+                <View style={styles.coverHeaderRight}>
+                  <Pressable
+                    style={styles.iconButton}
+                    onPress={() => router.push('/(community)/sisters-search')}
+                  >
                     <Icon
-                      name="arrow.2.squarepath"
-                      size={12}
-                      tintColor={theme.textSoft}
+                      name="magnifyingglass"
+                      size={16}
+                      tintColor={theme.text}
                     />
-                    <Text
-                      style={[
-                        styles.repostLabelText,
-                        { color: theme.textSoft },
-                      ]}
-                    >
-                      Reposted by {member.displayName}
+                  </Pressable>
+                  <Pressable
+                    style={styles.iconButton}
+                    accessibilityRole="button"
+                    accessibilityLabel="More options"
+                    onPress={() => comingSoon('More options')}
+                  >
+                    <Icon name="ellipsis" size={16} tintColor={theme.text} />
+                  </Pressable>
+                </View>
+              </View>
+              <View
+                style={[
+                  styles.avatarWrap,
+                  { backgroundColor: theme.bg },
+                  { backgroundColor: theme.bg },
+                ]}
+              >
+                <Avatar
+                  uri={member.avatarUrl}
+                  initials={initialsOf(member.displayName)}
+                  size="xl"
+                  ring
+                />
+              </View>
+            </View>
+
+            <View style={styles.body}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: theme.text }]}>
+                  {member.displayName}
+                </Text>
+                {member.isVerified && (
+                  <Icon
+                    name="checkmark.seal.fill"
+                    size={16}
+                    tintColor={colors.light.primary[500]}
+                  />
+                )}
+              </View>
+              <Text style={[styles.handle, { color: theme.textMuted }]}>
+                {member.handle}
+              </Text>
+
+              <View style={styles.statsRow}>
+                <Pressable
+                  style={styles.statItem}
+                  onPress={() =>
+                    router.push(`/(community)/profile/${member.id}/following`)
+                  }
+                >
+                  <Text style={[styles.statCount, { color: theme.text }]}>
+                    {member.followingCount ?? 0}
+                  </Text>
+                  <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                    Following
+                  </Text>
+                </Pressable>
+                <Pressable
+                  style={styles.statItem}
+                  onPress={() =>
+                    router.push(`/(community)/profile/${member.id}/followers`)
+                  }
+                >
+                  <Text style={[styles.statCount, { color: theme.text }]}>
+                    {member.followerCount ?? 0}
+                  </Text>
+                  <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                    Followers
+                  </Text>
+                </Pressable>
+              </View>
+
+              {!!member.bio && (
+                <Text style={[styles.bio, { color: theme.textAlt }]}>
+                  {member.bio}
+                </Text>
+              )}
+
+              <View style={styles.metaRow}>
+                {!!member.location && (
+                  <View style={styles.metaItem}>
+                    <Icon name="mappin" size={12} tintColor={theme.textSoft} />
+                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                      {member.location}
                     </Text>
                   </View>
-                  <PostCard
-                    post={post}
-                    onLike={() => {}}
-                    onReply={() => {}}
-                    onRepost={() => {}}
-                    onBookmark={() => {}}
-                    onShare={() => {}}
+                )}
+                <View style={styles.metaItem}>
+                  <Icon name="calendar" size={12} tintColor={theme.textSoft} />
+                  <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                    {formatJoined(member.joinedAt)}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.commonRow}>
+                {!!member.mutualFriendCount && (
+                  <View style={styles.mutualItem}>
+                    <View style={styles.mutualAvatars}>
+                      {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
+                        <Avatar
+                          key={uri + i}
+                          uri={uri}
+                          size="xs"
+                          style={[
+                            styles.mutualAvatar,
+                            { borderColor: theme.bg },
+                          ]}
+                        />
+                      ))}
+                    </View>
+                    <Text
+                      style={[styles.commonText, { color: theme.textMuted }]}
+                    >
+                      {member.mutualFriendCount} Mutual friends
+                    </Text>
+                  </View>
+                )}
+                <Pressable
+                  style={styles.spacesItem}
+                  onPress={() =>
+                    router.push(`/(community)/profile/${member.id}/spaces`)
+                  }
+                >
+                  <Icon name="person.2" size={13} tintColor={theme.textSoft} />
+                  <Text style={[styles.commonText, { color: theme.textMuted }]}>
+                    {commonSpaceCount} spaces in common
+                  </Text>
+                  <Icon
+                    name="chevron.right"
+                    size={13}
+                    tintColor={theme.textSoft}
+                  />
+                </Pressable>
+              </View>
+
+              {isFollowing ? (
+                <View style={styles.actionRow}>
+                  <Button
+                    title="Following"
+                    variant="outline"
+                    onPress={() => toggleFollow(member.id)}
+                    style={styles.actionButton}
+                  />
+                  <Button
+                    title="Message"
+                    onPress={() => router.push('/(chat)/new')}
+                    style={styles.actionButton}
                   />
                 </View>
-              ))}
-
-            {tab === 'media' && (
-              <View style={styles.mediaGrid}>
-                {media.map((item) => (
-                  <View key={item.id} style={styles.mediaTile}>
-                    <Image
-                      source={{ uri: item.url }}
-                      style={styles.mediaImage}
-                      contentFit="cover"
+              ) : (
+                <Button
+                  title="Follow"
+                  onPress={() => toggleFollow(member.id)}
+                  style={styles.followButton}
+                />
+              )}
+            </View>
+          </>
+        }
+      >
+        {(page) => (
+          <>
+            <View style={styles.body}>
+              <View style={styles.tabContent}>
+                {page === 'posts' && postsLoading && (
+                  <LoadingState variant="card" count={2} />
+                )}
+                {page === 'replies' && repliesLoading && (
+                  <LoadingState variant="card" count={2} />
+                )}
+                {page === 'media' && mediaLoading && (
+                  <LoadingState variant="card" count={2} />
+                )}
+                {page === 'posts' &&
+                  posts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      onLike={() => {}}
+                      onReply={() => {}}
+                      onRepost={() => {}}
+                      onBookmark={() => {}}
+                      onShare={() => {}}
                     />
-                    {item.isVideo && (
-                      <View style={styles.playButton}>
+                  ))}
+
+                {page === 'replies' &&
+                  replies.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      onLike={() => {}}
+                      onReply={() => {}}
+                      onRepost={() => {}}
+                      onBookmark={() => {}}
+                      onShare={() => {}}
+                    />
+                  ))}
+
+                {page === 'reposts' &&
+                  reposts.map((post) => (
+                    <View key={post.id} style={styles.repostWrap}>
+                      <View style={styles.repostLabel}>
                         <Icon
-                          name="play.fill"
-                          size={14}
-                          tintColor={colors.light.neutral.white}
+                          name="arrow.2.squarepath"
+                          size={12}
+                          tintColor={theme.textSoft}
                         />
+                        <Text
+                          style={[
+                            styles.repostLabelText,
+                            { color: theme.textSoft },
+                          ]}
+                        >
+                          Reposted by {member.displayName}
+                        </Text>
                       </View>
-                    )}
+                      <PostCard
+                        post={post}
+                        onLike={() => {}}
+                        onReply={() => {}}
+                        onRepost={() => {}}
+                        onBookmark={() => {}}
+                        onShare={() => {}}
+                      />
+                    </View>
+                  ))}
+
+                {page === 'media' && (
+                  <View style={styles.mediaGrid}>
+                    {media.map((item) => (
+                      <View key={item.id} style={styles.mediaTile}>
+                        <Image
+                          source={{ uri: item.url }}
+                          style={styles.mediaImage}
+                          contentFit="cover"
+                        />
+                        {item.isVideo && (
+                          <View style={styles.playButton}>
+                            <Icon
+                              name="play.fill"
+                              size={14}
+                              tintColor={colors.light.neutral.white}
+                            />
+                          </View>
+                        )}
+                      </View>
+                    ))}
                   </View>
-                ))}
+                )}
               </View>
-            )}
-          </View>
-        </View>
-      </ScrollView>
+            </View>
+          </>
+        )}
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

@@ -1,8 +1,13 @@
-import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { router } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -10,11 +15,13 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '@/components/ui/Text'
 import { Tabs } from '@/components/ui/Tabs'
 import { DangFooter } from '@/components/account/DangFooter'
-import { HELP_TOPICS } from '@/components/support/support.data'
+import { useHelpCategories } from '@/api/hooks/help.hooks'
 import { colors } from '@/theme/colors'
 
 export default function HelpSupportScreen() {
   const theme = useTheme()
+  const categoriesQuery = useHelpCategories()
+  const categories = categoriesQuery.data ?? []
   return (
     <SafeAreaView
       style={[
@@ -48,7 +55,7 @@ export default function HelpSupportScreen() {
             ]}
             accessibilityRole="button"
             accessibilityLabel="Search help"
-            onPress={() => comingSoon('Help search')}
+            onPress={() => router.push('/(account)/help/search')}
           >
             <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
           </Pressable>
@@ -114,36 +121,68 @@ export default function HelpSupportScreen() {
             { backgroundColor: theme.surface },
           ]}
         >
-          {HELP_TOPICS.map((topic, index) => (
+          {categoriesQuery.isPending ? (
+            <View style={styles.topicStatus}>
+              <ActivityIndicator color={colors.light.primary[500]} />
+            </View>
+          ) : categoriesQuery.isError ? (
             <Pressable
-              key={topic.id}
-              style={[
-                [styles.topicRow, { borderBottomColor: theme.borderAlt }],
-                index === HELP_TOPICS.length - 1 && styles.topicRowLast,
-              ]}
-              onPress={() => router.push(`/(account)/help/topic/${topic.id}`)}
+              style={styles.topicStatus}
+              onPress={() => categoriesQuery.refetch()}
             >
-              <View style={styles.topicIcon}>
-                <Icon
-                  name={topic.icon as SymbolViewProps['name']}
-                  size={18}
-                  tintColor={colors.light.primary[500]}
-                />
-              </View>
-              <View style={styles.topicText}>
-                <Text style={[styles.topicTitle, { color: theme.text }]}>
-                  {topic.title}
-                </Text>
-                <Text
-                  style={[styles.topicDescription, { color: theme.textMuted }]}
-                  numberOfLines={2}
-                >
-                  {topic.description}
-                </Text>
-              </View>
-              <Icon name="chevron.right" size={16} tintColor={theme.textSoft} />
+              <Text style={{ color: theme.textMuted }}>
+                Could not load help topics. Tap to try again.
+              </Text>
             </Pressable>
-          ))}
+          ) : categories.length === 0 ? (
+            <View style={styles.topicStatus}>
+              <Text style={{ color: theme.textMuted }}>
+                No help topics yet.
+              </Text>
+            </View>
+          ) : (
+            categories.map((category, index) => (
+              <Pressable
+                key={category.id}
+                style={[
+                  [styles.topicRow, { borderBottomColor: theme.borderAlt }],
+                  index === categories.length - 1 && styles.topicRowLast,
+                ]}
+                onPress={() =>
+                  router.push(`/(account)/help/topic/${category.id}`)
+                }
+              >
+                <View style={styles.topicIcon}>
+                  <Icon
+                    name={'questionmark.circle.fill' as SymbolViewProps['name']}
+                    size={18}
+                    tintColor={colors.light.primary[500]}
+                  />
+                </View>
+                <View style={styles.topicText}>
+                  <Text style={[styles.topicTitle, { color: theme.text }]}>
+                    {category.name}
+                  </Text>
+                  {category.description ? (
+                    <Text
+                      style={[
+                        styles.topicDescription,
+                        { color: theme.textMuted },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {category.description}
+                    </Text>
+                  ) : null}
+                </View>
+                <Icon
+                  name="chevron.right"
+                  size={16}
+                  tintColor={theme.textSoft}
+                />
+              </Pressable>
+            ))
+          )}
         </View>
 
         <LinearNeedHelpCard />
@@ -185,6 +224,10 @@ function LinearNeedHelpCard() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+  topicStatus: {
+    padding: 20,
+    alignItems: 'center',
   },
   header: {
     flexDirection: 'row',

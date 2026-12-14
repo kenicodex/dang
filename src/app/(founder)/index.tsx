@@ -15,7 +15,7 @@ import {
   useSpaces,
   useUpdateSpaceMutation,
 } from '@/api/hooks/spaces.hooks'
-import type { Space } from '@/api/services/spaces.service'
+import type { CreateSpaceInput, Space } from '@/api/services/spaces.service'
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -70,7 +70,7 @@ export default function FounderContentScreen() {
   }
 
   const handleSubmit = async () => {
-    const input = {
+    const input: CreateSpaceInput = {
       name: form.name.trim(),
       description: form.description.trim(),
       category: form.category.trim() || undefined,

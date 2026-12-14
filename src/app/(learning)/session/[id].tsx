@@ -3,31 +3,73 @@ import {
   PageLoading,
   PageNotFound,
 } from '@/components/ui/PageStates'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useUIStore } from '@/store/useUIStore'
+import { ApiError } from '@/api/client'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
 import {
   LiveRoomView,
   WaitingRoomView,
   ReplayPlayerView,
-  toSessionEntry,
 } from '@/components/learning'
-import { useLiveSessions } from '@/api/hooks'
+import { lessonToSessionEntry } from '@/components/learning/liveSession.data'
+import {
+  useJoinLive,
+  useLesson,
+  useLiveStatus,
+  useReplay,
+} from '@/api/hooks/learning.hooks'
 
 export default function LiveSessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const [sessionStarted, setSessionStarted] = useState(false)
 
-  const sessionsQuery = useLiveSessions()
-  const listSession = sessionsQuery.data?.find((s) => s.id === id)
-  const session = listSession ? toSessionEntry(listSession) : undefined
+  const lessonQuery = useLesson(id)
+  const liveQuery = useLiveStatus(id)
+  const joinLive = useJoinLive()
+  const showToast = useUIStore((s) => s.showToast)
+  const joinedRef = useRef(false)
+  const liveState = liveQuery.data?.state
+  // The replay exists once the session has ended.
+  const replayQuery = useReplay(id, liveState === 'ENDED')
 
-  if (sessionsQuery.isPending) return <PageLoading />
-  if (sessionsQuery.isError) {
-    return <PageError onRetry={() => sessionsQuery.refetch()} />
+  // Joining is recorded once, when the session goes live for this member.
+  useEffect(() => {
+    if (liveState !== 'LIVE' || joinedRef.current) return
+    joinedRef.current = true
+    joinLive.mutate(id, {
+      onError: (e) =>
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't join the session.",
+          'error',
+        ),
+    })
+  }, [liveState, id, joinLive, showToast])
+
+  const joinAndStart = () =>
+    joinLive.mutate(id, {
+      onSuccess: () => setSessionStarted(true),
+      onError: (e) =>
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't join the session.",
+          'error',
+        ),
+    })
+
+  if (lessonQuery.isPending || liveQuery.isPending) return <PageLoading />
+  if (lessonQuery.isError || liveQuery.isError) {
+    return (
+      <PageError
+        onRetry={() => {
+          void lessonQuery.refetch()
+          void liveQuery.refetch()
+        }}
+      />
+    )
   }
-  if (!session) {
+  if (!lessonQuery.data) {
     return (
       <PageNotFound
         title="Session not found"
@@ -38,6 +80,7 @@ export default function LiveSessionScreen() {
     )
   }
 
+  const session = lessonToSessionEntry(lessonQuery.data, liveQuery.data?.state)
   const goBack = () => router.back()
 
   if (session.status === 'live' || sessionStarted) {
@@ -49,10 +92,18 @@ export default function LiveSessionScreen() {
       <WaitingRoomView
         session={session}
         onLeave={goBack}
-        onReady={() => setSessionStarted(true)}
+        onReady={joinAndStart}
       />
     )
   }
 
-  return <ReplayPlayerView session={session} onClose={goBack} />
+  return (
+    <ReplayPlayerView
+      session={{
+        ...session,
+        duration: replayQuery.data?.duration ?? session.duration,
+      }}
+      onClose={goBack}
+    />
+  )
 }

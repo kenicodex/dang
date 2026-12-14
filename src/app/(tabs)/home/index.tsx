@@ -1,14 +1,19 @@
-import { EmptyState, LoadingState, Tabs } from '@/components/ui'
-import { useTheme } from '@/hooks/use-theme'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useMyStreak } from '@/api/hooks/streaks.hooks'
+import { useUnreadCount } from '@/api/hooks/notifications.hooks'
+import { useCheckInMutation, useMyStreak } from '@/api/hooks/streaks.hooks'
+import {
+  DailyIntentionSheet,
+  INTENTIONS,
+} from '@/components/home/DailyIntentionSheet'
 import { DangHub } from '@/components/home/DangHub'
-import { DailyIntentionSheet } from '@/components/home/DailyIntentionSheet'
 import {
   ProfileSetupSheet,
   profileSetupItems,
 } from '@/components/home/ProfileSetupSheet'
+import { EmptyState, LoadingState } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { useTheme } from '@/hooks/use-theme'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { FlashList } from '@shopify/flash-list'
 import { router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
@@ -16,23 +21,28 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useFeed } from '@/api/hooks/posts.hooks'
-import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
-import { useEngagementStore } from '@/store/useEngagementStore'
 import { useFollowing, useMemberProfilesByIds } from '@/api/hooks/users.hooks'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
 import { StreakModal } from '@/components/home'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { toggleLike as toggleLikeQueued } from '@/lib/engagementQueue'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
+import { useEngagementStore } from '@/store/useEngagementStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type HomeTab = 'hub' | 'forYou' | 'following'
+const TAB_ITEMS = [
+  { value: 'hub' as const, label: 'Dang Hub' },
+  { value: 'forYou' as const, label: 'For you' },
+  { value: 'following' as const, label: 'Following' },
+]
 
 const INTENTION_KEY = 'dang.dailyIntention'
 
@@ -58,6 +68,8 @@ export default function HomeScreen() {
   const [intentionVisible, setIntentionVisible] = useState(false)
   const [profileDismissed, setProfileDismissed] = useState(false)
   const { data: streak } = useMyStreak()
+  const { data: unread } = useUnreadCount()
+  const unreadCount = unread?.count ?? 0
   const profileIncomplete = profileSetupItems(user).some((item) => !item.done)
   // The checklist waits until the daily intention is answered, and can be dismissed for this visit.
   const profileSheetVisible =
@@ -76,12 +88,20 @@ export default function HomeScreen() {
     }
   }, [])
 
+  const checkIn = useCheckInMutation()
   const saveIntention = (choices: string[]) => {
     setIntentionVisible(false)
     void AsyncStorage.setItem(
       INTENTION_KEY,
       JSON.stringify({ date: todayKey(), choices }),
     )
+    // "Not today" sends nothing. Otherwise the picks go to the API as text (max 140 characters).
+    const titles = choices
+      .map((key) => INTENTIONS.find((i) => i.key === key)?.title)
+      .filter((t): t is string => !!t)
+    if (titles.length > 0) {
+      checkIn.mutate({ intention: titles.join(', ').slice(0, 140) })
+    }
   }
   const insets = useSafeAreaInsets()
 
@@ -133,10 +153,63 @@ export default function HomeScreen() {
     )
   }, [forYouPosts, following])
 
-  const posts = tab === 'forYou' ? forYouPosts : followingPosts
-
   const handlePostPress = (post: Post) => {
     router.push(`/(community)/thread/${post.id}`)
+  }
+
+  const renderFeed = (kind: 'forYou' | 'following') => {
+    const data = kind === 'forYou' ? forYouPosts : followingPosts
+    return (
+      <FlashList
+        refreshControl={refreshControl}
+        data={data}
+        extraData={likedIds}
+        keyExtractor={(post) => post.id}
+        renderItem={({ item: post }) => (
+          <PostCard
+            post={post}
+            onPress={() => handlePostPress(post)}
+            onLike={() => toggleLikeQueued(post.id)}
+            onReply={() => {}}
+            onRepost={() => {}}
+            onBookmark={() => {}}
+            onShare={() => {}}
+          />
+        )}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onEndReached={() => {
+          if (hasNextPage && !isFetchingNextPage) fetchNextPage()
+        }}
+        onEndReachedThreshold={0.6}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <Text style={[styles.emptyText, { color: theme.textMuted }]}>
+              Loading more…
+            </Text>
+          ) : null
+        }
+        ListEmptyComponent={
+          feedLoading ? (
+            <LoadingState variant="card" count={3} />
+          ) : (
+            <EmptyState
+              title={
+                kind === 'forYou'
+                  ? 'No posts yet'
+                  : 'Nothing from people you follow'
+              }
+              description={
+                kind === 'forYou'
+                  ? 'Be the first to share something with the community.'
+                  : 'Follow members to see their posts here.'
+              }
+            />
+          )
+        }
+      />
+    )
   }
 
   return (
@@ -193,75 +266,32 @@ export default function HomeScreen() {
             { backgroundColor: theme.surface },
           ]}
           onPress={() => router.push('/home/notifications')}
+          accessibilityRole="button"
+          accessibilityLabel={
+            unreadCount > 0
+              ? `Notifications, ${unreadCount} unread`
+              : 'Notifications'
+          }
         >
           <Icon name="bell" size={18} tintColor={theme.text} />
+          {unreadCount > 0 && (
+            <View style={[styles.bellBadge, { borderColor: theme.bg }]}>
+              <Text style={styles.bellBadgeText}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </Text>
+            </View>
+          )}
         </Pressable>
       </View>
 
-      <Tabs
-        tabs={[
-          { value: 'hub', label: 'Dang Hub' },
-          { value: 'forYou', label: 'For you' },
-          { value: 'following', label: 'Following' },
-        ]}
+      <SwipeTabs
+        tabs={TAB_ITEMS}
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      {tab === 'hub' ? (
-        <DangHub />
-      ) : (
-        <FlashList
-          refreshControl={refreshControl}
-          data={posts}
-          extraData={likedIds}
-          keyExtractor={(post) => post.id}
-          renderItem={({ item: post }) => (
-            <PostCard
-              post={post}
-              onPress={() => handlePostPress(post)}
-              onLike={() => toggleLikeQueued(post.id)}
-              onReply={() => {}}
-              onRepost={() => {}}
-              onBookmark={() => {}}
-              onShare={() => {}}
-            />
-          )}
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) fetchNextPage()
-          }}
-          onEndReachedThreshold={0.6}
-          ListFooterComponent={
-            isFetchingNextPage ? (
-              <Text style={[styles.emptyText, { color: theme.textMuted }]}>
-                Loading more…
-              </Text>
-            ) : null
-          }
-          ListEmptyComponent={
-            feedLoading ? (
-              <LoadingState variant="card" count={3} />
-            ) : (
-              <EmptyState
-                title={
-                  tab === 'forYou'
-                    ? 'No posts yet'
-                    : 'Nothing from people you follow'
-                }
-                description={
-                  tab === 'forYou'
-                    ? 'Be the first to share something with the community.'
-                    : 'Follow members to see their posts here.'
-                }
-              />
-            )
-          }
-        />
-      )}
+      >
+        {(page) => (page === 'hub' ? <DangHub /> : renderFeed(page))}
+      </SwipeTabs>
 
       <Pressable
         style={[styles.fab, { bottom: insets.bottom + 96 }]}
@@ -333,6 +363,24 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  bellBadge: {
+    position: 'absolute',
+    top: 2,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    borderWidth: 2,
+    backgroundColor: colors.light.semantic.error,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bellBadgeText: {
+    color: colors.light.neutral.white,
+    fontSize: 10,
+    fontWeight: '700',
   },
   tabsRow: {
     paddingHorizontal: 20,

@@ -1,14 +1,22 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { subscriptionsApi } from '@/api/services/subscriptions.service'
-import type { PaginationParams } from '@/types/common'
+import type {
+  Currency,
+  InitializeSubscriptionInput,
+  PauseSubscriptionInput,
+  PaymentQuery,
+} from '@/types/payments'
 
 export const subscriptionsKeys = {
   all: ['subscriptions'] as const,
   tiers: () => [...subscriptionsKeys.all, 'tiers'] as const,
   current: () => [...subscriptionsKeys.all, 'current'] as const,
-  invoices: (params?: PaginationParams) =>
-    [...subscriptionsKeys.all, 'invoices', params ?? {}] as const,
+  payments: (params?: PaymentQuery) =>
+    [...subscriptionsKeys.all, 'payments', params ?? {}] as const,
+  methods: (currency: Currency) =>
+    [...subscriptionsKeys.all, 'methods', currency] as const,
+  cards: () => [...subscriptionsKeys.all, 'cards'] as const,
 }
 
 export function useSubscriptionTiers() {
@@ -25,9 +33,80 @@ export function useSubscription() {
   })
 }
 
-export function useInvoices(params?: PaginationParams) {
+export function usePayments(params?: PaymentQuery) {
   return useQuery({
-    queryKey: subscriptionsKeys.invoices(params),
-    queryFn: () => subscriptionsApi.listInvoices(params),
+    queryKey: subscriptionsKeys.payments(params),
+    queryFn: () => subscriptionsApi.listPayments(params),
+  })
+}
+
+export function usePaymentMethods(currency: Currency) {
+  return useQuery({
+    queryKey: subscriptionsKeys.methods(currency),
+    queryFn: () => subscriptionsApi.listPaymentMethods(currency),
+  })
+}
+
+export function useSavedCards() {
+  return useQuery({
+    queryKey: subscriptionsKeys.cards(),
+    queryFn: () => subscriptionsApi.listCards(),
+  })
+}
+
+/** Refreshes everything the subscription and billing screens show. */
+function useInvalidateBilling() {
+  const queryClient = useQueryClient()
+  return () =>
+    queryClient.invalidateQueries({ queryKey: subscriptionsKeys.all })
+}
+
+export function useStartSubscription() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: (input: InitializeSubscriptionInput) =>
+      subscriptionsApi.startSubscription(input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useCancelSubscription() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: () => subscriptionsApi.cancelSubscription(),
+    onSuccess: invalidate,
+  })
+}
+
+export function usePauseSubscription() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: (input: PauseSubscriptionInput) =>
+      subscriptionsApi.pauseSubscription(input),
+    onSuccess: invalidate,
+  })
+}
+
+export function useResumeSubscription() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: () => subscriptionsApi.resumeSubscription(),
+    onSuccess: invalidate,
+  })
+}
+
+export function useSetDefaultCard() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: (id: string) => subscriptionsApi.setDefaultCard(id),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRemoveCard() {
+  const invalidate = useInvalidateBilling()
+  return useMutation({
+    mutationFn: (id: string) => subscriptionsApi.removeCard(id),
+    onSuccess: invalidate,
   })
 }

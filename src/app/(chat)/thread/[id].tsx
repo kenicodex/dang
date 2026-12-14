@@ -27,13 +27,12 @@ import {
   HeaderMenu,
   DeleteMessageModal,
 } from '@/components/chat'
-import { useAuthStore, useChatStore } from '@/store'
+import { useAuthStore } from '@/store'
+import { useUIStore } from '@/store/useUIStore'
+import { useChatClient, useChatThread } from '@/lib/chat/useChat'
+import { LoadingState } from '@/components/ui/ContentState'
 import { colors } from '@/theme/colors'
-import type {
-  ChatMessage,
-  ChatThreadSummary,
-  CircleSession,
-} from '@/types/chat'
+import type { ChatMessage, CircleSession } from '@/types/chat'
 import { initialsOf } from '@/lib/initials'
 
 function messagePreview(message: ChatMessage): string {
@@ -48,17 +47,15 @@ function messagePreview(message: ChatMessage): string {
 export default function ChatThreadScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
-  // No API endpoint yet.
-  const thread = undefined as ChatThreadSummary | undefined
+  const { client, userId } = useChatClient()
+  const { thread, messages, loading, error, send, remove, togglePin } =
+    useChatThread(client, id, userId)
+  const showToast = useUIStore((s) => s.showToast)
+  // Circle sessions have no chat endpoint; they are shown from the live-room API when wired.
   const session = undefined as CircleSession | undefined
   const insets = useSafeAreaInsets()
   const user = useAuthStore((s) => s.user)
   const isGroup = thread?.kind === 'group'
-
-  const messages = useChatStore((s) => s.getMessages(id))
-  const sendMessage = useChatStore((s) => s.sendMessage)
-  const deleteMessage = useChatStore((s) => s.deleteMessage)
-  const togglePinMessage = useChatStore((s) => s.togglePinMessage)
 
   const [draft, setDraft] = useState('')
   const [replyTarget, setReplyTarget] = useState<ChatMessage | null>(null)
@@ -80,23 +77,29 @@ export default function ChatThreadScreen() {
         ]}
         edges={['top']}
       >
-        <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
-          This conversation is no longer available.
-        </Text>
+        {loading ? (
+          <LoadingState variant="list" count={2} />
+        ) : (
+          <Text style={[styles.emptyRoute, { color: theme.textMuted }]}>
+            {error
+              ? "Couldn't open this conversation. Check your connection."
+              : 'This conversation is no longer available.'}
+          </Text>
+        )}
       </SafeAreaView>
     )
   }
 
   const handleSend = () => {
-    if (!draft.trim()) return
-    sendMessage(
-      thread.id,
-      draft.trim(),
-      replyTarget ? messagePreview(replyTarget) : undefined,
-    )
-    setDraft('')
-    setReplyTarget(null)
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+    const text = draft.trim()
+    if (!text) return
+    send(text, replyTarget?.id)
+      .then(() => {
+        setDraft('')
+        setReplyTarget(null)
+        setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+      })
+      .catch(() => showToast("Message didn't send. Try again.", 'error'))
   }
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -116,7 +119,10 @@ export default function ChatThreadScreen() {
         },
         {
           label: 'Pin Message',
-          onPress: () => togglePinMessage(thread.id, actionSheetMessage.id),
+          onPress: () =>
+            togglePin(actionSheetMessage).catch(() =>
+              showToast("Couldn't update the pin.", 'error'),
+            ),
         },
         {
           label: 'Delete Message',
@@ -428,7 +434,9 @@ export default function ChatThreadScreen() {
           visible={!!deleteTarget}
           onClose={() => setDeleteTarget(null)}
           onConfirm={() => {
-            deleteMessage(thread.id, deleteTarget.id)
+            remove(deleteTarget.id).catch(() =>
+              showToast("Couldn't delete that message.", 'error'),
+            )
             setDeleteTarget(null)
           }}
           authorName={

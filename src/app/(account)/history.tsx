@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/ui/BackButton'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -7,7 +8,6 @@ import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { Tabs } from '@/components/ui'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PostCard } from '@/components/community'
 import type { Post } from '@/types/community'
@@ -40,8 +40,6 @@ export default function HistoryScreen() {
   const theme = useTheme()
   const [tab, setTab] = useState<HistoryTab>('bookmark')
 
-  const posts = TAB_DATA[tab]
-
   const handlePostPress = (post: Post) => {
     router.push(`/(community)/thread/${post.id}`)
   }
@@ -72,7 +70,7 @@ export default function HistoryScreen() {
         </Pressable>
       </View>
 
-      <Tabs
+      <SwipeTabs
         tabs={[
           { value: 'bookmark', label: 'Bookmark', icon: 'bookmark' },
           { value: 'videos', label: 'Videos', icon: 'play.circle' },
@@ -81,33 +79,35 @@ export default function HistoryScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
-      />
-
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
       >
-        {posts.length === 0 ? (
-          <EmptyState
-            title={EMPTY_COPY[tab].title}
-            description={EMPTY_COPY[tab].description}
-          />
-        ) : (
-          posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              onPress={() => handlePostPress(post)}
-              onLike={() => {}}
-              onReply={() => {}}
-              onRepost={() => {}}
-              onBookmark={() => {}}
-              onShare={() => {}}
-            />
-          ))
+        {(page) => (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+          >
+            {TAB_DATA[page].length === 0 ? (
+              <EmptyState
+                title={EMPTY_COPY[page].title}
+                description={EMPTY_COPY[page].description}
+              />
+            ) : (
+              TAB_DATA[page].map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onPress={() => handlePostPress(post)}
+                  onLike={() => {}}
+                  onReply={() => {}}
+                  onRepost={() => {}}
+                  onBookmark={() => {}}
+                  onShare={() => {}}
+                />
+              ))
+            )}
+          </ScrollView>
         )}
-      </ScrollView>
+      </SwipeTabs>
     </SafeAreaView>
   )
 }

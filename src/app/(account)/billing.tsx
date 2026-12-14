@@ -14,11 +14,12 @@ import {
   formatNaira,
   formatPlanDate,
   invoiceDate,
+  paymentToInvoice,
   invoiceDescription,
   useCurrentPlan,
 } from '@/components/account'
 import type { SavedPaymentMethod } from '@/components/account'
-import { useInvoices } from '@/api/hooks/subscriptions.hooks'
+import { usePayments } from '@/api/hooks/subscriptions.hooks'
 import { useBillingStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -32,10 +33,8 @@ export default function BillingScreen() {
   const paymentMethodRemoved = useBillingStore((s) => s.paymentMethodRemoved)
   const [removeVisible, setRemoveVisible] = useState(false)
   const { plan: currentPlan } = useCurrentPlan()
-  const { data: invoicesPage, isLoading: invoicesLoading } = useInvoices({
-    limit: 3,
-  })
-  const invoices = invoicesPage?.items ?? []
+  const { data: payments, isLoading: invoicesLoading } = usePayments()
+  const invoices = (payments ?? []).slice(0, 3).map(paymentToInvoice)
   // No API endpoint yet.
   const savedMethod = null as SavedPaymentMethod | null
 

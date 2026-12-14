@@ -11,17 +11,16 @@ import type {
   InviteToSpaceInput,
   Space,
   SpaceApplication,
-  SpaceListFilters,
+  AssignableSpaceRole,
+  SpaceListParams,
   SpaceMember,
-  SpaceMemberRole,
   UpdateSpaceInput,
 } from '@/api/services/spaces.service'
-import type { PaginationParams } from '@/types/common'
 import { useCommunityStore } from '@/store/useCommunityStore'
 
 export const spacesKeys = {
   all: ['spaces'] as const,
-  list: (params?: SpaceListFilters & PaginationParams) =>
+  list: (params?: SpaceListParams) =>
     [...spacesKeys.all, 'list', params ?? {}] as const,
   detail: (id: string) => [...spacesKeys.all, 'detail', id] as const,
   members: (id: string) => [...spacesKeys.all, 'members', id] as const,
@@ -47,7 +46,7 @@ function patchSpaceMemberCount(
   )
 }
 
-export function useSpaces(params?: SpaceListFilters & PaginationParams) {
+export function useSpaces(params?: SpaceListParams) {
   return useQuery({
     queryKey: spacesKeys.list(params),
     queryFn: () => spacesApi.listSpaces(params),
@@ -88,7 +87,7 @@ export function useUpdateSpaceMutation() {
 export function useSpaceMembers(id: string) {
   return useQuery({
     queryKey: spacesKeys.members(id),
-    queryFn: () => spacesApi.listSpaceMembers(id),
+    queryFn: () => spacesApi.listSpaceMembers(id).then((page) => page.items),
     enabled: !!id,
   })
 }
@@ -179,7 +178,7 @@ export function useAssignSpaceMemberRoleMutation() {
     }: {
       id: string
       memberId: string
-      role: SpaceMemberRole
+      role: AssignableSpaceRole
     }) => spacesApi.assignSpaceMemberRole(id, memberId, role),
     onSuccess: (_data, { id, memberId, role }) => {
       queryClient.setQueryData<SpaceMember[]>(spacesKeys.members(id), (prev) =>

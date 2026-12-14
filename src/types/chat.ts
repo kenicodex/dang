@@ -131,3 +131,85 @@ export interface GroupMemberEntry {
   avatarUrl?: string
   isYou?: boolean
 }
+
+// ---------------------------------------------------------------------------
+// API types for /chat. Request bodies follow the spec (CreateGroupChatDto,
+// UpdateGroupChatDto, SetInviteLinkDto, AddGroupMembersDto). Response shapes
+// are not published in the spec, so the response types below are assumptions
+// and should be checked against a real response.
+// ---------------------------------------------------------------------------
+
+/** POST /chat/token. Assumed shape; apiKey falls back to EXPO_PUBLIC_STREAM_API_KEY. */
+export interface ChatConnectToken {
+  token: string
+  apiKey?: string
+  userId?: string
+}
+
+/** A chat channel the API hands back (DM start, group create, invite join). */
+export interface ChatChannelRef {
+  channelId: string
+  channelType?: string
+  cid?: string
+}
+
+export interface CreateGroupChatInput {
+  name: string
+  description?: string
+  photoUploadId?: string
+  memberIds: string[]
+}
+
+export interface UpdateGroupChatInput {
+  name?: string
+  description?: string
+  photoUploadId?: string
+  removePhoto?: boolean
+}
+
+export interface InviteLink {
+  url?: string
+  token?: string
+  enabled: boolean
+}
+
+export interface AddGroupMembersInput {
+  memberIds: string[]
+}
+
+export interface StarredChat {
+  channelId: string
+  title?: string
+  kind?: ChatThreadKind
+  avatarUrl?: string
+  starredAt?: string
+}
+
+/** One entry in GET /chat/calls. */
+export interface ChatCallRecord {
+  id: string
+  channelId: string
+  channelTitle?: string
+  kind?: CallKind
+  startedById?: string
+  startedByName?: string
+  startedAt: string
+  endedAt?: string
+  durationSeconds?: number
+  participantIds?: string[]
+  missed?: boolean
+}
+
+export interface ChatCallsParams {
+  cursor?: string
+  limit?: number
+  channelId?: string
+}
+
+/** Response of POST /chat/{channelId}/call and /call/join. Assumed shape. */
+export interface ChatCallSession {
+  callId?: string
+  joinUrl?: string
+  token?: string
+  startedAt?: string
+}

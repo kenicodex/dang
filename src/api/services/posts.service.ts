@@ -3,16 +3,22 @@ import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable } from '@/types/common'
 
-export type PostContentType = 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'LINK'
+// Request enums below come from the spec's DTOs and query parameters.
+export type PostContentType =
+  'TEXT' | 'ARTICLE' | 'AUDIO' | 'VIDEO' | 'FAITH_CHRISTIAN' | 'FAITH_MUSLIM'
+export type PostMinTier = 'FREE' | 'BABY' | 'BOSS' | 'LEADER' | 'INNER_CIRCLE'
 export type PostModerationStatus = 'PENDING' | 'PUBLISHED' | 'REJECTED'
 export type PostSort = 'NEW' | 'TRENDING' | 'POPULAR'
+export type FeedTab = 'for_you' | 'following'
 export type ProfilePostsTab = 'posts' | 'replies' | 'media'
+export type SpacePostsTab = 'posts' | 'media'
+export type ReactionType = 'LIKE' | 'PRAY' | 'CELEBRATE' | 'SUPPORT'
+export type PostThreadSort = 'relevant' | 'recent'
+export type PostSearchSort = 'top' | 'latest'
 
 /**
- * The API docs never published a response schema for post endpoints (every example
- * was `{}` or `[{}]`) — this shape is inferred from the `POST /posts` request body
- * plus the fields the docs reference elsewhere (moderation status). Treat engagement
- * counts, author info, etc. as unconfirmed until verified against a live response.
+ * The API docs publish no response schema for post endpoints. The fields below
+ * are inferred from the request DTOs and the screens. Verify against live responses.
  */
 export interface Post extends Auditable {
   spaceId: string
@@ -20,6 +26,7 @@ export interface Post extends Auditable {
   authorId?: string
   contentType: PostContentType
   body: string
+  /** Response field used by the profile media tab. Not sent on create. */
   mediaUrl?: string
   isAnonymous: boolean
   isGated: boolean
@@ -28,15 +35,17 @@ export interface Post extends Auditable {
   moderationStatus: PostModerationStatus
 }
 
+/** POST /posts body. Photos go through POST /uploads first; send their ids here. */
 export interface CreatePostInput {
-  spaceId: string
+  /** Leave out to post to All Sisters. */
+  spaceId?: string
   parentId?: string
-  contentType: PostContentType
+  contentType?: PostContentType
   body: string
-  mediaUrl?: string
+  mediaUploadIds?: string[]
   isAnonymous?: boolean
   isGated?: boolean
-  minTier?: string
+  minTier?: PostMinTier
   scheduledFor?: string
 }
 
@@ -57,57 +66,125 @@ export interface FeedParams {
   sort?: PostSort
 }
 
+export interface HomeFeedParams extends FeedParams {
+  tab?: FeedTab
+}
+
 export interface UserPostsParams extends FeedParams {
   tab?: ProfilePostsTab
 }
 
+export interface SpacePostsParams extends FeedParams {
+  tab?: SpacePostsTab
+}
+
 export interface SearchPostsParams {
   q?: string
+  hashtag?: string
+  sort?: PostSearchSort
+  from?: 'following'
+  near?: 'me'
   spaceId?: string
   dateFrom?: string
   dateTo?: string
 }
 
-/** Only "LIKE" is confirmed by the docs; other reaction types are unconfirmed. */
-export type ReactionType = string
+export interface ThreadParams {
+  sort?: PostThreadSort
+  cursor?: string
+  limit?: number
+}
 
 export interface RepostInput {
   spaceId?: string
   comment?: string
 }
 
+/** PATCH /posts/{id} body. Photo changes take upload ids, like create. */
 export interface UpdatePostInput {
   body?: string
-  mediaUrl?: string
+  mediaUploadIds?: string[]
   contentType?: PostContentType
   isGated?: boolean
-  minTier?: string
+  minTier?: PostMinTier
 }
 
-export interface UnmaskPostInput {
+export interface ReportPostInput {
   reason: string
+  comment?: string
+}
+
+export type UnmaskReason =
+  | 'RISK_TO_LIFE'
+  | 'SERIOUS_HARM_TO_OTHERS'
+  | 'CHILD_AT_RISK'
+  | 'LEGAL_OBLIGATION'
+
+/** PATCH /posts/{id}/unmask body. Admin only. */
+export interface UnmaskPostInput {
+  reason: UnmaskReason
+  justification: string
+  confirm: 'UNMASK'
   mfaToken: string
+}
+
+export interface RecordViewInput {
+  progressPercent?: number
+}
+
+export interface RemoveSpacePostInput {
+  reason: string
+  memberMessage?: string
+}
+
+export interface MediaLink {
+  url: string
+  [key: string]: unknown
+}
+
+export interface RecentSearch {
+  id: string
+  q?: string
+  [key: string]: unknown
 }
 
 export interface PostsService {
   createPost: (input: CreatePostInput) => Promise<Post>
   listMyPosts: (status?: PostModerationStatus) => Promise<Post[]>
   searchPosts: (params?: SearchPostsParams) => Promise<Post[]>
-  getFeed: (params?: FeedParams) => Promise<CursorPaginated<Post>>
+  listRecentPostSearches: () => Promise<RecentSearch[]>
+  clearRecentPostSearches: () => Promise<void>
+  removeRecentPostSearch: (searchId: string) => Promise<void>
+  getTrending: () => Promise<Post[]>
+  getFeed: (params?: HomeFeedParams) => Promise<CursorPaginated<Post>>
   listSpacePosts: (
     spaceId: string,
-    params?: FeedParams,
+    params?: SpacePostsParams,
   ) => Promise<CursorPaginated<Post>>
   listUserPosts: (
     userId: string,
     params?: UserPostsParams,
   ) => Promise<CursorPaginated<Post>>
   listUserReposts: (userId: string) => Promise<Post[]>
-  getPostThread: (id: string) => Promise<PostThread | undefined>
+  listSavedPosts: (params?: FeedParams) => Promise<CursorPaginated<Post>>
+  listLikedPosts: (params?: FeedParams) => Promise<CursorPaginated<Post>>
+  listMutedMembers: () => Promise<Array<{ id: string; displayName?: string }>>
+  muteMember: (userId: string) => Promise<void>
+  unmuteMember: (userId: string) => Promise<void>
+  getPostThread: (
+    id: string,
+    params?: ThreadParams,
+  ) => Promise<PostThread | undefined>
+  hidePost: (id: string) => Promise<void>
+  unhidePost: (id: string) => Promise<void>
+  savePost: (id: string) => Promise<void>
+  unsavePost: (id: string) => Promise<void>
   addReaction: (id: string, type: ReactionType) => Promise<void>
   removeReaction: (id: string, type: ReactionType) => Promise<void>
   deleteAnonymousPost: (id: string) => Promise<void>
-  reportPost: (id: string, reason: string) => Promise<void>
+  reportPost: (id: string, reason: string, comment?: string) => Promise<void>
+  recordView: (id: string, input?: RecordViewInput) => Promise<void>
+  getPostMedia: (id: string) => Promise<MediaLink>
   repostPost: (id: string, input?: RepostInput) => Promise<void>
   removeRepost: (repostId: string) => Promise<void>
   updatePost: (id: string, input: UpdatePostInput) => Promise<Post>
@@ -116,6 +193,8 @@ export interface PostsService {
   rejectPost: (id: string, reason: string) => Promise<Post>
   pinPost: (id: string) => Promise<void>
   unpinPost: (id: string) => Promise<void>
+  /** Space moderator: remove a live post or reply and tell the member why. */
+  removePost: (id: string, input: RemoveSpacePostInput) => Promise<void>
   unmaskPost: (
     id: string,
     input: UnmaskPostInput,
@@ -133,6 +212,12 @@ export function createPostsService(
         .then((v) => toArray(v)),
     searchPosts: (params) =>
       client.get('/posts/search', params as any).then((v) => toArray(v)),
+    listRecentPostSearches: () =>
+      client.get('/posts/search/recent').then((v) => toArray<RecentSearch>(v)),
+    clearRecentPostSearches: () => client.delete('/posts/search/recent'),
+    removeRecentPostSearch: (searchId) =>
+      client.delete(`/posts/search/recent/${searchId}`),
+    getTrending: () => client.get('/posts/trending').then((v) => toArray(v)),
     getFeed: (params) =>
       client.get('/posts/feed', params as any).then((v) => toCursorPage(v)),
     listSpacePosts: (spaceId, params) =>
@@ -145,13 +230,32 @@ export function createPostsService(
         .then((v) => toCursorPage(v)),
     listUserReposts: (userId) =>
       client.get(`/posts/user/${userId}/reposts`).then((v) => toArray(v)),
-    getPostThread: (id) =>
-      client.get(`/posts/${id}/thread`).then((v) => toObject<PostThread>(v)),
+    listSavedPosts: (params) =>
+      client.get('/posts/saved', params as any).then((v) => toCursorPage(v)),
+    listLikedPosts: (params) =>
+      client.get('/posts/liked', params as any).then((v) => toCursorPage(v)),
+    listMutedMembers: () => client.get('/posts/muted').then((v) => toArray(v)),
+    muteMember: (userId) => client.post(`/posts/muted/${userId}`),
+    unmuteMember: (userId) => client.delete(`/posts/muted/${userId}`),
+    getPostThread: (id, params) =>
+      client
+        .get(`/posts/${id}/thread`, params as any)
+        .then((v) => toObject<PostThread>(v)),
+    hidePost: (id) => client.post(`/posts/${id}/hide`),
+    unhidePost: (id) => client.delete(`/posts/${id}/hide`),
+    savePost: (id) => client.post(`/posts/${id}/save`),
+    unsavePost: (id) => client.delete(`/posts/${id}/save`),
     addReaction: (id, type) => client.post(`/posts/${id}/reactions`, { type }),
     removeReaction: (id, type) =>
       client.delete(`/posts/${id}/reactions/${type}`),
     deleteAnonymousPost: (id) => client.delete(`/posts/${id}/anonymous`),
-    reportPost: (id, reason) => client.post(`/posts/${id}/report`, { reason }),
+    reportPost: (id, reason, comment) =>
+      client.post(`/posts/${id}/report`, {
+        reason,
+        ...(comment ? { comment } : {}),
+      } satisfies ReportPostInput),
+    recordView: (id, input) => client.post(`/posts/${id}/view`, input ?? {}),
+    getPostMedia: (id) => client.get(`/posts/${id}/media`),
     repostPost: (id, input) => client.post(`/posts/${id}/repost`, input),
     removeRepost: (repostId) => client.delete(`/posts/reposts/${repostId}`),
     updatePost: (id, input) => client.patch(`/posts/${id}`, input),
@@ -160,6 +264,7 @@ export function createPostsService(
     rejectPost: (id, reason) => client.patch(`/posts/${id}/reject`, { reason }),
     pinPost: (id) => client.patch(`/posts/${id}/pin`),
     unpinPost: (id) => client.patch(`/posts/${id}/unpin`),
+    removePost: (id, input) => client.post(`/posts/${id}/remove`, input),
     unmaskPost: (id, input) => client.patch(`/posts/${id}/unmask`, input),
   }
 }
