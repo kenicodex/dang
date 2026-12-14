@@ -82,6 +82,8 @@ export default function PlanStepScreen() {
     password?: string
     phone?: string
     industry?: string
+    country?: string
+    city?: string
   }>()
   const { mutateAsync: register, isPending } = useRegisterMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -106,12 +108,15 @@ export default function PlanStepScreen() {
       await register({
         email,
         password,
-        displayName: handle,
+        // The API stores displayName as given, so send the full name, not the handle.
+        displayName: `${firstName} ${lastName}`.trim(),
         firstName,
         lastName,
         termsVersion: TERMS_VERSION,
         phone: params.phone,
         industry: params.industry,
+        city: params.city,
+        country: params.country,
       })
       router.push({
         pathname: '/(auth)/verify-email-code',

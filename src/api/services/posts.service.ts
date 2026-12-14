@@ -33,6 +33,27 @@ export interface Post extends Auditable {
   minTier?: string
   scheduledFor?: string
   moderationStatus: PostModerationStatus
+  /** Author summary returned with every post. */
+  author?: {
+    id: string
+    role?: string
+    displayName: string
+    handle?: string | null
+    avatarUrl?: string | null
+  }
+  replyCount?: number
+  repostCount?: number
+  saveCount?: number
+  viewCount?: number
+  reactionCount?: number
+  /** Totals per reaction type, for example { LIKE: 4, PRAY: 1 }. */
+  reactionCounts?: Partial<Record<ReactionType, number>>
+  /** Reaction types the viewer has set on this post. */
+  myReactions?: ReactionType[]
+  likedByMe?: boolean
+  savedByMe?: boolean
+  repostedByMe?: boolean
+  isPinned?: boolean
 }
 
 /** POST /posts body. Photos go through POST /uploads first; send their ids here. */

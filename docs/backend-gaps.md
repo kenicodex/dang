@@ -37,9 +37,9 @@ Every service method is called from a hook or screen. The backend must provide t
 
 Action: confirm each path exists, accepts the query parameters the app sends, and returns the shape `toCursorPage`, `toArray`, or `toObject` expects.
 
-## 2. Known open question: profile posts query parameter
+## 2. Profile posts query parameter (resolved)
 
-`src/app/(account)/profile.tsx` and `src/app/(community)/profile/[id].tsx` call `GET /posts/user/{userId}` with a `tab` query parameter (`posts`, `media`). The backend may not accept `tab`. If it does not, the Posts and Media tabs show empty. The user-facing symptom and server response are still unverified.
+`GET /posts/user/{userId}` accepts `tab=posts|replies|media` and it is in the spec. The app's Posts and Media tabs are correct. Remaining check: confirm the `media` tab returns posts that have `mediaUrl` set.
 
 ## 3. Existing endpoints: payload and response gaps
 
@@ -49,43 +49,44 @@ These endpoints exist in the app, but what the app sends or reads does not match
 
 Source: `src/app/(onboarding)/plan.tsx` (`handleContinue`), type `RegisterRequest` in `src/types/auth.ts`.
 
-- **Sent:** `email`, `password`, `displayName` (set to the handle, not the full name), `firstName`, `lastName`, `termsVersion`, `phone`, `industry`.
-- **Collected but not sent:** `country` and `city` from the location step, `businessStage` from the business step (`runsBusiness`), and the chosen plan.
-- **Contract conflict:** `RegisterRequest.displayName` is documented as "Full name as entered, 'First Last'", but the app now sends the handle. The backend must decide which one it stores as the display name, and the type comment should match.
-- **Industry:** sent as a comma-joined string (for example `"Career, Money"`). The backend must accept or split it.
+- **Sent now:** `email`, `password`, `displayName` (full name, `"First Last"`), `firstName`, `lastName`, `termsVersion`, `phone`, `industry`, `city`, `country`.
+- **Accepted by the API but not collected:** `faithTradition`. No onboarding step asks for it yet.
+- **Not sent at sign-up:** `runsBusiness` (the business step records yes / not-yet, not a business stage). The API sets it later through `PATCH /users/me/profile`. Sending it would need the user to be signed in, which the email-verify step may not allow yet. Open question for the app.
+- **Plan:** chosen later through `/payments/subscriptions`, not at sign-up.
+- **Display name:** the API defaults `displayName` to `"First Last"`. The app previously sent the handle there. Fixed. Register has no handle field, so the handle is set through the handle flow.
+- **Industry:** a single free-text string. A comma-joined value (for example `"Career, Money"`) is stored as sent.
 
 ### 3.2 Profile update: `PATCH /users/me/profile`
 
 Source: `src/app/(account)/profile/edit.tsx`, type `UpdateProfileInput` in `src/api/services/users.service.ts`.
 
 - **Sent:** `displayName`, `handle`, `websiteUrl`, `bio`, `city`, `country`, `interests`.
-- **Not sent, but the UI has the field:** phone number (country code plus number), and the profile photo. Photo has no upload endpoint at all (see section 4).
-- **Not in the update type, but on the profile model:** `timezone`, `coverImageUrl`, `industry`, `businessStage`, `faithTradition`. The sign-up flow collects industry and business stage, so the backend should decide whether they can be edited later.
-- **Handle:** sent in the same payload as the display name. The backend must reject duplicates; the app checks availability first with `GET /users/handle/availability`.
+- **Accepted by the API, not yet sent by the app:** `avatarUploadId`, `coverUploadId`, `timezone`, `industry`, `businessStage`, `faithTradition`, `runsBusiness`, `firstName`, `lastName`, `links`, `jobTitle`. The photo can be sent once it is uploaded (see section 4).
+- **Phone:** not through this endpoint. Use the phone-change OTP routes (`/auth/phone/change/send-otp`, `/auth/phone/change/verify-otp`).
+- **Handle:** the app checks availability with `GET /users/handle/availability` first, and the API rejects duplicates.
 
 ### 3.3 Create post: `POST /posts`
 
 Source: `src/app/(community)/create-post.tsx`, service type `CreatePostInput` in `src/api/services/posts.service.ts`.
 
-- **Sent:** `spaceId`, `contentType: 'TEXT'`, `body`, `isAnonymous`.
-- **Never sent:** `mediaUrl`. The composer has no image or video upload, so media posts are impossible until an upload endpoint exists.
-- **Space required:** the "All Sisters" audience is not a real space, so it cannot be posted to. Decide whether the backend should accept a null space for public posts.
-- **Stale duplicate type:** `src/types/community.ts` also declares `CreatePostInput` with `channelId`, `content`, and `attachments`. It uses different field names. Check whether anything still imports it and remove it if not.
+- **Sent:** `spaceId` (optional), `contentType: 'TEXT'`, `body`, `isAnonymous`.
+- **Media:** send `mediaUploadIds`, not `mediaUrl`. Upload with `POST /uploads` (purpose `POST_MEDIA`), then `POST /uploads/{id}/confirm`, and pass the upload ids. The composer does not yet have a media picker, so media posts are not wired in the UI.
+- **Space:** `spaceId` is optional. Leaving it out posts to the built-in All Sisters space. So the public audience is supported.
+- **Stale duplicate type:** `src/types/community.ts` declares another `CreatePostInput` (`channelId`, `content`, `attachments`). `src/services/ConversationService.ts` imports it. That file is legacy and should be removed or migrated.
 
 ### 3.4 Post responses: feed, profile, thread
 
 Source: `src/components/community/postAdapters.ts` (`toLegacyPost`), `src/api/services/posts.service.ts` (`Post`).
 
-The service `Post` type has only `spaceId`, `parentId`, `authorId`, `contentType`, `body`, `mediaUrl`, `isAnonymous`, `isGated`, `moderationStatus`. The adapter needs more, and it currently hardcodes the missing values:
+The API returns these fields on every post. The `Post` type and the adapter now read them:
 
-- **Engagement counts are always zero.** `likeCount`, `replyCount`, and `repostCount` are set to `0` in the adapter, so the UI never shows counts from the API.
-- **`isPinned` is always false.** The API does not return pin state on posts.
-- **`hasBookmarked` is always false.** No bookmark endpoint exists in the service list.
-- **Author details are missing.** The adapter maps only `authorId`. Names, handles, and avatars are not in the `Post` type, so post cards cannot show who wrote a post unless the backend includes an author object.
-- **Likes:** `hasLiked` comes from a client-side set (`likedIds`), not from the server. Likes sent with `POST /posts/{id}/reactions` are not reflected on reload unless the feed returns each viewer's reactions.
-- **Attachments:** `attachmentsFor(post)` reads `mediaUrl`, but the backend response shape for media is not confirmed.
+- `author` (id, role, displayName, handle, avatarUrl). Shown on post cards.
+- `replyCount`, `repostCount`, `saveCount`, `viewCount`, `reactionCount`, `reactionCounts`. Likes are `reactionCounts.LIKE`; there is no `likeCount`.
+- `myReactions`, `likedByMe`, `savedByMe`, `repostedByMe`, `isPinned`.
 
-Action: return `author` (id, displayName, handle, avatarUrl), `likeCount`, `replyCount`, `repostCount`, `hasLiked`, `hasBookmarked`, `isPinned`, and `createdAt`/`updatedAt` on every post response. Confirm the exact field names with the backend.
+"Bookmark" is called **save**: `POST /posts/{id}/save` and `GET /posts/saved`. Wiring the bookmark button to these routes is still open.
+
+The adapter previously hardcoded zeros and `false`. It now uses the API values. Still open: the media field (`mediaUrl`) on responses is not confirmed, and the bookmark button is not yet connected to the save routes.
 
 ### 3.5 Profile posts query: `GET /posts/user/{userId}`
 
@@ -98,7 +99,7 @@ Source: `src/app/(account)/profile.tsx`, `src/app/(community)/profile/[id].tsx`.
 
 Source: `src/components/community/JoinSpaceModal.tsx`, `src/api/services/spaces.service.ts`.
 
-- The apply call sends no body. The modal collects no answers or reason, so the backend cannot ask screening questions. Decide whether it needs them.
+- The body is only `{ acceptGuidelines }`. The API does not support screening questions. Whether to add them is a product decision, not a missing route. The modal should send `acceptGuidelines`.
 
 ## 4. Features that do not fetch data (no endpoint yet)
 
@@ -106,17 +107,17 @@ These screens or actions have no backend call. Each needs an API before it can w
 
 | Feature | Where | Current behaviour |
 |---|---|---|
-| Profile photo upload | `src/app/(onboarding)/photo.tsx`, `(account)/profile/edit.tsx` | Photo stays on the device. No upload endpoint exists. |
-| Phone number save | `(account)/profile/edit.tsx` | Phone is shown and changed in the UI but not saved. `PATCH /users/me/profile` has no phone field. |
-| Business stage and plan at sign-up | `(onboarding)/business.tsx`, `plan.tsx` | `runsBusiness` and the chosen plan are not sent. `businessStage` exists in the register type but is not populated. |
-| Industry at sign-up | `(onboarding)/field.tsx` | Sent as a comma-joined string. Backend must accept it. |
-| Handle as displayName at sign-up | `(onboarding)/plan.tsx` | `displayName` is set to the handle. Backend must accept it. |
+| Profile photo upload | `src/app/(onboarding)/photo.tsx`, `(account)/profile/edit.tsx` | Photo stays on the device. The API accepts `avatarUploadId` on `PATCH /users/me/profile`. Upload with `POST /uploads` using the avatar purpose the API defines (`ImageUploadPurpose` in the app currently has no avatar value, so this needs adding once the purpose name is confirmed), then send the id. Not wired yet. |
+| Phone number save | `(account)/profile/edit.tsx` | Not saved. Phone changes use `/auth/phone/change/send-otp` and `/auth/phone/change/verify-otp`, not the profile endpoint. |
+| Business stage and plan at sign-up | `(onboarding)/business.tsx`, `plan.tsx` | `runsBusiness` is not sent at sign-up; the API sets it through `PATCH /users/me/profile`. The plan is chosen through `/payments/subscriptions`, not at sign-up. |
+| Industry at sign-up | `(onboarding)/field.tsx` | Sent as a comma-joined string. Stored as sent. |
+| Full name at sign-up | `(onboarding)/plan.tsx` | Fixed: `displayName` is now the full name. |
 | Tester application and feedback | `src/app/(lifestyle)/tester/apply.tsx`, `feedback.tsx`, `src/store/useLifestyleStore.ts` | Outcome is random on the device (`selected`, `pending`, or `rejected`). No endpoint is called. |
 | Daily intention | `src/components/home/DailyIntentionSheet.tsx` | Saved only in AsyncStorage (`dang.dailyIntention`). Not sent to the server. |
 | Dang Hub trending counts | `src/components/home/DangHub.tsx` | The API gives no member counts, so trending is picked from client data. |
 | Joined spaces | `src/store/useCommunityStore.ts` | Seeded with hardcoded IDs (`wealth-building`, `entrepreneurship`, `career-development`). Should come from the server. |
 | Plan details and prices | `(onboarding)/plan.tsx` | Dang Leader and Dang Baby benefits and prices are placeholders. Boss is final. |
-| Public audience posting | `(community)/create-post.tsx` | "All Sisters" cannot be posted to because the backend needs a space. |
+| Public audience posting | `(community)/create-post.tsx` | Works without a space: leaving `spaceId` out posts to All Sisters. |
 | Live chat, recordings, discussions | `src/components/learning/RoomChrome.tsx`, `(events)/[id]/room.tsx`, `(events)/[id]/venue.tsx` | Shown with "coming soon" actions. |
 | Chat calls, RSVP, reminders, calendar export | `(chat)/calls.tsx`, `(chat)/call/[id].tsx`, `(chat)/session/[id].tsx`, `(chat)/media/[id].tsx` | "Coming soon" actions. |
 | Message and attachments in threads | `(chat)/thread/[id].tsx`, `src/components/community/ReplyComposerBar.tsx` | Attachments and camera show "coming soon". |
