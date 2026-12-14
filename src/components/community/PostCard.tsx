@@ -1,6 +1,10 @@
 import React, { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import { View, Pressable, StyleSheet } from 'react-native'
+import { router } from 'expo-router'
+import { Share, View, Pressable, StyleSheet } from 'react-native'
+import { useRepostMutation, useSavePostMutation } from '@/api/hooks/posts.hooks'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
 import { Icon } from '@/components/ui/Icon'
 
 import { Card } from '@/components/ui/Card'
@@ -38,6 +42,46 @@ function PostCardBase({
   const theme = useTheme()
   const tag = post.tags?.[0]
   const hasEngagement = (post.replyCount || 0) > 0 || (post.likeCount || 0) > 0
+  const showToast = useUIStore((s) => s.showToast)
+  const repost = useRepostMutation()
+  const saveMutation = useSavePostMutation()
+
+  // Defaults, used when the parent does not pass its own handler.
+  const defaultReply = () => router.push(`/(community)/thread/${post.id}`)
+  const defaultRepost = () =>
+    repost.mutate(
+      { id: post.id },
+      {
+        onSuccess: () => showToast('Reposted to your profile.', 'success'),
+        onError: (err) =>
+          showToast(
+            err instanceof ApiError
+              ? err.message
+              : 'Could not repost. Please try again.',
+            'error',
+          ),
+      },
+    )
+  const defaultBookmark = () => {
+    const saved = !post.hasBookmarked
+    saveMutation.mutate(
+      { id: post.id, saved },
+      {
+        onSuccess: () =>
+          showToast(saved ? 'Saved.' : 'Removed from saved.', 'success'),
+        onError: (err) =>
+          showToast(
+            err instanceof ApiError
+              ? `Could not save: ${err.message}`
+              : 'Could not update saved posts. Please try again.',
+            'error',
+          ),
+      },
+    )
+  }
+  const defaultShare = () => {
+    void Share.share({ message: post.content }).catch(() => {})
+  }
 
   return (
     <Pressable
@@ -134,7 +178,7 @@ function PostCardBase({
             </Pressable>
             <Pressable
               style={styles.action}
-              onPress={onReply}
+              onPress={onReply ?? defaultReply}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Reply"
@@ -143,7 +187,7 @@ function PostCardBase({
             </Pressable>
             <Pressable
               style={styles.action}
-              onPress={onRepost}
+              onPress={onRepost ?? defaultRepost}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Repost"
@@ -158,7 +202,7 @@ function PostCardBase({
           <View style={styles.actionsRight}>
             <Pressable
               style={styles.action}
-              onPress={onBookmark}
+              onPress={onBookmark ?? defaultBookmark}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={
@@ -177,7 +221,7 @@ function PostCardBase({
             </Pressable>
             <Pressable
               style={styles.action}
-              onPress={onShare}
+              onPress={onShare ?? defaultShare}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Share"

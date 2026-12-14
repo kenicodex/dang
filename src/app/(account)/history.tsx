@@ -98,10 +98,6 @@ export default function HistoryScreen() {
                   post={post}
                   onPress={() => handlePostPress(post)}
                   onLike={() => {}}
-                  onReply={() => {}}
-                  onRepost={() => {}}
-                  onBookmark={() => {}}
-                  onShare={() => {}}
                 />
               ))
             )}

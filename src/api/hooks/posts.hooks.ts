@@ -288,3 +288,14 @@ export function useUnmaskPostMutation() {
     },
   })
 }
+
+export function useSavePostMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, saved }: { id: string; saved: boolean }) =>
+      saved ? postsApi.savePost(id) : postsApi.unsavePost(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: postsKeys.all })
+    },
+  })
+}

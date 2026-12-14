@@ -18,7 +18,6 @@ import {
   useDeletePostMutation,
   useFeed,
   useMyPosts,
-  useRepostMutation,
 } from '@/api/hooks/posts.hooks'
 import type { PostModerationStatus as ApiPostModerationStatus } from '@/api/services/posts.service'
 import { PostCard, RejectionSheet } from '@/components/community'
@@ -33,8 +32,6 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type FeedTab = 'forYou' | 'myPosts'
 type StatusFilter = 'all' | PostModerationStatus
-
-const noop = () => {}
 
 const STATUS_CHIPS: FilterChip<StatusFilter>[] = [
   { value: 'all', label: 'All Posts' },
@@ -70,7 +67,6 @@ export default function FeedScreen() {
   const { data: myApiPosts = [], isPending: myPending } = useMyPosts(
     statusFilter === 'all' ? undefined : STATUS_TO_API[statusFilter],
   )
-  const { mutateAsync: repost } = useRepostMutation()
   const { mutateAsync: deletePost } = useDeletePostMutation()
 
   const forYouPosts = useMemo(
@@ -83,19 +79,6 @@ export default function FeedScreen() {
   )
 
   const toggleLike = (post: Post) => toggleLikeQueued(post.id)
-
-  const handleRepost = async (post: Post) => {
-    try {
-      await repost({ id: post.id })
-      showToast('Reposted.', 'success')
-    } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Could not repost. Please try again.'
-      showToast(message, 'error')
-    }
-  }
 
   const handlePostPress = (post: Post) => {
     if (post.moderationStatus === 'rejected') {
@@ -163,10 +146,6 @@ export default function FeedScreen() {
                 showStatus={page === 'myPosts'}
                 onPress={() => handlePostPress(post)}
                 onLike={() => toggleLike(post)}
-                onReply={() => handlePostPress(post)}
-                onRepost={() => handleRepost(post)}
-                onBookmark={noop}
-                onShare={noop}
               />
             )}
             ListHeaderComponent={

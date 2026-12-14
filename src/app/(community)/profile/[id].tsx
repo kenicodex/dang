@@ -75,7 +75,11 @@ export default function ProfileScreen() {
     () => (repliesPage?.items ?? []).map((post) => toLegacyPost(post)),
     [repliesPage],
   )
-  const reposts = repostsData.map((post) => toLegacyPost(post))
+  const reposts = repostsData.map((repost) => ({
+    id: repost.id,
+    comment: repost.comment,
+    post: toLegacyPost(repost.post),
+  }))
   const media = useMemo(
     () =>
       (mediaPage?.items ?? []).flatMap((post) =>
@@ -349,33 +353,17 @@ export default function ProfileScreen() {
                 )}
                 {page === 'posts' &&
                   posts.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      onLike={() => {}}
-                      onReply={() => {}}
-                      onRepost={() => {}}
-                      onBookmark={() => {}}
-                      onShare={() => {}}
-                    />
+                    <PostCard key={post.id} post={post} onLike={() => {}} />
                   ))}
 
                 {page === 'replies' &&
                   replies.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      onLike={() => {}}
-                      onReply={() => {}}
-                      onRepost={() => {}}
-                      onBookmark={() => {}}
-                      onShare={() => {}}
-                    />
+                    <PostCard key={post.id} post={post} onLike={() => {}} />
                   ))}
 
                 {page === 'reposts' &&
-                  reposts.map((post) => (
-                    <View key={post.id} style={styles.repostWrap}>
+                  reposts.map((repost) => (
+                    <View key={repost.id} style={styles.repostWrap}>
                       <View style={styles.repostLabel}>
                         <Icon
                           name="arrow.2.squarepath"
@@ -391,14 +379,14 @@ export default function ProfileScreen() {
                           Reposted by {member.displayName}
                         </Text>
                       </View>
-                      <PostCard
-                        post={post}
-                        onLike={() => {}}
-                        onReply={() => {}}
-                        onRepost={() => {}}
-                        onBookmark={() => {}}
-                        onShare={() => {}}
-                      />
+                      {repost.comment ? (
+                        <Text
+                          style={[styles.repostComment, { color: theme.text }]}
+                        >
+                          {repost.comment}
+                        </Text>
+                      ) : null}
+                      <PostCard post={repost.post} />
                     </View>
                   ))}
 
@@ -590,6 +578,11 @@ const styles = StyleSheet.create({
   },
   tabContent: {
     gap: 12,
+  },
+  repostComment: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 6,
   },
   repostWrap: {
     gap: 6,

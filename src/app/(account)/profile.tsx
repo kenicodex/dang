@@ -1,32 +1,32 @@
-import { LoadingState } from '@/components/ui/ContentState'
-import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useState } from 'react'
+import { LoadingState } from '@/components/ui/ContentState'
+import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
+import { useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
-import { GlassView } from '@/components/ui/GlassView'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
+import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
+import { NO_PROFILE } from '@/components/account/profile.data'
 import { PostCard } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
-import { NO_PROFILE } from '@/components/account/profile.data'
-import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
-import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { GlassView } from '@/components/ui/GlassView'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
-import { colors } from '@/theme/colors'
 import { useUIStore } from '@/store/useUIStore'
+import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post } from '@/types/community'
-import { initialsOf } from '@/lib/initials'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type ProfileTab = 'posts' | 'reposts' | 'media'
 
@@ -77,7 +77,11 @@ export default function ProfileScreen() {
   const profilePosts = (postsPage?.items ?? []).map((post) =>
     toLegacyPost(post),
   )
-  const profileReposts = reposts.map((post) => toLegacyPost(post))
+  const profileReposts = reposts.map((repost) => ({
+    id: repost.id,
+    comment: repost.comment,
+    post: toLegacyPost(repost.post),
+  }))
   const profileMedia = (mediaPage?.items ?? [])
     .filter((post) => !!post.mediaUrl)
     .map((post) => ({
@@ -336,10 +340,6 @@ export default function ProfileScreen() {
                       post={post}
                       onPress={() => handlePostPress(post)}
                       onLike={() => {}}
-                      onReply={() => {}}
-                      onRepost={() => {}}
-                      onBookmark={() => {}}
-                      onShare={() => {}}
                     />
                   ))
                 ))}
@@ -350,8 +350,8 @@ export default function ProfileScreen() {
                 ) : profileReposts.length === 0 ? (
                   <EmptyState title="No reposts yet" />
                 ) : (
-                  profileReposts.map((post) => (
-                    <View key={post.id} style={styles.repostWrap}>
+                  profileReposts.map((repost) => (
+                    <View key={repost.id} style={styles.repostWrap}>
                       <View style={styles.repostLabelRow}>
                         <Icon
                           name="arrow.2.squarepath"
@@ -367,14 +367,16 @@ export default function ProfileScreen() {
                           Reposted
                         </Text>
                       </View>
+                      {repost.comment ? (
+                        <Text
+                          style={[styles.repostComment, { color: theme.text }]}
+                        >
+                          {repost.comment}
+                        </Text>
+                      ) : null}
                       <PostCard
-                        post={post}
-                        onPress={() => handlePostPress(post)}
-                        onLike={() => {}}
-                        onReply={() => {}}
-                        onRepost={() => {}}
-                        onBookmark={() => {}}
-                        onShare={() => {}}
+                        post={repost.post}
+                        onPress={() => handlePostPress(repost.post)}
                       />
                     </View>
                   ))
@@ -570,6 +572,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     gap: 4,
+  },
+  repostComment: {
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 6,
   },
   repostWrap: {
     marginBottom: 4,

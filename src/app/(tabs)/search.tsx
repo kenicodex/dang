@@ -66,10 +66,6 @@ export default function SearchScreen() {
             post={post}
             onPress={() => router.push(`/(community)/thread/${post.id}`)}
             onLike={() => {}}
-            onReply={() => {}}
-            onRepost={() => {}}
-            onBookmark={() => {}}
-            onShare={() => {}}
           />
         )}
         contentContainerStyle={styles.content}

@@ -25,9 +25,14 @@ const ATTACHMENT_TYPE: Partial<
 
 // Text-only types carry no media. Any other post with a media URL is a photo.
 function attachmentsFor(post: ApiPost): PostAttachment[] | undefined {
-  if (!post.mediaUrl) return undefined
+  const urls = post.mediaUrl ? [post.mediaUrl] : (post.mediaUrls ?? [])
+  if (urls.length === 0) return undefined
   const type = ATTACHMENT_TYPE[post.contentType] ?? 'image'
-  return [{ id: post.id, type, url: post.mediaUrl }]
+  return urls.map((url, index) => ({
+    id: `${post.id}-${index}`,
+    type,
+    url,
+  }))
 }
 
 /**

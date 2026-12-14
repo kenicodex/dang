@@ -40,6 +40,7 @@ export interface Post extends Auditable {
     displayName: string
     handle?: string | null
     avatarUrl?: string | null
+    badge?: string | null
   }
   replyCount?: number
   repostCount?: number
@@ -54,6 +55,30 @@ export interface Post extends Auditable {
   savedByMe?: boolean
   repostedByMe?: boolean
   isPinned?: boolean
+  title?: string | null
+  hashtags?: string[]
+  /** Media URLs for posts with several files. `mediaUrl` is null when this is set. */
+  mediaUrls?: string[]
+  coverImageUrl?: string | null
+  status?: string
+  publishedAt?: string | null
+  deletedAt?: string | null
+  removedAt?: string | null
+  isNew?: boolean
+  showNewBadge?: boolean
+}
+
+/** One item of GET /posts/user/{userId}/reposts: the repost record with the original post inside. */
+export interface PostRepost {
+  id: string
+  userId: string
+  postId: string
+  /** Quote text added with the repost, or null. */
+  comment: string | null
+  spaceId: string | null
+  space: { id: string; name?: string } | null
+  createdAt: string
+  post: Post
 }
 
 /** POST /posts body. Photos go through POST /uploads first; send their ids here. */
@@ -186,7 +211,7 @@ export interface PostsService {
     userId: string,
     params?: UserPostsParams,
   ) => Promise<CursorPaginated<Post>>
-  listUserReposts: (userId: string) => Promise<Post[]>
+  listUserReposts: (userId: string) => Promise<PostRepost[]>
   listSavedPosts: (params?: FeedParams) => Promise<CursorPaginated<Post>>
   listLikedPosts: (params?: FeedParams) => Promise<CursorPaginated<Post>>
   listMutedMembers: () => Promise<Array<{ id: string; displayName?: string }>>
@@ -250,7 +275,11 @@ export function createPostsService(
         .get(`/posts/user/${userId}`, params as any)
         .then((v) => toCursorPage(v)),
     listUserReposts: (userId) =>
-      client.get(`/posts/user/${userId}/reposts`).then((v) => toArray(v)),
+      client.get(`/posts/user/${userId}/reposts`).then((v) => {
+        // The endpoint wraps the list as { reposts: [...] }.
+        const list = (v as { reposts?: unknown })?.reposts ?? v
+        return toArray<PostRepost>(list)
+      }),
     listSavedPosts: (params) =>
       client.get('/posts/saved', params as any).then((v) => toCursorPage(v)),
     listLikedPosts: (params) =>

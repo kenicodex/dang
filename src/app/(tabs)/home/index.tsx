@@ -170,10 +170,6 @@ export default function HomeScreen() {
             post={post}
             onPress={() => handlePostPress(post)}
             onLike={() => toggleLikeQueued(post.id)}
-            onReply={() => {}}
-            onRepost={() => {}}
-            onBookmark={() => {}}
-            onShare={() => {}}
           />
         )}
         contentContainerStyle={styles.content}
