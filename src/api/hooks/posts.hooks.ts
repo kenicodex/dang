@@ -35,6 +35,22 @@ export const postsKeys = {
   userReposts: (userId: string) =>
     [...postsKeys.all, 'user', userId, 'reposts'] as const,
   thread: (id: string) => [...postsKeys.all, 'thread', id] as const,
+  saved: ['posts', 'saved'] as const,
+  liked: ['posts', 'liked'] as const,
+}
+
+export function useLikedPosts() {
+  return useQuery({
+    queryKey: postsKeys.liked,
+    queryFn: () => postsApi.listLikedPosts({ limit: 50 }),
+  })
+}
+
+export function useSavedPosts() {
+  return useQuery({
+    queryKey: postsKeys.saved,
+    queryFn: () => postsApi.listSavedPosts({ limit: 50 }),
+  })
 }
 
 export function useMyPosts(status?: PostModerationStatus) {

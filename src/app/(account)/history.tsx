@@ -9,16 +9,17 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { LoadingState } from '@/components/ui/ContentState'
 import { PostCard } from '@/components/community'
 import type { Post } from '@/types/community'
+import { useLikedPosts, useSavedPosts } from '@/api/hooks/posts.hooks'
+import { toLegacyPost } from '@/components/community/postAdapters'
 
 type HistoryTab = 'bookmark' | 'videos' | 'likes'
 
-// No API endpoint yet for bookmarks, liked posts, or video history.
-const TAB_DATA: Record<HistoryTab, Post[]> = {
-  bookmark: [],
+// Video history has no endpoint yet, so its tab stays empty.
+const EMPTY_TABS: Record<'videos', Post[]> = {
   videos: [],
-  likes: [],
 }
 
 const EMPTY_COPY: Record<HistoryTab, { title: string; description: string }> = {
@@ -39,6 +40,21 @@ const EMPTY_COPY: Record<HistoryTab, { title: string; description: string }> = {
 export default function HistoryScreen() {
   const theme = useTheme()
   const [tab, setTab] = useState<HistoryTab>('bookmark')
+  const savedQuery = useSavedPosts()
+  const likedQuery = useLikedPosts()
+  const savedPosts = (savedQuery.data?.items ?? []).map((post) =>
+    toLegacyPost(post),
+  )
+  const likedPosts = (likedQuery.data?.items ?? []).map((post) =>
+    toLegacyPost(post),
+  )
+  const tabData: Record<HistoryTab, Post[]> = {
+    bookmark: savedPosts,
+    likes: likedPosts,
+    ...EMPTY_TABS,
+  }
+  const queryFor = (page: HistoryTab) =>
+    page === 'bookmark' ? savedQuery : page === 'likes' ? likedQuery : null
 
   const handlePostPress = (post: Post) => {
     router.push(`/(community)/thread/${post.id}`)
@@ -86,13 +102,20 @@ export default function HistoryScreen() {
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
           >
-            {TAB_DATA[page].length === 0 ? (
+            {queryFor(page)?.isPending ? (
+              <LoadingState variant="card" count={2} />
+            ) : queryFor(page)?.isError ? (
+              <EmptyState
+                title={`Could not load ${page === 'likes' ? 'likes' : 'bookmarks'}`}
+                description="Try again later."
+              />
+            ) : tabData[page].length === 0 ? (
               <EmptyState
                 title={EMPTY_COPY[page].title}
                 description={EMPTY_COPY[page].description}
               />
             ) : (
-              TAB_DATA[page].map((post) => (
+              tabData[page].map((post) => (
                 <PostCard
                   key={post.id}
                   post={post}

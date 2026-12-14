@@ -247,6 +247,27 @@ export interface PostsService {
   ) => Promise<Post & { authorId: string }>
 }
 
+/**
+ * Saved and liked lists. The response shape is not published: accept a page of posts, or
+ * items that wrap the post as { post }, under items / posts / saves.
+ */
+function unwrapPostPage(v: unknown): CursorPaginated<Post> {
+  const raw = v as {
+    items?: unknown[]
+    posts?: unknown[]
+    saves?: unknown[]
+    likes?: unknown[]
+    nextCursor?: string
+    hasMore?: boolean
+  }
+  const list = raw?.items ?? raw?.posts ?? raw?.saves ?? raw?.likes
+  if (!list) return toCursorPage<Post>(v)
+  const items = (list as Array<Post | { post: Post }>).map((item) =>
+    'post' in item && item.post ? item.post : (item as Post),
+  )
+  return { items, nextCursor: raw.nextCursor, hasMore: raw.hasMore }
+}
+
 export function createPostsService(
   client: ApiClientInterface = apiClient,
 ): PostsService {
@@ -281,9 +302,9 @@ export function createPostsService(
         return toArray<PostRepost>(list)
       }),
     listSavedPosts: (params) =>
-      client.get('/posts/saved', params as any).then((v) => toCursorPage(v)),
+      client.get('/posts/saved', params as any).then((v) => unwrapPostPage(v)),
     listLikedPosts: (params) =>
-      client.get('/posts/liked', params as any).then((v) => toCursorPage(v)),
+      client.get('/posts/liked', params as any).then((v) => unwrapPostPage(v)),
     listMutedMembers: () => client.get('/posts/muted').then((v) => toArray(v)),
     muteMember: (userId) => client.post(`/posts/muted/${userId}`),
     unmuteMember: (userId) => client.delete(`/posts/muted/${userId}`),
