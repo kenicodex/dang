@@ -21,7 +21,10 @@ import type {
 
 export type UpdateProfileInput = Partial<
   Omit<AuthApiProfile, 'onboardingStep' | 'onboardingCompletedAt'>
->
+> & {
+  /** Id of a confirmed AVATAR upload (POST /uploads, then confirm). */
+  avatarUploadId?: string
+}
 
 export interface HandleAvailability {
   available: boolean

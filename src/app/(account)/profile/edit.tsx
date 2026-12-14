@@ -28,6 +28,7 @@ import {
   useUpdateProfileMutation,
 } from '@/api/hooks/users.hooks'
 import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
+import { uploadsApi } from '@/api/services/uploads.service'
 import { initialsOf } from '@/lib/initials'
 import { COUNTRIES, DEFAULT_COUNTRY, type Country } from '@/constants/countries'
 import { useAuthStore } from '@/store/useAuthStore'
@@ -115,6 +116,11 @@ export default function EditProfileScreen() {
       .map((part) => part.trim())
       .filter(Boolean)
     try {
+      // Only a newly picked photo is uploaded. The upload id is what the profile stores.
+      const avatarUploadId =
+        photoUri && photoUri !== profile.avatarUrl
+          ? (await uploadsApi.uploadImage(photoUri, 'AVATAR')).uploadId
+          : undefined
       await updateProfile({
         displayName: name.trim(),
         handle: username.trim(),
@@ -123,6 +129,7 @@ export default function EditProfileScreen() {
         city,
         country: countryName,
         interests,
+        avatarUploadId,
       })
       router.back()
     } catch (err) {

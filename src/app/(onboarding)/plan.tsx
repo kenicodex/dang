@@ -10,6 +10,8 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { ApiError } from '@/api/client'
 import { useRegisterMutation } from '@/api/hooks/auth.hooks'
+import { useUpdateProfileMutation } from '@/api/hooks/users.hooks'
+import { uploadsApi } from '@/api/services/uploads.service'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
@@ -84,8 +86,10 @@ export default function PlanStepScreen() {
     industry?: string
     country?: string
     city?: string
+    photoUri?: string
   }>()
   const { mutateAsync: register, isPending } = useRegisterMutation()
+  const { mutateAsync: updateProfile } = useUpdateProfileMutation()
   const showToast = useUIStore((s) => s.showToast)
   const [planKey, setPlanKey] = useState<PlanKey>('boss')
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
@@ -118,6 +122,22 @@ export default function PlanStepScreen() {
         city: params.city,
         country: params.country,
       })
+      if (params.photoUri) {
+        // Register signs the user in, so the photo can go through the upload service now.
+        // A failed photo does not block sign-up; the user can add it from Edit Profile.
+        try {
+          const uploaded = await uploadsApi.uploadImage(
+            params.photoUri,
+            'AVATAR',
+          )
+          await updateProfile({ avatarUploadId: uploaded.uploadId })
+        } catch {
+          showToast(
+            'Your photo could not be saved. Add it from Edit Profile.',
+            'info',
+          )
+        }
+      }
       router.push({
         pathname: '/(auth)/verify-email-code',
         params: { firstName, plan: plan.label },

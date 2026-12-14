@@ -29,7 +29,12 @@ export interface UploadedImage {
 }
 
 export type ImageUploadPurpose =
-  typeof POST_MEDIA_PURPOSE | 'CHAT_GROUP_PHOTO' | 'SUPPORT_ATTACHMENT'
+  | typeof POST_MEDIA_PURPOSE
+  | 'CHAT_GROUP_PHOTO'
+  | 'SUPPORT_ATTACHMENT'
+  | 'BUSINESS_LOGO'
+  | 'BUSINESS_PROOF'
+  | 'AVATAR'
 
 export interface UploadsService {
   uploadImage: (

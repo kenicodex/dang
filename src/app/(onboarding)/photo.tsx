@@ -28,8 +28,12 @@ export default function PhotoStepScreen() {
   const [sheetVisible, setSheetVisible] = useState(false)
 
   // Photo is optional. Next and Skip both move on to the location step.
+  // The photo is uploaded on the plan step, once the account exists and the user is signed in.
   const goNext = () =>
-    router.push({ pathname: '/(onboarding)/location', params })
+    router.push({
+      pathname: '/(onboarding)/location',
+      params: { ...params, photoUri: photoUri ?? undefined },
+    })
 
   const handlePickFromLibrary = async () => {
     const result = await pickImageFromLibrary()
