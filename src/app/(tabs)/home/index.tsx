@@ -30,7 +30,6 @@ import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
-import { useEngagementStore } from '@/store/useEngagementStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -299,7 +298,10 @@ export default function HomeScreen() {
         onClose={() => setStreakVisible(false)}
       />
 
-      <DailyIntentionSheet visible={intentionVisible} onDone={saveIntention} />
+      {/* Mounted only while it is shown, so a hidden modal never sits over the page. */}
+      {intentionVisible && (
+        <DailyIntentionSheet visible onDone={saveIntention} />
+      )}
 
       <ProfileSetupSheet
         visible={profileSheetVisible}

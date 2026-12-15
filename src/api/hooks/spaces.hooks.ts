@@ -13,7 +13,12 @@ import type {
   SpaceApplication,
   AssignableSpaceRole,
   SpaceListParams,
+  SpaceMeeting,
+  SpaceMeetingTab,
   SpaceMember,
+  SpaceRules,
+  SpaceStanding,
+  StartLiveRoomInput,
   UpdateSpaceInput,
 } from '@/api/services/spaces.service'
 import { useCommunityStore } from '@/store/useCommunityStore'
@@ -26,6 +31,12 @@ export const spacesKeys = {
   members: (id: string) => [...spacesKeys.all, 'members', id] as const,
   applications: (id: string) =>
     [...spacesKeys.all, 'applications', id] as const,
+  meetings: (id: string, tab?: SpaceMeetingTab) =>
+    [...spacesKeys.all, 'meetings', id, tab ?? 'all'] as const,
+  hands: (id: string, eventId: string) =>
+    [...spacesKeys.all, 'hands', id, eventId] as const,
+  rules: (id: string) => [...spacesKeys.all, 'rules', id] as const,
+  standing: (id: string) => [...spacesKeys.all, 'standing', id] as const,
 }
 
 function patchSpaceMemberCount(
@@ -215,6 +226,206 @@ export function useAssignSpaceMemberRoleMutation() {
           member.memberId === memberId ? { ...member, role } : member,
         ),
       )
+    },
+  })
+}
+
+/* ---------- Live rooms and circle meetings ---------- */
+
+export function useSpaceMeetings(id: string, tab?: SpaceMeetingTab) {
+  return useQuery({
+    queryKey: spacesKeys.meetings(id, tab),
+    queryFn: () => spacesApi.listSpaceMeetings(id, tab),
+    enabled: !!id,
+  })
+}
+
+export function useRaisedHands(id: string, eventId: string, enabled = true) {
+  return useQuery({
+    queryKey: spacesKeys.hands(id, eventId),
+    queryFn: () => spacesApi.listRaisedHands(id, eventId),
+    enabled: enabled && !!id && !!eventId,
+  })
+}
+
+/** Invalidates every meeting list for a space after a change to a live room or meeting. */
+function invalidateMeetings(
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string,
+) {
+  queryClient.invalidateQueries({
+    queryKey: [...spacesKeys.all, 'meetings', id],
+  })
+}
+
+export function useStartLiveRoomMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: StartLiveRoomInput }) =>
+      spacesApi.startLiveRoom(id, input),
+    onSuccess: (_data, { id }) => invalidateMeetings(queryClient, id),
+  })
+}
+
+export function useEndLiveRoomMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      spacesApi.endLiveRoom(id, eventId),
+    onSuccess: (_data, { id }) => invalidateMeetings(queryClient, id),
+  })
+}
+
+export function useCancelLiveRoomMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      eventId,
+      reason,
+    }: {
+      id: string
+      eventId: string
+      reason?: string
+    }) => spacesApi.cancelLiveRoom(id, eventId, reason),
+    onSuccess: (_data, { id }) => invalidateMeetings(queryClient, id),
+  })
+}
+
+export function useRaiseHandMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      spacesApi.raiseHand(id, eventId),
+    onSuccess: (_data, { id, eventId }) =>
+      queryClient.invalidateQueries({
+        queryKey: spacesKeys.hands(id, eventId),
+      }),
+  })
+}
+
+export function useLowerHandMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      spacesApi.lowerHand(id, eventId),
+    onSuccess: (_data, { id, eventId }) =>
+      queryClient.invalidateQueries({
+        queryKey: spacesKeys.hands(id, eventId),
+      }),
+  })
+}
+
+export function useInviteSpeakerMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      eventId,
+      userId,
+    }: {
+      id: string
+      eventId: string
+      userId: string
+    }) => spacesApi.inviteSpeaker(id, eventId, userId),
+    onSuccess: (_data, { id, eventId }) =>
+      queryClient.invalidateQueries({
+        queryKey: spacesKeys.hands(id, eventId),
+      }),
+  })
+}
+
+export function useMoveSpeakerToListenerMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      eventId,
+      userId,
+    }: {
+      id: string
+      eventId: string
+      userId: string
+    }) => spacesApi.moveSpeakerToListener(id, eventId, userId),
+    onSuccess: (_data, { id, eventId }) =>
+      queryClient.invalidateQueries({
+        queryKey: spacesKeys.hands(id, eventId),
+      }),
+  })
+}
+
+export function useMeetingRecordingMutation() {
+  return useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      spacesApi.getMeetingRecording(id, eventId),
+  })
+}
+
+/** Turns "Remind me" on or off for a circle meeting. */
+export function useRemindMeMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      eventId,
+      remind,
+    }: {
+      id: string
+      eventId: string
+      remind: boolean
+    }) =>
+      remind
+        ? spacesApi.remindMe(id, eventId)
+        : spacesApi.cancelRemindMe(id, eventId),
+    onSuccess: (_data, { id }) => invalidateMeetings(queryClient, id),
+  })
+}
+
+export function useJoinMeetingMutation() {
+  return useMutation({
+    mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
+      spacesApi.joinMeeting(id, eventId),
+  })
+}
+
+/* ---------- Circle rules, standing and guidelines ---------- */
+
+export function useSpaceRules(id: string) {
+  return useQuery({
+    queryKey: spacesKeys.rules(id),
+    queryFn: () => spacesApi.getSpaceRules(id),
+    enabled: !!id,
+  })
+}
+
+export function useMyStanding(id: string) {
+  return useQuery({
+    queryKey: spacesKeys.standing(id),
+    queryFn: () => spacesApi.getMyStanding(id),
+    enabled: !!id,
+  })
+}
+
+export function useAcceptGuidelinesMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => spacesApi.acceptGuidelines(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: spacesKeys.rules(id) })
+      queryClient.invalidateQueries({ queryKey: spacesKeys.detail(id) })
+    },
+  })
+}
+
+/* ---------- Read state ---------- */
+
+export function useMarkSpaceReadMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => spacesApi.markSpaceRead(id),
+    onSuccess: (_data, id) => {
+      queryClient.invalidateQueries({ queryKey: spacesKeys.detail(id) })
+      queryClient.invalidateQueries({ queryKey: spacesKeys.list() })
     },
   })
 }

@@ -335,3 +335,12 @@ export function useDeleteAccountMutation() {
     },
   })
 }
+
+/** Open spaces a member is in that the signed-in user has not joined. */
+export function useOpenSpacesIn(userId: string) {
+  return useQuery({
+    queryKey: ['users', 'openSpaces', userId] as const,
+    queryFn: () => usersApi.listOpenSpacesIn(userId),
+    enabled: !!userId,
+  })
+}
