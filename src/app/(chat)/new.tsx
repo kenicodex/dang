@@ -17,7 +17,9 @@ import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import {
   useMemberProfilesByIds,
+  useMemberDirectory,
   useMemberSearch,
+  useRecommendations,
 } from '@/api/hooks/users.hooks'
 import {
   useAddGroupMembers,
@@ -77,6 +79,15 @@ export default function NewMessagesScreen() {
 
   const { data: searchData, isLoading: searchLoading } = useMemberSearch(query)
   const results = query.trim() ? (searchData ?? []) : []
+
+  // Suggested members shown before the user types anything.
+  const { data: recommendations } = useRecommendations()
+  const { data: directory } = useMemberDirectory({ limit: 20, offset: 0 })
+  const recommended = (recommendations ?? []).map((match) => match.profile)
+  // Fall back to the member directory when there are no recommendations.
+  const candidates =
+    recommended.length > 0 ? recommended : (directory?.items ?? [])
+  const suggestions = candidates.filter((m) => !recentSearchIds.includes(m.id))
 
   const isSelected = (id: string) => selected.some((m) => m.id === id)
 
@@ -273,33 +284,44 @@ export default function NewMessagesScreen() {
             </Text>
           )
         ) : (
-          !isGroup &&
-          recents.length > 0 && (
-            <>
-              <View style={styles.sectionHeader}>
-                <Text variant="label" style={styles.sectionLabel}>
-                  Recents
-                </Text>
-                <Pressable onPress={clearRecentSearches} hitSlop={8}>
-                  <Text style={styles.clearAll}>clear all</Text>
-                </Pressable>
-              </View>
-              {recents.map((member) =>
-                memberRow(
-                  member,
-                  <Pressable
-                    style={styles.recentRemove}
-                    onPress={() => removeRecentSearch(member.id)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${member.displayName} from recents`}
-                  >
-                    <Icon name="xmark" size={16} tintColor={theme.text} />
-                  </Pressable>,
-                ),
-              )}
-            </>
-          )
+          <>
+            {!isGroup && recents.length > 0 && (
+              <>
+                <View style={styles.sectionHeader}>
+                  <Text variant="label" style={styles.sectionLabel}>
+                    Recents
+                  </Text>
+                  <Pressable onPress={clearRecentSearches} hitSlop={8}>
+                    <Text style={styles.clearAll}>clear all</Text>
+                  </Pressable>
+                </View>
+                {recents.map((member) =>
+                  memberRow(
+                    member,
+                    <Pressable
+                      style={styles.recentRemove}
+                      onPress={() => removeRecentSearch(member.id)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${member.displayName} from recents`}
+                    >
+                      <Icon name="xmark" size={16} tintColor={theme.text} />
+                    </Pressable>,
+                  ),
+                )}
+              </>
+            )}
+            {suggestions.length > 0 && (
+              <>
+                <View style={styles.sectionHeader}>
+                  <Text variant="label" style={styles.sectionLabel}>
+                    Suggested
+                  </Text>
+                </View>
+                {suggestions.map((member) => memberRow(member))}
+              </>
+            )}
+          </>
         )}
       </ScrollView>
 

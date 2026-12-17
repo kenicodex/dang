@@ -14,6 +14,7 @@ export interface ChatIdentity {
   id: string
   displayName?: string
   avatarUrl?: string
+  handle?: string
 }
 
 export function getChatClient(): StreamChat | null {
@@ -40,6 +41,8 @@ export function connectChat(identity: ChatIdentity): Promise<StreamChat> {
         id: userId ?? identity.id,
         name: identity.displayName,
         image: identity.avatarUrl,
+        // Custom field: lets other members see a readable handle instead of the user ID.
+        ...(identity.handle ? { handle: identity.handle } : {}),
       },
       token,
     )

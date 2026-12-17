@@ -39,6 +39,7 @@ export default function MessagesScreen() {
     0,
   )
 
+  console.log({ personalThreads })
   const openThread = (id: string) => router.push(`/(chat)/thread/${id}`)
 
   return (

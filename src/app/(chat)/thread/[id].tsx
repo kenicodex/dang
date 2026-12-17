@@ -312,7 +312,7 @@ export default function ChatThreadScreen() {
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={insets.top + 56}
+        keyboardVerticalOffset={0}
       >
         {messages.length === 0 ? (
           <View style={styles.emptyBody}>

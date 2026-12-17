@@ -70,13 +70,14 @@ export function useChatClient() {
   const userId = user?.id
   const displayName = user?.displayName
   const avatarUrl = user?.avatarUrl
+  const handle = user?.handle
   const [client, setClient] = useState<StreamChat | null>(null)
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    connectChat({ id: userId, displayName, avatarUrl })
+    connectChat({ id: userId, displayName, avatarUrl, handle })
       .then((c) => {
         if (!cancelled) setClient(c)
       })
@@ -114,7 +115,11 @@ export function toThreadSummary(
     title: isGroup
       ? (data?.name ?? 'Group chat')
       : (otherUser?.name ?? otherUser?.id ?? 'Chat'),
-    handle: otherUser?.id,
+    // Show the member's readable handle, never the raw user ID.
+    handle: (() => {
+      const h = (otherUser as { handle?: unknown } | undefined)?.handle
+      return typeof h === 'string' ? h : undefined
+    })(),
     avatarUrl: isGroup ? data?.image : otherUser?.image,
     memberCount: members.length,
     preview: last?.text ?? '',
@@ -258,6 +263,8 @@ export function useChatThread(
         if (cancelled) return
         setChannel(ch)
         setError(null)
+        // Opening the chat clears its unread count.
+        ch.markRead().catch(() => undefined)
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e)
@@ -267,6 +274,10 @@ export function useChatThread(
       })
 
     const sub = ch.on((event) => {
+      if (event.type === 'message.new') {
+        // Messages arriving while the chat is open are read immediately.
+        ch.markRead().catch(() => undefined)
+      }
       if (event.type && THREAD_EVENTS.has(event.type)) {
         setRevision((r) => r + 1)
       }
