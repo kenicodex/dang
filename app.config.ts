@@ -50,7 +50,14 @@ const config: ExpoConfig = {
       // UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption and RCTFatal on launch.
       UIApplicationSceneManifest: {
         UIApplicationSupportsMultipleScenes: false,
-        UISceneConfigurations: {},
+        UISceneConfigurations: {
+          UIWindowSceneSessionRoleApplication: [
+            {
+              UISceneConfigurationName: 'Default Configuration',
+              UISceneDelegateClassName: '$(PRODUCT_MODULE_NAME).SceneDelegate',
+            },
+          ],
+        },
       },
     },
   },
