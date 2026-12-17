@@ -2,7 +2,6 @@ import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
 import {
   TextInput,
-  TextInputInstance,
   TextInputKeyPressEvent,
   View,
   StyleSheet,
@@ -33,7 +32,7 @@ export function OtpInput({
   horizontalInset = 48,
 }: OtpInputProps) {
   const theme = useTheme()
-  const inputs = useRef<Array<TextInputInstance | null>>([])
+  const inputs = useRef<Array<TextInput | null>>([])
   const { width: screenWidth } = useWindowDimensions()
 
   const availableWidth = screenWidth - horizontalInset
