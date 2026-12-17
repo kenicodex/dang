@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '23',
+    buildNumber: '24',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
@@ -63,7 +63,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
-    versionCode: 23,
+    versionCode: 24,
   },
   web: {
     output: 'static',
