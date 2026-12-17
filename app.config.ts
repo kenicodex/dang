@@ -99,6 +99,8 @@ const config: ExpoConfig = {
       {
         calendarPermission:
           'Allow $(PRODUCT_NAME) to add events you RSVP to into your calendar.',
+        remindersPermission:
+          'Allow $(PRODUCT_NAME) to add reminders for live sessions and events you follow.',
       },
     ],
     [
