@@ -64,6 +64,7 @@ export function toLegacyPost(post: ApiPost): LegacyPost {
     hasBookmarked: post.savedByMe ?? false,
     timeAgo: timeAgo(post.createdAt),
     attachments: attachmentsFor(post),
+    live: post.live ?? null,
     moderationStatus: STATUS_MAP[post.moderationStatus] ?? 'pending',
     createdAt: new Date(post.createdAt),
     updatedAt: new Date(post.updatedAt),
@@ -73,8 +74,11 @@ export function toLegacyPost(post: ApiPost): LegacyPost {
 /** Builds a nested reply tree from the flat `parentId`-linked list `GET /posts/{id}/thread` returns. */
 export function buildReplyTree(rootId: string, posts: ApiPost[]): Reply[] {
   const byParent = new Map<string, ApiPost[]>()
+  // A reply whose parent is not in this thread is shown under the root, not dropped.
+  const ids = new Set(posts.map((post) => post.id))
   posts.forEach((post) => {
-    const parent = post.parentId ?? rootId
+    const parent =
+      post.parentId && ids.has(post.parentId) ? post.parentId : rootId
     const list = byParent.get(parent) ?? []
     list.push(post)
     byParent.set(parent, list)
@@ -86,6 +90,15 @@ export function buildReplyTree(rootId: string, posts: ApiPost[]): Reply[] {
       postId: rootId,
       parentReplyId:
         post.parentId && post.parentId !== rootId ? post.parentId : undefined,
+      authorId: post.authorId ?? post.author?.id,
+      author: post.author
+        ? {
+            id: post.author.id,
+            displayName: post.author.displayName,
+            handle: post.author.handle ?? '',
+            avatarUrl: post.author.avatarUrl ?? undefined,
+          }
+        : undefined,
       content: post.body,
       isAnonymous: post.isAnonymous,
       likeCount: post.reactionCounts?.LIKE ?? 0,

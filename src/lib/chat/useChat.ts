@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { nsToDate } from 'stream-chat'
 import type { Channel, LocalMessage, StreamChat } from 'stream-chat'
 
@@ -27,6 +27,9 @@ const LIST_EVENTS = new Set([
   'member.updated',
   'read.updated',
 ])
+
+/** A shared empty list, so memoized values do not change identity between renders. */
+const NO_MESSAGES: LocalMessage[] = []
 
 const THREAD_EVENTS = new Set([
   'message.new',
@@ -133,6 +136,9 @@ export function toChatMessage(
   meId: string | undefined,
 ): ChatMessage {
   const fromMe = message.user?.id === meId
+  const photo = (message.attachments ?? []).find(
+    (a) => a.type === 'image' && (a.image_url || a.thumb_url),
+  )
   return {
     id: message.id,
     threadId,
@@ -142,10 +148,38 @@ export function toChatMessage(
     senderAvatarUrl: message.user?.image,
     kind: 'text',
     content: message.type === 'deleted' ? undefined : message.text,
+    image: photo
+      ? { url: (photo.image_url ?? photo.thumb_url) as string }
+      : undefined,
     time: formatChatTime(nsToDate(message.created_at)),
     status: fromMe ? 'sent' : undefined,
     quoted: message.quoted_message?.text,
     isPinned: message.pinned === true,
+  }
+}
+
+interface PendingPhoto {
+  id: string
+  uri: string
+  failed: boolean
+}
+
+/** A photo that is still uploading, shown straight away with its local image. */
+function toPendingMessage(
+  photo: PendingPhoto,
+  threadId: string,
+  meId: string | undefined,
+): ChatMessage {
+  return {
+    id: photo.id,
+    threadId,
+    fromMe: true,
+    senderId: meId,
+    kind: 'text',
+    content: photo.failed ? "Photo didn't send" : undefined,
+    image: { url: photo.uri },
+    time: photo.failed ? 'Failed' : 'Sending…',
+    status: undefined,
   }
 }
 
@@ -252,8 +286,8 @@ export function useChatThread(
   // `revision` changes on every event and paginator update, so this re-reads the list.
   const latest: LocalMessage[] =
     channel && revision >= 0
-      ? (channel.messagePaginator.state.getLatestValue().items ?? [])
-      : []
+      ? (channel.messagePaginator.state.getLatestValue().items ?? NO_MESSAGES)
+      : NO_MESSAGES
 
   const send = async (text: string, quotedMessageId?: string) => {
     if (!channel) return
@@ -263,6 +297,40 @@ export function useChatThread(
         ...(quotedMessageId ? { quoted_message_id: quotedMessageId } : {}),
       },
     })
+  }
+
+  /** Uploads a picked photo to the channel, then posts it as an image message. */
+  /** Photos still uploading (or failed), shown in the list before the server copy exists. */
+  const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([])
+
+  const sendImage = async (uri: string) => {
+    if (!channel) return
+    const localId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    setPendingPhotos((list) => [...list, { id: localId, uri, failed: false }])
+    const name = uri.split('?')[0].split('/').pop() || `photo-${Date.now()}.jpg`
+    const type = /\.png$/i.test(name) ? 'image/png' : 'image/jpeg'
+    try {
+      const upload = await channel.uploadImage({ file: { uri, name, type } })
+      if (!upload.file) throw new Error('Upload returned no file')
+      await channel.sendMessage({
+        message: {
+          attachments: [
+            {
+              type: 'image',
+              image_url: upload.file,
+              fallback: name,
+              custom: {},
+            },
+          ],
+        },
+      })
+      setPendingPhotos((list) => list.filter((p) => p.id !== localId))
+    } catch (error) {
+      setPendingPhotos((list) =>
+        list.map((p) => (p.id === localId ? { ...p, failed: true } : p)),
+      )
+      throw error
+    }
   }
 
   const remove = async (messageId: string) => {
@@ -279,6 +347,16 @@ export function useChatThread(
     }
   }
 
+  // Rebuilt only when the paginator's list or the pending photos change, not on every render.
+  const messages = useMemo(
+    () => [
+      ...latest.map((m) => toChatMessage(m, channelId, userId)),
+      ...pendingPhotos.map((p) => toPendingMessage(p, channelId, userId)),
+    ],
+    // `latest` is the paginator's own array, so its identity changes only with its contents.
+    [latest, pendingPhotos, channelId, userId],
+  )
+
   const data = channel?.data as ChannelData | undefined
 
   return {
@@ -286,10 +364,11 @@ export function useChatThread(
     thread: channel ? toThreadSummary(channel, userId) : undefined,
     roster: channel ? toRoster(channel, userId) : [],
     createdById: data?.created_by?.id,
-    messages: latest.map((m) => toChatMessage(m, channelId, userId)),
+    messages,
     loading,
     error,
     send,
+    sendImage,
     remove,
     togglePin,
   }

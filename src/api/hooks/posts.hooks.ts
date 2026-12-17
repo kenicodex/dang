@@ -15,6 +15,7 @@ import type {
   ReactionType,
   RepostInput,
   SearchPostsParams,
+  SpacePostsParams,
   UnmaskPostInput,
   UpdatePostInput,
   UserPostsParams,
@@ -102,7 +103,7 @@ export function useFeed(params?: FeedParams) {
   })
 }
 
-export function useSpacePosts(spaceId: string, params?: FeedParams) {
+export function useSpacePosts(spaceId: string, params?: SpacePostsParams) {
   return useQuery({
     queryKey: postsKeys.space(spaceId, params),
     queryFn: () => postsApi.listSpacePosts(spaceId, params),
@@ -153,6 +154,11 @@ export function useCreatePostMutation() {
       })
       queryClient.invalidateQueries({
         queryKey: [...postsKeys.all, 'feed'],
+        refetchType,
+      })
+      // Replies live inside thread caches, so a new reply must refresh every open thread.
+      queryClient.invalidateQueries({
+        queryKey: [...postsKeys.all, 'thread'],
         refetchType,
       })
     },

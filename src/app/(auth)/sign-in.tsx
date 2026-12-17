@@ -23,7 +23,6 @@ export default function SignInScreen() {
   const handleSignIn = async () => {
     try {
       const res = await login({ email: email.trim(), password })
-      console.log({ res }, res.user?.profile)
       const message = `Welcome back, ${email.trim()}!`
       showToast(message, 'success')
       router.replace('/home')

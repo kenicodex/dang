@@ -21,6 +21,7 @@ import type {
   StartLiveRoomInput,
   UpdateSpaceInput,
 } from '@/api/services/spaces.service'
+import { postsKeys } from '@/api/hooks/posts.hooks'
 import { useCommunityStore } from '@/store/useCommunityStore'
 
 export const spacesKeys = {
@@ -382,9 +383,14 @@ export function useRemindMeMutation() {
 }
 
 export function useJoinMeetingMutation() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, eventId }: { id: string; eventId: string }) =>
       spacesApi.joinMeeting(id, eventId),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: spacesKeys.meetings(id) })
+      queryClient.invalidateQueries({ queryKey: postsKeys.space(id) })
+    },
   })
 }
 

@@ -118,9 +118,7 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
 
       <View style={styles.circleInfo}>
         <View style={styles.circleTitleRow}>
-          <Text style={[styles.name, { color: theme.text }]}>
-            {thread.title}
-          </Text>
+          <Text style={[styles.name, styles.cardText]}>{thread.title}</Text>
           {thread.circle?.isPrivate && (
             <View style={styles.privatePill}>
               <Icon
@@ -136,14 +134,14 @@ function CircleThreadRow({ thread, onPress }: ThreadRowProps) {
           Hosted by {thread.circle?.hostedBy}
         </Text>
         <Text
-          style={[styles.circleDescription, { color: theme.textMuted }]}
+          style={[styles.circleDescription, styles.cardTextMuted]}
           numberOfLines={2}
         >
           {thread.circle?.description}
         </Text>
       </View>
 
-      <Icon name="chevron.right" size={16} tintColor={theme.textSoft} />
+      <Icon name="chevron.right" size={16} tintColor={colors.light.textSoft} />
     </Pressable>
   )
 }
@@ -211,6 +209,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     color: colors.light.neutral.white,
+  },
+  // The group card keeps a light background, so its text keeps the light-mode colors in dark mode.
+  cardText: {
+    color: colors.light.text,
+  },
+  cardTextMuted: {
+    color: colors.light.textMuted,
   },
   circleCard: {
     flexDirection: 'row',

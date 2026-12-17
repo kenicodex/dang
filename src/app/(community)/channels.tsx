@@ -1,21 +1,21 @@
 import { EmptyState } from '@/components/ui'
-import { useTheme } from '@/hooks/use-theme'
-import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
-import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
+import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
+import { useTheme } from '@/hooks/use-theme'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { SpaceCard } from '@/components/community/SpaceCard'
 import { CATEGORIES } from '@/components/community/spaces.data'
 import { Avatar } from '@/components/ui/Avatar'
-import { Text } from '@/components/ui/Text'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
-import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useAuthStore, useCommunityStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type Tab = 'discover' | 'mine'
 
@@ -34,7 +34,6 @@ export default function SpacesScreen() {
     category === 'All' ? undefined : { category },
   )
   const spaces = spacesPage?.items ?? []
-
   // Each page filters its own list, so swiping never shows the other tab's spaces.
   const visibleFor = (page: Tab) =>
     page === 'mine'

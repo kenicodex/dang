@@ -144,8 +144,8 @@ export async function restoreSession() {
         user,
         isAuthenticated: true,
       }))
-    } catch (err) {
-      console.warn('[auth] could not load /users/me on launch', err)
+    } catch {
+      // Launch continues signed out if the profile cannot be loaded.
     }
     return useAuthStore.getState().user
   } finally {
@@ -216,6 +216,14 @@ export function useRequestPasswordResetMutation() {
   return useMutation({ mutationFn: authApi.requestPasswordReset })
 }
 
+/** Checks a reset code before the new-password step. Does not use the code up. */
+export function useCheckPasswordResetCodeMutation() {
+  return useMutation({
+    mutationFn: (input: { email: string; code: string }) =>
+      authApi.checkPasswordResetCode(input),
+  })
+}
+
 export function useResetPasswordMutation() {
   return useMutation({
     mutationFn: (input: PasswordResetInput) => authApi.resetPassword(input),
@@ -238,7 +246,15 @@ export function useResendEmailVerificationMutation() {
 
 export function useRequestEmailChangeMutation() {
   return useMutation({
-    mutationFn: (newEmail: string) => authApi.requestEmailChange({ newEmail }),
+    mutationFn: (input: { newEmail: string; currentPassword: string }) =>
+      authApi.requestEmailChange(input),
+  })
+}
+
+/** Members confirm the email change with the 6-digit code sent to the new address. */
+export function useConfirmEmailChangeCodeMutation() {
+  return useMutation({
+    mutationFn: (code: string) => authApi.confirmEmailChangeCode({ code }),
   })
 }
 
@@ -248,7 +264,8 @@ export function useConfirmEmailChangeMutation() {
 
 export function useRequestPhoneChangeMutation() {
   return useMutation({
-    mutationFn: (newPhone: string) => authApi.requestPhoneChange({ newPhone }),
+    mutationFn: (input: { newPhone: string; currentPassword: string }) =>
+      authApi.requestPhoneChange(input),
   })
 }
 

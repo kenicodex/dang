@@ -1,23 +1,24 @@
-import { useMemo, useState } from 'react'
+import { ApiError } from '@/api/client'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
+import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { useCourses } from '@/api/hooks/learning.hooks'
-import { useCheckInMutation } from '@/api/hooks/streaks.hooks'
 import { useJourneyToday } from '@/api/hooks/journey.hooks'
-import { API_MOOD, moodKeyFromApi, type MoodKey } from '@/components/home/moods'
-import { useUIStore } from '@/store/useUIStore'
-import { useRecommendations } from '@/api/hooks/users.hooks'
+import { useCourses } from '@/api/hooks/learning.hooks'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { useCheckInMutation } from '@/api/hooks/streaks.hooks'
+import { useRecommendations } from '@/api/hooks/users.hooks'
+import { API_MOOD, moodKeyFromApi, type MoodKey } from '@/components/home/moods'
 import { Avatar } from '@/components/ui/Avatar'
-import { PeopleNearbySkeleton } from '@/components/ui/LoadingScreens'
 import { Icon } from '@/components/ui/Icon'
+import { PeopleNearbySkeleton } from '@/components/ui/LoadingScreens'
 import { Text } from '@/components/ui/Text'
 import { initialsOf } from '@/lib/initials'
 import { useCommunityStore } from '@/store/useCommunityStore'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
 const MOODS: { key: MoodKey; emoji: string; label: string }[] = [
@@ -54,9 +55,17 @@ export function DangHub() {
     checkIn.mutate(
       { mood: API_MOOD[key] },
       {
-        onError: () => {
+        onError: (error) => {
           setPickedMood(null)
-          showToast('Could not save your mood. Please try again.', 'error')
+          // Show the server's reason when it gives one, so a failed save can be diagnosed.
+          const reason =
+            error instanceof ApiError && error.message
+              ? ` (${error.message})`
+              : ''
+          showToast(
+            `Could not save your mood. Please try again.${reason}`,
+            'error',
+          )
         },
       },
     )
@@ -237,7 +246,9 @@ export function DangHub() {
                 {latestCourse.title}
               </Text>
               <View style={styles.durationChip}>
-                <Text style={[styles.durationText, { color: theme.text }]}>
+                <Text
+                  style={[styles.durationText, { color: colors.light.text }]}
+                >
                   {latestCourse.duration} watch
                 </Text>
               </View>

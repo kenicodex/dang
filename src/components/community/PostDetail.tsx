@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { AnonymousAvatar } from './AnonymousAvatar'
 import { colors } from '@/theme/colors'
+import { PostHtml } from '@/lib/html/postHtml'
 import type { Post } from '@/types/community'
 
 interface PostDetailProps {
@@ -63,9 +64,7 @@ export function PostDetail({
         </Pressable>
       </View>
 
-      <Text variant="body" style={styles.content}>
-        {post.content}
-      </Text>
+      <PostHtml body={post.content} color={theme.text} style={styles.content} />
 
       {post.tags?.[0] && (
         <View style={styles.tagPill}>

@@ -143,7 +143,7 @@ export function ProfileSetupSheet({
                 <View style={styles.itemText}>
                   <Text
                     style={[
-                      [styles.itemTitle, { color: theme.text }],
+                      [styles.itemTitle, { color: colors.light.text }],
                       item.done && styles.itemTitleDone,
                     ]}
                   >

@@ -12,6 +12,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { ProfileSkeleton } from '@/components/ui/LoadingScreens'
+import { PageError } from '@/components/ui/PageStates'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
@@ -35,7 +36,12 @@ export default function ProfileScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
-  const { data: member, isLoading: memberLoading } = useMemberProfile(id ?? '')
+  const {
+    data: member,
+    isLoading: memberLoading,
+    isError: memberError,
+    refetch: refetchMember,
+  } = useMemberProfile(id ?? '')
   const { data: spacesPage } = useSpaces()
   const { data: postsPage, isLoading: postsLoading } = useUserPosts(id ?? '', {
     tab: 'posts',
@@ -75,11 +81,18 @@ export default function ProfileScreen() {
     () => (repliesPage?.items ?? []).map((post) => toLegacyPost(post)),
     [repliesPage],
   )
-  const reposts = repostsData.map((repost) => ({
-    id: repost.id,
-    comment: repost.comment,
-    post: toLegacyPost(repost.post),
-  }))
+  // A repost whose original post was deleted comes back without it, so skip those rows.
+  const reposts = useMemo(
+    () =>
+      repostsData
+        .filter((repost) => !!repost.post)
+        .map((repost) => ({
+          id: repost.id,
+          comment: repost.comment,
+          post: toLegacyPost(repost.post),
+        })),
+    [repostsData],
+  )
   const media = useMemo(
     () =>
       (mediaPage?.items ?? []).flatMap((post) =>
@@ -98,6 +111,16 @@ export default function ProfileScreen() {
 
   if (memberLoading) {
     return <ProfileSkeleton />
+  }
+
+  if (memberError) {
+    return (
+      <PageError
+        title="Couldn't load this profile"
+        description="Check your connection and try again."
+        onRetry={() => void refetchMember()}
+      />
+    )
   }
 
   if (!member) {

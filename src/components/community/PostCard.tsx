@@ -1,4 +1,4 @@
-import React, { memo } from 'react'
+import React, { memo, useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { Share, View, Pressable, StyleSheet } from 'react-native'
@@ -13,6 +13,10 @@ import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
 import { AnonymousAvatar } from './AnonymousAvatar'
 import { StatusDot } from './StatusDot'
+import { LiveRoomCard } from './LiveRoomCard'
+import { PostHtml } from '@/lib/html/postHtml'
+
+const COLLAPSED_LINES = 6
 
 interface PostCardProps {
   post: Post
@@ -42,6 +46,13 @@ function PostCardBase({
   const engagement = usePostEngagement(post)
   const { liked, saved, reposted, likeCount } = engagement
   const hasEngagement = (post.replyCount || 0) > 0 || likeCount > 0
+  // Long bodies collapse to a few lines with a "See more" toggle. Expanding happens here, not on the single post.
+  const [expanded, setExpanded] = useState(false)
+  const [overflows, setOverflows] = useState(false)
+  const onBodyLayout = (event: { nativeEvent: { lines: unknown[] } }) => {
+    // Once the body has been clipped it stays flagged, even while collapsed.
+    if (event.nativeEvent.lines.length >= COLLAPSED_LINES) setOverflows(true)
+  }
 
   // Defaults, used when the parent does not pass its own handler.
   const defaultReply = () => router.push(`/(community)/thread/${post.id}`)
@@ -96,13 +107,34 @@ function PostCardBase({
         </View>
 
         <View style={styles.content}>
-          <Text variant="body">{post.content}</Text>
+          <PostHtml
+            body={post.content}
+            color={theme.text}
+            numberOfLines={expanded ? undefined : COLLAPSED_LINES}
+            onTextLayout={onBodyLayout}
+          />
+          {overflows && (
+            <Pressable
+              onPress={() => setExpanded((v) => !v)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={expanded ? 'Show less' : 'See more'}
+            >
+              <Text variant="caption" style={styles.seeMore}>
+                {expanded ? 'See less' : 'See more'}
+              </Text>
+            </Pressable>
+          )}
           {tag && (
             <View style={styles.tagPill}>
               <Text style={styles.tagPillText}>#{tag}</Text>
             </View>
           )}
         </View>
+
+        {post.live && (
+          <LiveRoomCard live={post.live} spaceId={post.channelId} />
+        )}
 
         {post.attachments?.[0]?.type === 'image' && (
           <View
@@ -216,6 +248,10 @@ function PostCardBase({
 const styles = StyleSheet.create({
   card: {
     marginBottom: 12,
+  },
+  seeMore: {
+    marginTop: 4,
+    fontWeight: '600',
   },
   header: {
     flexDirection: 'row',

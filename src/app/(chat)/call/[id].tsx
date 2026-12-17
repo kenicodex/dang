@@ -48,7 +48,6 @@ export default function ActiveCallScreen() {
   const [videoOn, setVideoOn] = useState(kind === 'video')
   const [micOn, setMicOn] = useState(true)
   const [speakerOn, setSpeakerOn] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const attempted = useRef(false)
 
@@ -76,15 +75,6 @@ export default function ActiveCallScreen() {
     }
     begin()
   }, [id, mode, startCall, joinCall])
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(interval)
-  }, [])
-
-  const seconds = startedAt
-    ? Math.max(0, Math.floor((now - startedAt) / 1000))
-    : 0
 
   const leave = () => {
     if (!session) {
@@ -168,7 +158,7 @@ export default function ActiveCallScreen() {
               <View
                 style={[styles.timerDot, { backgroundColor: theme.danger }]}
               />
-              <Text style={styles.timerText}>{formatTimer(seconds)}</Text>
+              <CallTimer startedAt={startedAt} />
             </View>
             {session?.joinUrl ? (
               <Pressable
@@ -387,3 +377,17 @@ const styles = StyleSheet.create({
   },
   controlButtonDanger: {},
 })
+
+/** Ticks once a second on its own, so the rest of the call screen does not re-render each tick. */
+function CallTimer({ startedAt }: { startedAt: number | null }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!startedAt) return
+    const interval = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(interval)
+  }, [startedAt])
+  const seconds = startedAt
+    ? Math.max(0, Math.floor((now - startedAt) / 1000))
+    : 0
+  return <Text style={styles.timerText}>{formatTimer(seconds)}</Text>
+}

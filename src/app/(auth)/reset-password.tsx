@@ -43,7 +43,7 @@ export default function ResetPasswordScreen() {
     if (!hasParams) return
     try {
       const response = await resetPassword({ email, code, newPassword })
-      if (response.success) {
+      if (response.reset) {
         setDone(true)
       } else {
         showToast('That reset code is invalid or has expired.', 'error')

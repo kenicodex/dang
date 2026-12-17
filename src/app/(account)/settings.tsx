@@ -1,16 +1,9 @@
 import { useAppearanceStore } from '@/store/useAppearanceStore'
 import { useTheme } from '@/hooks/use-theme'
-import type { AppearancePreference } from '@/theme/themes'
+import type { AppearancePreference, ThemeTokens } from '@/theme/themes'
 import { BackButton } from '@/components/ui/BackButton'
 import { ReactNode, useEffect, useState } from 'react'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -21,14 +14,12 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Sheet } from '@/components/ui/Sheet'
-import { OtpInput } from '@/components/flow/OtpInput'
+import { EmailChangeSheet } from '@/components/account/EmailChangeSheet'
+import { PhoneChangeSheet } from '@/components/account/PhoneChangeSheet'
 import { NO_PROFILE } from '@/components/account/profile.data'
 import { ApiError } from '@/api/client'
 import {
-  useConfirmPhoneChangeMutation,
   useLogoutMutation,
-  useRequestEmailChangeMutation,
-  useRequestPhoneChangeMutation,
   useRevokeOtherSessionsMutation,
   useRevokeSessionMutation,
   useSessions,
@@ -37,6 +28,7 @@ import { useBlockedAccounts } from '@/api/hooks/users.hooks'
 import { currentAppVersion } from '@/services/appUpdate'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
+import * as Updates from 'expo-updates'
 import { colors } from '@/theme/colors'
 import type { AuthSessionInfo } from '@/types/auth'
 import { initialsOf } from '@/lib/initials'
@@ -44,25 +36,20 @@ import { EmptyState } from '@/components/ui/EmptyState'
 
 type RowTone = 'default' | 'warning' | 'danger'
 
-const TONE_COLORS: Record<
-  RowTone,
-  { bg: string; icon: string; title: string }
-> = {
-  default: {
-    bg: colors.light.primary[50],
-    icon: colors.light.primary[600],
-    title: colors.light.text,
-  },
-  warning: {
-    bg: colors.light.semantic.warningBg,
-    icon: colors.light.semantic.warning,
-    title: colors.light.semantic.warning,
-  },
-  danger: {
-    bg: colors.light.semantic.errorBg,
-    icon: colors.light.semantic.error,
-    title: colors.light.semantic.error,
-  },
+// Tones read from the active theme so they stay legible in dark mode.
+function toneColorsFor(theme: ThemeTokens, tone: RowTone) {
+  switch (tone) {
+    case 'warning':
+      return {
+        bg: theme.warningSoft,
+        icon: theme.warning,
+        title: theme.warning,
+      }
+    case 'danger':
+      return { bg: theme.dangerSoft, icon: theme.danger, title: theme.danger }
+    default:
+      return { bg: theme.brandSoft, icon: theme.brandText, title: theme.text }
+  }
 }
 
 function formatJoined(date: Date | undefined) {
@@ -148,7 +135,7 @@ function SettingsRow({
   isFirst?: boolean
 }) {
   const theme = useTheme()
-  const toneColors = TONE_COLORS[tone]
+  const toneColors = toneColorsFor(theme, tone)
   return (
     <Pressable
       style={[
@@ -186,22 +173,23 @@ export default function SettingsScreen() {
   const theme = useTheme()
   const appearance = useAppearanceStore((s) => s.preference)
   const setAppearance = useAppearanceStore((s) => s.setPreference)
-  const cycleAppearance = () =>
-    setAppearance(
+  const cycleAppearance = async () => {
+    const next =
       APPEARANCE_ORDER[
         (APPEARANCE_ORDER.indexOf(appearance) + 1) % APPEARANCE_ORDER.length
-      ],
-    )
+      ]
+    await setAppearance(next)
+    // Match device: reload so the app picks up the device's current theme from a fresh start.
+    if (next === 'system') {
+      try {
+        await Updates.reloadAsync()
+      } catch {
+        // Reload is unavailable in some development builds; the theme still applies on next launch.
+      }
+    }
+  }
   const authUser = useAuthStore((s) => s.user)
   const { mutate: logout } = useLogoutMutation()
-  const { mutateAsync: requestEmailChange, isPending: isEmailChangePending } =
-    useRequestEmailChangeMutation()
-  const { mutateAsync: requestPhoneChange, isPending: isSendPhoneOtpPending } =
-    useRequestPhoneChangeMutation()
-  const {
-    mutateAsync: confirmPhoneChange,
-    isPending: isConfirmPhoneChangePending,
-  } = useConfirmPhoneChangeMutation()
   const { mutateAsync: revokeSession } = useRevokeSessionMutation()
   const { mutateAsync: revokeOtherSessions } = useRevokeOtherSessionsMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -218,67 +206,6 @@ export default function SettingsScreen() {
   const [logoutSheetVisible, setLogoutSheetVisible] = useState(false)
 
   const { data: blockedAccounts = [] } = useBlockedAccounts(blockedSheetVisible)
-
-  const [newEmail, setNewEmail] = useState('')
-  const [newPhone, setNewPhone] = useState('')
-  const [phoneStep, setPhoneStep] = useState<'enter' | 'code'>('enter')
-  const [phoneCode, setPhoneCode] = useState('')
-
-  const closeEmailSheet = () => {
-    setEmailSheetVisible(false)
-    setNewEmail('')
-  }
-
-  const closePhoneSheet = () => {
-    setPhoneSheetVisible(false)
-    setPhoneStep('enter')
-    setNewPhone('')
-    setPhoneCode('')
-  }
-
-  const handleSendEmailVerification = async () => {
-    try {
-      await requestEmailChange(newEmail.trim())
-      showToast('Verification link sent to your new email address.', 'success')
-      closeEmailSheet()
-    } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Could not send verification email.'
-      showToast(message, 'error')
-    }
-  }
-
-  const handleSendPhoneOtp = async () => {
-    try {
-      await requestPhoneChange(`+234${newPhone.trim()}`)
-      setPhoneStep('code')
-    } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'Could not send verification code.'
-      showToast(message, 'error')
-    }
-  }
-
-  const handleConfirmPhoneChange = async () => {
-    try {
-      await confirmPhoneChange({
-        newPhone: `+234${newPhone.trim()}`,
-        code: phoneCode,
-      })
-      showToast('Phone number updated.', 'success')
-      closePhoneSheet()
-    } catch (err) {
-      const message =
-        err instanceof ApiError
-          ? err.message
-          : 'That code didn’t work. Please try again.'
-      showToast(message, 'error')
-    }
-  }
 
   const handleLogout = () => {
     setLogoutSheetVisible(false)
@@ -558,141 +485,15 @@ export default function SettingsScreen() {
         </Text>
       </ScrollView>
 
-      <Sheet
+      <EmailChangeSheet
         visible={emailSheetVisible}
-        onClose={closeEmailSheet}
-        title="Update Email Address"
-      >
-        <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
-          Email Address
-        </Text>
-        <TextInput
-          value={newEmail}
-          onChangeText={setNewEmail}
-          placeholder="Email address"
-          placeholderTextColor={theme.textSoft}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          style={[
-            [
-              styles.sheetInput,
-              { borderColor: theme.border, color: theme.text },
-            ],
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-        />
-        <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
-          A verification link will be sent to your new email address.
-        </Text>
-        <Button
-          title="Send Verification"
-          disabled={!newEmail.trim()}
-          loading={isEmailChangePending}
-          style={styles.sheetButton}
-          onPress={handleSendEmailVerification}
-        />
-        <Pressable style={styles.sheetCancel} onPress={closeEmailSheet}>
-          <Text style={[styles.sheetCancelText, { color: theme.textMuted }]}>
-            Cancel
-          </Text>
-        </Pressable>
-      </Sheet>
+        onClose={() => setEmailSheetVisible(false)}
+      />
 
-      <Sheet
+      <PhoneChangeSheet
         visible={phoneSheetVisible}
-        onClose={closePhoneSheet}
-        title="Update Phone Number"
-      >
-        {phoneStep === 'enter' ? (
-          <>
-            <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
-              Phone Number
-            </Text>
-            <View style={styles.phoneRow}>
-              <View
-                style={[
-                  [styles.phoneCode, { borderColor: theme.border }],
-                  { backgroundColor: theme.surface },
-                  { backgroundColor: theme.surface },
-                ]}
-              >
-                <Text style={[styles.phoneCodeText, { color: theme.text }]}>
-                  +234
-                </Text>
-                <Icon
-                  name="chevron.down"
-                  size={11}
-                  tintColor={theme.textSoft}
-                />
-              </View>
-              <TextInput
-                value={newPhone}
-                onChangeText={setNewPhone}
-                placeholder="8219876123"
-                placeholderTextColor={theme.textSoft}
-                keyboardType="phone-pad"
-                style={[
-                  [
-                    styles.sheetInput,
-                    { borderColor: theme.border, color: theme.text },
-                  ],
-                  { backgroundColor: theme.surface },
-                  styles.phoneInput,
-                ]}
-              />
-            </View>
-            <Text style={[styles.sheetHelper, { color: theme.textMuted }]}>
-              A verification code will be sent to your new phone number.
-            </Text>
-            <Button
-              title="Send Code"
-              disabled={!newPhone.trim()}
-              loading={isSendPhoneOtpPending}
-              style={styles.sheetButton}
-              onPress={handleSendPhoneOtp}
-            />
-            <Pressable style={styles.sheetCancel} onPress={closePhoneSheet}>
-              <Text
-                style={[styles.sheetCancelText, { color: theme.textMuted }]}
-              >
-                Cancel
-              </Text>
-            </Pressable>
-          </>
-        ) : (
-          <>
-            <Text style={[styles.sheetLabel, { color: theme.textAlt }]}>
-              Enter the code sent to +234{newPhone}
-            </Text>
-            <View style={styles.otpWrap}>
-              <OtpInput
-                length={6}
-                value={phoneCode}
-                onChangeText={setPhoneCode}
-                autoFocus
-              />
-            </View>
-            <Button
-              title="Verify & Save"
-              disabled={phoneCode.length < 6}
-              loading={isConfirmPhoneChangePending}
-              style={styles.sheetButton}
-              onPress={handleConfirmPhoneChange}
-            />
-            <Pressable
-              style={styles.sheetCancel}
-              onPress={() => setPhoneStep('enter')}
-            >
-              <Text
-                style={[styles.sheetCancelText, { color: theme.textMuted }]}
-              >
-                Back
-              </Text>
-            </Pressable>
-          </>
-        )}
-      </Sheet>
+        onClose={() => setPhoneSheetVisible(false)}
+      />
 
       <Sheet
         visible={sessionsSheetVisible}

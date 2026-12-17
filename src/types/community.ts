@@ -30,8 +30,27 @@ export interface ChannelMember {
 
 export type PostModerationStatus = 'pending' | 'approved' | 'rejected'
 
+/** Live session attached to a host's post. Null or absent for normal posts. */
+export interface PostLive {
+  eventId: string
+  title: string
+  host?: { id?: string; displayName?: string; avatarUrl?: string | null } | null
+  isLive: boolean
+  canJoin: boolean
+  joinedCount: number
+  joinedMembers?: {
+    id?: string
+    displayName?: string
+    avatarUrl?: string | null
+  }[]
+  startsAt?: string | null
+  /** True once the viewer has turned on "Remind me". */
+  remindMe?: boolean
+}
+
 export interface Post extends Auditable {
   threadId?: string
+  live?: PostLive | null
   channelId: string
   authorId?: string
   author?: Pick<AuthUser, 'id' | 'displayName' | 'handle' | 'avatarUrl'>

@@ -1,19 +1,13 @@
 import React from 'react'
-import {
-  View,
-  StyleSheet,
-  ImageSourcePropType,
-  StyleProp,
-  ViewStyle,
-} from 'react-native'
-import { Image } from 'expo-image'
+import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native'
+import { Image, type ImageProps } from 'expo-image'
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
 interface AvatarProps {
-  source?: ImageSourcePropType
+  source?: ImageProps['source']
   initials?: string
   uri?: string
   size?: Size
@@ -50,7 +44,10 @@ export function Avatar({
         />
       ) : (
         <View style={[styles[size], styles.fallback]}>
-          <Text style={styles[`initials_${size}`]}>{initials}</Text>
+          {/* The fallback circle is always light, so its initials always use the light-mode text color. */}
+          <Text style={[styles[`initials_${size}`], styles.initialsText]}>
+            {initials}
+          </Text>
         </View>
       )}
     </View>
@@ -86,6 +83,9 @@ const styles = StyleSheet.create({
   ring: {
     borderWidth: 3,
     borderColor: colors.light.primary[500],
+  },
+  initialsText: {
+    color: colors.light.text,
   },
   fallback: {
     backgroundColor: colors.light.primary[50],

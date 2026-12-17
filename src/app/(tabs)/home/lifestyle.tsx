@@ -190,7 +190,7 @@ export default function LifestyleScreen() {
               <Text style={styles.moreIconEmoji}>🛍️</Text>
             </View>
             <View>
-              <Text style={[styles.moreCardTitle, { color: theme.text }]}>
+              <Text style={[styles.moreCardTitle, styles.tileBlack]}>
                 Shop now
               </Text>
               <View style={styles.moreCardFooterRow}>
@@ -218,7 +218,7 @@ export default function LifestyleScreen() {
               <Text style={styles.moreIconEmoji}>🧪</Text>
             </View>
             <View style={styles.moreCardTitleRow}>
-              <Text style={[styles.moreCardTitle, { color: theme.text }]}>
+              <Text style={[styles.moreCardTitle, styles.tileBlack]}>
                 Become{'\n'}a tester
               </Text>
               <Icon
@@ -386,6 +386,10 @@ const styles = StyleSheet.create({
   },
   moreCardPurple: {
     backgroundColor: colors.light.primary[100],
+  },
+  // These tiles keep light backgrounds in dark mode, so their text stays black.
+  tileBlack: {
+    color: colors.light.text,
   },
   moreCardGreen: {
     backgroundColor: colors.light.tertiary[50],

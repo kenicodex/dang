@@ -29,18 +29,20 @@ import {
 } from '@/components/community'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store'
+import { PostHtml, hasHtml } from '@/lib/html/postHtml'
 import { colors } from '@/theme/colors'
 
 const MAX_LENGTH = 1000
 
+// Formatting is stored as HTML, the same markup the feed and post pages render.
 const FORMAT_MARKERS: Record<TextFormat, [string, string]> = {
-  bold: ['**', '**'],
-  italic: ['_', '_'],
-  underline: ['++', '++'],
-  strikethrough: ['~~', '~~'],
+  bold: ['<b>', '</b>'],
+  italic: ['<i>', '</i>'],
+  underline: ['<u>', '</u>'],
+  strikethrough: ['<s>', '</s>'],
   bullet: ['', ''],
   numbered: ['', ''],
-  link: ['[', '](url)'],
+  link: ['', ''],
 }
 
 const PLACEHOLDER_TEXT: Partial<Record<TextFormat, string>> = {
@@ -71,6 +73,24 @@ export default function CreatePostScreen() {
   const [audienceVisible, setAudienceVisible] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
   const [imageUri, setImageUri] = useState<string | null>(null)
+  const [linkOpen, setLinkOpen] = useState(false)
+  const [linkUrl, setLinkUrl] = useState('https://')
+  const [linkSelected, setLinkSelected] = useState('')
+
+  const insertLink = () => {
+    const url = linkUrl.trim()
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      showToast('Enter a full link starting with https://', 'error')
+      return
+    }
+    const { start, end } = selection
+    const text = linkSelected || 'link'
+    const safeUrl = url.replace(/"/g, '%22')
+    const markup = `<a href="${safeUrl}">${text}</a>`
+    setContent(content.slice(0, start) + markup + content.slice(end))
+    setLinkOpen(false)
+    setLinkUrl('https://')
+  }
 
   const attachImage = async (
     pick: () => ReturnType<typeof pickImageFromLibrary>,
@@ -136,9 +156,16 @@ export default function CreatePostScreen() {
   const applyFormat = (format: TextFormat) => {
     const { start, end } = selection
 
+    if (format === 'link') {
+      // Link text comes from the selection; the URL is entered in the link bar.
+      setLinkSelected(content.slice(start, end))
+      setLinkOpen(true)
+      return
+    }
+
     if (format === 'bullet' || format === 'numbered') {
       const lineStart = content.lastIndexOf('\n', start - 1) + 1
-      const marker = format === 'bullet' ? '- ' : '1. '
+      const marker = format === 'bullet' ? '<li>' : '1. '
       const next =
         content.slice(0, lineStart) + marker + content.slice(lineStart)
       setContent(next)
@@ -237,6 +264,13 @@ export default function CreatePostScreen() {
             />
           </View>
 
+          {hasHtml(content) && (
+            <View style={[styles.previewBox, { borderColor: theme.border }]}>
+              <Text variant="caption">Preview</Text>
+              <PostHtml body={content} color={theme.text} />
+            </View>
+          )}
+
           <Pressable
             style={[styles.anonymousRow, { borderTopColor: theme.border }]}
             onPress={() => setIsAnonymous((v) => !v)}
@@ -276,6 +310,29 @@ export default function CreatePostScreen() {
         </ScrollView>
 
         <View style={[styles.footer, { borderTopColor: theme.border }]}>
+          {linkOpen && (
+            <View style={styles.linkBar}>
+              <TextInput
+                style={[
+                  styles.linkInput,
+                  { color: theme.text, backgroundColor: theme.surface },
+                ]}
+                value={linkUrl}
+                onChangeText={setLinkUrl}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                placeholder="https://"
+                placeholderTextColor={theme.textSoft}
+              />
+              <Pressable style={styles.linkApply} onPress={insertLink}>
+                <Text style={styles.postButtonText}>Add link</Text>
+              </Pressable>
+              <Pressable onPress={() => setLinkOpen(false)} hitSlop={8}>
+                <Text variant="caption">Cancel</Text>
+              </Pressable>
+            </View>
+          )}
           <RichTextToolbar
             length={content.length}
             maxLength={MAX_LENGTH}
@@ -405,6 +462,32 @@ function Toggle({
 }
 
 const styles = StyleSheet.create({
+  linkBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingBottom: 8,
+  },
+  linkInput: {
+    flex: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    fontSize: 14,
+  },
+  linkApply: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: colors.light.primary[500],
+  },
+  previewBox: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 6,
+  },
   safeArea: {
     flex: 1,
   },

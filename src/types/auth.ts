@@ -5,6 +5,8 @@ export type UserRole = 'member' | 'moderator' | 'admin' | 'founder'
 export interface AuthUser {
   id: string
   displayName: string
+  /** Verified phone number, in international format, if any. */
+  phone?: string
   handle: string
   email: string
   avatarUrl?: string
@@ -84,6 +86,8 @@ export interface AuthApiProfile {
 export interface AuthApiUser {
   id: string
   email: string
+  /** The member's verified phone number, in international format, if any. */
+  phone?: string | null
   role: ApiUserRole
   membershipTier: string
   isEmailVerified: boolean
@@ -165,7 +169,8 @@ export interface PasswordResetInput {
 }
 
 export interface PasswordResetResponse {
-  success: boolean
+  /** True once the password has been changed. */
+  reset: boolean
 }
 
 export interface ChangePasswordInput {
@@ -189,6 +194,8 @@ export interface ResendEmailVerificationResponse {
 
 export interface EmailChangeRequestInput {
   newEmail: string
+  /** The member's current password, required before a change is requested. */
+  currentPassword: string
 }
 
 export interface EmailChangeConfirmInput {
@@ -197,6 +204,8 @@ export interface EmailChangeConfirmInput {
 
 export interface PhoneChangeSendOtpInput {
   newPhone: string
+  /** The member's current password, required before a change is requested. */
+  currentPassword: string
 }
 
 export interface PhoneChangeVerifyInput {

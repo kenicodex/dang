@@ -9,7 +9,10 @@ import { OtpInput } from '@/components/flow/OtpInput'
 import { NextFab } from '@/components/flow/NextFab'
 import { StepHeader } from '@/components/flow/StepHeader'
 import { ApiError } from '@/api/client'
-import { useRequestPasswordResetMutation } from '@/api/hooks/auth.hooks'
+import {
+  useCheckPasswordResetCodeMutation,
+  useRequestPasswordResetMutation,
+} from '@/api/hooks/auth.hooks'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
@@ -25,6 +28,9 @@ export default function ResetCodeScreen() {
   const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: requestPasswordReset, isPending: isResending } =
     useRequestPasswordResetMutation()
+  const { mutateAsync: checkPasswordResetCode } =
+    useCheckPasswordResetCodeMutation()
+  const [checking, setChecking] = useState(false)
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS)
 
@@ -55,8 +61,29 @@ export default function ResetCodeScreen() {
     }
   }
 
-  const handleNext = () => {
-    router.push({ pathname: '/(auth)/reset-password', params: { email, code } })
+  const handleNext = async () => {
+    setChecking(true)
+    try {
+      // Confirm the code is still valid before showing the new-password screen.
+      const { valid } = await checkPasswordResetCode({ email, code })
+      if (!valid) {
+        showToast('That code is invalid or has expired.', 'error')
+        return
+      }
+      router.push({
+        pathname: '/(auth)/reset-password',
+        params: { email, code },
+      })
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : 'That code is invalid or has expired.',
+        'error',
+      )
+    } finally {
+      setChecking(false)
+    }
   }
 
   return (
@@ -102,7 +129,10 @@ export default function ResetCodeScreen() {
         </View>
 
         <View style={styles.fabRow}>
-          <NextFab onPress={handleNext} disabled={code.length < CODE_LENGTH} />
+          <NextFab
+            onPress={handleNext}
+            disabled={code.length < CODE_LENGTH || checking}
+          />
         </View>
       </DismissKeyboardView>
     </FlowScreen>

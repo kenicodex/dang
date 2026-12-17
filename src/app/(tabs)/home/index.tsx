@@ -298,10 +298,8 @@ export default function HomeScreen() {
         onClose={() => setStreakVisible(false)}
       />
 
-      {/* Mounted only while it is shown, so a hidden modal never sits over the page. */}
-      {intentionVisible && (
-        <DailyIntentionSheet visible onDone={saveIntention} />
-      )}
+      {/* Renders nothing while hidden; see DailyIntentionSheet. */}
+      <DailyIntentionSheet visible={intentionVisible} onDone={saveIntention} />
 
       <ProfileSetupSheet
         visible={profileSheetVisible}

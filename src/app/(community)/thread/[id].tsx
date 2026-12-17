@@ -1,13 +1,13 @@
-import { useEngagementStore } from '@/store/useEngagementStore'
-import { useTheme } from '@/hooks/use-theme'
+import { Icon } from '@/components/ui/Icon'
 import {
   PageError,
   PageLoading,
   PageNotFound,
 } from '@/components/ui/PageStates'
-import { useMemo, useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
+import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
+import { useMemo, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,19 +18,24 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { PostDetail } from '@/components/community/PostDetail'
-import { ReplyItem } from '@/components/community/ReplyItem'
-import { ReplyComposerBar } from '@/components/community/ReplyComposerBar'
-import {
-  toLegacyPost,
-  buildReplyTree,
-} from '@/components/community/postAdapters'
 import { ApiError } from '@/api/client'
-import { useCreatePostMutation, usePostThread } from '@/api/hooks/posts.hooks'
+import {
+  postsKeys,
+  useCreatePostMutation,
+  usePostThread,
+} from '@/api/hooks/posts.hooks'
+import type { PostThread } from '@/api/services/posts.service'
+import { PostDetail } from '@/components/community/PostDetail'
+import { ReplyComposerBar } from '@/components/community/ReplyComposerBar'
+import { ReplyItem } from '@/components/community/ReplyItem'
+import {
+  buildReplyTree,
+  toLegacyPost,
+} from '@/components/community/postAdapters'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useAuthStore, useUIStore } from '@/store'
 import type { Reply } from '@/types/community'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 export default function PostDetailScreen() {
   const theme = useTheme()
@@ -46,7 +51,9 @@ export default function PostDetailScreen() {
     isError: threadError,
     refetch,
   } = usePostThread(id ?? '')
+
   const { mutateAsync: createPost } = useCreatePostMutation()
+  const queryClient = useQueryClient()
   const [replyTarget, setReplyTarget] = useState<Reply | null>(null)
 
   const post = useMemo(
@@ -73,14 +80,23 @@ export default function PostDetailScreen() {
 
   const handleSubmitReply = async (content: string) => {
     try {
-      await createPost({
+      const created = await createPost({
         spaceId: thread.post.spaceId,
         parentId: replyTarget?.id ?? thread.post.id,
         contentType: 'TEXT',
         body: content,
         isAnonymous: false,
       })
-      await refetch()
+      // Show the reply straight away; the background invalidation confirms it.
+      if (created?.id) {
+        queryClient.setQueryData<PostThread>(
+          postsKeys.thread(thread.post.id),
+          (prev) =>
+            prev && !prev.replies.some((reply) => reply.id === created.id)
+              ? { ...prev, replies: [...prev.replies, created] }
+              : prev,
+        )
+      }
     } catch (err) {
       const message =
         err instanceof ApiError

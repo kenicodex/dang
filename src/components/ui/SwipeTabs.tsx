@@ -4,6 +4,7 @@ import {
   ScrollViewProps,
   NativeSyntheticEvent,
   ScrollView,
+  ScrollViewInstance,
   StyleProp,
   View,
   ViewStyle,
@@ -53,7 +54,7 @@ export function SwipeTabs<T extends string>({
   tabsWrapper,
 }: SwipeTabsProps<T>) {
   const { width } = useWindowDimensions()
-  const pagerRef = useRef<ScrollView>(null)
+  const pagerRef = useRef<ScrollViewInstance>(null)
   const order = tabs.map((t) => t.value)
   const index = Math.max(0, order.indexOf(value))
 

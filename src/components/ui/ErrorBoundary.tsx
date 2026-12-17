@@ -56,8 +56,10 @@ export class ErrorBoundary extends Component<Props, State> {
         style={[styles.container, { backgroundColor: theme.surface }]}
         accessibilityRole="alert"
       >
-        <Text style={styles.title}>Something went wrong</Text>
-        <Text style={styles.body}>
+        <Text style={[styles.title, { color: theme.text }]}>
+          Something went wrong
+        </Text>
+        <Text style={[styles.body, { color: theme.textMuted }]}>
           The app hit an unexpected problem. Try again, and if it keeps
           happening, restart the app.
         </Text>
@@ -89,10 +91,10 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#111111',
+
     textAlign: 'center',
   },
-  body: { fontSize: 15, color: '#555555', textAlign: 'center', lineHeight: 22 },
+  body: { fontSize: 15, textAlign: 'center', lineHeight: 22 },
   button: {
     marginTop: 8,
     paddingHorizontal: 24,

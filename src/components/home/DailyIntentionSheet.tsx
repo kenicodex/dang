@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -50,13 +50,12 @@ export function DailyIntentionSheet({
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
     )
 
+  // Not a native Modal: a hidden RN Modal kept mounted blocked touches on the page beneath it.
+  // Rendering an absolute overlay only while visible means nothing is in the tree when closed.
+  if (!visible) return null
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={() => onDone([])}
-    >
+    <View style={styles.root}>
       <View style={styles.overlay}>
         {/* Tapping the dimmed backdrop closes the sheet, like "Not today". */}
         <Pressable
@@ -153,11 +152,16 @@ export function DailyIntentionSheet({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
+  root: {
+    ...StyleSheet.absoluteFill,
+    zIndex: 50,
+    elevation: 50,
+  },
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.35)',

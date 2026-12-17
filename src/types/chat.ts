@@ -54,6 +54,8 @@ export interface ChatMessage {
   }
   voice?: { duration: string }
   link?: { title: string; url: string; imageUrl?: string }
+  /** Photo sent in the message, if any. */
+  image?: { url: string }
 }
 
 export interface CallLogEntry {

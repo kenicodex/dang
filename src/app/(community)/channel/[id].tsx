@@ -141,17 +141,20 @@ export default function SpaceDetailScreen() {
   const [rulesVisible, setRulesVisible] = useState(false)
   const [leaveVisible, setLeaveVisible] = useState(false)
 
-  const { data: spacePostsPage } = useSpacePosts(space?.id ?? '', {
-    sort: 'NEW',
+  const { data: trendingPage } = useSpacePosts(space?.id ?? '', {
+    sort: 'TRENDING',
+  })
+  const { data: mediaPage } = useSpacePosts(space?.id ?? '', {
+    tab: 'media',
   })
 
   const posts = useMemo(
-    () => (spacePostsPage?.items ?? []).map((post) => toLegacyPost(post)),
-    [spacePostsPage],
+    () => (trendingPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [trendingPage],
   )
   const mediaPosts = useMemo(
-    () => posts.filter((post) => post.attachments?.length),
-    [posts],
+    () => (mediaPage?.items ?? []).map((post) => toLegacyPost(post)),
+    [mediaPage],
   )
   const guidelines = useMemo(
     () =>

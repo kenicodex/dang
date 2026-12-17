@@ -128,15 +128,25 @@ function TextBubble({ message }: { message: ChatMessage }) {
           </Text>
         </View>
       )}
-      <Text
-        style={
-          message.fromMe
-            ? styles.bubbleTextMe
-            : [styles.bubbleTextThem, { color: theme.text }]
-        }
-      >
-        {message.content}
-      </Text>
+      {!!message.image && (
+        <Image
+          source={{ uri: message.image.url }}
+          style={styles.photo}
+          contentFit="cover"
+          accessibilityLabel="Photo"
+        />
+      )}
+      {!!message.content && (
+        <Text
+          style={
+            message.fromMe
+              ? styles.bubbleTextMe
+              : [styles.bubbleTextThem, { color: theme.text }]
+          }
+        >
+          {message.content}
+        </Text>
+      )}
       <View style={styles.bubbleFooter}>
         <Text
           style={
@@ -268,6 +278,12 @@ function LinkBubble({ message }: { message: ChatMessage }) {
 }
 
 const styles = StyleSheet.create({
+  photo: {
+    width: 220,
+    height: 220,
+    borderRadius: 12,
+    marginBottom: 6,
+  },
   dateLabel: {
     textAlign: 'center',
     fontSize: 12,

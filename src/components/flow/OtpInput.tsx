@@ -1,9 +1,9 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
 import {
-  NativeSyntheticEvent,
   TextInput,
-  TextInputKeyPressEventData,
+  TextInputInstance,
+  TextInputKeyPressEvent,
   View,
   StyleSheet,
   useWindowDimensions,
@@ -33,7 +33,7 @@ export function OtpInput({
   horizontalInset = 48,
 }: OtpInputProps) {
   const theme = useTheme()
-  const inputs = useRef<Array<TextInput | null>>([])
+  const inputs = useRef<Array<TextInputInstance | null>>([])
   const { width: screenWidth } = useWindowDimensions()
 
   const availableWidth = screenWidth - horizontalInset
@@ -58,10 +58,7 @@ export function OtpInput({
     }
   }
 
-  const onKeyPress = (
-    index: number,
-    e: NativeSyntheticEvent<TextInputKeyPressEventData>,
-  ) => {
+  const onKeyPress = (index: number, e: TextInputKeyPressEvent) => {
     if (e.nativeEvent.key === 'Backspace' && !value[index] && index > 0) {
       inputs.current[index - 1]?.focus()
     }

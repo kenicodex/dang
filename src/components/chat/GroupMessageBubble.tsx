@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
 
 import { Avatar } from '@/components/ui/Avatar'
@@ -82,15 +83,25 @@ function GroupMessageBubbleBase({
                       ],
                 ]}
               >
-                <Text
-                  style={
-                    fromMe
-                      ? styles.bubbleTextMe
-                      : [styles.bubbleTextThem, { color: theme.textAlt }]
-                  }
-                >
-                  {message.content}
-                </Text>
+                {!!message.image && (
+                  <Image
+                    source={{ uri: message.image.url }}
+                    style={styles.photo}
+                    contentFit="cover"
+                    accessibilityLabel="Photo"
+                  />
+                )}
+                {!!message.content && (
+                  <Text
+                    style={
+                      fromMe
+                        ? styles.bubbleTextMe
+                        : [styles.bubbleTextThem, { color: theme.textAlt }]
+                    }
+                  >
+                    {message.content}
+                  </Text>
+                )}
               </View>
             )}
             {message.kind === 'call' && (
@@ -199,6 +210,12 @@ function CallBubble({
 }
 
 const styles = StyleSheet.create({
+  photo: {
+    width: 220,
+    height: 220,
+    borderRadius: 12,
+    marginBottom: 6,
+  },
   dateLabel: {
     textAlign: 'center',
     fontSize: 12,

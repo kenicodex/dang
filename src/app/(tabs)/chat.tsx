@@ -1,24 +1,24 @@
-import { FlashList } from '@shopify/flash-list'
+import { Icon } from '@/components/ui/Icon'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
+import { FlashList } from '@shopify/flash-list'
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ChatEmptyState, ThreadRow } from '@/components/chat'
 import { Avatar } from '@/components/ui/Avatar'
-import { Text } from '@/components/ui/Text'
-import { ThreadRow, ChatEmptyState } from '@/components/chat'
 import { LoadingState } from '@/components/ui/ContentState'
+import { Text } from '@/components/ui/Text'
 import {
+  toThreadSummary,
   useChatChannels,
   useChatClient,
-  toThreadSummary,
 } from '@/lib/chat/useChat'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
-import { initialsOf } from '@/lib/initials'
 
 type MessagesTab = 'personal' | 'group'
 

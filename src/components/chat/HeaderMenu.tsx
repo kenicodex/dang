@@ -68,7 +68,7 @@ export function HeaderMenu({
                   ],
                 ]}
               >
-                {item.label}uu
+                {item.label}
               </Text>
             </Pressable>
           ))}

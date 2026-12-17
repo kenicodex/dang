@@ -28,6 +28,7 @@ import {
   DeleteMessageModal,
 } from '@/components/chat'
 import { useAuthStore } from '@/store'
+import { pickImageFromLibrary } from '@/lib/imagePicker'
 import { useUIStore } from '@/store/useUIStore'
 import { useChatClient, useChatThread } from '@/lib/chat/useChat'
 import { LoadingState } from '@/components/ui/ContentState'
@@ -48,8 +49,16 @@ export default function ChatThreadScreen() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { client, userId } = useChatClient()
-  const { thread, messages, loading, error, send, remove, togglePin } =
-    useChatThread(client, id, userId)
+  const {
+    thread,
+    messages,
+    loading,
+    error,
+    send,
+    sendImage,
+    remove,
+    togglePin,
+  } = useChatThread(client, id, userId)
   const showToast = useUIStore((s) => s.showToast)
   // Circle sessions have no chat endpoint; they are shown from the live-room API when wired.
   const session = undefined as CircleSession | undefined
@@ -88,6 +97,28 @@ export default function ChatThreadScreen() {
         )}
       </SafeAreaView>
     )
+  }
+
+  const handleAttach = async () => {
+    try {
+      const picked = await pickImageFromLibrary()
+      if (picked.status === 'denied') {
+        showToast('Allow photo access in Settings to send photos.', 'error')
+        return
+      }
+      if (picked.status !== 'success') return
+      // The photo shows in the list at once; the upload finishes in the background.
+      const sending = sendImage(picked.uri)
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+      await sending
+    } catch (e) {
+      showToast(
+        e instanceof Error && e.message
+          ? `Photo didn't send: ${e.message}`
+          : "Photo didn't send. Try again.",
+        'error',
+      )
+    }
   }
 
   const handleSend = () => {
@@ -356,8 +387,8 @@ export default function ChatThreadScreen() {
             style={styles.attachButton}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Attach file"
-            onPress={() => comingSoon('Attachments')}
+            accessibilityLabel="Attach photo"
+            onPress={() => void handleAttach()}
           >
             <Icon name="plus" size={18} tintColor={theme.text} />
           </Pressable>

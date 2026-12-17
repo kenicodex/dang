@@ -14,6 +14,7 @@ ARCHIVE_PATH="$ROOT/build/dang-$BUILD_NUMBER.xcarchive"
 mkdir -p "$ROOT/build"
 
 echo "Archiving iOS build $BUILD_NUMBER to $ARCHIVE_PATH"
+xcodebuild \
   -workspace "$ROOT/ios/dang.xcworkspace" \
   -scheme dang \
   -configuration Release \

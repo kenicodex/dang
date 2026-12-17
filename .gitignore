@@ -48,3 +48,6 @@ example
 # Android signing keys (never commit)
 *.keystore
 *.jks
+
+# Local build outputs (archives, logs)
+/build

@@ -1,7 +1,13 @@
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import React, { useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  TextInputInstance,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -28,7 +34,7 @@ export function ReplyComposerBar({
   const theme = useTheme()
   const [content, setContent] = useState('')
   const [isFocused, setIsFocused] = useState(false)
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
   const insets = useSafeAreaInsets()
 
   const expanded = isFocused || content.length > 0 || !!replyingToName

@@ -22,6 +22,7 @@ SplashScreen.preventAutoHideAsync()
 
 function RootLayout() {
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
+  const preference = useAppearanceStore((s) => s.preference)
   const resolved = useResolvedScheme()
   useEffect(() => {
     restoreSession().catch((error) =>
@@ -29,12 +30,12 @@ function RootLayout() {
     )
     hydrateAppearance()
   }, [hydrateAppearance])
-  // Setting the app-wide scheme makes React Navigation and useColorScheme follow the choice.
-  // Always pass a concrete scheme: passing null crashes the Android bridge (non-null parameter).
-  // "System" passes the device's current scheme, and this effect re-runs when it changes.
+  // Light and Dark set the app-wide scheme so React Navigation and useColorScheme follow the choice.
+  // Always pass a concrete scheme: passing null crashes the Android bridge.
   useEffect(() => {
-    Appearance.setColorScheme(resolved)
-  }, [resolved])
+    // Experiment: "Match device" sets no override, so the app follows userInterfaceStyle "automatic" as Expo documents.
+    if (preference !== 'system') Appearance.setColorScheme(resolved)
+  }, [preference, resolved])
   // Screens with no explicit background fall back to the navigation theme, so it uses the same tokens.
   const tokens = themes[resolved]
   const navigationTheme =

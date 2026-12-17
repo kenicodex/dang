@@ -1,13 +1,6 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useRef } from 'react'
-import {
-  AppState,
-  InteractionManager,
-  Linking,
-  Platform,
-  StyleSheet,
-  View,
-} from 'react-native'
+import { AppState, Linking, Platform, StyleSheet, View } from 'react-native'
 import * as Updates from 'expo-updates'
 
 import { Button } from '@/components/ui/Button'
@@ -54,14 +47,13 @@ export function AppUpdatePrompt() {
       }
     }
 
-    const task = InteractionManager.runAfterInteractions(() => {
-      check()
-    })
+    // Let the first frame render before checking for updates.
+    const timer = setTimeout(check, 0)
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') check()
     })
     return () => {
-      task.cancel()
+      clearTimeout(timer)
       subscription.remove()
     }
   }, [setPrompt])

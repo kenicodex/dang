@@ -26,6 +26,7 @@ export function mapAuthApiUser(apiUser: AuthApiUser): AuthUser {
     displayName: profile.displayName ?? '',
     handle: profile.handle ?? apiUser.email?.split('@')[0] ?? apiUser.id,
     email: apiUser.email ?? '',
+    phone: apiUser.phone ?? undefined,
     avatarUrl: profile.avatarUrl,
     coverImageUrl: profile.coverImageUrl,
     bio: profile.bio,

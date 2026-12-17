@@ -2,6 +2,7 @@ import { toArray, toCursorPage, toObject } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable } from '@/types/common'
+import type { PostLive } from '@/types/community'
 
 // Request enums below come from the spec's DTOs and query parameters.
 export type PostContentType =
@@ -11,7 +12,8 @@ export type PostModerationStatus = 'PENDING' | 'PUBLISHED' | 'REJECTED'
 export type PostSort = 'NEW' | 'TRENDING' | 'POPULAR'
 export type FeedTab = 'for_you' | 'following'
 export type ProfilePostsTab = 'posts' | 'replies' | 'media'
-export type SpacePostsTab = 'posts' | 'media'
+/** Space feed filters. Trending uses `sort=TRENDING`; New is posts from the last 4 hours; Media is posts with photos or videos. */
+export type SpacePostsTab = 'new' | 'media'
 export type ReactionType = 'LIKE' | 'PRAY' | 'CELEBRATE' | 'SUPPORT'
 export type PostThreadSort = 'relevant' | 'recent'
 export type PostSearchSort = 'top' | 'latest'
@@ -42,6 +44,8 @@ export interface Post extends Auditable {
     avatarUrl?: string | null
     badge?: string | null
   }
+  /** Set when the host has a live session on this post. Null otherwise. */
+  live?: PostLive | null
   replyCount?: number
   repostCount?: number
   saveCount?: number

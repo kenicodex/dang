@@ -89,17 +89,19 @@ export function InfoCard({
         styles.card,
         tone === 'amber'
           ? [styles.cardAmber, { backgroundColor: theme.warningSoft }]
-          : styles.cardPurple,
+          : [
+              styles.cardPurple,
+              { backgroundColor: theme.brandSoft, borderColor: theme.border },
+            ],
       ]}
     >
       {heading && (
         <Text
           style={[
             styles.cardHeading,
-            tone === 'amber' && [
-              styles.cardHeadingAmber,
-              { color: theme.warning },
-            ],
+            tone === 'amber'
+              ? [styles.cardHeadingAmber, { color: theme.warning }]
+              : { color: theme.brandText },
           ]}
         >
           {heading}
@@ -192,10 +194,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 18,
   },
-  cardPurple: {
-    backgroundColor: colors.light.primary[50],
-    borderColor: colors.light.primary[100],
-  },
+  cardPurple: {},
   cardAmber: {
     borderColor: '#F3DDA8',
   },
@@ -204,7 +203,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: colors.light.primary[600],
     marginBottom: 12,
   },
   cardHeadingAmber: {},

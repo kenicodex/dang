@@ -6,15 +6,15 @@ import {
   TabTriggerSlotProps,
 } from 'expo-router/ui'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, PressableProps, StyleSheet, View } from 'react-native'
 import { Text } from '@/components/ui/Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { GlassView } from '@/components/ui/GlassView'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
+import { colors } from '@/theme/colors'
 import { radii } from '@/theme/radii'
-import { shadows } from '@/theme/shadows'
 
 interface TabConfig {
   name: string
@@ -65,6 +65,7 @@ export default function AppTabs() {
       <TabList asChild>
         <GlassView
           glassEffectStyle="regular"
+          glow={false}
           isInteractive
           style={StyleSheet.flatten([
             styles.bar,
@@ -98,15 +99,14 @@ function TabButton({
   ...props
 }: TabTriggerSlotProps & { tab: TabConfig }) {
   const theme = useTheme()
-  const tint = isFocused ? theme.brand : theme.text
+  // The active tab is a filled brand pill with white content, in both modes.
+  const tint = isFocused ? colors.light.neutral.white : theme.text
 
   return (
-    <Pressable {...props} style={styles.item}>
+    // expo-router's slot ref is typed for the child component, so the props are cast here.
+    <Pressable {...(props as PressableProps)} style={styles.item}>
       <View
-        style={[
-          styles.itemPill,
-          isFocused && { backgroundColor: theme.brandSoft },
-        ]}
+        style={[styles.itemPill, isFocused && { backgroundColor: theme.brand }]}
       >
         <Icon
           name={isFocused ? tab.activeIcon : tab.icon}
@@ -133,7 +133,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     overflow: 'hidden',
     borderWidth: 1,
-    ...shadows.lg,
   },
   item: {
     flex: 1,

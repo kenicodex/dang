@@ -40,10 +40,25 @@ export const usersKeys = {
   groupsInCommon: (id: string) => ['users', 'groups-in-common', id] as const,
 }
 
+/** Drops fields that are missing or empty, so a partial response cannot blank them. */
+function withoutEmpty<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, v]) => v !== undefined && v !== ''),
+  ) as Partial<T>
+}
+
 function syncUser(apiUser: AuthApiUser | undefined) {
   if (!apiUser) return undefined
-  const user = mapAuthApiUser(apiUser)
-  useAuthStore.setState((prev) => ({ ...prev, user, isAuthenticated: true }))
+  const mapped = mapAuthApiUser(apiUser)
+  // Keep what we already know for this user when the response leaves a field empty.
+  useAuthStore.setState((prev) => ({
+    ...prev,
+    user:
+      prev.user?.id === mapped.id
+        ? { ...prev.user, ...withoutEmpty(mapped) }
+        : mapped,
+    isAuthenticated: true,
+  }))
   return apiUser
 }
 
@@ -61,9 +76,30 @@ export function useUpdateProfileMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => usersApi.updateProfile(input),
-    onSuccess: (apiUser) => {
-      syncUser(apiUser)
-      queryClient.setQueryData(usersKeys.me, apiUser)
+    onSuccess: (apiUser, input) => {
+      // The save response can be partial. Merge it into the signed-in user instead of replacing it,
+      // so missing fields are not wiped, then apply the values that were just saved.
+      if (apiUser?.id) {
+        const mapped = mapAuthApiUser(apiUser)
+        useAuthStore.setState((prev) =>
+          prev.user
+            ? {
+                ...prev,
+                user: {
+                  ...prev.user,
+                  ...withoutEmpty(mapped),
+                  displayName: input.displayName || prev.user.displayName,
+                  handle: input.handle || prev.user.handle,
+                  bio: input.bio ?? prev.user.bio,
+                  website: input.websiteUrl ?? prev.user.website,
+                  interests: input.interests ?? prev.user.interests,
+                },
+              }
+            : prev,
+        )
+        queryClient.setQueryData(usersKeys.me, apiUser)
+      }
+      queryClient.invalidateQueries({ queryKey: usersKeys.me })
     },
   })
 }

@@ -8,16 +8,17 @@ const VALUES: readonly AppearancePreference[] = ['system', 'light', 'dark']
 
 interface AppearanceState {
   preference: AppearancePreference
-  setPreference: (preference: AppearancePreference) => void
+  /** Saves the choice; resolves once it is stored. */
+  setPreference: (preference: AppearancePreference) => Promise<void>
   /** Loads the saved choice once at launch. Missing or unknown values keep "system". */
   hydrate: () => Promise<void>
 }
 
 export const useAppearanceStore = create<AppearanceState>((set) => ({
   preference: 'system',
-  setPreference: (preference) => {
+  setPreference: async (preference) => {
     set({ preference })
-    AsyncStorage.setItem(STORAGE_KEY, preference).catch(() => undefined)
+    await AsyncStorage.setItem(STORAGE_KEY, preference).catch(() => undefined)
   },
   hydrate: async () => {
     const saved = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null)

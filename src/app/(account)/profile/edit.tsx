@@ -1,5 +1,7 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
+import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import {
   Pressable,
@@ -8,29 +10,25 @@ import {
   TextInput,
   View,
 } from 'react-native'
-import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { Sheet } from '@/components/ui/Sheet'
-import { ActionSheet } from '@/components/ui/ActionSheet'
-import {
-  NO_PROFILE,
-  PROFILE_INTERESTS,
-} from '@/components/account/profile.data'
 import { ApiError } from '@/api/client'
 import {
   useHandleAvailability,
   useUpdateProfileMutation,
 } from '@/api/hooks/users.hooks'
-import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import { uploadsApi } from '@/api/services/uploads.service'
+import {
+  NO_PROFILE,
+  PROFILE_INTERESTS,
+} from '@/components/account/profile.data'
+import { ActionSheet } from '@/components/ui/ActionSheet'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { Input } from '@/components/ui/Input'
+import { Text } from '@/components/ui/Text'
+import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import { initialsOf } from '@/lib/initials'
-import { COUNTRIES, DEFAULT_COUNTRY, type Country } from '@/constants/countries'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -45,22 +43,23 @@ export default function EditProfileScreen() {
   const { mutateAsync: updateProfile, isPending: isSaving } =
     useUpdateProfileMutation()
 
-  const [name, setName] = useState(profile.displayName)
-  const [username, setUsername] = useState(profile.handle)
-  const [country, setCountry] = useState<Country>(DEFAULT_COUNTRY)
-  const [phone, setPhone] = useState('')
+  const [name, setName] = useState(profile.displayName ?? '')
+  const [username, setUsername] = useState(profile.handle ?? '')
   const [location, setLocation] = useState(profile.location ?? '')
   const [website, setWebsite] = useState(profile.website ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
   const [interests, setInterests] = useState<string[]>(profile.interests ?? [])
   const [photoSheetVisible, setPhotoSheetVisible] = useState(false)
-  const [countrySheetVisible, setCountrySheetVisible] = useState(false)
   const [photoUri, setPhotoUri] = useState<string | null>(null)
+  // True when the user chose "Remove" so the save clears the stored avatar.
+  const [removePhoto, setRemovePhoto] = useState(false)
 
   const handlePickFromLibrary = async () => {
     const result = await pickImageFromLibrary()
-    if (result.status === 'success') setPhotoUri(result.uri)
-    else if (result.status === 'denied') {
+    if (result.status === 'success') {
+      setPhotoUri(result.uri)
+      setRemovePhoto(false)
+    } else if (result.status === 'denied') {
       showToast(
         'Please allow photo library access in Settings to choose a photo.',
         'error',
@@ -70,8 +69,10 @@ export default function EditProfileScreen() {
 
   const handlePickFromCamera = async () => {
     const result = await pickImageFromCamera()
-    if (result.status === 'success') setPhotoUri(result.uri)
-    else if (result.status === 'denied') {
+    if (result.status === 'success') {
+      setPhotoUri(result.uri)
+      setRemovePhoto(false)
+    } else if (result.status === 'denied') {
       showToast(
         'Please allow camera access in Settings to take a photo.',
         'error',
@@ -95,7 +96,7 @@ export default function EditProfileScreen() {
 
   const usernameChanged =
     debouncedUsername.trim().toLowerCase() !==
-    profile.handle.trim().toLowerCase()
+    (profile.handle ?? '').trim().toLowerCase()
   const { data: handleAvailability, isFetching: isCheckingHandle } =
     useHandleAvailability(usernameChanged ? debouncedUsername : '')
   const usernameError =
@@ -130,6 +131,7 @@ export default function EditProfileScreen() {
         country: countryName,
         interests,
         avatarUploadId,
+        removeAvatar: removePhoto && !avatarUploadId ? true : undefined,
       })
       router.back()
     } catch (err) {
@@ -189,7 +191,7 @@ export default function EditProfileScreen() {
         <View style={styles.avatarSection}>
           <View style={styles.avatarWrap}>
             <Avatar
-              uri={photoUri ?? profile.avatarUrl}
+              uri={photoUri ?? (removePhoto ? undefined : profile.avatarUrl)}
               initials={initialsOf(profile.displayName)}
               size="xl"
             />
@@ -228,48 +230,6 @@ export default function EditProfileScreen() {
             helperText={usernameHelper}
             autoCapitalize="none"
           />
-
-          <View style={styles.field}>
-            <Text style={[styles.label, { color: theme.textMuted }]}>
-              Phone
-            </Text>
-            <View style={styles.phoneRow}>
-              <Pressable
-                style={[
-                  [styles.countryPill, { borderColor: theme.border }],
-                  { backgroundColor: theme.surface },
-                  { backgroundColor: theme.surface },
-                ]}
-                onPress={() => setCountrySheetVisible(true)}
-                accessibilityRole="button"
-                accessibilityLabel="Country code"
-              >
-                <Text style={[styles.countryCode, { color: theme.text }]}>
-                  {country.dialCode}
-                </Text>
-                <Icon
-                  name="chevron.down"
-                  size={10}
-                  tintColor={theme.textMuted}
-                />
-              </Pressable>
-              <TextInput
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-                placeholder="Phone number"
-                placeholderTextColor={theme.textSoft}
-                style={[
-                  [
-                    styles.phoneInput,
-                    { borderColor: theme.border, color: theme.text },
-                  ],
-                  { backgroundColor: theme.surface },
-                  { backgroundColor: theme.surface },
-                ]}
-              />
-            </View>
-          </View>
 
           <Input
             label="Location"
@@ -368,37 +328,14 @@ export default function EditProfileScreen() {
           { label: 'Camera', onPress: handlePickFromCamera },
           {
             label: 'Remove',
-            onPress: () => setPhotoUri(null),
+            onPress: () => {
+              setPhotoUri(null)
+              setRemovePhoto(true)
+            },
             destructive: true,
           },
         ]}
       />
-
-      <Sheet
-        visible={countrySheetVisible}
-        onClose={() => setCountrySheetVisible(false)}
-        title="Country code"
-      >
-        <ScrollView style={styles.countryList}>
-          {COUNTRIES.map((c) => (
-            <Pressable
-              key={c.iso}
-              style={[styles.countryRow, { borderBottomColor: theme.border }]}
-              onPress={() => {
-                setCountry(c)
-                setCountrySheetVisible(false)
-              }}
-            >
-              <Text style={[styles.countryName, { color: theme.text }]}>
-                {c.flag} {c.name}
-              </Text>
-              <Text style={[styles.countryDial, { color: theme.textMuted }]}>
-                {c.dialCode}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </Sheet>
     </SafeAreaView>
   )
 }

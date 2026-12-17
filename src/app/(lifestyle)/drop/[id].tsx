@@ -196,8 +196,14 @@ export default function DropDetailScreen() {
             disabled={!teaser.href}
             onPress={() => teaser.href && router.push(teaser.href as any)}
           >
-            <Text style={[styles.teaserText, { color: theme.textMuted }]}>
-              {teaser.text}
+            <Text style={[styles.teaserText, { color: theme.textAlt }]}>
+              {teaser.text.split(' Apply to become')[0]}
+              {teaser.href && teaser.text.includes(' Apply to become') ? (
+                <Text style={[styles.teaserAction, { color: theme.brandText }]}>
+                  {' Apply to become' +
+                    teaser.text.split(' Apply to become')[1]}
+                </Text>
+              ) : null}
             </Text>
           </Pressable>
         </View>
@@ -342,7 +348,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   teaserText: {
-    fontSize: 13,
+    fontSize: 14,
     textAlign: 'center',
+  },
+  teaserAction: {
+    fontWeight: '700',
   },
 })

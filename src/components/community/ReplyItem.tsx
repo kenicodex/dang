@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
 import { AnonymousAvatar } from './AnonymousAvatar'
 import { colors } from '@/theme/colors'
+import { PostHtml } from '@/lib/html/postHtml'
 import type { Reply } from '@/types/community'
 
 const AVATAR_SIZE = 32
@@ -72,9 +73,11 @@ export function ReplyItem({
             </Pressable>
           </View>
 
-          <Text variant="body" style={[styles.text, { color: theme.textAlt }]}>
-            {reply.content}
-          </Text>
+          <PostHtml
+            body={reply.content}
+            color={theme.textAlt}
+            style={styles.text}
+          />
 
           <View style={styles.actions}>
             <View style={styles.actionsLeft}>
