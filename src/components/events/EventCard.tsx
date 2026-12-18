@@ -226,6 +226,7 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: 20,
     overflow: 'hidden',
+    marginBottom: 16,
   },
   cover: {
     height: 150,

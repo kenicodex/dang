@@ -122,6 +122,16 @@ export interface EventsService {
   ) => Promise<{ token: string; [key: string]: unknown }>
 }
 
+/**
+ * GET /events/mine. The spec gives no item shape. Items may be plain events or wrap the event
+ * with its ticket (for example { event, ticket }). Both become a flat Event with myTicket set.
+ */
+function unwrapMyEvent(item: Record<string, any>): Event {
+  const inner = (item.event ?? item.item ?? item) as Event
+  const ticket = item.myTicket ?? item.ticket ?? inner.myTicket ?? null
+  return { ...inner, myTicket: ticket ?? undefined }
+}
+
 export function createEventsService(
   client: ApiClientInterface = apiClient,
 ): EventsService {
@@ -130,7 +140,9 @@ export function createEventsService(
       client.get('/events', params as any).then((v) => toPage<Event>(v)),
     getEvent: (id) => client.get(`/events/${id}`),
     listMyEvents: (tab) =>
-      client.get('/events/mine', { tab }).then((v) => toArray<Event>(v)),
+      client
+        .get('/events/mine', { tab })
+        .then((v) => toArray<Record<string, any>>(v).map(unwrapMyEvent)),
     getCalendar: (month) =>
       client
         .get('/events/calendar', { month })
