@@ -1,6 +1,7 @@
 export type ChatThreadKind = 'personal' | 'group'
 export type CallKind = 'audio' | 'video'
-export type ChatMessageKind = 'text' | 'call' | 'voice' | 'link' | 'divider'
+export type ChatMessageKind =
+  'text' | 'call' | 'voice' | 'link' | 'file' | 'divider'
 export type ChatMessageStatus = 'sent' | 'delivered' | 'read'
 
 export interface MessageReaction {
@@ -54,6 +55,9 @@ export interface ChatMessage {
   }
   voice?: { duration: string }
   link?: { title: string; url: string; imageUrl?: string }
+  file?: { name: string; url: string; isAudio: boolean }
+  /** True while a photo or file is still uploading. */
+  pending?: boolean
   /** Photo sent in the message, if any. */
   image?: { url: string }
 }

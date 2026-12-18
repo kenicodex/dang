@@ -33,9 +33,17 @@ import { eventsApi, type EventPrice } from '@/api/services/events.service'
 import { ApiError } from '@/api/client'
 import { seatsUrgent, formatNaira } from '@/components/events'
 import { useEventsStore, useUIStore } from '@/store'
+import { useAuthStore } from '@/store/useAuthStore'
 import { addIcsEventToCalendar } from '@/lib/calendarSync'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import {
+  eventStartDate,
+  eventStartTime,
+  eventIsVirtual,
+  eventPriceLabel,
+  eventImageUrl,
+} from '@/lib/events/eventView'
 
 type RSVPStep = 'details' | 'payment' | 'confirmation' | 'success'
 
@@ -58,8 +66,15 @@ export default function EventRSVPScreen() {
   const showToast = useUIStore((s) => s.showToast)
 
   const [step, setStep] = useState<RSVPStep>('details')
-  const [fullName, setFullName] = useState('')
-  const [email, setEmail] = useState('')
+  // Prefill attendee details from the signed-in member's profile.
+  const profile = useAuthStore((s) => s.user)
+  const profileName = profile
+    ? [profile.firstName, profile.lastName].filter(Boolean).join(' ') ||
+      profile.displayName ||
+      ''
+    : ''
+  const [fullName, setFullName] = useState(profileName)
+  const [email, setEmail] = useState(profile?.email ?? '')
   const [disability, setDisability] = useState('')
   const [optionsVisible, setOptionsVisible] = useState(false)
   const [cardNumber, setCardNumber] = useState('')
@@ -88,7 +103,8 @@ export default function EventRSVPScreen() {
     )
   }
 
-  const isPaid = !!event.priceAmount && event.priceAmount > 0
+  const eventPriceMajor = (event.priceMinorUnits ?? 0) / 100
+  const isPaid = eventPriceMajor > 0
   const steps: { key: RSVPStep; label: string }[] = isPaid
     ? [
         { key: 'details', label: 'Details' },
@@ -104,8 +120,9 @@ export default function EventRSVPScreen() {
 
   // Prices come from GET /events/{id}/price; the coupon quote replaces the base quote once applied.
   const quote = couponPrice ?? baseQuery.data
-  const ticketPrice = quote?.price ?? event.priceAmount ?? 0
-  const processingFee = quote?.processingFee ?? event.processingFee ?? 0
+  const ticketPrice = quote?.price ?? eventPriceMajor
+  const processingFee =
+    quote?.processingFee ?? (event.processingFeeMinorUnits ?? 0) / 100
   const discount = quote?.discount ?? 0
   const total = quote?.total ?? ticketPrice + processingFee - discount
 
@@ -194,7 +211,7 @@ export default function EventRSVPScreen() {
           <Text style={[styles.successSubtitle, { color: theme.textMuted }]}>
             {event.title}
             {'\n'}
-            {event.date} · {event.startTime}
+            {eventStartDate(event)} · {eventStartTime(event)}
           </Text>
         </View>
 
@@ -369,7 +386,7 @@ export default function EventRSVPScreen() {
           ]}
         >
           <Image
-            source={{ uri: event.coverUrl }}
+            source={{ uri: eventImageUrl(event) }}
             style={styles.summaryImage}
             contentFit="cover"
           />
@@ -387,19 +404,19 @@ export default function EventRSVPScreen() {
                 tintColor={colors.light.primary[500]}
               />
               <Text style={[styles.summaryDate, { color: theme.textMuted }]}>
-                {event.date} · {event.time}
+                {eventStartDate(event)} · {eventStartTime(event)}
               </Text>
             </View>
             <Text
               style={[
                 [styles.summaryPrice, { color: theme.text }],
-                event.priceLabel === 'Free' && [
+                eventPriceLabel(event) === 'Free' && [
                   styles.summaryPriceFree,
                   { color: theme.success },
                 ],
               ]}
             >
-              {event.priceLabel ?? 'Free'}
+              {eventPriceLabel(event) ?? 'Free'}
             </Text>
           </View>
         </View>
@@ -671,20 +688,26 @@ export default function EventRSVPScreen() {
               <DetailRow label="Event" value={event.title} />
               <DetailRow
                 label="Date"
-                value={`${event.date} at ${event.startTime}`}
+                value={`${eventStartDate(event)} at ${eventStartTime(event)}`}
               />
               <DetailRow
                 label="Location"
-                value={event.isVirtual ? 'Virtual' : `${event.venue}, Nigeria`}
+                value={
+                  eventIsVirtual(event)
+                    ? 'Virtual'
+                    : `${event.address}, Nigeria`
+                }
               />
               <DetailRow
                 label="Type"
-                value={event.isVirtual ? 'Virtual' : 'In Person'}
+                value={eventIsVirtual(event) ? 'Virtual' : 'In Person'}
               />
               <DetailRow
                 label="Price"
                 value={
-                  isPaid ? formatNaira(total) : (event.priceLabel ?? 'Free')
+                  isPaid
+                    ? formatNaira(total)
+                    : (eventPriceLabel(event) ?? 'Free')
                 }
               />
             </View>

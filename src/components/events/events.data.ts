@@ -54,7 +54,7 @@ export function ticketIdFor(eventId: string) {
 }
 
 export function daysRemaining(event: Event) {
-  const start = new Date(event.date)
+  const start = new Date(event.startsAt)
   if (Number.isNaN(start.getTime())) return 0
   const msPerDay = 86_400_000
   return Math.max(0, Math.ceil((start.getTime() - Date.now()) / msPerDay))

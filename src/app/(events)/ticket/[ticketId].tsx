@@ -14,10 +14,12 @@ import { useTheme } from '@/hooks/use-theme'
 /** My ticket for an event. Shows the QR code the venue scans at the door. */
 export default function TicketScreen() {
   const theme = useTheme()
-  const { ticketId } = useLocalSearchParams<{ ticketId: string }>()
+  const params = useLocalSearchParams<{ ticketId?: string }>()
+  const ticketId = params.ticketId ?? ''
   const ticketQuery = useTicket(ticketId)
   const ticket = ticketQuery.data
-  const qr = ticket?.qrCode
+  // The QR payload is the ticket code; a full image URL is used if the API sends one.
+  const qr = (ticket?.qrCode ?? ticket?.ticketCode) as string | undefined
   const qrIsImage = !!qr && /^https?:\/\//.test(qr)
 
   return (
@@ -66,7 +68,7 @@ export default function TicketScreen() {
               </Text>
             )}
             <Text style={[styles.status, { color: theme.textMuted }]}>
-              Status: {ticket?.status ?? 'unknown'}
+              Status: {String(ticket?.status ?? 'unknown')}
             </Text>
           </View>
         )}

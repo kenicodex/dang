@@ -13,7 +13,10 @@ import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
 import { NO_PROFILE } from '@/components/account/profile.data'
 import { PostCard } from '@/components/community'
-import { toLegacyPost } from '@/components/community/postAdapters'
+import {
+  postMediaUrls,
+  toLegacyPost,
+} from '@/components/community/postAdapters'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -82,14 +85,14 @@ export default function ProfileScreen() {
     comment: repost.comment,
     post: toLegacyPost(repost.post),
   }))
-  const profileMedia = (mediaPage?.items ?? [])
-    .filter((post) => !!post.mediaUrl)
-    .map((post) => ({
-      id: post.id,
-      url: post.mediaUrl as string,
+  const profileMedia = (mediaPage?.items ?? []).flatMap((post) =>
+    postMediaUrls(post).map((url, index) => ({
+      id: `${post.id}-${index}`,
+      url,
       type:
         post.contentType === 'VIDEO' ? ('video' as const) : ('image' as const),
-    }))
+    })),
+  )
 
   const handlePostPress = (post: Post) =>
     router.push(`/(community)/thread/${post.id}`)
@@ -118,11 +121,22 @@ export default function ProfileScreen() {
         header={
           <>
             <View style={styles.coverWrap}>
-              <Image
-                source={{ uri: profile.coverImageUrl }}
-                style={styles.cover}
-                contentFit="cover"
-              />
+              {profile.coverImageUrl ? (
+                <Image
+                  source={{ uri: profile.coverImageUrl }}
+                  style={styles.cover}
+                  contentFit="cover"
+                />
+              ) : (
+                // No cover photo yet: show the brand gradient so the header is not blank.
+                <LinearGradient
+                  colors={[
+                    colors.light.primary[500],
+                    colors.light.primary[300],
+                  ]}
+                  style={styles.cover}
+                />
+              )}
               <LinearGradient
                 colors={['rgba(255,255,255,0)', theme.bg]}
                 style={styles.coverFade}

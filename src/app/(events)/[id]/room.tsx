@@ -25,6 +25,7 @@ import { ApiError } from '@/api/client'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import type { EventParticipant } from '@/types/events'
+import { eventStartDate, eventStartTime } from '@/lib/events/eventView'
 
 type RoomState = 'waiting' | 'live' | 'ended'
 
@@ -164,7 +165,7 @@ export default function EventRoomScreen() {
           </Text>
           <Text style={styles.mutedTitle}>{event.title}</Text>
           <Text style={styles.mutedSubtitle}>
-            {event.date} · {event.time}
+            {eventStartDate(event)} · {eventStartTime(event)}
           </Text>
 
           <View style={styles.infoCard}>

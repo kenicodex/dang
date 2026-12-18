@@ -65,6 +65,8 @@ export interface Post extends Auditable {
   hasBookmarked?: boolean
   timeAgo: string
   attachments?: PostAttachment[]
+  /** Every media URL on the post, in order. */
+  mediaUrls?: string[]
   reactions?: Record<string, number>
   channelName?: string
   tags?: string[]

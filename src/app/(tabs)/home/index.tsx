@@ -125,10 +125,9 @@ export default function HomeScreen() {
     () =>
       (feedPage?.items ?? []).map((post) => {
         const legacy = toLegacyPost(post)
-        const author =
-          !post.isAnonymous && post.authorId
-            ? authors.get(post.authorId)
-            : undefined
+        // The feed response carries the author; the profile lookup only fills gaps.
+        if (legacy.author || post.isAnonymous || !post.authorId) return legacy
+        const author = authors.get(post.authorId)
         return author
           ? {
               ...legacy,
@@ -376,7 +375,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingTop: 16,
     paddingBottom: 100,
     gap: 4,

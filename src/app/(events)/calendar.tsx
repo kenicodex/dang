@@ -16,6 +16,12 @@ import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import {
+  eventStartTime,
+  eventIsVirtual,
+  eventImageUrl,
+  eventDurationLabel,
+} from '@/lib/events/eventView'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const MONTH_NAMES = [
@@ -273,7 +279,7 @@ function CalendarEventRow({ event }: { event: Event }) {
       onPress={() => router.push(`/(events)/${event.id}`)}
     >
       <Image
-        source={{ uri: event.coverUrl }}
+        source={{ uri: eventImageUrl(event) }}
         style={styles.eventThumb}
         contentFit="cover"
       />
@@ -285,10 +291,10 @@ function CalendarEventRow({ event }: { event: Event }) {
           {event.title}
         </Text>
         <Text style={[styles.eventMeta, { color: theme.textMuted }]}>
-          {event.startTime} · {event.durationLabel}
+          {eventStartTime(event)} · {eventDurationLabel(event)}
         </Text>
         <Text style={styles.eventType}>
-          {event.isVirtual ? 'Virtual' : 'In Person'}
+          {eventIsVirtual(event) ? 'Virtual' : 'In Person'}
         </Text>
       </View>
       <Icon name="chevron.right" size={14} tintColor={theme.textSoft} />

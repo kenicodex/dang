@@ -10,6 +10,11 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
 import { summarise, URGENT_SEATS } from './eventSummary'
+import {
+  eventDateParts,
+  eventIsVirtual,
+  eventImageUrl,
+} from '@/lib/events/eventView'
 
 interface EventCardProps {
   event: Event
@@ -38,9 +43,9 @@ function EventCardBase({
       accessibilityLabel={`Open event ${event.title}`}
     >
       <View style={styles.cover}>
-        {event.coverUrl ? (
+        {eventImageUrl(event) ? (
           <Image
-            source={{ uri: event.coverUrl }}
+            source={{ uri: eventImageUrl(event) }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
           />
@@ -65,7 +70,7 @@ function EventCardBase({
                 <Text style={styles.chipText}>{event.category}</Text>
               </View>
             ) : null}
-            {event.isVirtual ? (
+            {eventIsVirtual(event) ? (
               <View style={styles.chip}>
                 <Icon name="video.fill" size={11} tintColor="#FFFFFF" />
                 <Text style={styles.chipText}>Virtual</Text>
@@ -92,10 +97,10 @@ function EventCardBase({
           </Pressable>
         </View>
 
-        {event.month && event.day ? (
+        {event.startsAt ? (
           <View style={styles.dateBlock}>
-            <Text style={styles.dateMonth}>{event.month}</Text>
-            <Text style={styles.dateDay}>{event.day}</Text>
+            <Text style={styles.dateMonth}>{eventDateParts(event).month}</Text>
+            <Text style={styles.dateDay}>{eventDateParts(event).day}</Text>
           </View>
         ) : null}
       </View>

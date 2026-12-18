@@ -1,8 +1,9 @@
-import React, { ReactNode } from 'react'
+import React, { ReactNode, useEffect, useState } from 'react'
 import {
   View,
   Modal,
   ModalProps,
+  Keyboard,
   Pressable,
   StyleSheet,
   Platform,
@@ -31,6 +32,25 @@ export function Sheet({
   const { height: windowHeight } = useWindowDimensions()
   const maxHeight = Math.max(0, snapPoint ?? windowHeight * 0.6)
   const theme = useTheme()
+
+  // Track the keyboard directly and lift the sheet by its height. Keyboard
+  // events are app-wide, so this works inside the Modal's own window.
+  const [keyboardHeight, setKeyboardHeight] = useState(0)
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+    const hideEvent =
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+    const show = Keyboard.addListener(showEvent, (e) =>
+      setKeyboardHeight(e.endCoordinates.height),
+    )
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardHeight(0))
+    return () => {
+      show.remove()
+      hide.remove()
+    }
+  }, [])
+
   return (
     <Modal
       visible={visible}
@@ -44,7 +64,14 @@ export function Sheet({
         onPress={onClose}
       >
         <View
-          style={[styles.sheet, { maxHeight, backgroundColor: theme.surface }]}
+          style={[
+            styles.sheet,
+            {
+              maxHeight,
+              backgroundColor: theme.surface,
+              marginBottom: keyboardHeight,
+            },
+          ]}
         >
           <View style={[styles.handle, { backgroundColor: theme.border }]} />
           {title && (

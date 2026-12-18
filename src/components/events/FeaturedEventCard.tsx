@@ -6,6 +6,11 @@ import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
+import {
+  eventStartDate,
+  eventStartTime,
+  eventImageUrl,
+} from '@/lib/events/eventView'
 
 interface FeaturedEventCardProps {
   event: Event
@@ -26,7 +31,7 @@ export function FeaturedEventCard({
     >
       <View style={styles.imageWrap}>
         <Image
-          source={{ uri: event.coverUrl }}
+          source={{ uri: eventImageUrl(event) }}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
         />
@@ -41,7 +46,7 @@ export function FeaturedEventCard({
           {event.title}
         </Text>
         <Text style={[styles.date, { color: theme.textMuted }]}>
-          {event.date} · {event.time}
+          {eventStartDate(event)} · {eventStartTime(event)}
         </Text>
       </View>
     </Pressable>

@@ -12,9 +12,11 @@ import { apiClient } from '@/api/client'
  */
 export const POST_MEDIA_PURPOSE = 'POST_MEDIA'
 
+/** POST /uploads response: the upload record plus a presigned PUT target. */
 interface StartUploadResponse {
-  id: string
+  upload: { id: string; url: string }
   uploadUrl: string
+  method?: string
   headers?: Record<string, string>
 }
 
@@ -35,10 +37,23 @@ export type ImageUploadPurpose =
   | 'BUSINESS_LOGO'
   | 'BUSINESS_PROOF'
   | 'AVATAR'
+  | 'PROFILE_COVER'
+
+/** A local file to upload. The MIME type is used when the file does not report one. */
+export interface LocalFile {
+  uri: string
+  name?: string
+  mimeType?: string
+}
 
 export interface UploadsService {
   uploadImage: (
     localUri: string,
+    purpose?: ImageUploadPurpose,
+  ) => Promise<UploadedImage>
+  /** Uploads any file type (image, video, audio, document) for a purpose. */
+  uploadFile: (
+    file: LocalFile,
     purpose?: ImageUploadPurpose,
   ) => Promise<UploadedImage>
 }
@@ -47,28 +62,48 @@ export function createUploadsService(
   client: ApiClientInterface = apiClient,
 ): UploadsService {
   return {
-    uploadImage: async (localUri, purpose = POST_MEDIA_PURPOSE) => {
-      const blob = await (await fetch(localUri)).blob()
-      const contentType = blob.type || 'image/jpeg'
+    uploadImage: (localUri, purpose = POST_MEDIA_PURPOSE) =>
+      uploadBlob(client, { uri: localUri, mimeType: 'image/jpeg' }, purpose),
+    uploadFile: (file, purpose = POST_MEDIA_PURPOSE) =>
+      uploadBlob(client, file, purpose),
+  }
+}
 
-      const start = await client.post<StartUploadResponse>('/uploads', {
+async function uploadBlob(
+  client: ApiClientInterface,
+  file: LocalFile,
+  purpose: ImageUploadPurpose,
+): Promise<UploadedImage> {
+  {
+    const blob = await (await fetch(file.uri)).blob()
+    const contentType = file.mimeType || blob.type || 'application/octet-stream'
+
+    // Each step names itself in its error, so a failure says which request broke.
+    const start = await client
+      .post<StartUploadResponse>('/uploads', {
         purpose,
         contentType,
         sizeBytes: blob.size,
       })
-
-      const put = await fetch(start.uploadUrl, {
-        method: 'PUT',
-        headers: start.headers ?? { 'Content-Type': contentType },
-        body: blob,
+      .catch((e: Error) => {
+        throw new Error(`Starting upload failed: ${e.message}`)
       })
-      if (!put.ok) throw new Error(`Photo upload failed (${put.status})`)
 
-      const confirmed = await client.post<ConfirmUploadResponse>(
-        `/uploads/${start.id}/confirm`,
-      )
-      return { uploadId: start.id, url: confirmed.url }
-    },
+    const put = await fetch(start.uploadUrl, {
+      method: start.method ?? 'PUT',
+      headers: start.headers ?? { 'Content-Type': contentType },
+      body: blob,
+    })
+    if (!put.ok) throw new Error(`Upload failed (${put.status})`)
+
+    // The upload id is the UUID at upload.id; the confirm path validates it.
+    const uploadId = start.upload.id
+    const confirmed = await client
+      .post<ConfirmUploadResponse>(`/uploads/${uploadId}/confirm`)
+      .catch((e: Error) => {
+        throw new Error(`Confirming upload failed: ${e.message}`)
+      })
+    return { uploadId, url: confirmed.url ?? start.upload.url }
   }
 }
 

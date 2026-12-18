@@ -8,6 +8,11 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { ticketIdFor } from './events.data'
 import type { Event } from '@/types/events'
+import {
+  eventStartDate,
+  eventStartTime,
+  eventIsVirtual,
+} from '@/lib/events/eventView'
 
 interface TicketSheetProps {
   visible: boolean
@@ -69,7 +74,7 @@ export function TicketSheet({
                   Date
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>
-                  {event.date}
+                  {eventStartDate(event)}
                 </Text>
               </View>
               <View style={styles.detailHalf}>
@@ -77,7 +82,7 @@ export function TicketSheet({
                   Time
                 </Text>
                 <Text style={[styles.detailValue, { color: theme.text }]}>
-                  {event.startTime}
+                  {eventStartTime(event)}
                 </Text>
               </View>
             </View>
@@ -86,7 +91,7 @@ export function TicketSheet({
                 Location
               </Text>
               <Text style={[styles.detailValue, { color: theme.text }]}>
-                {event.isVirtual ? 'Virtual' : `${event.venue}, NG`}
+                {eventIsVirtual(event) ? 'Virtual' : `${event.address}, NG`}
               </Text>
             </View>
           </View>

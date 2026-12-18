@@ -1,7 +1,13 @@
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
-import { Pressable, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Linking,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
@@ -66,6 +72,12 @@ function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
           {message.kind === 'call' && <CallBubble message={message} />}
           {message.kind === 'voice' && <VoiceBubble message={message} />}
           {message.kind === 'link' && <LinkBubble message={message} />}
+          {message.kind === 'file' && message.file && (
+            <FileBubble message={message} />
+          )}
+          {message.kind === 'text' && !!message.link && (
+            <LinkCard link={message.link} fromMe={message.fromMe} />
+          )}
         </Pressable>
 
         {message.kind === 'call' && message.fromMe && (
@@ -88,12 +100,18 @@ function CallBubbleGutter({ kind }: { kind: 'menu-left' | 'menu-right' }) {
 function ReadTicks({ status }: { status?: ChatMessage['status'] }) {
   const theme = useTheme()
   if (!status) return null
+  // Single grey check: sent. Double grey: delivered. Double blue: read.
+  const tint = status === 'read' ? '#34B7F1' : 'rgba(255,255,255,0.8)'
+  if (status === 'sent') {
+    return <Icon name="checkmark" size={12} tintColor={tint} />
+  }
   return (
-    <Icon
-      name={status === 'sent' ? 'checkmark' : 'checkmark'}
-      size={12}
-      tintColor={status === 'read' ? theme.success : 'rgba(255,255,255,0.8)'}
-    />
+    <View style={styles.doubleTick}>
+      <Icon name="checkmark" size={12} tintColor={tint} />
+      <View style={styles.secondTick}>
+        <Icon name="checkmark" size={12} tintColor={tint} />
+      </View>
+    </View>
   )
 }
 
@@ -129,12 +147,15 @@ function TextBubble({ message }: { message: ChatMessage }) {
         </View>
       )}
       {!!message.image && (
-        <Image
-          source={{ uri: message.image.url }}
-          style={styles.photo}
-          contentFit="cover"
-          accessibilityLabel="Photo"
-        />
+        <View>
+          <Image
+            source={{ uri: message.image.url }}
+            style={styles.photo}
+            contentFit="cover"
+            accessibilityLabel="Photo"
+          />
+          {message.pending && <UploadSpinner />}
+        </View>
       )}
       {!!message.content && (
         <Text
@@ -248,6 +269,87 @@ function VoiceBubble({ message }: { message: ChatMessage }) {
   )
 }
 
+/** A file or audio attachment: tapping opens it in the system viewer. */
+/** Spinner laid over a photo or file while it uploads. */
+function UploadSpinner() {
+  return (
+    <View style={styles.uploadOverlay} accessibilityLabel="Uploading">
+      <ActivityIndicator color="#FFFFFF" />
+    </View>
+  )
+}
+
+/** A file or audio attachment: tapping opens it in the system viewer. */
+function FileBubble({ message }: { message: ChatMessage }) {
+  const theme = useTheme()
+  const file = message.file!
+  const tint = message.fromMe ? '#FFFFFF' : theme.text
+  // Nothing to open until the upload has finished.
+  const uploading = !!message.pending || !file.url
+  return (
+    <Pressable
+      onPress={uploading ? undefined : () => void Linking.openURL(file.url)}
+      disabled={uploading}
+      accessibilityRole="link"
+      accessibilityLabel={`Open ${file.name}`}
+      style={[
+        styles.bubble,
+        message.fromMe ? styles.bubbleMe : styles.bubbleThem,
+        styles.fileRow,
+      ]}
+    >
+      {uploading ? (
+        <ActivityIndicator color={tint} />
+      ) : (
+        <Icon
+          name={file.isAudio ? 'waveform' : 'doc.text.fill'}
+          size={20}
+          tintColor={tint}
+        />
+      )}
+      <Text numberOfLines={1} style={[styles.fileName, { color: tint }]}>
+        {file.name}
+      </Text>
+    </Pressable>
+  )
+}
+
+/** Link preview shown under a text message that contains a URL. */
+function LinkCard({
+  link,
+  fromMe,
+}: {
+  link: NonNullable<ChatMessage['link']>
+  fromMe: boolean
+}) {
+  const theme = useTheme()
+  const tint = fromMe ? '#FFFFFF' : theme.text
+  return (
+    <Pressable
+      onPress={() => void Linking.openURL(link.url)}
+      accessibilityRole="link"
+      style={[styles.linkCard, { borderColor: theme.border }]}
+    >
+      {!!link.imageUrl && (
+        <Image
+          source={{ uri: link.imageUrl }}
+          style={styles.linkCardImage}
+          contentFit="cover"
+        />
+      )}
+      <Text numberOfLines={2} style={[styles.fileName, { color: tint }]}>
+        {link.title}
+      </Text>
+      <Text
+        numberOfLines={1}
+        style={[styles.linkCardUrl, { color: theme.textMuted }]}
+      >
+        {link.url}
+      </Text>
+    </Pressable>
+  )
+}
+
 function LinkBubble({ message }: { message: ChatMessage }) {
   const theme = useTheme()
   const link = message.link!
@@ -278,6 +380,47 @@ function LinkBubble({ message }: { message: ChatMessage }) {
 }
 
 const styles = StyleSheet.create({
+  uploadOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderRadius: 12,
+  },
+  fileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    maxWidth: 260,
+  },
+  fileName: {
+    fontSize: 14,
+    flexShrink: 1,
+  },
+  linkCard: {
+    marginTop: 6,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    padding: 10,
+    gap: 4,
+    maxWidth: 260,
+  },
+  linkCardImage: {
+    width: '100%',
+    height: 120,
+    borderRadius: 8,
+  },
+  linkCardUrl: {
+    fontSize: 12,
+  },
+  // Two checks overlapping, so delivered and read show as a double tick.
+  doubleTick: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  secondTick: {
+    marginLeft: -6,
+  },
   photo: {
     width: 220,
     height: 220,

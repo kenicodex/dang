@@ -2,7 +2,7 @@ import { toArray, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Paginated, PaginationParams } from '@/types/common'
-import type { Event } from '@/types/events'
+import type { Event, EventTicket } from '@/types/events'
 import type {
   PaymentKind,
   PaymentMethodKind,
@@ -38,6 +38,43 @@ export interface RsvpInput {
   couponCode?: string
 }
 
+/** POST /events (Admin). Required: title, type, startsAt, endsAt. */
+export interface CreateEventInput {
+  title: string
+  description?: string
+  type: 'LIVE_ROOM' | 'WORKSHOP' | 'AMA' | 'GENERAL'
+  minTier?: 'FREE' | 'BABY' | 'BOSS' | 'LEADER' | 'INNER_CIRCLE'
+  startsAt: string
+  endsAt: string
+  category?: string
+  locationType?: 'IN_PERSON' | 'VIRTUAL' | 'HYBRID'
+  address?: string
+  imageUrl?: string
+  priceMinorUnits?: number
+  currency?: string
+  capacity?: number
+  organizerName?: string
+  organizerContact?: string
+  tags?: string[]
+  agendaItems?: {
+    time: string
+    endTime?: string
+    title: string
+    description?: string
+  }[]
+  speakers?: {
+    name: string
+    role?: string
+    type?: string
+    company?: string
+    avatarUrl?: string
+  }[]
+  faqs?: { question: string; answer: string }[]
+}
+
+/** PATCH /events/{id} (Admin). Every field is optional. */
+export type UpdateEventInput = Partial<Omit<CreateEventInput, 'type'>>
+
 /** Shapes not published in the spec. Fields are guesses. */
 export interface EventPrice {
   price: number
@@ -45,14 +82,6 @@ export interface EventPrice {
   processingFee?: number
   total: number
   currency?: string
-  [key: string]: unknown
-}
-
-export interface EventTicket {
-  id: string
-  eventId?: string
-  qrCode?: string
-  status?: string
   [key: string]: unknown
 }
 
@@ -83,6 +112,10 @@ export interface EventsService {
   saveEvent: (id: string) => Promise<void>
   unsaveEvent: (id: string) => Promise<void>
   getTicket: (ticketId: string) => Promise<EventTicket>
+  createEvent: (input: CreateEventInput) => Promise<Event>
+  updateEvent: (id: string, input: UpdateEventInput) => Promise<Event>
+  attachRecording: (id: string, recordingUrl: string) => Promise<void>
+  checkInTicket: (ticketCode: string) => Promise<EventTicket>
   cancelTicket: (ticketId: string, reason: string) => Promise<void>
   createJoinToken: (
     id: string,
@@ -112,6 +145,13 @@ export function createEventsService(
     saveEvent: (id) => client.post(`/events/${id}/save`),
     unsaveEvent: (id) => client.delete(`/events/${id}/save`),
     getTicket: (ticketId) => client.get(`/events/tickets/${ticketId}`),
+    createEvent: (input) => client.post('/events', input),
+    updateEvent: (id, input) => client.patch(`/events/${id}`, input),
+    // The spec documents no body for this route. Sending the URL is a guess to confirm.
+    attachRecording: (id, recordingUrl) =>
+      client.patch(`/events/${id}/recording`, { recordingUrl }),
+    checkInTicket: (ticketCode) =>
+      client.post(`/events/tickets/code/${ticketCode}/check-in`),
     cancelTicket: (ticketId, reason) =>
       client.patch(`/events/tickets/${ticketId}/cancel`, { reason }),
     createJoinToken: (id) => client.post(`/events/${id}/join-token`),

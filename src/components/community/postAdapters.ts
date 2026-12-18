@@ -16,23 +16,54 @@ const STATUS_MAP: Record<ApiPostModerationStatus, PostModerationStatus> = {
   REJECTED: 'rejected',
 }
 
-const ATTACHMENT_TYPE: Partial<
-  Record<ApiPost['contentType'], PostAttachment['type']>
-> = {
-  VIDEO: 'video',
-  AUDIO: 'audio',
+// Feed responses send `status` (e.g. PUBLISHED); older shapes send `moderationStatus`.
+function API_STATUS_FALLBACK(status?: string): ApiPostModerationStatus {
+  return status === 'PUBLISHED' || status === 'REJECTED' || status === 'PENDING'
+    ? status
+    : 'PENDING'
 }
 
-// Text-only types carry no media. Any other post with a media URL is a photo.
+const VIDEO_EXT = /\.(mp4|mov|m4v|webm|avi|mkv)(\?|$)/i
+const AUDIO_EXT = /\.(m4a|mp3|wav|aac|ogg|caf)(\?|$)/i
+
+/** Media type for one URL: the content type decides first, then the file extension. */
+function mediaTypeFor(
+  contentType: ApiPost['contentType'],
+  url: string,
+): PostAttachment['type'] {
+  if (contentType === 'VIDEO' || VIDEO_EXT.test(url)) return 'video'
+  if (contentType === 'AUDIO' || AUDIO_EXT.test(url)) return 'audio'
+  return 'image'
+}
+
+/** Every media URL on a post, in order. mediaUrls carries all files; mediaUrl repeats the first. */
+export function postMediaUrls(post: ApiPost): string[] {
+  return [
+    ...new Set(
+      [...(post.mediaUrls ?? []), post.mediaUrl].filter((url): url is string =>
+        Boolean(url),
+      ),
+    ),
+  ]
+}
+
+// Text-only posts carry no media. Every URL becomes one attachment with its own type.
 function attachmentsFor(post: ApiPost): PostAttachment[] | undefined {
-  const urls = post.mediaUrl ? [post.mediaUrl] : (post.mediaUrls ?? [])
+  const urls = postMediaUrls(post)
   if (urls.length === 0) return undefined
-  const type = ATTACHMENT_TYPE[post.contentType] ?? 'image'
-  return urls.map((url, index) => ({
-    id: `${post.id}-${index}`,
-    type,
-    url,
-  }))
+  return urls.map((url, index) => {
+    const type = mediaTypeFor(post.contentType, url)
+    return {
+      id: `${post.id}-${index}`,
+      type,
+      url,
+      // The post cover doubles as the poster frame for the first video.
+      thumbnailUrl:
+        type === 'video' && index === 0
+          ? (post.coverImageUrl ?? undefined)
+          : undefined,
+    }
+  })
 }
 
 /**
@@ -46,14 +77,16 @@ export function toLegacyPost(post: ApiPost): LegacyPost {
     channelId: post.spaceId,
     threadId: post.parentId,
     authorId: post.authorId ?? post.author?.id,
-    author: post.author
-      ? {
-          id: post.author.id,
-          displayName: post.author.displayName,
-          handle: post.author.handle ?? '',
-          avatarUrl: post.author.avatarUrl ?? undefined,
-        }
-      : undefined,
+    // Anonymous posts never expose their author.
+    author:
+      post.author && !post.isAnonymous
+        ? {
+            id: post.author.id,
+            displayName: post.author.displayName,
+            handle: post.author.handle ?? '',
+            avatarUrl: post.author.avatarUrl ?? undefined,
+          }
+        : undefined,
     content: post.body,
     isAnonymous: post.isAnonymous,
     isPinned: post.isPinned ?? false,
@@ -64,8 +97,11 @@ export function toLegacyPost(post: ApiPost): LegacyPost {
     hasBookmarked: post.savedByMe ?? false,
     timeAgo: timeAgo(post.createdAt),
     attachments: attachmentsFor(post),
+    mediaUrls: postMediaUrls(post),
     live: post.live ?? null,
-    moderationStatus: STATUS_MAP[post.moderationStatus] ?? 'pending',
+    moderationStatus:
+      STATUS_MAP[post.moderationStatus ?? API_STATUS_FALLBACK(post.status)] ??
+      'pending',
     createdAt: new Date(post.createdAt),
     updatedAt: new Date(post.updatedAt),
   }

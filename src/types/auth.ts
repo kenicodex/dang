@@ -23,6 +23,11 @@ export interface AuthUser {
   subscriptionTierId?: string
   createdAt?: Date
   membershipTier: string
+  firstName?: string
+  lastName?: string
+  jobTitle?: string
+  links?: string[]
+  runsBusiness?: boolean
   industry?: string
   businessStage?: string
   timezone?: string
@@ -74,6 +79,11 @@ export interface AuthApiProfile {
   bio?: string
   city?: string
   country?: string
+  firstName?: string
+  lastName?: string
+  jobTitle?: string
+  links?: string[]
+  runsBusiness?: boolean
   industry?: string
   businessStage?: string
   interests?: string[]

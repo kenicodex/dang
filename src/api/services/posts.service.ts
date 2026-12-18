@@ -1,4 +1,4 @@
-import { toArray, toCursorPage, toObject } from '@/api/normalize'
+import { toArray, toCursorPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { Auditable } from '@/types/common'
@@ -34,7 +34,8 @@ export interface Post extends Auditable {
   isGated: boolean
   minTier?: string
   scheduledFor?: string
-  moderationStatus: PostModerationStatus
+  /** Sent by older responses. Newer ones send `status` instead. */
+  moderationStatus?: PostModerationStatus
   /** Author summary returned with every post. */
   author?: {
     id: string
@@ -187,6 +188,16 @@ export interface RemoveSpacePostInput {
   memberMessage?: string
 }
 
+/** One item of GET /posts/reports. Shape not published beyond the reported post. */
+export interface PostReport {
+  id: string
+  postId: string
+  reason: string
+  comment?: string | null
+  post?: Post
+  [key: string]: unknown
+}
+
 export interface MediaLink {
   url: string
   [key: string]: unknown
@@ -245,6 +256,18 @@ export interface PostsService {
   unpinPost: (id: string) => Promise<void>
   /** Space moderator: remove a live post or reply and tell the member why. */
   removePost: (id: string, input: RemoveSpacePostInput) => Promise<void>
+  /** Admin / space moderator: posts waiting for review in a space, oldest first. */
+  listPendingSpacePosts: (
+    spaceId: string,
+    params?: FeedParams,
+  ) => Promise<CursorPaginated<Post>>
+  /** Admin: pending post reports, oldest first. */
+  listPostReports: () => Promise<PostReport[]>
+  /** Admin: uphold (strike the author) or dismiss a report. */
+  resolvePostReport: (
+    reportId: string,
+    decision: 'upheld' | 'dismissed',
+  ) => Promise<void>
   unmaskPost: (
     id: string,
     input: UnmaskPostInput,
@@ -270,6 +293,24 @@ function unwrapPostPage(v: unknown): CursorPaginated<Post> {
     'post' in item && item.post ? item.post : (item as Post),
   )
   return { items, nextCursor: raw.nextCursor, hasMore: raw.hasMore }
+}
+
+/**
+ * GET /posts/{id}/thread. The spec gives no response schema. Clients have seen a flat list of
+ * posts (the root plus its replies, linked by parentId) and an object { post, replies }.
+ * Both become { post, replies } here, so screens never receive a missing root.
+ */
+function normalizeThread(id: string, v: unknown): PostThread {
+  if (v && typeof v === 'object' && 'post' in v && (v as PostThread).post) {
+    const thread = v as Partial<PostThread>
+    return { post: thread.post as Post, replies: thread.replies ?? [] }
+  }
+  const list = Array.isArray(v)
+    ? (v as Post[])
+    : ((v as { items?: Post[] })?.items ?? [])
+  const root = list.find((p) => p.id === id) ?? list.find((p) => !p.parentId)
+  if (!root) throw new Error('This post is no longer available.')
+  return { post: root, replies: list.filter((p) => p.id !== root.id) }
 }
 
 export function createPostsService(
@@ -315,7 +356,7 @@ export function createPostsService(
     getPostThread: (id, params) =>
       client
         .get(`/posts/${id}/thread`, params as any)
-        .then((v) => toObject<PostThread>(v)),
+        .then((v) => normalizeThread(id, v)),
     hidePost: (id) => client.post(`/posts/${id}/hide`),
     unhidePost: (id) => client.delete(`/posts/${id}/hide`),
     savePost: (id) => client.post(`/posts/${id}/save`),
@@ -340,6 +381,14 @@ export function createPostsService(
     pinPost: (id) => client.patch(`/posts/${id}/pin`),
     unpinPost: (id) => client.patch(`/posts/${id}/unpin`),
     removePost: (id, input) => client.post(`/posts/${id}/remove`, input),
+    listPendingSpacePosts: (spaceId, params) =>
+      client
+        .get(`/posts/space/${spaceId}/pending`, params as any)
+        .then((v) => toCursorPage(v)),
+    listPostReports: () =>
+      client.get('/posts/reports').then((v) => toArray<PostReport>(v)),
+    resolvePostReport: (reportId, decision) =>
+      client.patch(`/posts/reports/${reportId}`, { decision }),
     unmaskPost: (id, input) => client.patch(`/posts/${id}/unmask`, input),
   }
 }

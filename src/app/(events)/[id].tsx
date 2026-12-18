@@ -1,35 +1,46 @@
-import { useTheme } from '@/hooks/use-theme'
+import { RsvpStatusCard } from '@/components/events/RsvpStatusCard'
+import { Icon } from '@/components/ui/Icon'
 import {
   PageError,
   PageLoading,
   PageNotFound,
 } from '@/components/ui/PageStates'
-import { useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
+import { PostHtml } from '@/lib/html/postHtml'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
+import { useState } from 'react'
 import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { Text } from '@/components/ui/Text'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { ApiError } from '@/api/client'
 import {
   useDownloadCalendarFile,
   useEvent,
   useSaveEvent,
   useWaitlist,
 } from '@/api/hooks'
-import { ApiError } from '@/api/client'
-import { useUIStore } from '@/store/useUIStore'
 import { seatsUrgent } from '@/components/events'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import {
+  eventDurationLabel,
+  eventImageUrl,
+  eventIsVirtual,
+  eventPriceLabel,
+  eventStartDate,
+  eventEndTime,
+  eventStartTime,
+} from '@/lib/events/eventView'
+import { initialsOf } from '@/lib/initials'
 import { useEventsStore } from '@/store'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { initialsOf } from '@/lib/initials'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type DetailTab = 'about' | 'agenda' | 'speakers' | 'requirements' | 'faq'
 
@@ -71,7 +82,7 @@ export default function EventDetailScreen() {
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const urgent = seatsUrgent(event)
-  const isSaved = savedEventIds.includes(event.id)
+  const isSaved = event.isSaved ?? savedEventIds.includes(event.id)
   const isFull = !isGoing && !unlimited && capacity > 0 && remaining <= 0
 
   const toggleSave = () =>
@@ -130,7 +141,7 @@ export default function EventDetailScreen() {
           { value: 'about', label: 'About' },
           {
             value: 'agenda',
-            label: `Agenda ${event.agenda?.length ?? 0}`,
+            label: `Agenda ${event.agendaItems?.length ?? 0}`,
           },
           {
             value: 'speakers',
@@ -138,7 +149,7 @@ export default function EventDetailScreen() {
           },
           {
             value: 'requirements',
-            label: `Requirements ${event.requirements?.length ?? 0}`,
+            label: `What to bring ${event.whatToBring?.length ?? 0}`,
           },
           { value: 'faq', label: `FAQ ${event.faqs?.length ?? 0}` },
         ]}
@@ -160,7 +171,7 @@ export default function EventDetailScreen() {
           <>
             <View style={styles.hero}>
               <Image
-                source={{ uri: event.coverUrl }}
+                source={{ uri: eventImageUrl(event) }}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
               />
@@ -184,12 +195,12 @@ export default function EventDetailScreen() {
                 )}
                 <View style={[styles.heroBadge, styles.heroBadgePrimary]}>
                   <Icon
-                    name={event.isVirtual ? 'video.fill' : 'person.fill'}
+                    name={eventIsVirtual(event) ? 'video.fill' : 'person.fill'}
                     size={11}
                     tintColor={colors.light.neutral.white}
                   />
                   <Text style={styles.heroBadgeText}>
-                    {event.isVirtual ? 'Virtual' : 'In-person'}
+                    {eventIsVirtual(event) ? 'Virtual' : 'In-person'}
                   </Text>
                 </View>
                 <View style={styles.heroSpacer} />
@@ -214,19 +225,35 @@ export default function EventDetailScreen() {
               <Text variant="h2" style={styles.title}>
                 {event.title}
               </Text>
-              {event.host && (
+              {event.organizerName && (
                 <Text style={[styles.hostText, { color: theme.textMuted }]}>
-                  Hosted by <Text style={styles.hostName}>{event.host}</Text>
+                  Hosted by{' '}
+                  <Text style={styles.hostName}>{event.organizerName}</Text>
                 </Text>
               )}
 
+              {event.myTicket && <RsvpStatusCard ticket={event.myTicket} />}
+
               <View style={styles.detailGrid}>
-                <DetailPill icon="calendar" label="Date" value={event.date} />
-                <DetailPill icon="clock" label="Time" value={event.startTime} />
+                <DetailPill
+                  icon="calendar"
+                  label="Date"
+                  value={eventStartDate(event)}
+                />
+                <DetailPill
+                  icon="clock"
+                  label="Time"
+                  value={eventStartTime(event)}
+                />
+                <DetailPill
+                  icon="clock"
+                  label="Ends"
+                  value={eventEndTime(event) || '—'}
+                />
                 <DetailPill
                   icon="clock"
                   label="Duration"
-                  value={event.durationLabel ?? '—'}
+                  value={eventDurationLabel(event) ?? '—'}
                 />
                 <DetailPill
                   icon="person.2"
@@ -236,12 +263,14 @@ export default function EventDetailScreen() {
                 <DetailPill
                   icon="mappin"
                   label="Location"
-                  value={event.isVirtual ? 'Virtual' : (event.venue ?? '—')}
+                  value={
+                    eventIsVirtual(event) ? 'Virtual' : (event.address ?? '—')
+                  }
                 />
                 <DetailPill
                   icon="dollarsign"
                   label="Price"
-                  value={event.priceLabel ?? 'Free'}
+                  value={eventPriceLabel(event) ?? 'Free'}
                 />
               </View>
 
@@ -330,13 +359,15 @@ export default function EventDetailScreen() {
             <View style={styles.body}>
               <View style={styles.tabContent}>
                 {page === 'about' && (
-                  <Text style={[styles.description, { color: theme.textAlt }]}>
-                    {event.description}
-                  </Text>
+                  <PostHtml
+                    body={event.description ?? ''}
+                    color={theme.textAlt}
+                    style={styles.description}
+                  />
                 )}
 
                 {page === 'agenda' &&
-                  (event.agenda ?? []).map((item, i) => (
+                  (event.agendaItems ?? []).map((item, i) => (
                     <View
                       key={item.time + i}
                       style={[
@@ -351,7 +382,10 @@ export default function EventDetailScreen() {
                       <Text
                         style={[styles.listRowText, { color: theme.textAlt }]}
                       >
-                        {item.time} — {item.label}
+                        {item.endTime
+                          ? `${item.time} – ${item.endTime}`
+                          : item.time}{' '}
+                        — {item.title}
                       </Text>
                     </View>
                   ))}
@@ -379,15 +413,17 @@ export default function EventDetailScreen() {
                             { color: theme.textMuted },
                           ]}
                         >
-                          {speaker.role}
+                          {[speaker.type, speaker.role, speaker.company]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </Text>
                       </View>
                     </View>
                   ))}
 
                 {page === 'requirements' &&
-                  (event.requirements && event.requirements.length > 0 ? (
-                    event.requirements.map((req) => (
+                  (event.whatToBring && event.whatToBring.length > 0 ? (
+                    event.whatToBring.map((req) => (
                       <View
                         key={req}
                         style={[
@@ -413,7 +449,7 @@ export default function EventDetailScreen() {
                     <Text
                       style={[styles.description, { color: theme.textAlt }]}
                     >
-                      No requirements — just show up!
+                      Nothing to bring — just show up!
                     </Text>
                   ))}
 
@@ -497,14 +533,14 @@ export default function EventDetailScreen() {
           style={styles.locationButton}
           onPress={() =>
             router.push(
-              event.isVirtual
+              eventIsVirtual(event)
                 ? `/(events)/${event.id}/room`
                 : `/(events)/${event.id}/venue`,
             )
           }
         >
           <Icon
-            name={event.isVirtual ? 'video.fill' : 'mappin'}
+            name={eventIsVirtual(event) ? 'video.fill' : 'mappin'}
             size={18}
             tintColor={colors.light.primary[500]}
           />

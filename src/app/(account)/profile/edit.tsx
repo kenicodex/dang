@@ -4,6 +4,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,6 +12,7 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Image } from 'expo-image'
 
 import { ApiError } from '@/api/client'
 import {
@@ -44,6 +46,14 @@ export default function EditProfileScreen() {
     useUpdateProfileMutation()
 
   const [name, setName] = useState(profile.displayName ?? '')
+  // Legal first and last name. Prefilled from the profile, or split from the display name.
+  const [firstName, setFirstName] = useState(
+    profile.firstName ?? (profile.displayName ?? '').split(/\s+/)[0] ?? '',
+  )
+  const [lastName, setLastName] = useState(
+    profile.lastName ??
+      (profile.displayName ?? '').split(/\s+/).slice(1).join(' '),
+  )
   const [username, setUsername] = useState(profile.handle ?? '')
   const [location, setLocation] = useState(profile.location ?? '')
   const [website, setWebsite] = useState(profile.website ?? '')
@@ -51,8 +61,17 @@ export default function EditProfileScreen() {
   const [interests, setInterests] = useState<string[]>(profile.interests ?? [])
   const [photoSheetVisible, setPhotoSheetVisible] = useState(false)
   const [photoUri, setPhotoUri] = useState<string | null>(null)
+  // True while a newly picked photo uploads, before the profile save starts.
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
   // True when the user chose "Remove" so the save clears the stored avatar.
   const [removePhoto, setRemovePhoto] = useState(false)
+  // Cover banner: a newly picked image, a flag to clear it, and its upload state.
+  const [coverSheetVisible, setCoverSheetVisible] = useState(false)
+  const [coverUri, setCoverUri] = useState<string | null>(null)
+  const [removeCover, setRemoveCover] = useState(false)
+  const [uploadingCover, setUploadingCover] = useState(false)
+  const coverSource =
+    coverUri ?? (removeCover ? undefined : (profile.coverImageUrl ?? undefined))
 
   const handlePickFromLibrary = async () => {
     const result = await pickImageFromLibrary()
@@ -75,6 +94,35 @@ export default function EditProfileScreen() {
     } else if (result.status === 'denied') {
       showToast(
         'Please allow camera access in Settings to take a photo.',
+        'error',
+      )
+    }
+  }
+
+  // Covers are wide, so they use a 16:9 crop.
+  const COVER_ASPECT: [number, number] = [16, 9]
+
+  const handlePickCoverFromLibrary = async () => {
+    const result = await pickImageFromLibrary(COVER_ASPECT)
+    if (result.status === 'success') {
+      setCoverUri(result.uri)
+      setRemoveCover(false)
+    } else if (result.status === 'denied') {
+      showToast(
+        'Please allow photo library access in Settings to choose a cover photo.',
+        'error',
+      )
+    }
+  }
+
+  const handlePickCoverFromCamera = async () => {
+    const result = await pickImageFromCamera(COVER_ASPECT)
+    if (result.status === 'success') {
+      setCoverUri(result.uri)
+      setRemoveCover(false)
+    } else if (result.status === 'denied') {
+      showToast(
+        'Please allow camera access in Settings to take a cover photo.',
         'error',
       )
     }
@@ -118,21 +166,85 @@ export default function EditProfileScreen() {
       .filter(Boolean)
     try {
       // Only a newly picked photo is uploaded. The upload id is what the profile stores.
-      const avatarUploadId =
-        photoUri && photoUri !== profile.avatarUrl
-          ? (await uploadsApi.uploadImage(photoUri, 'AVATAR')).uploadId
-          : undefined
+      let avatarUploadId: string | undefined
+      let uploadedAvatarUrl: string | undefined
+      if (photoUri && photoUri !== profile.avatarUrl) {
+        setUploadingPhoto(true)
+        try {
+          const avatar = await uploadsApi.uploadImage(photoUri, 'AVATAR')
+          avatarUploadId = avatar.uploadId
+          uploadedAvatarUrl = avatar.url
+        } finally {
+          setUploadingPhoto(false)
+        }
+      }
+      // Send every profile field the API accepts. Fields without an input here are
+      // sent back with their stored value, so saving never clears them.
+      const trimmedName = name.trim()
+      const websiteUrl = website.trim() || undefined
+      const storedLinks = profile.links ?? []
+      // The website is the first link; other stored links are kept as they were.
+      const links = websiteUrl
+        ? [websiteUrl, ...storedLinks.filter((l) => l !== profile.website)]
+        : storedLinks
+      // A newly picked cover is uploaded too; its URL is shown straight after the save.
+      let coverUploadId: string | undefined
+      let uploadedCoverUrl: string | undefined
+      if (coverUri && coverUri !== profile.coverImageUrl) {
+        setUploadingCover(true)
+        try {
+          const cover = await uploadsApi.uploadImage(coverUri, 'PROFILE_COVER')
+          coverUploadId = cover.uploadId
+          uploadedCoverUrl = cover.url
+        } finally {
+          setUploadingCover(false)
+        }
+      }
       await updateProfile({
-        displayName: name.trim(),
+        displayName: trimmedName,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
         handle: username.trim(),
-        websiteUrl: website.trim() || undefined,
+        websiteUrl,
+        links,
         bio: bio.trim() || undefined,
         city,
         country: countryName,
         interests,
+        jobTitle: profile.jobTitle,
+        runsBusiness: profile.runsBusiness,
+        industry: profile.industry,
+        businessStage: profile.businessStage,
+        timezone:
+          profile.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+        faithTradition: profile.faithTradition,
         avatarUploadId,
         removeAvatar: removePhoto && !avatarUploadId ? true : undefined,
+        coverUploadId,
+        removeCover: removeCover && !coverUploadId ? true : undefined,
       })
+      // Show the saved images at once. The save response can be partial, so apply the
+      // URLs the uploads returned, and clear any image the user removed.
+      useAuthStore.setState((prev) =>
+        prev.user
+          ? {
+              ...prev,
+              user: {
+                ...prev.user,
+                avatarUrl:
+                  uploadedAvatarUrl ??
+                  (removePhoto && !avatarUploadId
+                    ? undefined
+                    : prev.user.avatarUrl),
+                coverImageUrl:
+                  uploadedCoverUrl ??
+                  (removeCover && !coverUploadId
+                    ? undefined
+                    : prev.user.coverImageUrl),
+              },
+            }
+          : prev,
+      )
       router.back()
     } catch (err) {
       const message =
@@ -188,6 +300,37 @@ export default function EditProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        <Pressable
+          style={[styles.coverWrap, { backgroundColor: theme.surface }]}
+          onPress={() => setCoverSheetVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Change cover photo"
+        >
+          {!!coverSource && (
+            <Image
+              source={{ uri: coverSource }}
+              style={styles.coverImage}
+              contentFit="cover"
+            />
+          )}
+          <View style={styles.coverBadge}>
+            <Icon
+              name="camera.fill"
+              size={12}
+              tintColor={colors.light.neutral.white}
+            />
+            <Text style={styles.coverBadgeText}>Edit cover</Text>
+          </View>
+          {uploadingCover && (
+            <View
+              style={styles.coverUploading}
+              accessibilityLabel="Uploading cover"
+            >
+              <ActivityIndicator color="#FFFFFF" />
+            </View>
+          )}
+        </Pressable>
+
         <View style={styles.avatarSection}>
           <View style={styles.avatarWrap}>
             <Avatar
@@ -195,6 +338,14 @@ export default function EditProfileScreen() {
               initials={initialsOf(profile.displayName)}
               size="xl"
             />
+            {uploadingPhoto && (
+              <View
+                style={styles.avatarUploading}
+                accessibilityLabel="Uploading photo"
+              >
+                <ActivityIndicator color="#FFFFFF" />
+              </View>
+            )}
             <Pressable
               style={styles.cameraBadge}
               onPress={() => setPhotoSheetVisible(true)}
@@ -216,7 +367,19 @@ export default function EditProfileScreen() {
 
         <View style={styles.form}>
           <Input
-            label="Name"
+            label="First name"
+            value={firstName}
+            onChangeText={setFirstName}
+            containerStyle={styles.field}
+          />
+          <Input
+            label="Last name"
+            value={lastName}
+            onChangeText={setLastName}
+            containerStyle={styles.field}
+          />
+          <Input
+            label="Display name"
             value={name}
             onChangeText={setName}
             containerStyle={styles.field}
@@ -313,12 +476,29 @@ export default function EditProfileScreen() {
           <Button
             title="Save"
             style={styles.saveButton}
-            loading={isSaving}
-            disabled={!!usernameError}
+            loading={isSaving || uploadingPhoto}
+            disabled={!!usernameError || uploadingPhoto}
             onPress={handleSave}
           />
         </View>
       </ScrollView>
+
+      <ActionSheet
+        visible={coverSheetVisible}
+        onClose={() => setCoverSheetVisible(false)}
+        actions={[
+          { label: 'Photo Library', onPress: handlePickCoverFromLibrary },
+          { label: 'Camera', onPress: handlePickCoverFromCamera },
+          {
+            label: 'Remove Cover',
+            destructive: true,
+            onPress: () => {
+              setCoverUri(null)
+              setRemoveCover(true)
+            },
+          },
+        ]}
+      />
 
       <ActionSheet
         visible={photoSheetVisible}
@@ -365,6 +545,35 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 40,
   },
+  coverWrap: {
+    height: 150,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  coverImage: {
+    ...StyleSheet.absoluteFill,
+  },
+  coverBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-end',
+    margin: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  coverBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+  },
+  coverUploading: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
   avatarSection: {
     alignItems: 'center',
     marginTop: 8,
@@ -374,6 +583,13 @@ const styles = StyleSheet.create({
   avatarWrap: {
     width: 104,
     height: 104,
+  },
+  avatarUploading: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 52,
+    backgroundColor: 'rgba(0,0,0,0.35)',
   },
   cameraBadge: {
     position: 'absolute',

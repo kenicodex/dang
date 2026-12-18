@@ -20,6 +20,12 @@ import { TicketSheet } from './TicketSheet'
 import type { Event } from '@/types/events'
 import { initialsOf } from '@/lib/initials'
 import { EmptyState } from '@/components/ui/EmptyState'
+import {
+  eventStartDate,
+  eventStartTime,
+  eventPriceLabel,
+  eventImageUrl,
+} from '@/lib/events/eventView'
 
 type MySubTab = 'upcoming' | 'saved' | 'completed' | 'cancelled'
 
@@ -139,7 +145,7 @@ export function MyEventsView({
                 <Text
                   style={[styles.completedMetaText, { color: theme.textMuted }]}
                 >
-                  {pe.date} · {pe.time}
+                  {eventStartDate(pe)} · {eventStartTime(pe)}
                 </Text>
               </View>
               <View style={styles.completedHostRow}>
@@ -234,7 +240,7 @@ function UpcomingCard({
     >
       <View style={styles.upcomingImageWrap}>
         <Image
-          source={{ uri: event.coverUrl }}
+          source={{ uri: eventImageUrl(event) }}
           style={styles.upcomingImage}
           contentFit="cover"
         />
@@ -271,7 +277,7 @@ function UpcomingCard({
             tintColor={colors.light.primary[500]}
           />
           <Text style={[styles.upcomingMetaText, { color: theme.textMuted }]}>
-            {event.date} · {event.time}
+            {eventStartDate(event)} · {eventStartTime(event)}
           </Text>
         </View>
 
@@ -329,7 +335,7 @@ function SavedCard({
       onPress={() => router.push(`/(events)/${event.id}`)}
     >
       <Image
-        source={{ uri: event.coverUrl }}
+        source={{ uri: eventImageUrl(event) }}
         style={styles.savedThumb}
         contentFit="cover"
       />
@@ -347,19 +353,19 @@ function SavedCard({
             tintColor={colors.light.primary[500]}
           />
           <Text style={[styles.savedMetaText, { color: theme.textMuted }]}>
-            {event.date} · {event.time}
+            {eventStartDate(event)} · {eventStartTime(event)}
           </Text>
         </View>
         <Text
           style={[
             [styles.savedPrice, { color: theme.text }],
-            event.priceLabel === 'Free' && [
+            eventPriceLabel(event) === 'Free' && [
               styles.savedPriceFree,
               { color: theme.success },
             ],
           ]}
         >
-          {event.priceLabel ?? 'Free'}
+          {eventPriceLabel(event) ?? 'Free'}
         </Text>
       </View>
       <View style={styles.savedActions}>

@@ -1,12 +1,11 @@
-import { useEngagementStore } from '@/store/useEngagementStore'
+import { EmptyState, LoadingState } from '@/components/ui'
+import { Avatar } from '@/components/ui/Avatar'
+import { Icon } from '@/components/ui/Icon'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
-import { EmptyState, LoadingState } from '@/components/ui'
-import { FlashList } from '@shopify/flash-list'
-import { Avatar } from '@/components/ui/Avatar'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
-import { Icon } from '@/components/ui/Icon'
+import { FlashList } from '@shopify/flash-list'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -23,11 +22,11 @@ import { PostCard, RejectionSheet } from '@/components/community'
 import { toLegacyPost } from '@/components/community/postAdapters'
 import { FilterChips, type FilterChip } from '@/components/ui'
 import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Post, PostModerationStatus } from '@/types/community'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type FeedTab = 'forYou' | 'myPosts'
 type StatusFilter = 'all' | PostModerationStatus
@@ -71,6 +70,7 @@ export default function FeedScreen() {
     () => (feedPage?.items ?? []).map((post) => toLegacyPost(post)),
     [feedPage],
   )
+
   const visibleMyPosts = useMemo(
     () => myApiPosts.map((post) => toLegacyPost(post)),
     [myApiPosts],
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingTop: 16,
     paddingBottom: 100,
     gap: 4,

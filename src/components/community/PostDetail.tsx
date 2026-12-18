@@ -1,17 +1,16 @@
-import React from 'react'
-import { useTheme } from '@/hooks/use-theme'
-import { usePostEngagement } from './usePostEngagement'
-import { View, Pressable, StyleSheet } from 'react-native'
-import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { PostMedia } from './PostMedia'
+import { usePostEngagement } from './usePostEngagement'
 
-import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
-import { AnonymousAvatar } from './AnonymousAvatar'
-import { colors } from '@/theme/colors'
+import { Text } from '@/components/ui/Text'
 import { PostHtml } from '@/lib/html/postHtml'
+import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
+import { AnonymousAvatar } from './AnonymousAvatar'
 
 interface PostDetailProps {
   post: Post
@@ -34,7 +33,6 @@ export function PostDetail({
 }: PostDetailProps) {
   const theme = useTheme()
   const engagement = usePostEngagement(post)
-  const image = post.attachments?.find((a) => a.type === 'image')
 
   return (
     <View style={styles.container}>
@@ -72,26 +70,9 @@ export function PostDetail({
         </View>
       )}
 
-      {image &&
-        (image.url ? (
-          <Image
-            source={{ uri: image.url }}
-            style={[
-              styles.media,
-              { backgroundColor: theme.surfaceAlt },
-              { backgroundColor: theme.surfaceAlt },
-            ]}
-            contentFit="cover"
-          />
-        ) : (
-          <View
-            style={[
-              styles.media,
-              { backgroundColor: theme.surfaceAlt },
-              { backgroundColor: theme.surfaceAlt },
-            ]}
-          />
-        ))}
+      {post.mediaUrls && post.mediaUrls.length > 0 && (
+        <PostMedia mediaUrls={post.mediaUrls} />
+      )}
 
       <View style={styles.actions}>
         <View style={styles.actionsLeft}>

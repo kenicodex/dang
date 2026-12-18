@@ -18,6 +18,7 @@ import { ticketIdFor } from '@/components/events'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { eventStartTime } from '@/lib/events/eventView'
 
 export default function EventVenueScreen() {
   const theme = useTheme()
@@ -41,7 +42,7 @@ export default function EventVenueScreen() {
     )
   }
 
-  const address = event.address ?? event.venue ?? 'Lagos, Nigeria'
+  const address = event.address ?? event.address ?? 'Lagos, Nigeria'
   const ticketId = ticketIdFor(event.id)
 
   const openInMaps = () => {
@@ -109,7 +110,7 @@ export default function EventVenueScreen() {
               tintColor={colors.light.primary[600]}
             />
             <Text style={[styles.mapPillText, { color: theme.text }]}>
-              {event.venue ?? 'Lagos, Nigeria'}
+              {event.address ?? 'Lagos, Nigeria'}
             </Text>
           </View>
 
@@ -123,14 +124,18 @@ export default function EventVenueScreen() {
             <DetailPill
               icon="mappin"
               label="Location"
-              value={event.venue ?? '—'}
+              value={event.address ?? '—'}
             />
             <DetailPill
               icon="car"
               label="Parking"
               value={event.parkingLabel ?? '—'}
             />
-            <DetailPill icon="clock" label="Time" value={event.startTime} />
+            <DetailPill
+              icon="clock"
+              label="Time"
+              value={eventStartTime(event)}
+            />
             <DetailPill
               icon="location"
               label="Transit"

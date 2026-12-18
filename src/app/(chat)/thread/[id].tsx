@@ -28,7 +28,8 @@ import {
   DeleteMessageModal,
 } from '@/components/chat'
 import { useAuthStore } from '@/store'
-import { pickImageFromLibrary } from '@/lib/imagePicker'
+import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
+import { pickFileFromDevice } from '@/lib/filePicker'
 import { useUIStore } from '@/store/useUIStore'
 import { useChatClient, useChatThread } from '@/lib/chat/useChat'
 import { LoadingState } from '@/components/ui/ContentState'
@@ -58,6 +59,9 @@ export default function ChatThreadScreen() {
     sendImage,
     remove,
     togglePin,
+    typingNames,
+    onKeystroke,
+    sendFile,
   } = useChatThread(client, id, userId)
   const showToast = useUIStore((s) => s.showToast)
   // Circle sessions have no chat endpoint; they are shown from the live-room API when wired.
@@ -74,6 +78,7 @@ export default function ChatThreadScreen() {
   const [deleteTarget, setDeleteTarget] = useState<ChatMessage | null>(null)
   const [bannerExpanded, setBannerExpanded] = useState(true)
   const [bannerDismissed, setBannerDismissed] = useState(false)
+  const [attachMenuVisible, setAttachMenuVisible] = useState(false)
   const scrollRef = useRef<FlashListRef<ChatMessage>>(null)
 
   if (!thread) {
@@ -99,27 +104,53 @@ export default function ChatThreadScreen() {
     )
   }
 
-  const handleAttach = async () => {
+  const handleAttach = () => setAttachMenuVisible(true)
+
+  const attachFrom = async (source: 'photo' | 'camera' | 'file') => {
+    setAttachMenuVisible(false)
+    const scrollToLatest = () =>
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
     try {
-      const picked = await pickImageFromLibrary()
+      if (source === 'file') {
+        const picked = await pickFileFromDevice()
+        if (picked.status !== 'success') return
+        scrollToLatest()
+        await sendFile(picked)
+        return
+      }
+      const picked =
+        source === 'photo'
+          ? await pickImageFromLibrary()
+          : await pickImageFromCamera()
       if (picked.status === 'denied') {
-        showToast('Allow photo access in Settings to send photos.', 'error')
+        showToast(
+          source === 'photo'
+            ? 'Allow photo access in Settings to send photos.'
+            : 'Allow camera access in Settings to take photos.',
+          'error',
+        )
         return
       }
       if (picked.status !== 'success') return
       // The photo shows in the list at once; the upload finishes in the background.
       const sending = sendImage(picked.uri)
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+      scrollToLatest()
       await sending
     } catch (e) {
       showToast(
         e instanceof Error && e.message
-          ? `Photo didn't send: ${e.message}`
-          : "Photo didn't send. Try again.",
+          ? `Couldn't send: ${e.message}`
+          : "Couldn't send. Try again.",
         'error',
       )
     }
   }
+
+  const attachActions: ActionSheetAction[] = [
+    { label: 'Photo library', onPress: () => void attachFrom('photo') },
+    { label: 'Camera', onPress: () => void attachFrom('camera') },
+    { label: 'File or audio', onPress: () => void attachFrom('file') },
+  ]
 
   const handleSend = () => {
     const text = draft.trim()
@@ -382,6 +413,13 @@ export default function ChatThreadScreen() {
           </View>
         )}
 
+        {typingNames.length > 0 && (
+          <Text style={[styles.typingLabel, { color: theme.textMuted }]}>
+            {typingNames.length === 1
+              ? `${typingNames[0]} is typing…`
+              : `${typingNames.length} people are typing…`}
+          </Text>
+        )}
         <View style={styles.composer}>
           <Pressable
             style={styles.attachButton}
@@ -401,7 +439,10 @@ export default function ChatThreadScreen() {
           >
             <TextInput
               value={draft}
-              onChangeText={setDraft}
+              onChangeText={(text) => {
+                setDraft(text)
+                onKeystroke()
+              }}
               placeholder={
                 messages.length === 0 ? 'Hello' : 'Write message here'
               }
@@ -458,6 +499,12 @@ export default function ChatThreadScreen() {
         visible={!!actionSheetMessage}
         onClose={() => setActionSheetMessage(null)}
         actions={actionSheetActions}
+      />
+
+      <ActionSheet
+        visible={attachMenuVisible}
+        onClose={() => setAttachMenuVisible(false)}
+        actions={attachActions}
       />
 
       {!!deleteTarget && (
@@ -616,6 +663,11 @@ const styles = StyleSheet.create({
   },
   replyPreviewText: {
     flex: 1,
+    fontSize: 13,
+  },
+  typingLabel: {
+    paddingHorizontal: 16,
+    paddingBottom: 4,
     fontSize: 13,
   },
   composer: {

@@ -6,18 +6,47 @@ export type EventType =
   'meetup' | 'workshop' | 'webinar' | 'retreat' | 'live-room' | 'conference'
 
 export interface EventAgendaItem {
+  /** Display time, for example "9:30 AM". */
   time: string
-  label: string
+  endTime?: string | null
+  title: string
+  description?: string | null
 }
 
 export interface EventSpeaker {
+  id?: string
   name: string
-  role: string
+  role?: string | null
+  /** Keynote, Panelist, Host, Co-host, Moderator… */
+  type?: string | null
+  company?: string | null
+  avatarUrl?: string | null
+  order?: number
 }
 
 export interface EventFAQ {
   question: string
   answer: string
+}
+
+/** The viewer's ticket for an event (GET /events, myTicket). Status values are not in the spec. */
+export interface EventTicket {
+  id: string
+  eventId: string
+  userId?: string
+  fullName?: string
+  email?: string
+  dietaryOption?: string | null
+  status: string
+  paymentId?: string | null
+  ticketCode?: string
+  checkedInAt?: string | null
+  [key: string]: unknown
+}
+
+export interface EventWaitlist {
+  waiting: number
+  mine: { id?: string; position?: number; [key: string]: unknown } | null
 }
 
 export interface EventParticipant {
@@ -29,51 +58,64 @@ export interface EventParticipant {
   isHost?: boolean
 }
 
-export interface Event extends Auditable {
+/** An event as returned by GET /events. Dates are ISO strings; money is in minor units (kobo for NGN). */
+export interface Event {
+  id: string
   title: string
-  slug: string
-  type: EventType
-  description?: string
-  coverUrl?: string
-  month: string
-  day: string
-  date: string
-  time: string
-  startTime: string
-  endTime: string
-  timezone: string
-  venue?: string
-  address?: string
-  isVirtual: boolean
-  roomUrl?: string
-  attendeeCount: number
-  capacity?: number
-  waitlistCount?: number
-  rsvpStatus?: 'yes' | 'no' | 'maybe' | 'unanswered'
-  host?: string
-  tierId?: string
+  slug?: string
+  description?: string | null
+  /** Primary event image. */
+  imageUrl?: string | null
+  type: string
+  status: string
+  category?: string | null
   tags?: string[]
-  recordingAvailable?: boolean
-  category?: string
-  isFeatured?: boolean
-  priceLabel?: string
-  priceAmount?: number
+  startsAt: string
+  endsAt?: string | null
+  /** IANA zone, for example Africa/Lagos. Used to show times as the host set them. */
+  timezone?: string | null
+  durationMinutes?: number | null
+  locationType: 'VIRTUAL' | 'IN_PERSON' | 'HYBRID' | string
+  address?: string | null
+  platformUrl?: string | null
+  capacity?: number | null
   /** null means no seat limit. */
   seatsRemaining?: number | null
-  durationLabel?: string
-  goingLabel?: string
-  agenda?: EventAgendaItem[]
+  priceMinorUnits?: number | null
+  processingFeeMinorUnits?: number | null
+  currency?: string | null
+  minTier?: string | null
+  organizerName?: string | null
+  organizerContact?: string | null
+  spaceId?: string | null
+  hostId?: string | null
+  publishedAt?: string | null
+  createdAt: string
+  updatedAt: string
+  /** Viewer-specific and summary fields, sent only on some endpoints. */
+  rsvpStatus?: 'yes' | 'no' | 'maybe' | 'unanswered'
+  attendeeCount?: number
+  waitlistCount?: number
+  isFeatured?: boolean
+  recordingAvailable?: boolean
+  host?: string
+  tierId?: string
+  agendaItems?: EventAgendaItem[]
   speakers?: EventSpeaker[]
-  requirements?: string[]
   faqs?: EventFAQ[]
-  processingFee?: number
-  transitLabel?: string
+  whatToBring?: string[]
+  isSaved?: boolean
+  hasLiveRoom?: boolean
+  recordingUrl?: string | null
+  myTicket?: EventTicket | null
+  waitlist?: EventWaitlist
+  goingLabel?: string
   parkingLabel?: string
-  organizerName?: string
+  transitLabel?: string
+  venuePhotos?: string[]
   organizerPhone?: string
   emergencyContactName?: string
   emergencyContactPhone?: string
-  venuePhotos?: string[]
   participants?: EventParticipant[]
 }
 

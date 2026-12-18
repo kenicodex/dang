@@ -16,7 +16,10 @@ import { PageError } from '@/components/ui/PageStates'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Text } from '@/components/ui/Text'
 import { PostCard } from '@/components/community/PostCard'
-import { toLegacyPost } from '@/components/community/postAdapters'
+import {
+  postMediaUrls,
+  toLegacyPost,
+} from '@/components/community/postAdapters'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useMemberProfile } from '@/api/hooks/users.hooks'
@@ -96,15 +99,11 @@ export default function ProfileScreen() {
   const media = useMemo(
     () =>
       (mediaPage?.items ?? []).flatMap((post) =>
-        post.mediaUrl
-          ? [
-              {
-                id: post.id,
-                url: post.mediaUrl,
-                isVideo: post.contentType === 'VIDEO',
-              },
-            ]
-          : [],
+        postMediaUrls(post).map((url, index) => ({
+          id: `${post.id}-${index}`,
+          url,
+          isVideo: post.contentType === 'VIDEO',
+        })),
       ),
     [mediaPage],
   )

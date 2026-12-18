@@ -26,6 +26,10 @@ export type UpdateProfileInput = Partial<
   avatarUploadId?: string
   /** Clears the stored avatar (UpdateProfileDto.removeAvatar). */
   removeAvatar?: boolean
+  /** Id of a confirmed cover upload. */
+  coverUploadId?: string
+  /** Clears the stored cover image. */
+  removeCover?: boolean
 }
 
 export interface HandleAvailability {

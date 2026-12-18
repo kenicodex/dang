@@ -7,7 +7,7 @@ import {
 import { useTheme } from '@/hooks/use-theme'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +23,7 @@ import {
   postsKeys,
   useCreatePostMutation,
   usePostThread,
+  useRecordPostViewMutation,
 } from '@/api/hooks/posts.hooks'
 import type { PostThread } from '@/api/services/posts.service'
 import { PostDetail } from '@/components/community/PostDetail'
@@ -41,6 +42,12 @@ export default function PostDetailScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
+  const recordView = useRecordPostViewMutation()
+  const recordViewMutate = recordView.mutate
+  // Count one view each time a thread opens (POST /posts/{id}/view).
+  useEffect(() => {
+    if (id) recordViewMutate({ id })
+  }, [id, recordViewMutate])
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const showToast = useUIStore((s) => s.showToast)

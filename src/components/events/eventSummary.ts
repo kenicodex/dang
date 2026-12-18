@@ -1,32 +1,36 @@
 import type { Event } from '@/types/events'
+import {
+  eventStartDate,
+  viewerIsGoing,
+  eventStartTime,
+  eventIsVirtual,
+  eventPriceLabel,
+} from '@/lib/events/eventView'
 
 /** Seats left at or below this show as urgent. */
 export const URGENT_SEATS = 10
 
 /** Reads the fields the event response provides, and turns them into the card's lines. */
 export function summarise(event: Event) {
-  const going = event.rsvpStatus === 'yes'
+  const going = viewerIsGoing(event) || event.rsvpStatus === 'yes'
   const seats = event.seatsRemaining
   const unlimited = seats === null
   const soldOut = seats === 0
   const waitlist = soldOut && (event.waitlistCount ?? 0) > 0
 
-  const when = [event.date, event.time].filter(Boolean).join(' · ')
-  const where = event.isVirtual
+  const when = [eventStartDate(event), eventStartTime(event)]
+    .filter(Boolean)
+    .join(' · ')
+  const where = eventIsVirtual(event)
     ? 'Online'
-    : event.venue || event.address || 'Location to be announced'
+    : event.address || event.address || 'Location to be announced'
   const host = event.organizerName || event.host
 
-  const price =
-    event.priceLabel ??
-    (event.priceAmount === undefined || event.priceAmount === 0
-      ? 'Free'
-      : event.priceAmount.toLocaleString())
+  const price = eventPriceLabel(event)
 
+  const attendeeCount = event.attendeeCount ?? 0
   const attendance =
-    event.attendeeCount > 0
-      ? `${event.attendeeCount.toLocaleString()} going`
-      : undefined
+    attendeeCount > 0 ? `${attendeeCount.toLocaleString()} going` : undefined
 
   let capacity: { text: string; urgent: boolean } | undefined
   if (soldOut)

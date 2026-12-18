@@ -10,6 +10,7 @@ import { postsApi } from '@/api/services/posts.service'
 import type {
   CreatePostInput,
   FeedParams,
+  RemoveSpacePostInput,
   PostModerationStatus,
   PostThread,
   ReactionType,
@@ -318,6 +319,100 @@ export function useSavePostMutation() {
       saved ? postsApi.savePost(id) : postsApi.unsavePost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
+    },
+  })
+}
+
+/** Hide/unhide, mute/unmute, view tracking and moderation: all change what the feeds show. */
+function invalidateFeeds(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: postsKeys.all })
+}
+
+export function useHidePostMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) =>
+      hidden ? postsApi.hidePost(id) : postsApi.unhidePost(id),
+    onSuccess: () => invalidateFeeds(queryClient),
+  })
+}
+
+export function useMutedMembers() {
+  return useQuery({
+    queryKey: [...postsKeys.all, 'muted'],
+    queryFn: () => postsApi.listMutedMembers(),
+  })
+}
+
+export function useMuteMemberMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ userId, muted }: { userId: string; muted: boolean }) =>
+      muted ? postsApi.muteMember(userId) : postsApi.unmuteMember(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'muted'] })
+      invalidateFeeds(queryClient)
+    },
+  })
+}
+
+export function useRecordPostViewMutation() {
+  return useMutation({
+    mutationFn: ({
+      id,
+      progressPercent,
+    }: {
+      id: string
+      progressPercent?: number
+    }) =>
+      postsApi.recordView(
+        id,
+        progressPercent === undefined ? undefined : { progressPercent },
+      ),
+  })
+}
+
+export function useRemoveSpacePostMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: RemoveSpacePostInput }) =>
+      postsApi.removePost(id, input),
+    onSuccess: () => invalidateFeeds(queryClient),
+  })
+}
+
+export function usePendingSpacePosts(spaceId: string) {
+  return useInfiniteQuery({
+    queryKey: [...postsKeys.all, 'pending', spaceId],
+    queryFn: ({ pageParam }) =>
+      postsApi.listPendingSpacePosts(spaceId, {
+        cursor: pageParam as string | undefined,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor,
+    enabled: spaceId.length > 0,
+  })
+}
+
+export function usePostReports() {
+  return useQuery({
+    queryKey: [...postsKeys.all, 'reports'],
+    queryFn: () => postsApi.listPostReports(),
+  })
+}
+
+export function useResolvePostReportMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      reportId,
+      decision,
+    }: {
+      reportId: string
+      decision: 'upheld' | 'dismissed'
+    }) => postsApi.resolvePostReport(reportId, decision),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'reports'] })
     },
   })
 }

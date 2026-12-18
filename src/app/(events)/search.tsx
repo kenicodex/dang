@@ -28,6 +28,12 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { Event } from '@/types/events'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import {
+  eventStartDate,
+  eventDateParts,
+  eventIsVirtual,
+  eventImageUrl,
+} from '@/lib/events/eventView'
 
 type QuickFilter = 'All' | 'Today' | 'This Week' | 'This Month' | 'Virtual'
 
@@ -68,7 +74,7 @@ const FILTER_SECTIONS = [
 ]
 
 function daysUntil(event: Event) {
-  const start = new Date(event.date)
+  const start = new Date(event.startsAt)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   start.setHours(0, 0, 0, 0)
@@ -109,7 +115,7 @@ export default function EventSearchScreen() {
 
       const matchesQuick =
         quickFilter === 'All' ||
-        (quickFilter === 'Virtual' && event.isVirtual) ||
+        (quickFilter === 'Virtual' && eventIsVirtual(event)) ||
         (quickFilter === 'Today' && daysUntil(event) === 0) ||
         (quickFilter === 'This Week' &&
           daysUntil(event) >= 0 &&
@@ -434,9 +440,9 @@ function SearchResultCard({
       accessibilityLabel={`Open event ${event.title}`}
     >
       <View style={cardStyles.cover}>
-        {event.coverUrl ? (
+        {eventImageUrl(event) ? (
           <Image
-            source={{ uri: event.coverUrl }}
+            source={{ uri: eventImageUrl(event) }}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
           />
@@ -450,10 +456,12 @@ function SearchResultCard({
           </View>
         )}
         <View style={cardStyles.scrim} />
-        {event.month && event.day ? (
+        {event.startsAt ? (
           <View style={cardStyles.dateBlock}>
-            <Text style={cardStyles.dateMonth}>{event.month}</Text>
-            <Text style={cardStyles.dateDay}>{event.day}</Text>
+            <Text style={cardStyles.dateMonth}>
+              {eventDateParts(event).month}
+            </Text>
+            <Text style={cardStyles.dateDay}>{eventDateParts(event).day}</Text>
           </View>
         ) : null}
         <Pressable

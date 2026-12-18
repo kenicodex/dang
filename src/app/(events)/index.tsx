@@ -24,6 +24,7 @@ import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { eventImageUrl, eventStartDate } from '@/lib/events/eventView'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
@@ -124,7 +125,7 @@ export default function EventsScreen() {
                     onPress={() => router.push(`/(events)/${FEATURED.id}`)}
                   >
                     <Image
-                      source={{ uri: FEATURED.coverUrl }}
+                      source={{ uri: eventImageUrl(FEATURED) }}
                       style={StyleSheet.absoluteFill}
                       contentFit="cover"
                     />
@@ -142,7 +143,8 @@ export default function EventsScreen() {
                     <Text style={styles.featuredTitle}>{FEATURED.title}</Text>
                     <View style={styles.featuredBottomRow}>
                       <Text style={styles.featuredMeta}>
-                        {FEATURED.date} · {FEATURED.venue ?? 'Virtual'}
+                        {eventStartDate(FEATURED)} ·{' '}
+                        {FEATURED.address ?? 'Virtual'}
                       </Text>
                       <Button
                         title="View"

@@ -6,6 +6,7 @@ import { connectChat } from '@/lib/chat/chatClient'
 import { useAuthStore } from '@/store/useAuthStore'
 import type {
   ChatMessage,
+  ChatMessageStatus,
   ChatThreadSummary,
   GroupMemberEntry,
 } from '@/types/chat'
@@ -35,11 +36,14 @@ const THREAD_EVENTS = new Set([
   'message.new',
   'message.updated',
   'message.deleted',
+  'message.read',
+  'message.delivered',
   'channel.updated',
   'member.added',
   'member.removed',
   'member.updated',
   'read.updated',
+  'notification.mark_read',
 ])
 
 interface ChannelData {
@@ -135,14 +139,45 @@ export function toThreadSummary(
   }
 }
 
+/**
+ * Receipt state of one of my messages: 'read' once every other member has read it,
+ * 'delivered' once every other member has received it, otherwise 'sent'.
+ */
+function receiptStatus(
+  message: LocalMessage,
+  channel: Channel | undefined,
+  meId: string | undefined,
+): ChatMessageStatus {
+  if (!channel) return 'sent'
+  const created = nsToDate(message.created_at).getTime()
+  const others = Object.entries(channel.state.read).filter(
+    ([id]) => id !== meId,
+  )
+  if (others.length === 0) return 'sent'
+  const reached = (ts: Parameters<typeof nsToDate>[0] | undefined) =>
+    ts !== undefined && nsToDate(ts).getTime() >= created
+  if (others.every(([, r]) => reached(r.last_read))) return 'read'
+  if (
+    others.every(
+      ([, r]) => reached(r.last_delivered_at) || reached(r.last_read),
+    )
+  )
+    return 'delivered'
+  return 'sent'
+}
+
 export function toChatMessage(
   message: LocalMessage,
   threadId: string,
   meId: string | undefined,
+  channel?: Channel,
 ): ChatMessage {
   const fromMe = message.user?.id === meId
   const photo = (message.attachments ?? []).find(
     (a) => a.type === 'image' && (a.image_url || a.thumb_url),
+  )
+  const fileAttachment = (message.attachments ?? []).find(
+    (a) => (a.type === 'file' || a.type === 'audio') && !!a.asset_url,
   )
   return {
     id: message.id,
@@ -151,15 +186,38 @@ export function toChatMessage(
     senderId: message.user?.id,
     senderName: message.user?.name,
     senderAvatarUrl: message.user?.image,
-    kind: 'text',
+    kind: fileAttachment ? 'file' : 'text',
+    file: fileAttachment
+      ? {
+          name: (fileAttachment.title as string | undefined) ?? 'File',
+          url: fileAttachment.asset_url as string,
+          isAudio: fileAttachment.type === 'audio',
+        }
+      : undefined,
+    link: linkPreview(message),
     content: message.type === 'deleted' ? undefined : message.text,
     image: photo
       ? { url: (photo.image_url ?? photo.thumb_url) as string }
       : undefined,
     time: formatChatTime(nsToDate(message.created_at)),
-    status: fromMe ? 'sent' : undefined,
+    status: fromMe ? receiptStatus(message, channel, meId) : undefined,
     quoted: message.quoted_message?.text,
     isPinned: message.pinned === true,
+  }
+}
+
+/** Link preview Stream generated for a URL in the message (type 'og'), if any. */
+function linkPreview(message: LocalMessage): ChatMessage['link'] {
+  const og = (message.attachments ?? []).find((a) => a.type === 'og') as
+    Record<string, unknown> | undefined
+  if (!og) return undefined
+  const url = (og.og_scrape_url ?? og.title_link ?? og.author_link) as
+    string | undefined
+  if (!url) return undefined
+  return {
+    title: (og.title as string | undefined) ?? url,
+    url,
+    imageUrl: og.image_url as string | undefined,
   }
 }
 
@@ -167,6 +225,8 @@ interface PendingPhoto {
   id: string
   uri: string
   failed: boolean
+  /** Set for a file or audio upload; the photo fields then only mark the local id. */
+  file?: { name: string; isAudio: boolean }
 }
 
 /** A photo that is still uploading, shown straight away with its local image. */
@@ -175,6 +235,21 @@ function toPendingMessage(
   threadId: string,
   meId: string | undefined,
 ): ChatMessage {
+  const pending = !photo.failed
+  if (photo.file) {
+    return {
+      id: photo.id,
+      threadId,
+      fromMe: true,
+      senderId: meId,
+      kind: 'file',
+      file: { name: photo.file.name, url: '', isAudio: photo.file.isAudio },
+      content: photo.failed ? "File didn't send" : undefined,
+      time: photo.failed ? 'Failed' : 'Sending…',
+      pending,
+      status: undefined,
+    }
+  }
   return {
     id: photo.id,
     threadId,
@@ -184,6 +259,7 @@ function toPendingMessage(
     content: photo.failed ? "Photo didn't send" : undefined,
     image: { url: photo.uri },
     time: photo.failed ? 'Failed' : 'Sending…',
+    pending,
     status: undefined,
   }
 }
@@ -242,6 +318,13 @@ export function useChatChannels(client: StreamChat | null, userId?: string) {
   return { channels, loading, error, reload }
 }
 
+/** Display names of other members who are typing right now. */
+function typingNamesOf(channel: Channel, meId: string | undefined): string[] {
+  return Object.values(channel.state.typing)
+    .filter((t) => !!t.user?.id && t.user.id !== meId)
+    .map((t) => t.user?.name ?? 'Someone')
+}
+
 /** One chat: its summary and messages, with send, delete and pin actions. */
 export function useChatThread(
   client: StreamChat | null,
@@ -252,6 +335,7 @@ export function useChatThread(
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
   const [revision, setRevision] = useState(0)
+  const [typingNames, setTypingNames] = useState<string[]>([])
 
   useEffect(() => {
     if (!client || !channelId) return
@@ -263,8 +347,9 @@ export function useChatThread(
         if (cancelled) return
         setChannel(ch)
         setError(null)
+        setTypingNames(typingNamesOf(ch, client.user?.id))
         // Opening the chat clears its unread count.
-        ch.markRead().catch(() => undefined)
+        ch.markReadViaReporter().catch(() => undefined)
       })
       .catch((e: Error) => {
         if (!cancelled) setError(e)
@@ -276,7 +361,10 @@ export function useChatThread(
     const sub = ch.on((event) => {
       if (event.type === 'message.new') {
         // Messages arriving while the chat is open are read immediately.
-        ch.markRead().catch(() => undefined)
+        ch.markReadViaReporter().catch(() => undefined)
+      }
+      if (event.type === 'typing.start' || event.type === 'typing.stop') {
+        setTypingNames(typingNamesOf(ch, client.user?.id))
       }
       if (event.type && THREAD_EVENTS.has(event.type)) {
         setRevision((r) => r + 1)
@@ -344,6 +432,53 @@ export function useChatThread(
     }
   }
 
+  /** Uploads any picked file and posts it: audio files as audio, everything else as a file. */
+  const sendFile = async (file: {
+    uri: string
+    name: string
+    mimeType?: string
+    size?: number
+  }) => {
+    if (!channel) return
+    const mime = file.mimeType ?? 'application/octet-stream'
+    const isAudio = mime.startsWith('audio/')
+    // The file shows in the list at once with a spinner until the upload finishes.
+    const localId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    setPendingPhotos((list) => [
+      ...list,
+      {
+        id: localId,
+        uri: file.uri,
+        failed: false,
+        file: { name: file.name, isAudio },
+      },
+    ])
+    try {
+      const upload = await channel.uploadFile({
+        file: { uri: file.uri, name: file.name, type: mime },
+      })
+      if (!upload.file) throw new Error('Upload returned no file')
+      await channel.sendMessage({
+        message: {
+          attachments: [
+            {
+              type: isAudio ? 'audio' : 'file',
+              asset_url: upload.file,
+              title: file.name,
+              custom: { mime_type: mime },
+            },
+          ],
+        },
+      })
+      setPendingPhotos((list) => list.filter((p) => p.id !== localId))
+    } catch (error) {
+      setPendingPhotos((list) =>
+        list.map((p) => (p.id === localId ? { ...p, failed: true } : p)),
+      )
+      throw error
+    }
+  }
+
   const remove = async (messageId: string) => {
     if (!client) return
     await client.deleteMessage({ id: messageId })
@@ -361,11 +496,15 @@ export function useChatThread(
   // Rebuilt only when the paginator's list or the pending photos change, not on every render.
   const messages = useMemo(
     () => [
-      ...latest.map((m) => toChatMessage(m, channelId, userId)),
+      ...latest.map((m) =>
+        toChatMessage(m, channelId, userId, channel ?? undefined),
+      ),
       ...pendingPhotos.map((p) => toPendingMessage(p, channelId, userId)),
     ],
     // `latest` is the paginator's own array, so its identity changes only with its contents.
-    [latest, pendingPhotos, channelId, userId],
+    // `revision` changes on read/delivery events, which move the receipt ticks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [latest, pendingPhotos, channelId, userId, channel, revision],
   )
 
   const data = channel?.data as ChannelData | undefined
@@ -382,5 +521,11 @@ export function useChatThread(
     sendImage,
     remove,
     togglePin,
+    sendFile,
+    typingNames,
+    // Call on every keystroke; the SDK throttles the typing.start events it sends.
+    onKeystroke: () => {
+      channel?.keystroke().catch(() => undefined)
+    },
   }
 }

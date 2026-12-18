@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import type { SymbolViewProps } from 'expo-symbols'
 import { useEffect, useState } from 'react'
 import {
+  ActivityIndicator,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -18,9 +19,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
 import { useCreatePostMutation } from '@/api/hooks/posts.hooks'
+import type { PostMinTier } from '@/api/services/posts.service'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { uploadsApi } from '@/api/services/uploads.service'
-import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
+import { pickImageFromCamera, pickMediaFromLibrary } from '@/lib/imagePicker'
+import { pickFilesFromDevice } from '@/lib/filePicker'
 import {
   ALL_SISTERS,
   AudienceSheet,
@@ -53,9 +56,56 @@ const PLACEHOLDER_TEXT: Partial<Record<TextFormat, string>> = {
   link: 'link text',
 }
 
+const MAX_MEDIA = 4
+
+const TIERS: PostMinTier[] = ['FREE', 'BABY', 'BOSS', 'LEADER', 'INNER_CIRCLE']
+const TIER_LABELS: Record<PostMinTier, string> = {
+  FREE: 'Free',
+  BABY: 'Baby',
+  BOSS: 'Boss',
+  LEADER: 'Leader',
+  INNER_CIRCLE: 'Inner Circle',
+}
+
+/** An attachment the author picked; it uploads when the post is sent. */
+interface MediaItem {
+  id: string
+  uri: string
+  name: string
+  mimeType?: string
+  isImage: boolean
+  isVideo: boolean
+  status: 'ready' | 'uploading' | 'uploaded' | 'failed'
+  uploadId?: string
+}
+
+function toMediaItem(
+  uri: string,
+  fileName?: string,
+  mimeType?: string,
+): MediaItem {
+  const name = fileName ?? uri.split('?')[0].split('/').pop() ?? 'File'
+  return {
+    id: `media-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    uri,
+    name,
+    mimeType,
+    isImage: mimeType
+      ? mimeType.startsWith('image/')
+      : /\.(jpe?g|png|heic|webp|gif)$/i.test(name),
+    isVideo: mimeType
+      ? mimeType.startsWith('video/')
+      : /\.(mp4|mov|m4v|webm)$/i.test(name),
+    status: 'ready',
+  }
+}
+
 export default function CreatePostScreen() {
   const theme = useTheme()
-  const { slug } = useLocalSearchParams<{ slug?: string }>()
+  const { slug, parentId } = useLocalSearchParams<{
+    slug?: string
+    parentId?: string
+  }>()
   const showToast = useUIStore((s) => s.showToast)
   const {
     data: spacesPage,
@@ -64,7 +114,7 @@ export default function CreatePostScreen() {
     refetch: refetchSpaces,
   } = useSpaces()
   const spaces = spacesPage?.items ?? []
-  const { mutateAsync: createPost, isPending: isPosting } =
+  const { mutateAsync: createPost, isPending: isCreating } =
     useCreatePostMutation()
 
   const [content, setContent] = useState('')
@@ -72,7 +122,7 @@ export default function CreatePostScreen() {
   const [selectedCommunityId, setCommunityId] = useState<string>(ALL_SISTERS)
   const [audienceVisible, setAudienceVisible] = useState(false)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
-  const [imageUri, setImageUri] = useState<string | null>(null)
+  const [media, setMedia] = useState<MediaItem[]>([])
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkUrl, setLinkUrl] = useState('https://')
   const [linkSelected, setLinkSelected] = useState('')
@@ -92,13 +142,62 @@ export default function CreatePostScreen() {
     setLinkUrl('https://')
   }
 
-  const attachImage = async (
-    pick: () => ReturnType<typeof pickImageFromLibrary>,
-    deniedMessage: string,
-  ) => {
-    const result = await pick()
-    if (result.status === 'success') setImageUri(result.uri)
-    else if (result.status === 'denied') showToast(deniedMessage, 'error')
+  const addMedia = (items: MediaItem[]) => {
+    setMedia((list) => [...list, ...items].slice(0, MAX_MEDIA))
+  }
+
+  const limitReached = () => {
+    showToast(`You can attach up to ${MAX_MEDIA} files to a post.`, 'error')
+  }
+
+  const attachLibrary = async () => {
+    const remaining = MAX_MEDIA - media.length
+    if (remaining <= 0) return limitReached()
+    const result = await pickMediaFromLibrary(remaining)
+    if (result.status === 'success') {
+      addMedia(
+        result.items.map((i) => toMediaItem(i.uri, i.fileName, i.mimeType)),
+      )
+    } else if (result.status === 'denied') {
+      showToast(
+        'Please allow photo library access in Settings to choose media.',
+        'error',
+      )
+    }
+  }
+
+  const attachCamera = async () => {
+    if (media.length >= MAX_MEDIA) return limitReached()
+    const result = await pickImageFromCamera()
+    if (result.status === 'success')
+      addMedia([toMediaItem(result.uri, undefined, 'image/jpeg')])
+    else if (result.status === 'denied') {
+      showToast(
+        'Please allow camera access in Settings to take a photo.',
+        'error',
+      )
+    }
+  }
+
+  const attachFiles = async () => {
+    const remaining = MAX_MEDIA - media.length
+    if (remaining <= 0) return limitReached()
+    const result = await pickFilesFromDevice()
+    if (result.status === 'success') {
+      addMedia(
+        result.files
+          .slice(0, remaining)
+          .map((f) => toMediaItem(f.uri, f.name, f.mimeType)),
+      )
+    }
+  }
+
+  const removeMedia = (id: string) => {
+    setMedia((list) => list.filter((m) => m.id !== id))
+  }
+
+  const setMediaStatus = (id: string, patch: Partial<MediaItem>) => {
+    setMedia((list) => list.map((m) => (m.id === id ? { ...m, ...patch } : m)))
   }
 
   useEffect(() => {
@@ -114,6 +213,8 @@ export default function CreatePostScreen() {
     }
   }, [])
   const [isAnonymous, setIsAnonymous] = useState(false)
+  const [isGated, setIsGated] = useState(false)
+  const [minTier, setMinTier] = useState<PostMinTier>('BABY')
 
   // Derive the default space during render rather than syncing it into state in an effect.
   const defaultSpace =
@@ -130,23 +231,56 @@ export default function CreatePostScreen() {
       : (community?.name ?? 'Choose a space')
   const canPost = content.trim().length > 0 && communityId !== ALL_SISTERS
 
+  const [isUploading, setIsUploading] = useState(false)
+  const isPosting = isCreating || isUploading
+
   const handlePost = async () => {
     if (communityId === ALL_SISTERS) return
+    setIsUploading(true)
     try {
-      const mediaUploadIds = imageUri
-        ? [(await uploadsApi.uploadImage(imageUri)).uploadId]
-        : undefined
+      // Upload every attachment at once. Promise.all keeps the ids in the order the user picked them.
+      const mediaUploadIds = await Promise.all(
+        media.map(async (item) => {
+          if (item.uploadId) return item.uploadId
+          setMediaStatus(item.id, { status: 'uploading' })
+          try {
+            const uploaded = await uploadsApi.uploadFile(
+              {
+                uri: item.uri,
+                name: item.name,
+                mimeType: item.mimeType,
+              },
+              'POST_MEDIA',
+            )
+            setMediaStatus(item.id, {
+              status: 'uploaded',
+              uploadId: uploaded.uploadId,
+            })
+            return uploaded.uploadId
+          } catch (e) {
+            setMediaStatus(item.id, { status: 'failed' })
+            throw new Error(
+              `Could not upload ${item.name}: ${e instanceof Error ? e.message : ''}`,
+            )
+          }
+        }),
+      )
+      setIsUploading(false)
       await createPost({
         spaceId: communityId,
         contentType: 'TEXT',
         body: content.trim(),
-        mediaUploadIds,
+        parentId: parentId || undefined,
+        mediaUploadIds: mediaUploadIds.length ? mediaUploadIds : undefined,
         isAnonymous,
+        isGated,
+        minTier: isGated ? minTier : undefined,
       })
       router.back()
     } catch (err) {
+      setIsUploading(false)
       const message =
-        err instanceof ApiError
+        err instanceof ApiError || err instanceof Error
           ? err.message
           : 'Could not create this post. Please try again.'
       showToast(message, 'error')
@@ -285,27 +419,124 @@ export default function CreatePostScreen() {
             </View>
             <Toggle value={isAnonymous} onChange={setIsAnonymous} />
           </Pressable>
-          {imageUri && (
-            <View style={styles.imagePreview}>
-              <Image
-                source={{ uri: imageUri }}
-                style={styles.imagePreviewImage}
-                contentFit="cover"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Remove photo"
-                hitSlop={8}
-                onPress={() => setImageUri(null)}
-                style={styles.imageRemove}
-              >
-                <Icon
-                  name="xmark"
-                  size={12}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
+          <Pressable
+            style={[styles.anonymousRow, { borderTopColor: theme.border }]}
+            onPress={() => setIsGated((v) => !v)}
+          >
+            <View style={styles.anonymousText}>
+              <Text style={[styles.anonymousTitle, { color: theme.text }]}>
+                Members Only
+              </Text>
+              <Text variant="caption">
+                Only members at or above the chosen tier can see this post.
+              </Text>
             </View>
+            <Toggle value={isGated} onChange={setIsGated} />
+          </Pressable>
+          {isGated && (
+            <View style={styles.tierRow}>
+              {TIERS.map((tier) => {
+                const active = minTier === tier
+                return (
+                  <Pressable
+                    key={tier}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setMinTier(tier)}
+                    style={[
+                      styles.tierChip,
+                      {
+                        borderColor: theme.border,
+                        backgroundColor: active
+                          ? colors.light.primary[500]
+                          : theme.surface,
+                      },
+                    ]}
+                  >
+                    <Text
+                      variant="caption"
+                      style={{
+                        color: active ? colors.light.neutral.white : theme.text,
+                      }}
+                    >
+                      {TIER_LABELS[tier]}
+                    </Text>
+                  </Pressable>
+                )
+              })}
+            </View>
+          )}
+          {media.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.mediaStrip}
+            >
+              {media.map((item) => (
+                <View
+                  key={item.id}
+                  style={[styles.mediaTile, { borderColor: theme.border }]}
+                >
+                  {item.isImage ? (
+                    <Image
+                      source={{ uri: item.uri }}
+                      style={styles.mediaImage}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <View
+                      style={[
+                        styles.mediaImage,
+                        styles.mediaFile,
+                        { backgroundColor: theme.surface },
+                      ]}
+                    >
+                      <Icon
+                        name={item.isVideo ? 'play.fill' : 'doc.text'}
+                        size={22}
+                        tintColor={theme.text}
+                      />
+                      <Text variant="caption" numberOfLines={2}>
+                        {item.name}
+                      </Text>
+                    </View>
+                  )}
+                  {item.status === 'uploading' && (
+                    <View
+                      style={styles.mediaBusy}
+                      accessibilityLabel="Uploading"
+                    >
+                      <ActivityIndicator color={colors.light.neutral.white} />
+                    </View>
+                  )}
+                  {item.status === 'failed' && (
+                    <View style={styles.mediaBusy}>
+                      <Text
+                        variant="caption"
+                        style={{ color: colors.light.neutral.white }}
+                      >
+                        Failed
+                      </Text>
+                    </View>
+                  )}
+                  {!isPosting && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove ${item.name}`}
+                      hitSlop={8}
+                      onPress={() => removeMedia(item.id)}
+                      style={styles.imageRemove}
+                    >
+                      <Icon
+                        name="xmark"
+                        size={12}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    </Pressable>
+                  )}
+                </View>
+              ))}
+            </ScrollView>
           )}
         </ScrollView>
 
@@ -358,23 +589,18 @@ export default function CreatePostScreen() {
           <View style={styles.iconRow}>
             <RowIconButton
               icon="photo"
-              accessibilityLabel="Add photo from library"
-              onPress={() =>
-                attachImage(
-                  pickImageFromLibrary,
-                  'Please allow photo library access in Settings to choose a photo.',
-                )
-              }
+              accessibilityLabel="Add photos and videos from library"
+              onPress={attachLibrary}
             />
             <RowIconButton
               icon="camera"
               accessibilityLabel="Take a photo"
-              onPress={() =>
-                attachImage(
-                  pickImageFromCamera,
-                  'Please allow camera access in Settings to take a photo.',
-                )
-              }
+              onPress={attachCamera}
+            />
+            <RowIconButton
+              icon="doc.text"
+              accessibilityLabel="Attach files"
+              onPress={attachFiles}
             />
             <RowIconButton
               icon="at"
@@ -520,15 +746,44 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 14,
   },
-  imagePreview: {
+  tierRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingVertical: 8,
+  },
+  tierChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  mediaStrip: {
+    gap: 10,
+    paddingVertical: 4,
+  },
+  mediaTile: {
     width: 120,
     height: 120,
     borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  imagePreviewImage: {
+  mediaImage: {
     width: '100%',
     height: '100%',
+  },
+  mediaFile: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 8,
+    gap: 6,
+  },
+  mediaBusy: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   imageRemove: {
     position: 'absolute',

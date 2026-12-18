@@ -1,26 +1,28 @@
-import React, { memo, useState } from 'react'
-import { useTheme } from '@/hooks/use-theme'
-import { router } from 'expo-router'
-import { Share, View, Pressable, StyleSheet } from 'react-native'
-import { Icon } from '@/components/ui/Icon'
-import { usePostEngagement } from './usePostEngagement'
-
-import { Card } from '@/components/ui/Card'
-import { Text } from '@/components/ui/Text'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
+import { Icon } from '@/components/ui/Icon'
+import { Text } from '@/components/ui/Text'
+import { useTheme } from '@/hooks/use-theme'
+import { PostHtml } from '@/lib/html/postHtml'
 import { colors } from '@/theme/colors'
 import type { Post } from '@/types/community'
+import { router } from 'expo-router'
+import { memo, useState } from 'react'
+import { Pressable, Share, StyleSheet, View } from 'react-native'
 import { AnonymousAvatar } from './AnonymousAvatar'
-import { StatusDot } from './StatusDot'
 import { LiveRoomCard } from './LiveRoomCard'
-import { PostHtml } from '@/lib/html/postHtml'
+import { PostMedia } from './PostMedia'
+import { PostMoreMenu } from './PostMoreMenu'
+import { StatusDot } from './StatusDot'
+import { usePostEngagement } from './usePostEngagement'
 
 const COLLAPSED_LINES = 6
 
 interface PostCardProps {
   post: Post
   showStatus?: boolean
+  /** Draws a line from this avatar down to the next post, like a thread. */
+  showThreadLine?: boolean
   onPress?: () => void
   onLike?: () => void
   onReply?: () => void
@@ -33,6 +35,7 @@ interface PostCardProps {
 function PostCardBase({
   post,
   showStatus,
+  showThreadLine,
   onPress,
   onLike,
   onReply,
@@ -44,10 +47,11 @@ function PostCardBase({
   const theme = useTheme()
   const tag = post.tags?.[0]
   const engagement = usePostEngagement(post)
-  const { liked, saved, reposted, likeCount } = engagement
-  const hasEngagement = (post.replyCount || 0) > 0 || likeCount > 0
+  const { liked, saved, likeCount } = engagement
+  const replyCount = post.replyCount ?? 0
   // Long bodies collapse to a few lines with a "See more" toggle. Expanding happens here, not on the single post.
   const [expanded, setExpanded] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [overflows, setOverflows] = useState(false)
   const onBodyLayout = (event: { nativeEvent: { lines: unknown[] } }) => {
     // Once the body has been clipped it stays flagged, even while collapsed.
@@ -59,54 +63,80 @@ function PostCardBase({
   const defaultShare = () => {
     void Share.share({ message: post.content }).catch(() => {})
   }
+  const name = post.isAnonymous
+    ? post.anonymousHandle || 'Anonymous Sister'
+    : (post.author?.displayName ?? 'Member')
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Open post by ${post.author?.displayName ?? 'member'}`}
-    >
-      <Card style={styles.card}>
-        <View style={styles.header}>
-          {post.isAnonymous ? (
-            <AnonymousAvatar size="md" />
-          ) : (
-            <Avatar
-              uri={post.author?.avatarUrl}
-              initials={post.author?.displayName?.slice(0, 2) || '??'}
-              size="md"
-            />
-          )}
-          <View style={styles.headerText}>
+    <View style={styles.wrap}>
+      <Pressable
+        style={styles.rail}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Open post by ${name}`}
+      >
+        {post.isAnonymous ? (
+          <AnonymousAvatar size="md" />
+        ) : (
+          <Avatar
+            uri={post.author?.avatarUrl}
+            initials={post.author?.displayName?.slice(0, 2) || '??'}
+            size="md"
+          />
+        )}
+        {showThreadLine && (
+          <View
+            style={[styles.threadLine, { backgroundColor: theme.border }]}
+          />
+        )}
+      </Pressable>
+
+      <View style={styles.body}>
+        <Pressable
+          style={styles.topRow}
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`Open post by ${name}`}
+        >
+          <View style={styles.nameBlock}>
             <View style={styles.nameRow}>
-              <Text variant="h3" style={styles.name}>
-                {post.isAnonymous
-                  ? post.anonymousHandle || 'Anonymous Sister'
-                  : post.author?.displayName}
+              <Text
+                style={[styles.name, { color: theme.text }]}
+                numberOfLines={1}
+              >
+                {name}
               </Text>
               {post.isPinned && <Badge label="📌 Pinned" tone="info" />}
             </View>
-            <View style={styles.metaRow}>
-              <Text variant="caption">{post.timeAgo}</Text>
-              {showStatus && (
-                <>
-                  <Text variant="caption"> · </Text>
-                  <StatusDot status={post.moderationStatus} />
-                </>
-              )}
-            </View>
           </View>
+          <Text style={[styles.time, { color: theme.textMuted }]}>
+            {post.timeAgo}
+          </Text>
           <Pressable
-            hitSlop={8}
-            onPress={onMore}
+            hitSlop={10}
+            onPress={() => {
+              setMenuOpen(true)
+              onMore?.()
+            }}
             accessibilityRole="button"
             accessibilityLabel="More options"
+            style={styles.more}
           >
-            <Icon name="ellipsis" size={18} tintColor={theme.textSoft} />
+            <Icon name="ellipsis" size={18} tintColor={theme.textMuted} />
           </Pressable>
-        </View>
+        </Pressable>
 
-        <View style={styles.content}>
+        {showStatus && (
+          <View style={styles.statusRow}>
+            <StatusDot status={post.moderationStatus} />
+          </View>
+        )}
+
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`Open post by ${name}`}
+        >
           <PostHtml
             body={post.content}
             color={theme.text}
@@ -126,74 +156,68 @@ function PostCardBase({
             </Pressable>
           )}
           {tag && (
-            <View style={styles.tagPill}>
-              <Text style={styles.tagPillText}>#{tag}</Text>
-            </View>
+            <Text style={[styles.tag, { color: colors.light.primary[500] }]}>
+              #{tag}
+            </Text>
           )}
-        </View>
+        </Pressable>
 
         {post.live && (
           <LiveRoomCard live={post.live} spaceId={post.channelId} />
         )}
 
-        {post.attachments?.[0]?.type === 'image' && (
-          <View
-            style={[
-              styles.mediaPlaceholder,
-              { backgroundColor: theme.surfaceAlt },
-              { backgroundColor: theme.surfaceAlt },
-            ]}
-          />
-        )}
-
-        {post.attachments?.[0]?.type === 'video' && (
-          <View style={styles.videoPlaceholder}>
-            <View style={styles.playButton}>
-              <Icon
-                name="play.fill"
-                size={22}
-                tintColor={colors.light.neutral.white}
-              />
-            </View>
+        {post.mediaUrls && post.mediaUrls.length > 0 && (
+          <View style={styles.media}>
+            <PostMedia mediaUrls={post.mediaUrls} onPress={onPress} />
           </View>
         )}
 
-        <View style={[styles.actions, { borderTopColor: theme.border }]}>
+        <View style={styles.actions}>
           <View style={styles.actionsLeft}>
             <Pressable
               style={styles.action}
               onPress={onLike ?? engagement.like}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={liked ? 'Unlike' : 'Like'}
               accessibilityState={{ selected: !!liked }}
             >
               <Icon
                 name={liked ? 'heart.fill' : 'heart'}
-                size={18}
-                tintColor={liked ? theme.danger : theme.textMuted}
+                size={22}
+                tintColor={liked ? theme.danger : theme.text}
               />
+              {likeCount > 0 && (
+                <Text style={[styles.count, { color: theme.textMuted }]}>
+                  {likeCount}
+                </Text>
+              )}
             </Pressable>
             <Pressable
               style={styles.action}
               onPress={onReply ?? defaultReply}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Reply"
             >
-              <Icon name="bubble.left" size={18} tintColor={theme.textMuted} />
+              <Icon name="bubble.left" size={22} tintColor={theme.text} />
+              {replyCount > 0 && (
+                <Text style={[styles.count, { color: theme.textMuted }]}>
+                  {replyCount}
+                </Text>
+              )}
             </Pressable>
             <Pressable
               style={styles.action}
               onPress={onRepost ?? engagement.repost}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Repost"
             >
               <Icon
                 name="arrow.2.squarepath"
-                size={18}
-                tintColor={theme.textMuted}
+                size={22}
+                tintColor={theme.text}
               />
             </Pressable>
           </View>
@@ -201,66 +225,68 @@ function PostCardBase({
             <Pressable
               style={styles.action}
               onPress={onBookmark ?? engagement.save}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={saved ? 'Remove bookmark' : 'Bookmark'}
             >
               <Icon
                 name={saved ? 'bookmark.fill' : 'bookmark'}
-                size={18}
-                tintColor={saved ? colors.light.primary[500] : theme.textMuted}
+                size={20}
+                tintColor={saved ? colors.light.primary[500] : theme.text}
               />
             </Pressable>
             <Pressable
               style={styles.action}
               onPress={onShare ?? defaultShare}
-              hitSlop={6}
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Share"
             >
-              <Icon name="paperplane" size={18} tintColor={theme.textMuted} />
+              <Icon name="paperplane" size={20} tintColor={theme.text} />
             </Pressable>
           </View>
         </View>
+      </View>
 
-        {hasEngagement && (
-          <View style={styles.summaryRow}>
-            <View style={styles.summaryAvatars}>
-              {post.replierAvatars?.slice(0, 3).map((uri, i) => (
-                <Avatar
-                  key={i}
-                  uri={uri}
-                  size="xs"
-                  style={[styles.stackAvatar, { borderColor: theme.surface }]}
-                />
-              ))}
-            </View>
-            <Text variant="caption">
-              {post.replyCount} replies · {likeCount} Likes
-            </Text>
-          </View>
-        )}
-      </Card>
-    </Pressable>
+      <PostMoreMenu
+        post={post}
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+      />
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: 12,
-  },
-  seeMore: {
-    marginTop: 4,
-    fontWeight: '600',
-  },
-  header: {
+  wrap: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    paddingHorizontal: 16,
+    paddingTop: 14,
     gap: 12,
-    marginBottom: 12,
   },
-  headerText: {
+  rail: {
+    alignItems: 'center',
+  },
+  threadLine: {
     flex: 1,
+    width: 2,
+    borderRadius: 1,
+    marginTop: 8,
+    marginBottom: -14,
+  },
+  body: {
+    flex: 1,
+    minWidth: 0,
+    paddingBottom: 14,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  nameBlock: {
+    flex: 1,
+    minWidth: 0,
   },
   nameRow: {
     flexDirection: 'row',
@@ -268,80 +294,55 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   name: {
-    fontSize: 15,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  content: {
-    marginBottom: 12,
-  },
-  tagPill: {
-    marginTop: 8,
-    alignSelf: 'flex-start',
-    backgroundColor: colors.light.primary[50],
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  tagPillText: {
-    color: colors.light.primary[500],
-    fontSize: 12,
+    fontSize: 16,
     fontWeight: '600',
   },
-  mediaPlaceholder: {
-    height: 140,
-    borderRadius: 12,
-    marginBottom: 12,
+  time: {
+    fontSize: 14,
   },
-  videoPlaceholder: {
-    height: 220,
-    borderRadius: 12,
-    backgroundColor: colors.light.neutral.black,
-    marginBottom: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+  more: {
+    paddingLeft: 4,
   },
-  playButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  statusRow: {
+    marginTop: 2,
+  },
+  seeMore: {
+    marginTop: 4,
+    fontWeight: '600',
+  },
+  tag: {
+    marginTop: 6,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  media: {
+    marginTop: 10,
+    borderRadius: 14,
+    overflow: 'hidden',
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderTopWidth: 1,
-    paddingTop: 12,
+    marginTop: 12,
   },
   actionsLeft: {
     flexDirection: 'row',
-    gap: 20,
+    alignItems: 'center',
+    gap: 18,
   },
   actionsRight: {
     flexDirection: 'row',
-    gap: 20,
+    alignItems: 'center',
+    gap: 18,
   },
   action: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 12,
-  },
-  summaryAvatars: {
-    flexDirection: 'row',
-  },
-  stackAvatar: {
-    marginLeft: -6,
-    borderWidth: 2,
+  count: {
+    fontSize: 13,
   },
 })
 
