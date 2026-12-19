@@ -1,7 +1,7 @@
-import { useTheme } from '@/hooks/use-theme'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
+import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
@@ -20,7 +20,7 @@ interface StreakModalProps {
 export function StreakModal({
   visible,
   onClose,
-  streakCount = 4,
+  streakCount = 0,
   completedDays = [true, true, true, true, false, false, false],
 }: StreakModalProps) {
   const theme = useTheme()

@@ -1,6 +1,7 @@
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
+import { router } from 'expo-router'
 import { PostMedia } from './PostMedia'
 import { usePostEngagement } from './usePostEngagement'
 
@@ -40,11 +41,20 @@ export function PostDetail({
         {post.isAnonymous ? (
           <AnonymousAvatar size="md" />
         ) : (
-          <Avatar
-            uri={post.author?.avatarUrl}
-            initials={post.author?.displayName?.slice(0, 2) || '??'}
-            size="md"
-          />
+          <Pressable
+            disabled={!post.author?.id}
+            onPress={() =>
+              router.push(`/(community)/profile/${post.author?.id}`)
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`View ${post.author?.displayName ?? 'member'}'s profile`}
+          >
+            <Avatar
+              uri={post.author?.avatarUrl}
+              initials={post.author?.displayName?.slice(0, 2) || '??'}
+              size="md"
+            />
+          </Pressable>
         )}
         <View style={styles.headerText}>
           <View style={styles.nameRow}>

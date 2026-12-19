@@ -78,11 +78,20 @@ function PostCardBase({
         {post.isAnonymous ? (
           <AnonymousAvatar size="md" />
         ) : (
-          <Avatar
-            uri={post.author?.avatarUrl}
-            initials={post.author?.displayName?.slice(0, 2) || '??'}
-            size="md"
-          />
+          <Pressable
+            disabled={!post.author?.id}
+            onPress={() =>
+              router.push(`/(community)/profile/${post.author?.id}`)
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`View ${name}'s profile`}
+          >
+            <Avatar
+              uri={post.author?.avatarUrl}
+              initials={post.author?.displayName?.slice(0, 2) || '??'}
+              size="md"
+            />
+          </Pressable>
         )}
         {showThreadLine && (
           <View

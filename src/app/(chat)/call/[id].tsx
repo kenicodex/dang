@@ -1,22 +1,27 @@
-import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useEffect, useRef, useState } from 'react'
+import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
+import type {
+  DailyCall,
+  DailyParticipant,
+} from '@daily-co/react-native-daily-js'
 import { Image } from 'expo-image'
-import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
+import { useEffect, useRef, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import type { ChatCallSession } from '@/types/chat'
-import { useEndCall, useJoinCall, useStartCall } from '@/api/hooks/chat.hooks'
-import { useChatClient, useChatThread } from '@/lib/chat/useChat'
 import { ApiError } from '@/api/client'
-import { useUIStore } from '@/store/useUIStore'
+import { useEndCall, useJoinCall, useStartCall } from '@/api/hooks/chat.hooks'
 import { LoadingState } from '@/components/ui/ContentState'
+import { Text } from '@/components/ui/Text'
+import { loadDaily } from '@/lib/daily'
+import { useChatClient, useChatThread } from '@/lib/chat/useChat'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
+import type { ChatCallSession } from '@/types/chat'
 
 const WAVEFORM_HEIGHTS = [
   6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14,
@@ -49,6 +54,11 @@ export default function ActiveCallScreen() {
   const [micOn, setMicOn] = useState(true)
   const [speakerOn, setSpeakerOn] = useState(false)
   const [startedAt, setStartedAt] = useState<number | null>(null)
+  // The caller is the host: only the host can end the call for everyone.
+  const [isHost, setIsHost] = useState(false)
+  const [local, setLocal] = useState<DailyParticipant | null>(null)
+  const [remote, setRemote] = useState<DailyParticipant | null>(null)
+  const callRef = useRef<DailyCall | null>(null)
   const attempted = useRef(false)
 
   // Join the live call if there is one, otherwise start a new one. mode=start always starts.
@@ -57,30 +67,90 @@ export default function ActiveCallScreen() {
     attempted.current = true
     const begin = async () => {
       try {
+        let host = mode === 'start'
         const next =
           mode === 'start'
             ? await startCall.mutateAsync(id)
-            : await joinCall
-                .mutateAsync(id)
-                .catch(() => startCall.mutateAsync(id))
+            : await joinCall.mutateAsync(id).catch(() => {
+                host = true
+                return startCall.mutateAsync(id)
+              })
+        setIsHost(host)
         setSession(next)
         setStartedAt(
           next.startedAt ? new Date(next.startedAt).getTime() : Date.now(),
         )
       } catch (e) {
-        setSessionError(
-          e instanceof ApiError ? e.message : "Couldn't start the call.",
-        )
+        const message =
+          e instanceof ApiError ? e.message : "Couldn't start the call."
+        setSessionError(message)
+        showToast(message, 'error')
       }
     }
     begin()
-  }, [id, mode, startCall, joinCall])
+  }, [id, mode, startCall, joinCall, showToast])
 
-  const leave = () => {
-    if (!session) {
-      router.back()
+  // Joins the in-app Daily room with the server's roomUrl and token. Destroyed on unmount.
+  useEffect(() => {
+    if (!session?.roomUrl) return
+    const Daily = loadDaily()?.default
+    if (!Daily) {
+      showToast(
+        'Calls need the latest version of the app. Please update Dang.',
+        'error',
+      )
       return
     }
+    const call = Daily.createCallObject({
+      audioSource: true,
+      videoSource: videoOn,
+    })
+    callRef.current = call
+    const sync = () => {
+      const all = Object.values(call.participants())
+      setLocal(all.find((p) => p.local) ?? null)
+      setRemote(all.find((p) => !p.local) ?? null)
+    }
+    call.on('joined-meeting', sync)
+    call.on('participant-joined', sync)
+    call.on('participant-updated', sync)
+    call.on('participant-left', sync)
+    call.on('error', () =>
+      showToast('The call dropped. Try joining again.', 'error'),
+    )
+    call
+      .join({
+        url: session.roomUrl,
+        token: session.token,
+        startVideoOff: !videoOn,
+        startAudioOff: false,
+      })
+      .catch(() => showToast("Couldn't connect to the call.", 'error'))
+    return () => {
+      callRef.current = null
+      void call.destroy().catch(() => undefined)
+    }
+    // Only the session decides the room; toggles are applied separately below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.roomUrl, session?.token])
+
+  useEffect(() => {
+    void callRef.current?.setLocalAudio(micOn)
+  }, [micOn])
+
+  useEffect(() => {
+    void callRef.current?.setLocalVideo(videoOn)
+  }, [videoOn])
+
+  // Leaving only disconnects from Daily. The call goes on for everyone else.
+  const leave = () => {
+    void callRef.current?.leave().catch(() => undefined)
+    router.back()
+  }
+
+  // Host only: closes the room for everyone and ends the call history entry.
+  const endForEveryone = () => {
+    void callRef.current?.leave().catch(() => undefined)
     endCall.mutate(id, {
       onSuccess: () => router.back(),
       onError: (e) => {
@@ -107,6 +177,9 @@ export default function ActiveCallScreen() {
   }
 
   const avatarUrl = thread.avatarUrl ?? thread.memberAvatars?.[0]
+  const remoteVideo = remote?.tracks.video.persistentTrack ?? null
+  const localVideo = local?.tracks.video.persistentTrack ?? null
+  const DailyMediaView = loadDaily()?.DailyMediaView
 
   return (
     <View style={styles.root}>
@@ -117,19 +190,30 @@ export default function ActiveCallScreen() {
         blurRadius={40}
       />
       <View style={styles.scrim} />
+      {remoteVideo && DailyMediaView ? (
+        <DailyMediaView
+          style={StyleSheet.absoluteFill}
+          videoTrack={remoteVideo}
+          audioTrack={null}
+          objectFit="cover"
+        />
+      ) : null}
 
       <SafeAreaView style={styles.content} edges={['top', 'bottom']}>
-        {videoOn ? (
+        {videoOn && localVideo && DailyMediaView ? (
           <View style={styles.pipWrap}>
             <View style={styles.pipRing}>
-              <Image
-                source={{ uri: avatarUrl }}
+              <DailyMediaView
                 style={styles.pipImage}
-                contentFit="cover"
+                videoTrack={localVideo}
+                audioTrack={null}
+                mirror
+                objectFit="cover"
+                zOrder={1}
               />
             </View>
           </View>
-        ) : (
+        ) : !(remoteVideo && DailyMediaView) ? (
           <View style={styles.centerAvatarWrap}>
             <LinearGradient
               colors={['#F59E0B', '#EC4899', '#6660E0']}
@@ -144,7 +228,7 @@ export default function ActiveCallScreen() {
               />
             </LinearGradient>
           </View>
-        )}
+        ) : null}
 
         <View style={styles.infoBlock}>
           <View style={styles.waveform}>
@@ -160,25 +244,6 @@ export default function ActiveCallScreen() {
               />
               <CallTimer startedAt={startedAt} />
             </View>
-            {session?.joinUrl ? (
-              <Pressable
-                style={styles.addPersonButton}
-                hitSlop={6}
-                accessibilityRole="link"
-                accessibilityLabel="Open call link"
-                onPress={() => {
-                  Linking.openURL(session.joinUrl as string).catch(() =>
-                    showToast("Couldn't open the call link.", 'error'),
-                  )
-                }}
-              >
-                <Icon
-                  name="link"
-                  size={15}
-                  tintColor={colors.light.neutral.white}
-                />
-              </Pressable>
-            ) : null}
             <Pressable
               style={styles.addPersonButton}
               hitSlop={6}
@@ -213,6 +278,17 @@ export default function ActiveCallScreen() {
           />
           <CallControlButton icon="phone.down.fill" danger onPress={leave} />
         </View>
+        {isHost ? (
+          <Pressable
+            style={styles.endForAllButton}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="End call for everyone"
+            onPress={endForEveryone}
+          >
+            <Text style={styles.endForAllText}>End for everyone</Text>
+          </Pressable>
+        ) : null}
       </SafeAreaView>
     </View>
   )
@@ -354,6 +430,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  endForAllButton: {
+    alignSelf: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
+  endForAllText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
   },
   controlsBar: {
     flexDirection: 'row',

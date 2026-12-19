@@ -3,6 +3,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
+import { router } from 'expo-router'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -52,7 +53,19 @@ function GroupMessageBubbleBase({
       )}
 
       <View style={[styles.row, fromMe && styles.rowReverse]}>
-        <Avatar uri={avatarUrl} initials={initialsOf(name)} size="xs" />
+        {fromMe || !message.senderId ? (
+          <Avatar uri={avatarUrl} initials={initialsOf(name)} size="xs" />
+        ) : (
+          <Pressable
+            onPress={() =>
+              router.push(`/(community)/profile/${message.senderId}`)
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`View ${name}'s profile`}
+          >
+            <Avatar uri={avatarUrl} initials={initialsOf(name)} size="xs" />
+          </Pressable>
+        )}
 
         <View style={[styles.column, fromMe && styles.columnEnd]}>
           <View style={[styles.headerRow, fromMe && styles.headerRowReverse]}>

@@ -1,32 +1,32 @@
 import { LoadingState } from '@/components/ui/ContentState'
+import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { useMemberProfile, useOpenSpacesIn } from '@/api/hooks/users.hooks'
 import { SpaceCard } from '@/components/community/SpaceCard'
-import { useSpaces } from '@/api/hooks/spaces.hooks'
-import { useMemberProfile } from '@/api/hooks/users.hooks'
-import { useCommunityStore } from '@/store/useCommunityStore'
-import { colors } from '@/theme/colors'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { colors } from '@/theme/colors'
 
 export default function SpacesInCommonScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { data: member } = useMemberProfile(id ?? '')
-  const { data: spacesPage, isLoading: spacesLoading } = useSpaces()
-  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
-
-  const commonSpaces = (spacesPage?.items ?? []).filter(
-    (space) =>
-      joinedSpaceIds.includes(space.id) &&
-      !!member?.joinedSpaceIds?.includes(space.id),
-  )
+  const {
+    data: openPages,
+    isPending: spacesLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useOpenSpacesIn(id ?? '')
+  // Spaces this member is in that I am not in, as the server pages them.
+  const openSpaces = openPages?.pages.flatMap((page) => page.items) ?? []
+  console.log(openSpaces)
 
   return (
     <SafeAreaView
@@ -50,7 +50,7 @@ export default function SpacesInCommonScreen() {
           <Icon name="chevron.left" size={18} tintColor={theme.text} />
         </Pressable>
         <Text variant="h3" style={styles.headerTitle}>
-          Spaces in common
+          Spaces you can join
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -63,14 +63,28 @@ export default function SpacesInCommonScreen() {
       >
         {spacesLoading ? (
           <LoadingState variant="card" count={3} />
-        ) : commonSpaces.length > 0 ? (
-          commonSpaces.map((space) => (
-            <SpaceCard
-              key={space.id}
-              space={space}
-              onPress={() => router.push(`/(community)/channel/${space.id}`)}
-            />
-          ))
+        ) : openSpaces.length > 0 ? (
+          <>
+            {openSpaces.map((space) => (
+              <SpaceCard
+                key={space.id}
+                space={space}
+                onPress={() => router.push(`/(community)/channel/${space.id}`)}
+              />
+            ))}
+            {hasNextPage && (
+              <Pressable
+                style={styles.loadMore}
+                onPress={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.loadMoreText, { color: theme.brandText }]}>
+                  {isFetchingNextPage ? 'Loading…' : 'Load more'}
+                </Text>
+              </Pressable>
+            )}
+          </>
         ) : (
           <EmptyState
             icon={
@@ -80,10 +94,10 @@ export default function SpacesInCommonScreen() {
                 tintColor={colors.light.primary[300]}
               />
             }
-            title="No spaces in common"
+            title="No spaces to join"
             description={
               member
-                ? `You and ${member.displayName} don't share any spaces yet.`
+                ? `${member.displayName} isn't in any spaces you haven't joined.`
                 : undefined
             }
           />
@@ -94,6 +108,13 @@ export default function SpacesInCommonScreen() {
 }
 
 const styles = StyleSheet.create({
+  loadMore: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  loadMoreText: {
+    fontWeight: '600',
+  },
   safeArea: {
     flex: 1,
   },

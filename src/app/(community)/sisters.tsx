@@ -1,24 +1,33 @@
-import { LoadingState } from '@/components/ui/ContentState'
-import { useTheme } from '@/hooks/use-theme'
 import { BackButton } from '@/components/ui/BackButton'
+import { LoadingState } from '@/components/ui/ContentState'
+import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { useRouter } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
+import { useNearbyMembers, useRecommendations } from '@/api/hooks/users.hooks'
 import {
+  CATEGORIES,
   NearbyMemberCard,
   SuggestedMemberCard,
-  CATEGORIES,
 } from '@/components/members'
-import type { MemberProfile } from '@/types/members'
-import { useRecommendations } from '@/api/hooks/users.hooks'
-import { useMembersStore } from '@/store'
-import { colors } from '@/theme/colors'
+import { Text } from '@/components/ui/Text'
+
 import { EmptyState } from '@/components/ui/EmptyState'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { useMembersStore } from '@/store'
+import { colors } from '@/theme/colors'
+
+// Category chips use display names; the API takes its own enum values.
+const NEARBY_INTEREST: Record<string, string | undefined> = {
+  All: undefined,
+  Finance: 'Finances',
+  Business: 'Business',
+  Networking: 'Networking',
+  Social: 'Social',
+}
 
 function Section({
   title,
@@ -51,9 +60,15 @@ export default function SistersNearYouScreen() {
   const [dismissedIds, setDismissedIds] = useState<string[]>([])
   const { data: recommendations = [], isLoading: recLoading } =
     useRecommendations()
+  console.log({ recommendations })
+  const { data: nearbyResult, isLoading: nearbyLoading } = useNearbyMembers({
+    interest: NEARBY_INTEREST[category],
+    limit: 20,
+  })
+  const nearby = (nearbyResult?.items ?? []).filter(
+    (member) => !dismissedIds.includes(member.id),
+  )
 
-  // No API endpoint yet for members nearby the current user.
-  const nearby: MemberProfile[] = []
   const suggested = recommendations
     .map((match) => match.profile)
     .filter((member) => !dismissedIds.includes(member.id))
@@ -131,7 +146,7 @@ export default function SistersNearYouScreen() {
           style={styles.hScroll}
           contentContainerStyle={styles.hScrollContent}
         >
-          {recLoading && <LoadingState variant="list" count={3} />}
+          {nearbyLoading && <LoadingState variant="list" count={3} />}
           {nearby.map((member) => (
             <NearbyMemberCard
               key={member.id}
@@ -144,8 +159,15 @@ export default function SistersNearYouScreen() {
               onDismiss={() => setDismissedIds((prev) => [...prev, member.id])}
             />
           ))}
-          {!recLoading && nearby.length === 0 && (
-            <EmptyState title="No one nearby right now" />
+          {!nearbyLoading && nearby.length === 0 && (
+            <EmptyState
+              title="No one nearby right now"
+              description={
+                nearbyResult?.basis === 'none'
+                  ? 'Add your city to your profile so we can find sisters near you.'
+                  : undefined
+              }
+            />
           )}
         </ScrollView>
 

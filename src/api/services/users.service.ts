@@ -2,8 +2,14 @@ import { toArray, toObject, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
 import type { AuthApiProfile, AuthApiUser } from '@/types/auth'
-import type { MemberMatch, MemberProfile } from '@/types/members'
+import type {
+  MemberMatch,
+  MemberProfile,
+  NearbyMember,
+  NearbyResult,
+} from '@/types/members'
 import type { Paginated, PaginationParams } from '@/types/common'
+import type { Space } from '@/api/services/spaces.service'
 import type {
   DataExportSummary,
   HistoryCounts,
@@ -75,6 +81,13 @@ export interface ReportProblemInput {
 
 export type DataExport = Record<string, unknown>
 
+export interface OpenSpacesParams {
+  /** 1-based page number. */
+  page?: number
+  /** Items per page (the API default is 20). */
+  pageSize?: number
+}
+
 export interface SharedGroup {
   id: string
   name: string
@@ -125,7 +138,7 @@ export interface UsersService {
   getLocationSharing: () => Promise<LocationSharing>
   shareLocation: (input: SetLocationInput) => Promise<void>
   stopSharingLocation: () => Promise<void>
-  listNearby: (params?: NearbyParams) => Promise<MemberProfile[]>
+  listNearby: (params?: NearbyParams) => Promise<NearbyResult>
   listDataExports: () => Promise<DataExportSummary[]>
   requestDataExport: (
     input: RequestDataExportInput,
@@ -136,7 +149,11 @@ export interface UsersService {
     id: string,
     params?: PaginationParams & { q?: string },
   ) => Promise<MemberProfile[]>
-  listOpenSpacesIn: (id: string) => Promise<SharedGroup[]>
+  /** Spaces this member is in that the signed-in user is not in (paged). */
+  listOpenSpacesIn: (
+    id: string,
+    params?: OpenSpacesParams,
+  ) => Promise<Paginated<Space>>
 }
 
 export function createUsersService(
@@ -213,9 +230,22 @@ export function createUsersService(
     shareLocation: (input) => client.put('/users/me/location', input),
     stopSharingLocation: () => client.delete('/users/me/location'),
     listNearby: (params) =>
-      client
-        .get('/users/nearby', params as any)
-        .then((v) => toPage<MemberProfile>(v).items),
+      client.get('/users/nearby', params as any).then((v) => {
+        const raw = (v ?? {}) as { total?: unknown; basis?: unknown }
+        // The nearby response has no top-level id: the member id is userId or user.id.
+        const items = toPage<NearbyMember>(v).items.map((raw) => ({
+          ...raw,
+          id: raw.id ?? raw.userId ?? raw.user?.id ?? '',
+          occupation: raw.occupation ?? raw.industry ?? undefined,
+        }))
+        const basis =
+          raw.basis === 'distance' || raw.basis === 'city' ? raw.basis : 'none'
+        return {
+          items,
+          total: typeof raw.total === 'number' ? raw.total : items.length,
+          basis,
+        }
+      }),
     listDataExports: () =>
       client.get('/users/me/exports').then((v) => toArray(v)),
     requestDataExport: (input) => client.post('/users/me/exports', input),
@@ -223,8 +253,10 @@ export function createUsersService(
     reportMember: (id, input) => client.post(`/users/${id}/report`, input),
     listMutuals: (id, params) =>
       client.get(`/users/${id}/mutuals`, params as any).then((v) => toArray(v)),
-    listOpenSpacesIn: (id) =>
-      client.get(`/users/${id}/spaces`).then((v) => toArray(v)),
+    listOpenSpacesIn: (id, params) =>
+      client
+        .get(`/users/${id}/spaces`, params as any)
+        .then((v) => toPage<Space>(v)),
   }
 }
 

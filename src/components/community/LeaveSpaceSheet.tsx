@@ -81,29 +81,29 @@ const styles = StyleSheet.create({
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 4,
+    gap: 16,
+    paddingVertical: 14,
   },
   optionText: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 18,
+    fontWeight: '500',
   },
   confirmEyebrow: {
-    fontSize: 20,
-    fontWeight: '600',
-    lineHeight: 26,
+    fontSize: 24,
+    fontWeight: '400',
+    lineHeight: 30,
   },
   confirmSpaceName: {
     marginTop: -4,
     marginBottom: 12,
   },
   confirmBody: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 21,
     marginBottom: 24,
   },
   exitButton: {
-    paddingVertical: 16,
+    paddingVertical: 18,
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
@@ -111,11 +111,11 @@ const styles = StyleSheet.create({
   exitButtonText: {
     color: colors.light.neutral.white,
     fontWeight: '700',
-    fontSize: 16,
+    fontSize: 17,
   },
   cancelButton: {
     marginTop: 12,
-    paddingVertical: 16,
+    paddingVertical: 18,
     borderRadius: 999,
     borderWidth: 1.5,
     alignItems: 'center',

@@ -1,16 +1,19 @@
 import { MemberListScreen } from '@/components/members/MemberListScreen'
-import type { MemberProfile } from '@/types/members'
-
-// No API endpoint yet for members nearby the current user.
-const nearbyMembers: MemberProfile[] = []
+import { useNearbyMembers } from '@/api/hooks/users.hooks'
 
 export default function SistersNearbyScreen() {
+  const { data, isLoading } = useNearbyMembers({ limit: 50 })
   return (
     <MemberListScreen
       title="Sisters nearby"
-      members={nearbyMembers}
+      members={data?.items ?? []}
       showLocation
-      emptyMessage="No one nearby right now."
+      loading={isLoading}
+      emptyMessage={
+        data?.basis === 'none'
+          ? 'Add your city to your profile to see sisters near you.'
+          : 'No one nearby right now.'
+      }
     />
   )
 }

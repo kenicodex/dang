@@ -1,14 +1,15 @@
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
+import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ComponentProps } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
-import { useSpacePosts } from '@/api/hooks/posts.hooks'
+import { usePendingSpacePosts, useSpacePosts } from '@/api/hooks/posts.hooks'
 import {
   useApplyToSpaceMutation,
   useJoinSpaceMutation,
@@ -22,16 +23,24 @@ import {
   spaceMemberView,
   type SpaceMember,
 } from '@/api/services/spaces.service'
+import {
+  InviteMembersSheet,
+  InviteModeratorSheet,
+} from '@/components/community/InviteSheets'
 import { JoinSpaceModal } from '@/components/community/JoinSpaceModal'
 import { LeaveSpaceSheet } from '@/components/community/LeaveSpaceSheet'
+import { ModeratorMoreSheet } from '@/components/community/ModeratorMoreSheet'
+import { ModeratorOverview } from '@/components/community/ModeratorOverview'
 import { toLegacyPost } from '@/components/community/postAdapters'
 import { PostCard } from '@/components/community/PostCard'
+import { isSpaceModerator } from '@/components/community/spaceRoles'
 import { CATEGORY_STYLE } from '@/components/community/spaces.data'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { LoadingState } from '@/components/ui/ContentState'
 import { GlassView } from '@/components/ui/GlassView'
 import { NotFoundState } from '@/components/ui/NotFoundState'
+import { Sheet } from '@/components/ui/Sheet'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
@@ -39,7 +48,7 @@ import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
-type DetailTab = 'trending' | 'media' | 'about'
+type DetailTab = 'overview' | 'trending' | 'media' | 'members' | 'about'
 
 function formatMemberCount(count: number) {
   count = Number.isFinite(count) ? count : 0
@@ -105,8 +114,14 @@ export default function SpaceDetailScreen() {
     data: space,
     isLoading: isSpaceLoading,
     isError: isSpaceError,
+    error: spaceError,
     refetch: refetchSpace,
   } = useSpace(id ?? '')
+  const isSpacePlanError =
+    spaceError instanceof ApiError &&
+    (spaceError.code === 'PLAN_ACCESS' || spaceError.status === 403)
+  const isSpaceNotFound =
+    spaceError instanceof ApiError && spaceError.status === 404
   const {
     data: members = [],
     isPending: membersLoading,
@@ -137,9 +152,22 @@ export default function SpaceDetailScreen() {
   )
   const allMembers = useMemo(() => members, [members])
 
-  const [tab, setTab] = useState<DetailTab>('trending')
+  const isModerator = isSpaceModerator(space, members, currentUserId)
+  const [tabChoice, setTab] = useState<DetailTab | null>(null)
+  const tab: DetailTab = tabChoice ?? (isModerator ? 'overview' : 'trending')
   const [rulesVisible, setRulesVisible] = useState(false)
   const [leaveVisible, setLeaveVisible] = useState(false)
+  const [moreVisible, setMoreVisible] = useState(false)
+  const [inviteMembersVisible, setInviteMembersVisible] = useState(false)
+  const [inviteModeratorVisible, setInviteModeratorVisible] = useState(false)
+
+  // Moderators see the pending-review count; members never load the queue.
+  const { data: pendingPages } = usePendingSpacePosts(
+    isModerator ? (space?.id ?? '') : '',
+  )
+  const pendingCount =
+    pendingPages?.pages.reduce((total, page) => total + page.items.length, 0) ??
+    0
 
   const { data: trendingPage } = useSpacePosts(space?.id ?? '', {
     sort: 'TRENDING',
@@ -190,13 +218,39 @@ export default function SpaceDetailScreen() {
         ]}
         edges={['top', 'bottom']}
       >
-        <NotFoundState
-          icon="exclamationmark.circle"
-          title="Couldn't load this space"
-          description="Check your connection and try again."
-          primaryAction={{ label: 'Try again', onPress: () => refetchSpace() }}
-          secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
-        />
+        {isSpacePlanError ? (
+          <NotFoundState
+            icon="exclamationmark.circle"
+            title="Upgrade to join this community"
+            description={
+              (spaceError instanceof ApiError ? spaceError.message : '') ||
+              "Your plan doesn't include the community. Upgrade to open spaces and post."
+            }
+            primaryAction={{
+              label: 'View plans',
+              onPress: () => router.push('/(account)/change-plan'),
+            }}
+            secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
+          />
+        ) : isSpaceNotFound ? (
+          <NotFoundState
+            icon="exclamationmark.circle"
+            title="Space not found"
+            description="This space may have been removed or the link is incorrect."
+            secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
+          />
+        ) : (
+          <NotFoundState
+            icon="exclamationmark.circle"
+            title="Couldn't load this space"
+            description="Check your connection and try again."
+            primaryAction={{
+              label: 'Try again',
+              onPress: () => refetchSpace(),
+            }}
+            secondaryAction={{ label: 'Go back', onPress: () => router.back() }}
+          />
+        )}
       </SafeAreaView>
     )
   }
@@ -233,7 +287,7 @@ export default function SpaceDetailScreen() {
   }
 
   const onComposePress = () => {
-    if (!isJoined) {
+    if (!isJoined && !isModerator) {
       setRulesVisible(true)
       return
     }
@@ -250,11 +304,20 @@ export default function SpaceDetailScreen() {
       edges={['bottom']}
     >
       <SwipeTabs
-        tabs={[
-          { value: 'trending', label: 'Trending' },
-          { value: 'media', label: 'Media' },
-          { value: 'about', label: 'About' },
-        ]}
+        tabs={
+          isModerator
+            ? [
+                { value: 'overview', label: 'Overview' },
+                { value: 'trending', label: 'Trending' },
+                { value: 'members', label: 'Members' },
+                { value: 'about', label: 'About' },
+              ]
+            : [
+                { value: 'trending', label: 'Trending' },
+                { value: 'media', label: 'Media' },
+                { value: 'about', label: 'About' },
+              ]
+        }
         value={tab}
         onChange={setTab}
         style={styles.tabRow}
@@ -262,6 +325,13 @@ export default function SpaceDetailScreen() {
         header={
           <>
             <LinearGradient colors={style.gradient} style={styles.banner}>
+              {space.coverImageUrl ? (
+                <Image
+                  source={{ uri: space.coverImageUrl }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                />
+              ) : null}
               <SafeAreaView edges={['top']} style={styles.bannerBar}>
                 <GlassView
                   style={styles.circleButtonGlass}
@@ -292,6 +362,25 @@ export default function SpaceDetailScreen() {
                   >
                     <Icon
                       name="magnifyingglass"
+                      size={16}
+                      tintColor={colors.light.neutral.white}
+                    />
+                  </Pressable>
+                </GlassView>
+                <GlassView
+                  style={styles.circleButtonGlass}
+                  radius="full"
+                  glassEffectStyle="clear"
+                  isInteractive
+                >
+                  <Pressable
+                    style={styles.circleButtonInner}
+                    onPress={() => setMoreVisible(true)}
+                    accessibilityRole="button"
+                    accessibilityLabel="More actions"
+                  >
+                    <Icon
+                      name="ellipsis"
                       size={16}
                       tintColor={colors.light.neutral.white}
                     />
@@ -334,35 +423,43 @@ export default function SpaceDetailScreen() {
                 <Text style={[styles.memberCount, { color: theme.text }]}>
                   {formatMemberCount(space.memberCount)} Members
                 </Text>
+                <View style={styles.spacer} />
+                <Pressable
+                  style={[styles.iconCircle, { borderColor: theme.border }]}
+                  onPress={() => comingSoon('Space notifications')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Notifications"
+                >
+                  <Icon name="bell" size={16} tintColor={theme.text} />
+                </Pressable>
+                <Pressable
+                  style={[styles.iconCircle, { borderColor: theme.border }]}
+                  onPress={() => comingSoon('Sharing spaces')}
+                  accessibilityRole="button"
+                  accessibilityLabel="Share space"
+                >
+                  <Icon
+                    name="square.and.arrow.up"
+                    size={16}
+                    tintColor={theme.text}
+                  />
+                </Pressable>
               </View>
 
               <Text style={[styles.tagline, { color: theme.textMuted }]}>
                 {space.tagline}
               </Text>
 
-              <View style={styles.actionsRow}>
-                <Button
-                  title="Share"
-                  variant="outline"
-                  style={styles.actionButton}
-                  onPress={() => comingSoon('Sharing spaces')}
-                />
-                {isJoined ? (
-                  <Button
-                    title="Joined"
-                    variant="outline"
-                    style={styles.actionButton}
-                    onPress={() => setLeaveVisible(true)}
-                  />
-                ) : (
+              {!isJoined && !isModerator && (
+                <View style={styles.actionsRow}>
                   <Button
                     title={space.isPrivate ? 'Request to Join' : 'Join Space'}
                     loading={isJoining || isApplying}
                     style={[styles.actionButton, styles.joinButton]}
                     onPress={() => setRulesVisible(true)}
                   />
-                )}
-              </View>
+                </View>
+              )}
 
               {isJoined && joinedOn && (
                 <Text style={[styles.tagline, { color: theme.textMuted }]}>
@@ -377,6 +474,39 @@ export default function SpaceDetailScreen() {
           <>
             <View style={styles.body}>
               <View style={styles.tabContent}>
+                {page === 'overview' && isModerator && (
+                  <ModeratorOverview
+                    pendingCount={pendingCount}
+                    onQueuePress={() =>
+                      router.push(`/(circles)/${space.id}/pending`)
+                    }
+                    onCreatePost={onComposePress}
+                    onInviteMembers={() => setInviteMembersVisible(true)}
+                    onManageMods={() =>
+                      router.push(`/(circles)/${space.id}/moderators`)
+                    }
+                  />
+                )}
+
+                {page === 'members' && (
+                  <View style={styles.membersList}>
+                    {membersLoading ? (
+                      <LoadingState variant="list" count={3} />
+                    ) : allMembers.length ? (
+                      allMembers.map((member, index) => (
+                        <MemberRow
+                          key={spaceMemberKey(member) || `member-${index}`}
+                          member={member}
+                        />
+                      ))
+                    ) : (
+                      <Text style={[styles.empty, { color: theme.textMuted }]}>
+                        No members yet.
+                      </Text>
+                    )}
+                  </View>
+                )}
+
                 {(page === 'trending' || page === 'media') &&
                   ((page === 'trending' ? posts : mediaPosts).length > 0 ? (
                     (page === 'trending' ? posts : mediaPosts).map((post) => (
@@ -550,6 +680,81 @@ export default function SpaceDetailScreen() {
         }}
       />
 
+      {isModerator ? (
+        <ModeratorMoreSheet
+          visible={moreVisible}
+          onClose={() => setMoreVisible(false)}
+          onCreatePost={() => {
+            setMoreVisible(false)
+            onComposePress()
+          }}
+          onCreateLiveRoom={() => {
+            setMoreVisible(false)
+            router.push(`/(circles)/${space.id}/live/new`)
+          }}
+          onInviteModerators={() => {
+            setMoreVisible(false)
+            setInviteModeratorVisible(true)
+          }}
+          onInviteMembers={() => {
+            setMoreVisible(false)
+            setInviteMembersVisible(true)
+          }}
+        />
+      ) : null}
+
+      {!isModerator && (
+        <Sheet
+          visible={moreVisible}
+          onClose={() => setMoreVisible(false)}
+          title="More actions"
+        >
+          <MoreRow
+            icon="square.and.arrow.up"
+            label="Share"
+            onPress={() => {
+              setMoreVisible(false)
+              comingSoon('Sharing spaces')
+            }}
+          />
+          <MoreRow
+            icon="link"
+            label="Copy Link"
+            onPress={() => {
+              setMoreVisible(false)
+              comingSoon('Copy link')
+            }}
+          />
+          {isJoined && (
+            <MoreRow
+              icon="rectangle.portrait.and.arrow.right"
+              label="Exit this space"
+              danger
+              onPress={() => {
+                setMoreVisible(false)
+                setLeaveVisible(true)
+              }}
+            />
+          )}
+        </Sheet>
+      )}
+
+      <InviteMembersSheet
+        visible={inviteMembersVisible}
+        spaceId={space.id}
+        members={members}
+        isAdmin={isModerator}
+        onClose={() => setInviteMembersVisible(false)}
+      />
+      {isModerator && (
+        <InviteModeratorSheet
+          visible={inviteModeratorVisible}
+          spaceId={space.id}
+          members={members}
+          onClose={() => setInviteModeratorVisible(false)}
+        />
+      )}
+
       <LeaveSpaceSheet
         visible={leaveVisible}
         spaceName={space.name}
@@ -570,7 +775,53 @@ export default function SpaceDetailScreen() {
   )
 }
 
+function MoreRow({
+  icon,
+  label,
+  danger,
+  onPress,
+}: {
+  icon: ComponentProps<typeof Icon>['name']
+  label: string
+  danger?: boolean
+  onPress: () => void
+}) {
+  const theme = useTheme()
+  const tint = danger ? theme.danger : theme.text
+  return (
+    <Pressable style={styles.moreRow} onPress={onPress}>
+      <Icon name={icon} size={22} tintColor={tint} />
+      <Text style={[styles.moreRowText, { color: tint }]}>{label}</Text>
+    </Pressable>
+  )
+}
+
 const styles = StyleSheet.create({
+  spacer: {
+    flex: 1,
+  },
+  membersList: {
+    paddingTop: 16,
+    gap: 4,
+  },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moreRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+    paddingVertical: 18,
+  },
+  moreRowText: {
+    fontSize: 20,
+    fontWeight: '400',
+  },
   safeArea: {
     flex: 1,
   },

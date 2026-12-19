@@ -215,7 +215,10 @@ export interface ChatCallsParams {
 /** Response of POST /chat/{channelId}/call and /call/join. Assumed shape. */
 export interface ChatCallSession {
   callId?: string
-  joinUrl?: string
+  /** Daily room URL, opened with the Daily SDK. */
+  roomUrl?: string
+  roomName?: string
+  /** Daily meeting token. The caller's token makes them the room host. */
   token?: string
   startedAt?: string
 }

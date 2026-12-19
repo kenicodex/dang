@@ -246,6 +246,8 @@ export function useRaisedHands(id: string, eventId: string, enabled = true) {
     queryKey: spacesKeys.hands(id, eventId),
     queryFn: () => spacesApi.listRaisedHands(id, eventId),
     enabled: enabled && !!id && !!eventId,
+    // No live push for hands, so hosts and moderators poll while they can see the list.
+    refetchInterval: enabled ? 10000 : false,
   })
 }
 

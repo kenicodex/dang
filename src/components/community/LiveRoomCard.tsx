@@ -1,13 +1,11 @@
 import React, { useState } from 'react'
+import { useRouter } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
-import {
-  useRemindMeMutation,
-  useJoinMeetingMutation,
-} from '@/api/hooks/spaces.hooks'
+import { useRemindMeMutation } from '@/api/hooks/spaces.hooks'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/useUIStore'
 import type { PostLive } from '@/types/community'
@@ -23,11 +21,11 @@ interface LiveRoomCardProps {
  */
 export function LiveRoomCard({ live, spaceId }: LiveRoomCardProps) {
   const theme = useTheme()
+  const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
   const [remind, setRemind] = useState(!!live.remindMe)
   // Captured once per mount so render stays pure.
   const [mountedAt] = useState(() => Date.now())
-  const joinMutation = useJoinMeetingMutation()
   const remindMutation = useRemindMeMutation()
 
   const joinable = live.isLive && live.canJoin
@@ -39,19 +37,7 @@ export function LiveRoomCard({ live, spaceId }: LiveRoomCardProps) {
   const members = live.joinedMembers ?? []
 
   const onJoin = () => {
-    joinMutation.mutate(
-      { id: spaceId, eventId: live.eventId },
-      {
-        onSuccess: () => showToast("You're in the room", 'success'),
-        onError: (error: unknown) =>
-          showToast(
-            error instanceof Error
-              ? error.message
-              : 'Could not join the live session',
-            'error',
-          ),
-      },
-    )
+    router.push(`/(circles)/${spaceId}/live/${live.eventId}`)
   }
 
   const onRemind = () => {
@@ -111,10 +97,9 @@ export function LiveRoomCard({ live, spaceId }: LiveRoomCardProps) {
 
       {live.isLive && (
         <Button
-          title={joinMutation.isPending ? 'Joining…' : 'Join live'}
+          title="Join live"
           onPress={onJoin}
-          disabled={!joinable || joinMutation.isPending}
-          loading={joinMutation.isPending}
+          disabled={!joinable}
           size="sm"
         />
       )}

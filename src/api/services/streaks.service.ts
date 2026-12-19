@@ -38,12 +38,52 @@ export interface StreaksService {
   checkIn: (input: CheckInInput) => Promise<CheckInResult>
 }
 
+const pickNumber = (obj: Record<string, unknown>, keys: string[]) => {
+  for (const key of keys) {
+    const v = obj[key]
+    if (typeof v === 'number' && Number.isFinite(v)) return v
+    if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)))
+      return Number(v)
+  }
+  return undefined
+}
+
+/**
+ * Reads the streak from whichever shape the endpoint returns: a flat object
+ * (`current`, `currentStreak`, `count`), or nested under `streak` / `data`.
+ */
+export function toStreak(value: unknown): Streak | undefined {
+  const root = toObject<Record<string, unknown>>(value)
+  if (!root) return undefined
+  const nested =
+    toObject<Record<string, unknown>>(root.streak) ??
+    toObject<Record<string, unknown>>(root.data) ??
+    root
+  const current = pickNumber(nested, [
+    'current',
+    'currentStreak',
+    'current_streak',
+    'count',
+    'days',
+  ])
+  if (current === undefined) return undefined
+  const longest =
+    pickNumber(nested, [
+      'longest',
+      'longestStreak',
+      'longest_streak',
+      'best',
+    ]) ?? current
+  const lastActiveAt =
+    typeof nested.lastActiveAt === 'string' ? nested.lastActiveAt : undefined
+  return { current, longest, lastActiveAt }
+}
+
 export function createStreaksService(
   client: ApiClientInterface = apiClient,
 ): StreaksService {
   return {
-    getMyStreak: () =>
-      client.get('/streaks/me').then((v) => toObject<Streak>(v)),
+    getMyStreak: () => client.get('/streaks/me').then((v) => toStreak(v)),
     checkIn: (input) => client.post<CheckInResult>('/streaks/check-in', input),
   }
 }

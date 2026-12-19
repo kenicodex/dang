@@ -91,9 +91,8 @@ export function DangHub() {
     [spaces],
   )
   const mySpaces = spaces.filter((s) => joinedSpaceIds.includes(s.id))
-  const nearby = matches
-    .filter((m) => !!m?.profile?.id && !!m.profile.location)
-    .slice(0, 8)
+  // Every recommendation with a profile. Location is optional, so it isn't a filter.
+  const recommended = matches.filter((m) => !!m?.profile?.id).slice(0, 8)
   const latestCourse = Array.isArray(coursesPage)
     ? coursesPage.find((c) => !!c?.id)
     : undefined
@@ -169,10 +168,10 @@ export function DangHub() {
       </View>
 
       {matchesLoading && <PeopleNearbySkeleton page={false} />}
-      {!matchesLoading && nearby.length > 0 && (
+      {!matchesLoading && recommended.length > 0 && (
         <>
           <SectionHeader
-            title="People near you"
+            title="Recommended for you"
             onSeeAll={() => router.push('/(community)/sisters')}
           />
           <ScrollView
@@ -180,7 +179,7 @@ export function DangHub() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.row}
           >
-            {nearby.map((match) => (
+            {recommended.map((match) => (
               <Pressable
                 key={match.profile.id}
                 style={[
@@ -211,16 +210,18 @@ export function DangHub() {
                     {match.profile.occupation}
                   </Text>
                 )}
-                <View style={styles.locationChip}>
-                  <Icon
-                    name="mappin"
-                    size={10}
-                    tintColor={colors.light.primary[500]}
-                  />
-                  <Text style={styles.locationText} numberOfLines={1}>
-                    {match.profile.location}
-                  </Text>
-                </View>
+                {!!match.profile.location && (
+                  <View style={styles.locationChip}>
+                    <Icon
+                      name="mappin"
+                      size={10}
+                      tintColor={colors.light.primary[500]}
+                    />
+                    <Text style={styles.locationText} numberOfLines={1}>
+                      {match.profile.location}
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             ))}
           </ScrollView>

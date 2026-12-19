@@ -22,6 +22,41 @@ export interface MemberProfile extends Auditable {
   followerCount?: number
   followingCount?: number
   joinedSpaceIds?: string[]
+  websiteUrl?: string | null
+  links?: string[]
+  badges?: { innerCircle: boolean; foundingMember: boolean }
+  businessCount?: number
+  city?: string | null
+  country?: string | null
+  groupsInCommonCount?: number
+  industry?: string | null
+  jobTitle?: string | null
+  isFollowedByMe?: boolean
+  isFollowingMe?: boolean
+  isMutedByMe?: boolean
+  limited?: boolean
+  mutualFollowCount?: number
+  postCount?: number
+  profileVisibility?: 'ALL_MEMBERS' | 'FOLLOWERS' | string
+}
+
+export type NearbyBasis = 'distance' | 'city' | 'none'
+
+/** A member returned by GET /users/nearby. distanceKm is set when basis is 'distance'. */
+export interface NearbyMember extends MemberProfile {
+  distanceKm?: number | null
+  userId?: string
+  user?: { id: string; membershipTier?: string }
+  industry?: string | null
+  faithTradition?: string | null
+  businessStage?: string | null
+  timezone?: string | null
+}
+
+export interface NearbyResult {
+  items: NearbyMember[]
+  total: number
+  basis: NearbyBasis
 }
 
 export interface MemberMatch {

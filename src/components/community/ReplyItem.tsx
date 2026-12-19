@@ -2,6 +2,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { usePostEngagement } from './usePostEngagement'
 import React from 'react'
 import { View, Pressable, StyleSheet } from 'react-native'
+import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
@@ -54,11 +55,20 @@ export function ReplyItem({
         {reply.isAnonymous ? (
           <AnonymousAvatar size="sm" />
         ) : (
-          <Avatar
-            uri={reply.author?.avatarUrl}
-            initials={reply.author?.displayName?.slice(0, 2)}
-            size="sm"
-          />
+          <Pressable
+            disabled={!reply.author?.id}
+            onPress={() =>
+              router.push(`/(community)/profile/${reply.author?.id}`)
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`View ${reply.author?.displayName ?? 'member'}'s profile`}
+          >
+            <Avatar
+              uri={reply.author?.avatarUrl}
+              initials={reply.author?.displayName?.slice(0, 2)}
+              size="sm"
+            />
+          </Pressable>
         )}
         <View style={styles.content}>
           <View style={styles.header}>

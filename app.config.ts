@@ -91,6 +91,11 @@ const config: ExpoConfig = {
       },
     ],
     'expo-secure-store',
+    // Daily call SDK: camera/mic permissions, foreground service, native WebRTC.
+    [
+      '@daily-co/config-plugin-rn-daily-js',
+      { enableCamera: true, enableMicrophone: true },
+    ],
     'expo-apple-authentication',
     // Google sign-in plugin: only added once the reversed iOS client ID is set in EAS.
     ...(process.env.EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME

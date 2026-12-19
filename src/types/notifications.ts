@@ -26,6 +26,12 @@ export interface NotificationItem {
   body?: string
   read?: boolean
   createdAt?: string
+  /** Display fields some responses send already prepared. */
+  variant?: string
+  day?: string
+  timeAgo?: string
+  unread?: boolean
+  actorName?: string
   [key: string]: unknown
 }
 

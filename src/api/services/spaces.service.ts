@@ -27,6 +27,18 @@ export interface SpaceMembership {
   mutedUntil?: string | null
 }
 
+/** A moderator as the space detail payload lists them. */
+export interface SpaceModeratorSummary {
+  userId: string
+  displayName: string
+  handle?: string | null
+  avatarUrl?: string | null
+}
+
+/**
+ * Space detail payload, checked against a live response. `myRole` is null even for
+ * the creator, so moderation is read from `createdById` and `moderators` too.
+ */
 export interface Space extends Omit<Channel, 'guidelines'> {
   type: SpaceType | string
   minTier?: string
@@ -34,6 +46,11 @@ export interface Space extends Omit<Channel, 'guidelines'> {
   isMember?: boolean
   membership?: SpaceMembership | null
   myRole?: string | null
+  createdById?: string
+  moderators?: SpaceModeratorSummary[]
+  moderatorCount?: number
+  activeMemberCount?: number
+  number?: number
 }
 
 export interface CreateSpaceInput {
@@ -165,6 +182,13 @@ export interface SpaceMeeting {
   [key: string]: unknown
 }
 
+/** Daily room for a live room, from POST /spaces/:id/meetings/:eventId/join. */
+export interface LiveRoomSession {
+  roomUrl: string
+  token: string
+  isHost: boolean
+}
+
 export interface RaisedHand {
   memberId: string
   raisedAt?: string
@@ -239,7 +263,7 @@ export interface SpacesService {
   ) => Promise<{ url?: string; [key: string]: unknown }>
   remindMe: (id: string, eventId: string) => Promise<void>
   cancelRemindMe: (id: string, eventId: string) => Promise<void>
-  joinMeeting: (id: string, eventId: string) => Promise<void>
+  joinMeeting: (id: string, eventId: string) => Promise<LiveRoomSession>
   // Circle rules and standing
   getSpaceRules: (id: string) => Promise<SpaceRules>
   getMyStanding: (id: string) => Promise<SpaceStanding>
@@ -302,7 +326,7 @@ export function createSpacesService(
     cancelRemindMe: (id, eventId) =>
       client.delete(`/spaces/${id}/meetings/${eventId}/remind`),
     joinMeeting: (id, eventId) =>
-      client.post(`/spaces/${id}/meetings/${eventId}/join`),
+      client.post<LiveRoomSession>(`/spaces/${id}/meetings/${eventId}/join`),
     getSpaceRules: (id) => client.get(`/spaces/${id}/rules`),
     getMyStanding: (id) => client.get(`/spaces/${id}/standing`),
     acceptGuidelines: (id) => client.post(`/spaces/${id}/guidelines/accept`),

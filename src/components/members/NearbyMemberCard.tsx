@@ -9,11 +9,11 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import type { MemberProfile } from '@/types/members'
+import type { NearbyMember } from '@/types/members'
 import { initialsOf } from '@/lib/initials'
 
 interface NearbyMemberCardProps {
-  member: MemberProfile
+  member: NearbyMember
   onPress?: () => void
   onDismiss?: () => void
   onToggleFollow?: () => void
@@ -73,7 +73,7 @@ export function NearbyMemberCard({
         <Text style={[styles.name, { color: theme.text }]} numberOfLines={1}>
           {member.displayName}
         </Text>
-        {member.occupation && (
+        {!!member.occupation && (
           <Text
             style={[styles.occupation, { color: theme.textMuted }]}
             numberOfLines={1}
@@ -81,14 +81,19 @@ export function NearbyMemberCard({
             {member.occupation}
           </Text>
         )}
-        {member.location && (
+        {!!(member.location || member.city) && (
           <View style={styles.locationPill}>
             <Icon
               name="mappin"
               size={10}
               tintColor={colors.light.primary[600]}
             />
-            <Text style={styles.locationText}>{member.location}</Text>
+            <Text style={styles.locationText}>
+              {member.distanceKm != null
+                ? `${member.distanceKm} km away`
+                : (member.location ??
+                  [member.city, member.country].filter(Boolean).join(', '))}
+            </Text>
           </View>
         )}
 

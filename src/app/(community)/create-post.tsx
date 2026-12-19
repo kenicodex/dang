@@ -23,6 +23,7 @@ import type { PostMinTier } from '@/api/services/posts.service'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { uploadsApi } from '@/api/services/uploads.service'
 import { pickImageFromCamera, pickMediaFromLibrary } from '@/lib/imagePicker'
+import { prepareFileForPost, type PreparedFile } from '@/lib/postImage'
 import { pickFilesFromDevice } from '@/lib/filePicker'
 import {
   ALL_SISTERS,
@@ -142,6 +143,28 @@ export default function CreatePostScreen() {
     setLinkUrl('https://')
   }
 
+  /** Converts HEIC to JPEG and drops WebP, which posts don't accept. */
+  const prepareAll = async (files: PreparedFile[]): Promise<MediaItem[]> => {
+    const items: MediaItem[] = []
+    let rejectedWebp = false
+    for (const file of files) {
+      const result = await prepareFileForPost(file)
+      if (result.status === 'rejected') {
+        rejectedWebp = true
+        continue
+      }
+      items.push(
+        toMediaItem(result.file.uri, result.file.name, result.file.mimeType),
+      )
+    }
+    if (rejectedWebp)
+      showToast(
+        'WebP images aren’t supported. Please choose JPEG or PNG.',
+        'error',
+      )
+    return items
+  }
+
   const addMedia = (items: MediaItem[]) => {
     setMedia((list) => [...list, ...items].slice(0, MAX_MEDIA))
   }
@@ -155,9 +178,14 @@ export default function CreatePostScreen() {
     if (remaining <= 0) return limitReached()
     const result = await pickMediaFromLibrary(remaining)
     if (result.status === 'success') {
-      addMedia(
-        result.items.map((i) => toMediaItem(i.uri, i.fileName, i.mimeType)),
+      const prepared = await prepareAll(
+        result.items.map((i) => ({
+          uri: i.uri,
+          name: i.fileName ?? i.uri.split('?')[0].split('/').pop() ?? 'File',
+          mimeType: i.mimeType,
+        })),
       )
+      addMedia(prepared)
     } else if (result.status === 'denied') {
       showToast(
         'Please allow photo library access in Settings to choose media.',
@@ -184,11 +212,12 @@ export default function CreatePostScreen() {
     if (remaining <= 0) return limitReached()
     const result = await pickFilesFromDevice()
     if (result.status === 'success') {
-      addMedia(
+      const prepared = await prepareAll(
         result.files
           .slice(0, remaining)
-          .map((f) => toMediaItem(f.uri, f.name, f.mimeType)),
+          .map((f) => ({ uri: f.uri, name: f.name, mimeType: f.mimeType })),
       )
+      addMedia(prepared)
     }
   }
 

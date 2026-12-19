@@ -1,39 +1,42 @@
+import { Icon } from '@/components/ui/Icon'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
-import { useMemo, useState } from 'react'
-import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Icon } from '@/components/ui/Icon'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
-import { ProfileSkeleton } from '@/components/ui/LoadingScreens'
-import { PageError } from '@/components/ui/PageStates'
-import { LoadingState } from '@/components/ui/ContentState'
-import { Text } from '@/components/ui/Text'
+import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
+import { useSpaces } from '@/api/hooks/spaces.hooks'
+import {
+  useFollowMemberMutation,
+  useMemberProfile,
+  useUnfollowMemberMutation,
+} from '@/api/hooks/users.hooks'
 import { PostCard } from '@/components/community/PostCard'
 import {
   postMediaUrls,
   toLegacyPost,
 } from '@/components/community/postAdapters'
-import { useSpaces } from '@/api/hooks/spaces.hooks'
-import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
-import { useMemberProfile } from '@/api/hooks/users.hooks'
-import { useCommunityStore } from '@/store/useCommunityStore'
-import { useMembersStore } from '@/store/useMembersStore'
-import { colors } from '@/theme/colors'
-import { initialsOf } from '@/lib/initials'
+import { Avatar } from '@/components/ui/Avatar'
+import { Button } from '@/components/ui/Button'
+import { LoadingState } from '@/components/ui/ContentState'
+import { ProfileSkeleton } from '@/components/ui/LoadingScreens'
+import { PageError } from '@/components/ui/PageStates'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { initialsOf } from '@/lib/initials'
+import { useCommunityStore } from '@/store/useCommunityStore'
+import { useAuthStore } from '@/store/useAuthStore'
+import { useUIStore } from '@/store/useUIStore'
+import { useStartDirectMessage } from '@/api/hooks/chat.hooks'
+import { ApiError } from '@/api/client'
+import { colors } from '@/theme/colors'
 
 type ProfileTab = 'posts' | 'replies' | 'media' | 'reposts'
-
-function formatJoined(date: Date) {
-  return `Joined ${date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`
-}
 
 export default function ProfileScreen() {
   const theme = useTheme()
@@ -45,6 +48,7 @@ export default function ProfileScreen() {
     isError: memberError,
     refetch: refetchMember,
   } = useMemberProfile(id ?? '')
+  console.log(member)
   const { data: spacesPage } = useSpaces()
   const { data: postsPage, isLoading: postsLoading } = useUserPosts(id ?? '', {
     tab: 'posts',
@@ -61,11 +65,44 @@ export default function ProfileScreen() {
   const { data: repostsData = [] } = useUserReposts(id ?? '')
   const [tab, setTab] = useState<ProfileTab>('posts')
 
-  const followingIds = useMembersStore((s) => s.followingIds)
-  const toggleFollow = useMembersStore((s) => s.toggleFollow)
   const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
+  const currentUserId = useAuthStore((s) => s.user?.id)
+  const showToast = useUIStore((s) => s.showToast)
+  const startDirectMessage = useStartDirectMessage()
+  const openDirectChat = () => {
+    if (!member || startDirectMessage.isPending) return
+    startDirectMessage.mutate(member.id, {
+      onSuccess: (channel) =>
+        router.push(`/(chat)/thread/${channel.channelId}`),
+      onError: (e) =>
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't start that chat.",
+          'error',
+        ),
+    })
+  }
+  const isSelf = !!member && member.id === currentUserId
+  const followMutation = useFollowMemberMutation()
+  const unfollowMutation = useUnfollowMemberMutation()
+  const followBusy = followMutation.isPending || unfollowMutation.isPending
 
-  const isFollowing = member ? followingIds.includes(member.id) : false
+  const isFollowing = !!member?.isFollowedByMe
+  const toggleFollow = () => {
+    if (!member || followBusy) return
+    if (isFollowing) unfollowMutation.mutate(member.id)
+    else followMutation.mutate(member.id)
+  }
+  const locationText =
+    [member?.city, member?.country].filter(Boolean).join(', ') ||
+    member?.location
+  const workText = [member?.jobTitle, member?.industry]
+    .filter(Boolean)
+    .join(' · ')
+  const profileLinks = member?.links?.length
+    ? member.links
+    : member?.websiteUrl
+      ? [member.websiteUrl]
+      : []
 
   const commonSpaceCount = useMemo(() => {
     if (!member) return 0
@@ -269,7 +306,91 @@ export default function ProfileScreen() {
                     Followers
                   </Text>
                 </Pressable>
+                <View style={styles.statItem}>
+                  <Text style={[styles.statCount, { color: theme.text }]}>
+                    {member.postCount ?? 0}
+                  </Text>
+                  <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                    Posts
+                  </Text>
+                </View>
+                {member.businessCount != null && (
+                  <View style={styles.statItem}>
+                    <Text style={[styles.statCount, { color: theme.text }]}>
+                      {member.businessCount}
+                    </Text>
+                    <Text
+                      style={[styles.statLabel, { color: theme.textMuted }]}
+                    >
+                      Businesses
+                    </Text>
+                  </View>
+                )}
               </View>
+
+              {(member.badges?.innerCircle ||
+                member.badges?.foundingMember ||
+                member.isFollowingMe ||
+                member.isMutedByMe ||
+                member.membershipTier) && (
+                <View style={styles.chipRow}>
+                  {member.badges?.innerCircle && (
+                    <View
+                      style={[
+                        styles.chip,
+                        { backgroundColor: theme.brandSoft },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.chipText, { color: theme.brandText }]}
+                      >
+                        Inner Circle
+                      </Text>
+                    </View>
+                  )}
+                  {member.badges?.foundingMember && (
+                    <View
+                      style={[
+                        styles.chip,
+                        { backgroundColor: theme.brandSoft },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.chipText, { color: theme.brandText }]}
+                      >
+                        Founding Member
+                      </Text>
+                    </View>
+                  )}
+                  {!!member.membershipTier && (
+                    <View
+                      style={[styles.chip, { backgroundColor: theme.bgAlt }]}
+                    >
+                      <Text style={[styles.chipText, { color: theme.textAlt }]}>
+                        {member.membershipTier}
+                      </Text>
+                    </View>
+                  )}
+                  {member.isFollowingMe && (
+                    <View
+                      style={[styles.chip, { backgroundColor: theme.bgAlt }]}
+                    >
+                      <Text style={[styles.chipText, { color: theme.textAlt }]}>
+                        Follows you
+                      </Text>
+                    </View>
+                  )}
+                  {member.isMutedByMe && (
+                    <View
+                      style={[styles.chip, { backgroundColor: theme.bgAlt }]}
+                    >
+                      <Text style={[styles.chipText, { color: theme.textAlt }]}>
+                        Muted
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
 
               {!!member.bio && (
                 <Text style={[styles.bio, { color: theme.textAlt }]}>
@@ -277,45 +398,86 @@ export default function ProfileScreen() {
                 </Text>
               )}
 
+              {!!workText && (
+                <Text style={[styles.workText, { color: theme.text }]}>
+                  {workText}
+                </Text>
+              )}
+
               <View style={styles.metaRow}>
-                {!!member.location && (
+                {!!locationText && (
                   <View style={styles.metaItem}>
                     <Icon name="mappin" size={12} tintColor={theme.textSoft} />
                     <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                      {member.location}
+                      {locationText}
                     </Text>
                   </View>
                 )}
-                <View style={styles.metaItem}>
-                  <Icon name="calendar" size={12} tintColor={theme.textSoft} />
-                  <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                    {formatJoined(member.joinedAt)}
-                  </Text>
-                </View>
+                {profileLinks.length > 0 && (
+                  <Pressable
+                    style={styles.metaItem}
+                    accessibilityRole="link"
+                    onPress={() => void Linking.openURL(profileLinks[0])}
+                  >
+                    <Icon name="link" size={12} tintColor={theme.textSoft} />
+                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                      {profileLinks.length > 1
+                        ? `${profileLinks.length} links`
+                        : 'Link'}
+                    </Text>
+                  </Pressable>
+                )}
               </View>
 
-              <View style={styles.commonRow}>
-                {!!member.mutualFriendCount && (
-                  <View style={styles.mutualItem}>
-                    <View style={styles.mutualAvatars}>
-                      {member.mutualFriendAvatars?.slice(0, 3).map((uri, i) => (
-                        <Avatar
-                          key={uri + i}
-                          uri={uri}
-                          size="xs"
-                          style={[
-                            styles.mutualAvatar,
-                            { borderColor: theme.bg },
-                          ]}
-                        />
-                      ))}
+              {member.interests.length > 0 && (
+                <View style={styles.chipRow}>
+                  {member.interests.map((interest) => (
+                    <View
+                      key={interest}
+                      style={[
+                        styles.chip,
+                        { borderColor: theme.border, borderWidth: 1 },
+                      ]}
+                    >
+                      <Text style={[styles.chipText, { color: theme.textAlt }]}>
+                        {interest}
+                      </Text>
                     </View>
+                  ))}
+                </View>
+              )}
+
+              <View style={styles.commonRow}>
+                {!!member.mutualFollowCount && (
+                  <View style={styles.mutualItem}>
+                    {!!member.mutualFriendAvatars?.length && (
+                      <View style={styles.mutualAvatars}>
+                        {member.mutualFriendAvatars
+                          .slice(0, 3)
+                          .map((uri, i) => (
+                            <Avatar
+                              key={uri + i}
+                              uri={uri}
+                              size="xs"
+                              style={[
+                                styles.mutualAvatar,
+                                { borderColor: theme.bg },
+                              ]}
+                            />
+                          ))}
+                      </View>
+                    )}
                     <Text
                       style={[styles.commonText, { color: theme.textMuted }]}
                     >
-                      {member.mutualFriendCount} Mutual friends
+                      {member.mutualFollowCount} Mutual friends
                     </Text>
                   </View>
+                )}
+                {!!member.groupsInCommonCount && (
+                  <Text style={[styles.commonText, { color: theme.textMuted }]}>
+                    {member.groupsInCommonCount} groups in common
+                  </Text>
                 )}
                 <Pressable
                   style={styles.spacesItem}
@@ -335,109 +497,127 @@ export default function ProfileScreen() {
                 </Pressable>
               </View>
 
-              {isFollowing ? (
-                <View style={styles.actionRow}>
-                  <Button
-                    title="Following"
-                    variant="outline"
-                    onPress={() => toggleFollow(member.id)}
-                    style={styles.actionButton}
-                  />
-                  <Button
-                    title="Message"
-                    onPress={() => router.push('/(chat)/new')}
-                    style={styles.actionButton}
-                  />
-                </View>
-              ) : (
-                <Button
-                  title="Follow"
-                  onPress={() => toggleFollow(member.id)}
-                  style={styles.followButton}
-                />
+              {!isSelf && (
+                <>
+                  {isFollowing ? (
+                    <View style={styles.actionRow}>
+                      <Button
+                        title="Following"
+                        variant="outline"
+                        onPress={toggleFollow}
+                        disabled={followBusy}
+                        style={styles.actionButton}
+                      />
+                      <Button
+                        title="Message"
+                        onPress={openDirectChat}
+                        disabled={startDirectMessage.isPending}
+                        style={styles.actionButton}
+                      />
+                    </View>
+                  ) : (
+                    <Button
+                      title={member.isFollowingMe ? 'Follow back' : 'Follow'}
+                      onPress={toggleFollow}
+                      disabled={followBusy}
+                      style={styles.followButton}
+                    />
+                  )}
+                </>
               )}
             </View>
           </>
         }
       >
-        {(page) => (
-          <>
+        {(page) =>
+          member.limited ? (
             <View style={styles.body}>
-              <View style={styles.tabContent}>
-                {page === 'posts' && postsLoading && (
-                  <LoadingState variant="card" count={2} />
-                )}
-                {page === 'replies' && repliesLoading && (
-                  <LoadingState variant="card" count={2} />
-                )}
-                {page === 'media' && mediaLoading && (
-                  <LoadingState variant="card" count={2} />
-                )}
-                {page === 'posts' &&
-                  posts.map((post) => (
-                    <PostCard key={post.id} post={post} onLike={() => {}} />
-                  ))}
+              <Text style={[styles.limitedText, { color: theme.textMuted }]}>
+                This profile is limited. Its posts aren&apos;t shown.
+              </Text>
+            </View>
+          ) : (
+            <>
+              <View style={styles.body}>
+                <View style={styles.tabContent}>
+                  {page === 'posts' && postsLoading && (
+                    <LoadingState variant="card" count={2} />
+                  )}
+                  {page === 'replies' && repliesLoading && (
+                    <LoadingState variant="card" count={2} />
+                  )}
+                  {page === 'media' && mediaLoading && (
+                    <LoadingState variant="card" count={2} />
+                  )}
+                  {page === 'posts' &&
+                    posts.map((post) => (
+                      <PostCard key={post.id} post={post} onLike={() => {}} />
+                    ))}
 
-                {page === 'replies' &&
-                  replies.map((post) => (
-                    <PostCard key={post.id} post={post} onLike={() => {}} />
-                  ))}
+                  {page === 'replies' &&
+                    replies.map((post) => (
+                      <PostCard key={post.id} post={post} onLike={() => {}} />
+                    ))}
 
-                {page === 'reposts' &&
-                  reposts.map((repost) => (
-                    <View key={repost.id} style={styles.repostWrap}>
-                      <View style={styles.repostLabel}>
-                        <Icon
-                          name="arrow.2.squarepath"
-                          size={12}
-                          tintColor={theme.textSoft}
-                        />
-                        <Text
-                          style={[
-                            styles.repostLabelText,
-                            { color: theme.textSoft },
-                          ]}
-                        >
-                          Reposted by {member.displayName}
-                        </Text>
-                      </View>
-                      {repost.comment ? (
-                        <Text
-                          style={[styles.repostComment, { color: theme.text }]}
-                        >
-                          {repost.comment}
-                        </Text>
-                      ) : null}
-                      <PostCard post={repost.post} />
-                    </View>
-                  ))}
-
-                {page === 'media' && (
-                  <View style={styles.mediaGrid}>
-                    {media.map((item) => (
-                      <View key={item.id} style={styles.mediaTile}>
-                        <Image
-                          source={{ uri: item.url }}
-                          style={styles.mediaImage}
-                          contentFit="cover"
-                        />
-                        {item.isVideo && (
-                          <View style={styles.playButton}>
-                            <Icon
-                              name="play.fill"
-                              size={14}
-                              tintColor={colors.light.neutral.white}
-                            />
-                          </View>
-                        )}
+                  {page === 'reposts' &&
+                    reposts.map((repost) => (
+                      <View key={repost.id} style={styles.repostWrap}>
+                        <View style={styles.repostLabel}>
+                          <Icon
+                            name="arrow.2.squarepath"
+                            size={12}
+                            tintColor={theme.textSoft}
+                          />
+                          <Text
+                            style={[
+                              styles.repostLabelText,
+                              { color: theme.textSoft },
+                            ]}
+                          >
+                            Reposted by {member.displayName}
+                          </Text>
+                        </View>
+                        {repost.comment ? (
+                          <Text
+                            style={[
+                              styles.repostComment,
+                              { color: theme.text },
+                            ]}
+                          >
+                            {repost.comment}
+                          </Text>
+                        ) : null}
+                        <PostCard post={repost.post} />
                       </View>
                     ))}
-                  </View>
-                )}
+
+                  {page === 'media' && (
+                    <View style={styles.mediaGrid}>
+                      {media.map((item) => (
+                        <View key={item.id} style={styles.mediaTile}>
+                          <Image
+                            source={{ uri: item.url }}
+                            style={styles.mediaImage}
+                            contentFit="cover"
+                          />
+                          {item.isVideo && (
+                            <View style={styles.playButton}>
+                              <Icon
+                                name="play.fill"
+                                size={14}
+                                tintColor={colors.light.neutral.white}
+                              />
+                            </View>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
               </View>
-            </View>
-          </>
-        )}
+            </>
+          )
+        }
       </SwipeTabs>
     </SafeAreaView>
   )
@@ -645,6 +825,31 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  workText: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  chipText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  limitedText: {
+    fontSize: 14,
+    textAlign: 'center',
+    marginTop: 24,
   },
   empty: {
     textAlign: 'center',

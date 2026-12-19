@@ -72,7 +72,6 @@ export default function HomeScreen() {
   // The checklist waits until the daily intention is answered, and can be dismissed for this visit.
   const profileSheetVisible =
     profileIncomplete && !profileDismissed && !intentionVisible
-
   // Show the daily intention once per day, and the profile checklist until it is complete.
   useEffect(() => {
     let active = true
@@ -293,6 +292,7 @@ export default function HomeScreen() {
       </Pressable>
 
       <StreakModal
+        streakCount={streak?.current}
         visible={streakVisible}
         onClose={() => setStreakVisible(false)}
       />

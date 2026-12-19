@@ -21,11 +21,15 @@ import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { initialsOf } from '@/lib/initials'
 
-function formatJoined(date: Date) {
+// The API sends joinedAt as an ISO string, so accept either form and
+// fall back to the current date when it is missing or unparseable.
+function formatJoined(value: Date | string | null | undefined) {
+  const date = value ? new Date(value) : new Date()
+  const safe = Number.isNaN(date.getTime()) ? new Date() : date
   return new Intl.DateTimeFormat('en-US', {
     month: 'long',
     year: 'numeric',
-  }).format(date)
+  }).format(safe)
 }
 
 const QUICK_ACTIONS: { icon: SymbolViewProps['name']; label: string }[] = [
@@ -548,8 +552,7 @@ export default function ChatProfileScreen() {
           )}
 
           <Text style={[styles.footer, { color: theme.textSoft }]}>
-            Member since {formatJoined(member?.joinedAt ?? new Date())} · Dang
-            v1.0
+            Member since {formatJoined(member?.joinedAt)} · Dang v1.0
           </Text>
         </View>
       </ScrollView>

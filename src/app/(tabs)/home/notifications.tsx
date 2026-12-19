@@ -1,12 +1,10 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
+import { router } from 'expo-router'
+import type { SymbolViewProps } from 'expo-symbols'
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Image } from 'expo-image'
-import { LinearGradient } from 'expo-linear-gradient'
-import { router } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
-import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import {
@@ -14,16 +12,16 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '@/api/hooks/notifications.hooks'
-import type {
-  NotificationItem as ApiNotification,
-  NotificationType,
-} from '@/types/notifications'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
+import type {
+  NotificationItem as ApiNotification,
+  NotificationType,
+} from '@/types/notifications'
 
 type NotificationTab = 'all' | 'mentions' | 'updates'
 type NotificationDay = 'today' | 'yesterday' | 'earlier'
@@ -174,19 +172,55 @@ function timeAgo(iso?: string): string {
   return `${Math.floor(hours / 24)}d`
 }
 
+const VARIANTS = new Set<string>([
+  'reply',
+  'repost',
+  'like',
+  'mention',
+  'follow',
+  'session',
+  'course-complete',
+  'anon-live',
+  'anon-rejected',
+  'streak',
+  'subscription',
+  'drop',
+  'tester',
+])
+
+// Titles such as "j_nathan reposted your post" carry the actor's name.
+const ACTOR_TITLE =
+  /^(\S+) (reposted|liked|replied|mentioned|followed|commented)\b\s*/
+
 function toRow(n: ApiNotification): NotificationItem {
-  const actorName =
+  const rawTitle = n.title?.trim() || 'New notification'
+  let actorName =
     typeof n.actorName === 'string' && n.actorName.trim()
-      ? n.actorName
+      ? n.actorName.trim()
       : undefined
+  let title = rawTitle
+  if (!actorName) {
+    const match = ACTOR_TITLE.exec(rawTitle)
+    if (match) {
+      actorName = match[1]
+      title = `${match[2]} ${rawTitle.slice(match[0].length)}`.trim()
+    }
+  }
+  const variant =
+    typeof n.variant === 'string' && VARIANTS.has(n.variant)
+      ? (n.variant as NotificationVariant)
+      : (n.type && TYPE_VARIANT[n.type]) || 'session'
   return {
     id: n.id,
-    variant: (n.type && TYPE_VARIANT[n.type]) || 'session',
-    day: dayOf(n.createdAt),
-    timeAgo: timeAgo(n.createdAt),
-    unread: n.read === false,
+    variant,
+    day:
+      n.day === 'today' || n.day === 'yesterday' || n.day === 'earlier'
+        ? n.day
+        : dayOf(n.createdAt),
+    timeAgo: n.timeAgo ?? timeAgo(n.createdAt),
+    unread: typeof n.unread === 'boolean' ? n.unread : n.read === false,
     actorName,
-    title: n.title ?? 'New notification',
+    title,
     body: n.body,
   }
 }
@@ -314,6 +348,7 @@ function NotificationGroup({
   items: NotificationItem[]
   onRowPress: (item: NotificationItem) => void
 }) {
+  console.log({ items })
   if (items.length === 0) return null
   return (
     <View>

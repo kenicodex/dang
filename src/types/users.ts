@@ -31,7 +31,7 @@ export interface LocationSharing {
 
 export interface NearbyParams {
   radiusKm?: number
-  interest?: string[]
+  interest?: string
   limit?: number
   offset?: number
 }

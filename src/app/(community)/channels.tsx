@@ -5,7 +5,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { SpaceCard } from '@/components/community/SpaceCard'
@@ -14,31 +14,44 @@ import { Avatar } from '@/components/ui/Avatar'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
-import { useAuthStore, useCommunityStore, useUIStore } from '@/store'
+import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 type Tab = 'discover' | 'mine'
 
 export default function SpacesScreen() {
   const theme = useTheme()
+  const insets = useSafeAreaInsets()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
-  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
   const openDrawer = useUIStore((s) => s.openDrawer)
 
   const [tab, setTab] = useState<Tab>('discover')
   const [category, setCategory] = useState('All')
 
-  const { data: spacesPage, isLoading } = useSpaces(
-    category === 'All' ? undefined : { category },
-  )
-  const spaces = spacesPage?.items ?? []
-  // Each page filters its own list, so swiping never shows the other tab's spaces.
-  const visibleFor = (page: Tab) =>
-    page === 'mine'
-      ? spaces.filter((s) => joinedSpaceIds.includes(s.id))
-      : spaces
+  const categoryParam = category === 'All' ? undefined : category
+  // Each tab asks the server for its own list: discover, or the signed-in user's spaces.
+  const { data: discoverPage, isLoading: discoverLoading } = useSpaces({
+    tab: 'discover',
+    category: categoryParam,
+  })
+  const { data: minePage, isLoading: mineLoading } = useSpaces({
+    tab: 'mine',
+    category: categoryParam,
+  })
+  console.log({ minePage })
+  // The API lists oldest first, so sort newest first here. Each page shows only its own list,
+  // so swiping never shows the other tab's spaces.
+  const isLoading = tab === 'mine' ? mineLoading : discoverLoading
+  const visibleFor = (page: Tab) => {
+    const list = (page === 'mine' ? minePage : discoverPage)?.items ?? []
+    return [...list].sort(
+      (a, b) =>
+        (new Date(b.createdAt).getTime() || 0) -
+        (new Date(a.createdAt).getTime() || 0),
+    )
+  }
 
   return (
     <SafeAreaView
@@ -121,7 +134,11 @@ export default function SpacesScreen() {
             <ScrollView
               refreshControl={refreshControl}
               style={styles.listScroll}
-              contentContainerStyle={styles.list}
+              contentContainerStyle={[
+                styles.list,
+                // Clears the floating app tab bar (about 70pt above its inset) so the last card scrolls clear of it.
+                { paddingBottom: insets.bottom + 110 },
+              ]}
               showsVerticalScrollIndicator={false}
             >
               {visibleFor(page).map((space) => (

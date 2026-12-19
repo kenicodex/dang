@@ -83,10 +83,17 @@ export default function NewMessagesScreen() {
   // Suggested members shown before the user types anything.
   const { data: recommendations } = useRecommendations()
   const { data: directory } = useMemberDirectory({ limit: 20, offset: 0 })
-  const recommended = (recommendations ?? []).map((match) => match.profile)
+  // Drop any entry without a profile id: the row needs it for its key and actions.
+  const usable = (m: MemberProfile | null | undefined): m is MemberProfile =>
+    !!m?.id
+  const recommended = (recommendations ?? [])
+    .map((match) => match?.profile)
+    .filter(usable)
   // Fall back to the member directory when there are no recommendations.
   const candidates =
-    recommended.length > 0 ? recommended : (directory?.items ?? [])
+    recommended.length > 0
+      ? recommended
+      : (directory?.items ?? []).filter(usable)
   const suggestions = candidates.filter((m) => !recentSearchIds.includes(m.id))
 
   const isSelected = (id: string) => selected.some((m) => m.id === id)

@@ -1,4 +1,5 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQueries,
   useQuery,
@@ -21,6 +22,7 @@ import { useAuthStore } from '@/store/useAuthStore'
 import type { AuthApiUser } from '@/types/auth'
 import type { MemberProfile } from '@/types/members'
 import type { PaginationParams } from '@/types/common'
+import type { NearbyParams } from '@/types/users'
 
 export const usersKeys = {
   me: ['users', 'me'] as const,
@@ -38,6 +40,8 @@ export const usersKeys = {
   followers: (id: string) => ['users', 'followers', id] as const,
   following: (id: string) => ['users', 'following', id] as const,
   groupsInCommon: (id: string) => ['users', 'groups-in-common', id] as const,
+  openSpacesIn: (id: string) => ['users', 'open-spaces-in', id] as const,
+  nearby: (params: NearbyParams) => ['users', 'nearby', params] as const,
 }
 
 /** Drops fields that are missing or empty, so a partial response cannot blank them. */
@@ -264,6 +268,29 @@ export function useUnblockMemberMutation() {
   })
 }
 
+const OPEN_SPACES_PAGE_SIZE = 20
+
+/** Spaces a member is in that the signed-in user is not in, page by page. */
+export function useOpenSpacesIn(id: string) {
+  return useInfiniteQuery({
+    queryKey: usersKeys.openSpacesIn(id),
+    queryFn: ({ pageParam }) =>
+      usersApi.listOpenSpacesIn(id, {
+        page: pageParam,
+        pageSize: OPEN_SPACES_PAGE_SIZE,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) => {
+      if (last.hasMore) return pages.length + 1
+      // Without a hasMore flag, a full page means there may be another one.
+      return last.items.length === OPEN_SPACES_PAGE_SIZE
+        ? pages.length + 1
+        : undefined
+    },
+    enabled: !!id,
+  })
+}
+
 /** Loads the public profile for each id (e.g. post authors) so feed items can show real names and photos. */
 export function useMemberProfilesByIds(ids: string[]) {
   const uniqueIds = Array.from(new Set(ids.filter(Boolean)))
@@ -279,6 +306,13 @@ export function useMemberProfilesByIds(ids: string[]) {
     if (result.data) byId.set(uniqueIds[index], result.data)
   })
   return byId
+}
+
+export function useNearbyMembers(params: NearbyParams = {}) {
+  return useQuery({
+    queryKey: usersKeys.nearby(params),
+    queryFn: () => usersApi.listNearby(params),
+  })
 }
 
 export function useMemberProfile(id: string, enabled = true) {
@@ -323,6 +357,7 @@ function patchMemberProfile(
       ? {
           ...prev,
           isFollowing,
+          isFollowedByMe: isFollowing,
           followerCount:
             prev.followerCount != null
               ? Math.max(prev.followerCount + (isFollowing ? 1 : -1), 0)
@@ -369,14 +404,5 @@ export function useDeleteAccountMutation() {
       }))
       queryClient.removeQueries({ queryKey: usersKeys.me })
     },
-  })
-}
-
-/** Open spaces a member is in that the signed-in user has not joined. */
-export function useOpenSpacesIn(userId: string) {
-  return useQuery({
-    queryKey: ['users', 'openSpaces', userId] as const,
-    queryFn: () => usersApi.listOpenSpacesIn(userId),
-    enabled: !!userId,
   })
 }
