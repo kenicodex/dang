@@ -138,6 +138,7 @@ export default function FeedScreen() {
             renderItem={({ item: post }) => (
               <PostCard
                 post={post}
+                compact
                 showStatus={page === 'myPosts'}
                 onPress={() => handlePostPress(post)}
               />
@@ -240,7 +241,8 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   content: {
-    paddingHorizontal: 12,
+    // PostCard already adds 16px on each side, so the list adds none.
+    paddingHorizontal: 0,
     paddingTop: 16,
     paddingBottom: 100,
     gap: 4,

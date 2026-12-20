@@ -1,6 +1,6 @@
 import type {
+  MembershipPlan,
   Subscription,
-  SubscriptionTier,
   Invoice,
   InvoiceStatus,
 } from '@/types/subscriptions'
@@ -9,8 +9,8 @@ import type { PaymentRecord } from '@/types/payments'
 export interface CurrentPlan {
   name: string
   monthlyPrice: number
-  currency: SubscriptionTier['currency']
-  renewalDate: Date
+  currency: string
+  renewalDate?: Date
   features: string[]
 }
 
@@ -24,7 +24,11 @@ export interface PlanTier {
   label: string
   recommended?: boolean
   description: string
+  /** Monthly price in major units (naira, dollars). */
   monthly: number
+  /** Annual price in major units, when the plan has an annual cycle. */
+  annual?: number
+  currency: string
   features: string[]
 }
 
@@ -36,12 +40,6 @@ export interface PaymentMethodOption {
   label: string
   isCurrent?: boolean
 }
-
-export const WALLET_PAYMENT_METHODS: PaymentMethodOption[] = [
-  { id: 'apple-pay', kind: 'wallet', label: 'Apple Pay' },
-  { id: 'paystack', kind: 'wallet', label: 'Paystack' },
-  { id: 'flutterwave', kind: 'wallet', label: 'Flutterwave' },
-]
 
 /** Payment history rows are real invoices from the API. */
 export type PaymentHistoryItem = Invoice
@@ -55,29 +53,65 @@ export const CANCELLATION_LOSSES = [
   'Priority support',
 ]
 
-/** Maps the API subscription to the shape the account screens render. */
+/**
+ * The member's current plan: the tier whose `tier` key matches `membershipTier`
+ * from /users/me. The renewal date comes from the subscription when there is one.
+ */
 export function toCurrentPlan(
-  subscription: Subscription | null | undefined,
+  plan: MembershipPlan | undefined,
+  subscription?: Subscription | null,
 ): CurrentPlan | null {
-  if (!subscription) return null
+  if (!plan) return null
+  const option = toPlanTier(plan)
   return {
-    name: subscription.tier.name,
-    monthlyPrice: subscription.tier.monthlyPrice,
-    currency: subscription.currency,
-    renewalDate: subscription.currentPeriodEnd,
-    features: subscription.tier.features,
+    name: option.label,
+    monthlyPrice: option.monthly,
+    currency: option.currency,
+    renewalDate: subscription?.currentPeriodEnd,
+    features: option.features,
   }
 }
 
-/** Maps an API tier to a plan-picker option. */
-export function toPlanTier(tier: SubscriptionTier): PlanTier {
+const ACCESS_LABELS: Record<string, string> = {
+  community: 'Community access',
+  liveSessions: 'Live sessions',
+  leaderboard: 'Leaderboard',
+  innerCircle: 'Inner Circle',
+}
+
+/** Price for a billing cycle in major units, in the preferred currency or the first one listed. */
+export function planPrice(
+  plan: MembershipPlan,
+  cycle: 'MONTHLY' | 'ANNUAL',
+  currency = 'NGN',
+): { amount: number; currency: string } | null {
+  const block = plan.billingCycles.find((b) => b.cycle === cycle)
+  const price =
+    block?.prices.find((p) => p.currency === currency) ?? block?.prices[0]
+  return price
+    ? { amount: price.amountMinorUnits / 100, currency: price.currency }
+    : null
+}
+
+/** Maps a membership plan from GET /payments/tiers to a plan-picker option. */
+export function toPlanTier(plan: MembershipPlan, currency = 'NGN'): PlanTier {
+  const monthly = planPrice(plan, 'MONTHLY', currency)
+  const annual = planPrice(plan, 'ANNUAL', currency)
+  const features = plan.benefits.length
+    ? plan.benefits
+    : Object.entries(plan.access)
+        .filter(([, on]) => on)
+        .map(([key]) => ACCESS_LABELS[key])
+        .filter((label): label is string => !!label)
   return {
-    key: tier.id,
-    label: tier.name,
-    recommended: tier.isPopular,
-    description: tier.description,
-    monthly: tier.monthlyPrice,
-    features: tier.features,
+    key: plan.id,
+    label: plan.title,
+    recommended: plan.recommended,
+    description: plan.description ?? '',
+    monthly: monthly?.amount ?? 0,
+    annual: annual?.amount,
+    currency: monthly?.currency ?? currency,
+    features,
   }
 }
 
@@ -89,17 +123,18 @@ export function invoiceDate(invoice: Invoice) {
   return invoice.paidAt ?? invoice.periodStart
 }
 
-export function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString('en-NG')}`
+export function formatNaira(amount: number | null | undefined) {
+  return `₦${(Number.isFinite(amount) ? (amount as number) : 0).toLocaleString('en-NG')}`
 }
 
 export function formatMoney(amount: number, currency: string) {
   return currency === 'NGN'
     ? formatNaira(amount)
-    : `${currency} ${amount.toLocaleString('en-US')}`
+    : `${currency} ${(Number.isFinite(amount) ? amount : 0).toLocaleString('en-US')}`
 }
 
-export function formatPlanDate(date: Date) {
+export function formatPlanDate(date?: Date | null) {
+  if (!date) return '—'
   return date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',

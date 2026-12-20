@@ -1,16 +1,17 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useMemo, useState, type ComponentProps, type ReactNode } from 'react'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 
 import { ApiError } from '@/api/client'
-import { useStartLiveRoomMutation } from '@/api/hooks/spaces.hooks'
+import {
+  useSpace,
+  useSpaceMembers,
+  useStartLiveRoomMutation,
+} from '@/api/hooks/spaces.hooks'
+import { isSpaceModerator } from '@/components/community/spaceRoles'
+import { useAuthStore } from '@/store/useAuthStore'
 import {
   OptionSheet,
   SpeakerPickerSheet,
@@ -62,7 +63,49 @@ function defaultDate() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** Only moderators and owners can start live rooms; members get a notice instead. */
 export default function CreateLiveRoomScreen() {
+  const theme = useTheme()
+  const router = useRouter()
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const currentUserId = useAuthStore((s) => s.user?.id)
+  const { data: space, isPending: spacePending } = useSpace(id ?? '')
+  const { data: members = [], isPending: membersPending } = useSpaceMembers(
+    id ?? '',
+  )
+
+  if (spacePending || membersPending) return null
+
+  if (!space || !isSpaceModerator(space, members, currentUserId)) {
+    return (
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: theme.bgAlt }]}
+        edges={['top', 'bottom']}
+      >
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          >
+            <Icon name="xmark" size={16} tintColor={theme.text} />
+          </Pressable>
+        </View>
+        <View style={styles.noAccess}>
+          <Text variant="h3">Only moderators can start a live room</Text>
+          <Text style={{ color: theme.textMuted, textAlign: 'center' }}>
+            Ask a moderator of this space to start one.
+          </Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
+  return <CreateLiveRoomForm />
+}
+
+function CreateLiveRoomForm() {
   const theme = useTheme()
   const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -422,6 +465,13 @@ function OptionCard({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+  },
+  noAccess: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 32,
   },
   header: {
     flexDirection: 'row',

@@ -8,18 +8,18 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
 import { Badge } from '@/components/ui/Badge'
-import {
-  WALLET_PAYMENT_METHODS,
-  formatNaira,
-  formatPlanDate,
-  type PlanTier,
-} from './billing.data'
+import { formatNaira, formatPlanDate, type PlanTier } from './billing.data'
 import { useCurrentPlan } from './useCurrentPlan'
+import {
+  usePaymentMethods,
+  useSavedCards,
+} from '@/api/hooks/subscriptions.hooks'
 import { colors } from '@/theme/colors'
 
-interface AddedCard {
-  id: string
-  bankName: string
+const WALLET_LABELS: Record<string, string> = {
+  APPLE_PAY: 'Apple Pay',
+  MOBILE_MONEY: 'Mobile money',
+  BANK_TRANSFER: 'Bank transfer',
 }
 
 interface PlanChangeSheetProps {
@@ -44,8 +44,22 @@ export function PlanChangeSheet({
   const theme = useTheme()
   const { plan: currentPlan } = useCurrentPlan()
   const [step, setStep] = useState<'pay' | 'add-card'>('pay')
-  const [cards, setCards] = useState<AddedCard[]>([])
-  const [selectedId, setSelectedId] = useState('apple-pay')
+  // Saved cards and wallets come from the API, not a fixed list.
+  const { data: savedCards = [] } = useSavedCards()
+  const { data: paymentMethods = [] } = usePaymentMethods('NGN')
+  const cards = savedCards.map((card) => ({
+    id: card.id,
+    bankName: [card.brand, card.last4 ? `•••• ${card.last4}` : '']
+      .filter(Boolean)
+      .join(' '),
+  }))
+  const walletMethods = paymentMethods
+    .filter((m) => m.method !== 'CARD')
+    .map((m) => ({
+      id: m.method,
+      label: m.label ?? WALLET_LABELS[m.method] ?? m.method,
+    }))
+  const [selectedId, setSelectedId] = useState('')
   const [cardholderName, setCardholderName] = useState('')
   const [cardNumber, setCardNumber] = useState('')
   const [expiry, setExpiry] = useState('')
@@ -65,21 +79,17 @@ export function PlanChangeSheet({
     reset()
   }
 
+  // Cards are added at checkout (Save card), so this only returns to the
+  // payment choices; no card is created here.
   const handleAddCard = () => {
-    const id = `card-${cards.length + 1}`
-    setCards((prev) => [...prev, { id, bankName: 'UBA' }])
-    setSelectedId(id)
     setStep('pay')
-    setCardholderName('')
-    setCardNumber('')
-    setExpiry('')
-    setCvv('')
   }
 
   const selectedLabel =
     cards.find((c) => c.id === selectedId)?.bankName ??
-    WALLET_PAYMENT_METHODS.find((m) => m.id === selectedId)?.label ??
-    'Apple Pay'
+    walletMethods.find((m) => m.id === selectedId)?.label ??
+    walletMethods[0]?.label ??
+    ''
 
   const handleConfirm = () => {
     onConfirmed(selectedLabel)
@@ -141,11 +151,10 @@ export function PlanChangeSheet({
             )}
 
             <View style={styles.methodGroup}>
-              {WALLET_PAYMENT_METHODS.map((method) => (
+              {walletMethods.map((method) => (
                 <MethodRow
                   key={method.id}
                   label={method.label}
-                  current={method.isCurrent}
                   selected={selectedId === method.id}
                   onPress={() => setSelectedId(method.id)}
                 />

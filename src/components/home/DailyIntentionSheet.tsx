@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   subtitle: {
     marginBottom: 14,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   tileTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tileTitleOn: {
     color: colors.light.primary[500],

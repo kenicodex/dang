@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Appearance } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
+import { useFonts } from 'expo-font'
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon'
 import { ToastHost } from '@/components/ui/Toast'
@@ -20,7 +21,19 @@ import { themes } from '@/theme/themes'
 
 SplashScreen.preventAutoHideAsync()
 
+// Bold and large text use Plus Jakarta Sans; regular text uses Satoshi (see src/theme/fonts.ts).
+const APP_FONTS = {
+  'Satoshi-Regular': require('../../assets/fonts/satoshi/Satoshi-Regular.otf'),
+  'Satoshi-Medium': require('../../assets/fonts/satoshi/Satoshi-Medium.otf'),
+  'PlusJakartaSans-Regular': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-Regular.ttf'),
+  'PlusJakartaSans-Medium': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-Medium.ttf'),
+  'PlusJakartaSans-SemiBold': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-SemiBold.ttf'),
+  'PlusJakartaSans-Bold': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-Bold.ttf'),
+  'PlusJakartaSans-ExtraBold': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-ExtraBold.ttf'),
+}
+
 function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(APP_FONTS)
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
   const preference = useAppearanceStore((s) => s.preference)
   const resolved = useResolvedScheme()
@@ -58,6 +71,9 @@ function RootLayout() {
             border: tokens.border,
           },
         }
+  // Wait for the fonts so no text renders in the fallback system font first.
+  if (!fontsLoaded && !fontError) return null
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider value={navigationTheme}>

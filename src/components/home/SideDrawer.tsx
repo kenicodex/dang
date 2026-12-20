@@ -29,9 +29,9 @@ const MENU_ITEMS: DrawerItem[] = [
     route: '/(account)/history',
   },
   {
-    icon: 'chart.bar.fill',
-    label: 'Leaderboard',
-    route: '/(account)/leaderboard',
+    icon: 'flag.fill',
+    label: 'Challenges',
+    route: '/(account)/challenges',
   },
 ]
 
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.light.neutral.white,
   },
   menu: {

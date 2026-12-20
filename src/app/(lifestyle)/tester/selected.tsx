@@ -3,18 +3,15 @@ import { useRouter, useLocalSearchParams } from 'expo-router'
 import { StyleSheet } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
-import {
-  OutcomeScreen,
-  InfoCard,
-  InfoCardRow,
-  findDrop,
-} from '@/components/commerce'
+import { OutcomeScreen, InfoCard, InfoCardRow } from '@/components/commerce'
+import { useMemberDrops } from '@/api/hooks/perks.hooks'
 
 export default function TesterSelectedScreen() {
   const theme = useTheme()
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const dropTitle = findDrop(dropId)?.title ?? ''
+  const drops = useMemberDrops()
+  const dropTitle = drops.data?.find((d) => d.id === dropId)?.title ?? ''
 
   return (
     <OutcomeScreen

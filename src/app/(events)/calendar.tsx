@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
   },
   eventTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   eventMeta: {
     fontSize: 12,

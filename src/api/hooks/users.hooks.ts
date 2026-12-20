@@ -69,7 +69,12 @@ function syncUser(apiUser: AuthApiUser | undefined) {
 export function useMe(enabled = true) {
   return useQuery({
     queryKey: usersKeys.me,
-    queryFn: async () => syncUser(await usersApi.getMe()),
+    queryFn: async () => {
+      const raw = await usersApi.getMe()
+      // Temporary: logs the raw /users/me response for debugging.
+      console.log('GET /users/me', raw)
+      return syncUser(raw)
+    },
     enabled,
     // The session restore already loads /users/me on launch; avoid refetching it on every profile visit.
     staleTime: 5 * 60_000,

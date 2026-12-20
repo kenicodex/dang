@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   seeAll: {
     color: colors.light.primary[500],

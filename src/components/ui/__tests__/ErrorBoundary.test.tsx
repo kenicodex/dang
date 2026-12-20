@@ -1,4 +1,4 @@
-import { Text } from 'react-native'
+import { Text } from '@/components/ui/AppText'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 
 import { ErrorBoundary } from '../ErrorBoundary'

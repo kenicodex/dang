@@ -1,3 +1,4 @@
+import { Text } from '@/components/ui/AppText'
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
 import {
@@ -5,13 +6,11 @@ import {
   Pressable,
   PressableProps,
   StyleSheet,
-  Text,
   TextStyle,
   View,
   ViewStyle,
   StyleProp,
 } from 'react-native'
-
 import { colors } from '@/theme/colors'
 
 type Variant = 'primary' | 'outline' | 'secondary' | 'ghost' | 'danger'

@@ -8,8 +8,8 @@
  */
 
 const lightValues = {
-  bg: '#FFFFFF',
-  bgAlt: '#F9FAFB',
+  bg: '#ECEDEF',
+  bgAlt: '#ECEDEF',
   surface: '#FFFFFF',
   bgElevated: '#FFFFFF',
   bgSoft: '#F3F4F6',
@@ -33,9 +33,9 @@ const lightValues = {
 
   success: '#059669',
   successSoft: '#D1FAE5',
-  danger: '#DC2626',
+  danger: '#B91C1C',
   dangerSoft: '#FEE2E2',
-  warning: '#B45309',
+  warning: '#92400E',
   warningSoft: '#FEF3C7',
 
   skeleton: '#E5E7EB',

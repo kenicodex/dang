@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   row: {
     flexDirection: 'row',

@@ -1,5 +1,29 @@
 import type { Auditable } from './common'
 
+/** A membership plan from GET /payments/tiers. Prices are in minor units (kobo, cents). */
+export interface MembershipPlan {
+  id: string
+  code: string
+  title: string
+  tier: string
+  description: string | null
+  iconUrl: string | null
+  isActive: boolean
+  recommended: boolean
+  sortOrder: number
+  access: {
+    community?: boolean
+    liveSessions?: boolean
+    leaderboard?: boolean
+    innerCircle?: boolean
+  }
+  benefits: string[]
+  billingCycles: {
+    cycle: 'MONTHLY' | 'ANNUAL'
+    prices: { currency: string; amountMinorUnits: number }[]
+  }[]
+}
+
 export type BillingInterval = 'monthly' | 'quarterly' | 'yearly'
 export type SubscriptionStatus =
   | 'active'

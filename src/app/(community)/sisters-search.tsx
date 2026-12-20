@@ -1,14 +1,9 @@
+import { TextInput } from '@/components/ui/AppText'
 import { LoadingState } from '@/components/ui/ContentState'
 import { useTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { router } from 'expo-router'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -270,7 +265,7 @@ const styles = StyleSheet.create({
   },
   recentName: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   recentHandle: {
     fontSize: 13,

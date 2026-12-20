@@ -2,16 +2,21 @@ import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
-import { Sheet } from '@/components/ui/Sheet'
+import { SearchableSheet } from '@/components/ui/SearchableSheet'
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { StepHeader } from '@/components/flow/StepHeader'
 import { NextFab } from '@/components/flow/NextFab'
 import { FooterNote } from '@/components/flow/FooterNote'
 import { COUNTRIES, statesFor, type Country } from '@/constants/countries'
-import { colors } from '@/theme/colors'
+
+const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({
+  key: c.iso,
+  label: c.name,
+  icon: c.flag,
+}))
 
 /** Country first, then the state or region for that country. */
 export default function LocationStepScreen() {
@@ -130,67 +135,29 @@ export default function LocationStepScreen() {
         </View>
       </View>
 
-      <Sheet
+      <SearchableSheet
         visible={countrySheet}
         onClose={() => setCountrySheet(false)}
         title="Choose your country"
-      >
-        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-          {COUNTRIES.map((c) => (
-            <Pressable
-              key={c.iso}
-              style={[styles.row, { borderBottomColor: theme.border }]}
-              onPress={() => {
-                if (country?.iso !== c.iso) setState('')
-                setCountry(c)
-                setCountrySheet(false)
-              }}
-            >
-              <Text style={styles.flag}>{c.flag}</Text>
-              <Text style={[styles.rowText, { color: theme.text }]}>
-                {c.name}
-              </Text>
-              {country?.iso === c.iso && (
-                <Icon
-                  name="checkmark"
-                  size={16}
-                  weight="bold"
-                  tintColor={colors.light.primary[500]}
-                />
-              )}
-            </Pressable>
-          ))}
-        </ScrollView>
-      </Sheet>
+        searchPlaceholder="Search countries"
+        options={COUNTRY_OPTIONS}
+        selectedKey={country?.iso}
+        onSelect={(iso) => {
+          const c = COUNTRIES.find((x) => x.iso === iso)
+          if (c && country?.iso !== c.iso) setState('')
+          if (c) setCountry(c)
+        }}
+      />
 
-      <Sheet
+      <SearchableSheet
         visible={stateSheet}
         onClose={() => setStateSheet(false)}
         title="Choose your state"
-      >
-        <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-          {states.map((s) => (
-            <Pressable
-              key={s}
-              style={[styles.row, { borderBottomColor: theme.border }]}
-              onPress={() => {
-                setState(s)
-                setStateSheet(false)
-              }}
-            >
-              <Text style={[styles.rowText, { color: theme.text }]}>{s}</Text>
-              {state === s && (
-                <Icon
-                  name="checkmark"
-                  size={16}
-                  weight="bold"
-                  tintColor={colors.light.primary[500]}
-                />
-              )}
-            </Pressable>
-          ))}
-        </ScrollView>
-      </Sheet>
+        searchPlaceholder="Search states"
+        options={states.map((st) => ({ key: st, label: st }))}
+        selectedKey={state}
+        onSelect={(st) => setState(st)}
+      />
     </FlowScreen>
   )
 }

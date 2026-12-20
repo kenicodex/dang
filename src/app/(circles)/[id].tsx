@@ -19,6 +19,7 @@ import {
   useSpaceMembers,
 } from '@/api/hooks/spaces.hooks'
 import { useAuthStore, useUIStore } from '@/store'
+import { isSpaceModerator } from '@/components/community/spaceRoles'
 import { colors } from '@/theme/colors'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
@@ -41,6 +42,7 @@ export default function CircleDetailScreen() {
     useApplyToSpaceMutation()
   const [applied, setApplied] = useState(false)
 
+  const canInvite = !!space && isSpaceModerator(space, members, currentUserId)
   const isMember =
     !!currentUserId &&
     members.some((member) => member.memberId === currentUserId)
@@ -129,18 +131,20 @@ export default function CircleDetailScreen() {
                 Members
               </Text>
             </Pressable>
-            <Pressable
-              style={[
-                styles.linkButton,
-                { backgroundColor: theme.surface },
-                { backgroundColor: theme.surface },
-              ]}
-              onPress={() => router.push(`/(circles)/${id}/invite`)}
-            >
-              <Text style={[styles.linkButtonText, { color: theme.text }]}>
-                Invite
-              </Text>
-            </Pressable>
+            {canInvite && (
+              <Pressable
+                style={[
+                  styles.linkButton,
+                  { backgroundColor: theme.surface },
+                  { backgroundColor: theme.surface },
+                ]}
+                onPress={() => router.push(`/(circles)/${id}/invite`)}
+              >
+                <Text style={[styles.linkButtonText, { color: theme.text }]}>
+                  Invite
+                </Text>
+              </Pressable>
+            )}
           </View>
         ) : (
           <Button

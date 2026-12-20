@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   messageTitle: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.light.neutral.white,
   },
   messageSubtitle: {

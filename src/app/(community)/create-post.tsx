@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
@@ -12,7 +13,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -904,7 +904,7 @@ const styles = StyleSheet.create({
   },
   anonymousTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   toggleTrack: {
     width: 48,

@@ -1,8 +1,8 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { StyleSheet, TextInput, View } from 'react-native'
-
+import { StyleSheet, View } from 'react-native'
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { NextFab } from '@/components/flow/NextFab'
 import { StepHeader } from '@/components/flow/StepHeader'

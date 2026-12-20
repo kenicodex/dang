@@ -1,11 +1,11 @@
 import React, { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import { Image } from 'expo-image'
 import { DimensionValue, Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
+import { CourseCover } from './CourseCover'
 import type { CourseListItem } from './learning.data'
 
 interface CourseListCardProps {
@@ -26,14 +26,13 @@ function CourseListCardBase({ course, onPress }: CourseListCardProps) {
       ]}
       onPress={onPress}
     >
-      <Image
-        source={{ uri: course.coverUrl }}
+      <CourseCover
+        coverUrl={course.coverUrl}
         style={[
           styles.thumb,
           { backgroundColor: theme.surfaceAlt },
           { backgroundColor: theme.surfaceAlt },
         ]}
-        contentFit="cover"
       />
       <View style={styles.info}>
         <Text variant="h3" style={styles.title} numberOfLines={2}>

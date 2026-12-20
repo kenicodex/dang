@@ -1,12 +1,7 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import { SafeAreaView } from 'react-native-safe-area-context'

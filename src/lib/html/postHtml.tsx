@@ -1,11 +1,6 @@
+import { Text as RNText } from '@/components/ui/AppText'
 import React, { type ReactNode } from 'react'
-import {
-  Linking,
-  StyleSheet,
-  Text as RNText,
-  type TextStyle,
-} from 'react-native'
-
+import { Linking, StyleSheet, type TextStyle } from 'react-native'
 /**
  * Renders the HTML a post body can contain as native text. Only formatting is kept:
  * bold, italic, underline, links, line breaks, paragraphs, headings and list items.

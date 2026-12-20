@@ -1,6 +1,7 @@
-import { useTheme } from '@/hooks/use-theme'
 import { StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import { Image } from 'expo-image'
+import { MOCK_AVATAR_SOURCES } from '@/api/mock/rewards.mock'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
@@ -13,41 +14,64 @@ interface LeaderboardRowProps {
   rank: number
 }
 
+/** Card gradients from the design: gold, slate and teal for the top three, coral for the member. */
 const RANK_STYLE: Record<
   number,
-  { gradient: [string, string]; ring: string; medal: string }
+  {
+    gradient: [string, string]
+    direction: 'diagonal' | 'vertical'
+    medal: string
+  }
 > = {
-  1: { gradient: ['#D9A94F', '#8A661F'], ring: '#F2C86B', medal: '🥇' },
-  2: { gradient: ['#6B7684', '#374151'], ring: '#C7CDD6', medal: '🥈' },
-  3: { gradient: ['#2E7C7A', '#1D3E56'], ring: '#5FBFB4', medal: '🥉' },
+  1: { gradient: ['#E2B86C', '#8A641E'], direction: 'diagonal', medal: '🥇' },
+  2: { gradient: ['#4B5563', '#BCD3CC'], direction: 'vertical', medal: '🥈' },
+  3: { gradient: ['#1E5C68', '#4E9CAA'], direction: 'diagonal', medal: '🥉' },
 }
 
-const DEFAULT_STYLE = {
-  gradient: ['#6B7280', '#4B5563'] as [string, string],
-  ring: '#9CA3AF',
+const OTHER_STYLE = {
+  gradient: ['#E0806A', '#DE7B64'] as [string, string],
+  direction: 'diagonal' as const,
 }
+
+const RING_COLORS = ['#F7D154', '#7BE495', '#FF6B6B', '#F59E0B'] as const
+const POINTS_GREEN = '#16A34A'
 
 export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
-  const theme = useTheme()
-  const style = RANK_STYLE[rank] ?? DEFAULT_STYLE
+  const style = RANK_STYLE[rank] ?? OTHER_STYLE
+  const medal = RANK_STYLE[rank]?.medal
 
   return (
     <LinearGradient
       colors={style.gradient}
       start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      end={style.direction === 'vertical' ? { x: 0, y: 1 } : { x: 1, y: 1 }}
       style={styles.row}
     >
-      <View style={[styles.avatarRing, { borderColor: style.ring }]}>
-        <Avatar
-          uri={entry.avatarUrl}
-          initials={initialsOf(entry.displayName)}
-          size="md"
-        />
-        <View style={[styles.pointsBadge, { backgroundColor: theme.success }]}>
+      <LinearGradient
+        colors={RING_COLORS}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.avatarRing}
+      >
+        <View style={styles.avatarInner}>
+          {MOCK_AVATAR_SOURCES[entry.id] ? (
+            <Image
+              source={MOCK_AVATAR_SOURCES[entry.id]}
+              style={styles.photo}
+              contentFit="cover"
+            />
+          ) : (
+            <Avatar
+              uri={entry.avatarUrl}
+              initials={initialsOf(entry.displayName)}
+              size="md"
+            />
+          )}
+        </View>
+        <View style={styles.pointsBadge}>
           <Text style={styles.pointsBadgeText}>{entry.points}</Text>
         </View>
-      </View>
+      </LinearGradient>
 
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>
@@ -56,8 +80,8 @@ export function LeaderboardRow({ entry, rank }: LeaderboardRowProps) {
         <Text style={styles.dang}>Dang: {entry.points}</Text>
       </View>
 
-      {'medal' in style ? (
-        <Text style={styles.medal}>{style.medal}</Text>
+      {medal ? (
+        <Text style={styles.medal}>{medal}</Text>
       ) : (
         <Text style={styles.rankText}>{ordinal(rank)}</Text>
       )}
@@ -74,18 +98,33 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
     borderRadius: 18,
-    padding: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 10,
   },
   avatarRing: {
-    borderWidth: 2,
-    borderRadius: 999,
-    padding: 2,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    padding: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  avatarInner: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    overflow: 'hidden',
+    backgroundColor: colors.light.neutral.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photo: { width: 48, height: 48, borderRadius: 24 },
   pointsBadge: {
     position: 'absolute',
-    right: -2,
+    right: -4,
     bottom: -2,
     minWidth: 22,
     height: 22,
@@ -93,34 +132,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 4,
-    borderWidth: 1.5,
-    borderColor: colors.light.neutral.white,
+    backgroundColor: POINTS_GREEN,
   },
   pointsBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '800',
     color: colors.light.neutral.white,
   },
   info: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   name: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
     color: colors.light.neutral.white,
   },
   dang: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.75)',
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.8)',
   },
   medal: {
     fontSize: 22,
   },
   rankText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
-    color: 'rgba(255,255,255,0.85)',
+    color: colors.light.neutral.white,
     paddingHorizontal: 4,
   },
 })

@@ -22,7 +22,10 @@ function ThreadRowBase({ thread, onPress }: ThreadRowProps) {
 
   return (
     <Pressable
-      style={styles.row}
+      style={[
+        styles.row,
+        { backgroundColor: theme.surface, borderBottomColor: theme.border },
+      ]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open chat with ${thread.title}`}
@@ -151,7 +154,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   avatarWrap: {
     position: 'relative',

@@ -1,24 +1,24 @@
-import { useTheme } from '@/hooks/use-theme'
 import { LoadingState } from '@/components/ui/ContentState'
-import { useState } from 'react'
-import { useRouter } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
+import { useTheme } from '@/hooks/use-theme'
+import { useRouter } from 'expo-router'
+import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
-import { FlowScreen } from '@/components/flow/FlowScreen'
-import { StepHeader } from '@/components/flow/StepHeader'
+import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
 import {
   PlanChangeSheet,
   formatNaira,
   toPlanTier,
   useCurrentPlan,
 } from '@/components/account'
-import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
+import { FlowScreen } from '@/components/flow/FlowScreen'
+import { StepHeader } from '@/components/flow/StepHeader'
+import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { colors } from '@/theme/colors'
+import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { colors } from '@/theme/colors'
 
 type BillingCycle = 'monthly' | 'yearly'
 
@@ -28,11 +28,13 @@ export default function ChangePlanScreen() {
   const router = useRouter()
   const { data: tiers = [], isLoading: tiersLoading } = useSubscriptionTiers()
   const { plan: currentPlan } = useCurrentPlan()
-  const planTiers = [...tiers].sort((a, b) => a.order - b.order).map(toPlanTier)
+  const planTiers = tiers
+    .filter((p) => p.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((p) => toPlanTier(p))
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
   const [sheetVisible, setSheetVisible] = useState(false)
-
   const plan = planTiers.find((p) => p.key === selectedKey) ?? planTiers[0]
   if (tiersLoading) {
     return (
@@ -50,7 +52,8 @@ export default function ChangePlanScreen() {
       </FlowScreen>
     )
   }
-  const yearly = Math.round(plan.monthly * 12 * 0.8)
+  // Annual price comes from the plan's ANNUAL cycle; fall back to 12 months if it has none.
+  const yearly = plan.annual ?? plan.monthly * 12
   const yearlyMonthlyEquivalent = Math.round(yearly / 12)
   const amount = cycle === 'yearly' ? yearly : plan.monthly
   const isCurrentPlan = plan.label === currentPlan?.name
@@ -119,7 +122,7 @@ export default function ChangePlanScreen() {
           <View style={styles.divider} />
 
           <View style={styles.featureList}>
-            {plan.features.map((feature) => (
+            {(plan.features ?? []).map((feature) => (
               <View key={feature} style={styles.featureRow}>
                 <View style={styles.featureIcon}>
                   <Icon

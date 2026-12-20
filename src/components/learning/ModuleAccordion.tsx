@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   moduleTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   moduleMeta: {
     fontSize: 12,

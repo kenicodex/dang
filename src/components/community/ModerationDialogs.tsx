@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   dialogTitle: {
     fontSize: 17,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   dialogBody: {
     fontSize: 14,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   resultTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   resultBody: {
     fontSize: 14,

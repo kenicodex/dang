@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Image } from 'expo-image'
 import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
@@ -76,13 +77,11 @@ export default function PrivacyPolicyScreen() {
               data.
             </Text>
           </View>
-          <View style={styles.heroIcon}>
-            <Icon
-              name="lock.shield.fill"
-              size={36}
-              tintColor={colors.light.primary[500]}
-            />
-          </View>
+          <Image
+            source={require('@/assets/images/padlock-shield.svg')}
+            style={styles.heroIcon}
+            contentFit="contain"
+          />
         </View>
 
         <View style={styles.docCard}>
@@ -115,7 +114,7 @@ export default function PrivacyPolicyScreen() {
           </View>
         ))}
 
-        <DangFooter />
+        <DangFooter variant="policy" />
       </ScrollView>
     </SafeAreaView>
   )
@@ -169,12 +168,8 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   heroIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: colors.light.primary[50],
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: 96,
+    height: 101,
   },
   docCard: {
     flexDirection: 'row',

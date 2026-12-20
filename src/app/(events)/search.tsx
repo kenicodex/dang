@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { LoadingState } from '@/components/ui/ContentState'
 import { useTheme } from '@/hooks/use-theme'
 import { useMemo, useState } from 'react'
@@ -5,13 +6,7 @@ import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
@@ -83,13 +78,12 @@ function daysUntil(event: Event) {
 
 export default function EventSearchScreen() {
   const savedEventIds = useEventsStore((st) => st.savedEventIds)
-  const toggleSave = useEventsStore((st) => st.toggleSave)
   const saveMutation = useSaveEvent()
-  const toggleSaveEvent = (id: string) =>
-    saveMutation.mutate(
-      { id, saved: !savedEventIds.includes(id) },
-      { onSuccess: () => toggleSave(id) },
-    )
+  // Reads the store at press time, so quick repeated taps toggle correctly.
+  const toggleSaveEvent = (id: string) => {
+    const saved = useEventsStore.getState().savedEventIds.includes(id)
+    saveMutation.mutate({ id, saved: !saved })
+  }
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const [query, setQuery] = useState('')
@@ -596,7 +590,7 @@ const cardStyles = StyleSheet.create({
   },
   title: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '500',
     lineHeight: 20,
   },
   meta: {
@@ -720,7 +714,7 @@ const styles = StyleSheet.create({
   },
   accordionTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   accordionHeaderRight: {
     flexDirection: 'row',
@@ -859,7 +853,7 @@ const styles = StyleSheet.create({
   },
   resultTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   resultMetaRow: {
     flexDirection: 'row',

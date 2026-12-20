@@ -12,6 +12,8 @@ export interface EventsState {
   rsvp: (id: string) => void
   cancelRsvp: (id: string, reason: string) => void
   toggleSave: (id: string) => void
+  /** Sets the saved state directly, used for optimistic updates and rollback. */
+  setSaved: (id: string, saved: boolean) => void
   toggleReminder: (id: string) => void
 }
 
@@ -46,6 +48,16 @@ export const useEventsStore = create<EventsState>((set, get) => ({
       savedEventIds: saved.includes(id)
         ? saved.filter((eventId) => eventId !== id)
         : [...saved, id],
+    })
+  },
+  setSaved: (id, saved) => {
+    const current = get().savedEventIds
+    const has = current.includes(id)
+    if (has === saved) return
+    set({
+      savedEventIds: saved
+        ? [...current, id]
+        : current.filter((eventId) => eventId !== id),
     })
   },
   toggleReminder: (id) =>

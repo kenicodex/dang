@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   },
   lessonTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   resourceList: {
     gap: 10,

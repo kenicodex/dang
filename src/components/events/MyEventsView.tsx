@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   },
   upcomingTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 8,
   },
   upcomingMetaRow: {
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   },
   savedTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   savedMetaRow: {
     flexDirection: 'row',
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   },
   completedTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 8,
   },
   completedMetaRow: {
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   browseLink: {
     fontSize: 13,

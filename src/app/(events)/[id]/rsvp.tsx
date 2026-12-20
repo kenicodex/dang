@@ -902,7 +902,7 @@ const styles = StyleSheet.create({
   },
   summaryTitle: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   summaryDateRow: {
     flexDirection: 'row',

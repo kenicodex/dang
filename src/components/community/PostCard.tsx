@@ -23,6 +23,8 @@ interface PostCardProps {
   showStatus?: boolean
   /** Draws a line from this avatar down to the next post, like a thread. */
   showThreadLine?: boolean
+  /** Tighter side padding, used by full-width feeds. */
+  compact?: boolean
   onPress?: () => void
   onLike?: () => void
   onReply?: () => void
@@ -36,6 +38,7 @@ function PostCardBase({
   post,
   showStatus,
   showThreadLine,
+  compact,
   onPress,
   onLike,
   onReply,
@@ -68,7 +71,7 @@ function PostCardBase({
     : (post.author?.displayName ?? 'Member')
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <Pressable
         style={styles.rail}
         onPress={onPress}
@@ -273,6 +276,10 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     gap: 12,
   },
+  wrapCompact: {
+    paddingHorizontal: 6,
+    gap: 10,
+  },
   rail: {
     alignItems: 'center',
   },
@@ -304,7 +311,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   time: {
     fontSize: 14,

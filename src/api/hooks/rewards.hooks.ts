@@ -1,7 +1,25 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { rewardsApi } from '@/api/services/rewards.service'
-import type { LeaderboardParams, PointsHistoryParams } from '@/types/rewards'
+import {
+  MOCK_BADGES,
+  MOCK_CHALLENGES,
+  MOCK_DAILY,
+  MOCK_LEADERBOARD_PAGE,
+  useMockChallenges,
+  useMockLeaderboard,
+} from '@/api/mock/rewards.mock'
+import type {
+  DailyRewards,
+  LeaderboardParams,
+  LeaderboardPeriod,
+  PointsHistoryParams,
+} from '@/types/rewards'
 
 export const rewardsKeys = {
   summary: ['rewards', 'me'] as const,
@@ -31,10 +49,14 @@ export function useEarningRules() {
 }
 
 export function useDailyRewards() {
-  return useQuery({
+  const live = useQuery({
     queryKey: rewardsKeys.daily,
     queryFn: () => rewardsApi.getDailyRewards(),
+    enabled: !useMockChallenges,
   })
+  return (useMockChallenges ? mockQuery(MOCK_DAILY) : live) as ReturnType<
+    typeof useQuery<DailyRewards>
+  >
 }
 
 export function usePointsHistory(params?: PointsHistoryParams) {
@@ -44,11 +66,33 @@ export function usePointsHistory(params?: PointsHistoryParams) {
   })
 }
 
-export function useChallenges() {
+/** Stands in for a query result when mock data is on. */
+function mockQuery<T>(data: T) {
+  return {
+    data,
+    isPending: false,
+    isLoading: false,
+    isError: false,
+    isSuccess: true,
+    isRefetching: false,
+    isFetching: false,
+    refetch: async () => undefined,
+  }
+}
+
+function useLiveChallenges() {
   return useQuery({
     queryKey: rewardsKeys.challenges,
     queryFn: () => rewardsApi.listChallenges(),
+    enabled: !useMockChallenges,
   })
+}
+
+export function useChallenges() {
+  const live = useLiveChallenges()
+  return (useMockChallenges ? mockQuery(MOCK_CHALLENGES) : live) as ReturnType<
+    typeof useLiveChallenges
+  >
 }
 
 export function useChallenge(id: string) {
@@ -70,16 +114,58 @@ export function useJoinChallenge() {
   })
 }
 
-export function useBadges() {
+function useLiveBadges() {
   return useQuery({
     queryKey: rewardsKeys.badges,
     queryFn: () => rewardsApi.listBadges(),
+    enabled: !useMockChallenges,
+  })
+}
+
+export function useBadges() {
+  const live = useLiveBadges()
+  return (useMockChallenges ? mockQuery(MOCK_BADGES) : live) as ReturnType<
+    typeof useLiveBadges
+  >
+}
+
+function useLiveLeaderboard(params?: LeaderboardParams) {
+  return useQuery({
+    queryKey: rewardsKeys.leaderboard(params),
+    queryFn: () => rewardsApi.getLeaderboard(params),
+    enabled: !useMockLeaderboard,
   })
 }
 
 export function useLeaderboard(params?: LeaderboardParams) {
-  return useQuery({
-    queryKey: rewardsKeys.leaderboard(params),
-    queryFn: () => rewardsApi.getLeaderboard(params),
+  const live = useLiveLeaderboard(params)
+  return (
+    useMockLeaderboard ? mockQuery(MOCK_LEADERBOARD_PAGE) : live
+  ) as ReturnType<typeof useLiveLeaderboard>
+}
+
+/** Leaderboard pages for one period, loaded with "Load more" (offset = nextOffset). */
+function useLiveLeaderboardPages(period: LeaderboardPeriod) {
+  return useInfiniteQuery({
+    queryKey: ['rewards', 'leaderboard-pages', period] as const,
+    queryFn: ({ pageParam }) =>
+      rewardsApi.getLeaderboard({ period, offset: pageParam, limit: 50 }),
+    initialPageParam: 0,
+    enabled: !useMockLeaderboard,
+    getNextPageParam: (last) =>
+      last.hasMore !== false && typeof last.nextOffset === 'number'
+        ? last.nextOffset
+        : undefined,
   })
+}
+
+export function useLeaderboardPages(period: LeaderboardPeriod) {
+  const live = useLiveLeaderboardPages(period)
+  if (!useMockLeaderboard) return live
+  return {
+    ...mockQuery({ pages: [MOCK_LEADERBOARD_PAGE], pageParams: [0] }),
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: async () => undefined,
+  } as unknown as ReturnType<typeof useLiveLeaderboardPages>
 }

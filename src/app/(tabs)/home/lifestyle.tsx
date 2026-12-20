@@ -1,21 +1,23 @@
-import { BackButton } from '@/components/ui/BackButton'
+import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Icon } from '@/components/ui/Icon'
+import { useRouter } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useMemberDiscount, useMemberDrops } from '@/api/hooks/perks.hooks'
+import { formatNaira } from '@/components/commerce/lifestyle.data'
+import { memberDiscountOf } from '@/components/commerce/perks.mappers'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
-import { findDrop, findProduct, formatNaira } from '@/components/commerce'
 import { useCountdown } from '@/hooks/use-countdown'
-import { useAuthStore, useLifestyleStore, useUIStore } from '@/store'
+import { initialsOf } from '@/lib/initials'
+import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { TesterStatus } from '@/types/commerce'
-import { initialsOf } from '@/lib/initials'
 
 const NO_DROP_TARGET = new Date(0)
 
@@ -45,14 +47,18 @@ export default function LifestyleScreen() {
   const user = useAuthStore((s) => s.user)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const openDrawer = useUIStore((s) => s.openDrawer)
-  const drop = findDrop()
-  const product = findProduct()
+  const drops = useMemberDrops()
+  const discount = memberDiscountOf(useMemberDiscount().data)
+  console.log({ discount })
+  // Show the first drop whose member window is still open, else the first drop.
+  const [now] = useState(() => Date.now())
+  const drop =
+    drops.data?.find((d) => (d.closesAt?.getTime() ?? 0) > now) ??
+    drops.data?.[0]
   const dropId = drop?.id ?? ''
-  const testerStatus = useLifestyleStore(
-    (s) => s.testerStatus[dropId] ?? 'none',
-  )
+  const testerStatus = drop?.testerStatus ?? 'none'
   const { hours, minutes, seconds } = useCountdown(
-    drop?.publicStartsAt ?? NO_DROP_TARGET,
+    drop?.closesAt ?? NO_DROP_TARGET,
   )
 
   return (
@@ -65,7 +71,6 @@ export default function LifestyleScreen() {
       edges={['top']}
     >
       <View style={styles.header}>
-        <BackButton />
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
             uri={user?.avatarUrl}
@@ -84,40 +89,44 @@ export default function LifestyleScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <Pressable
-          style={styles.perkBanner}
-          accessibilityRole="button"
-          onPress={() => router.push(`/(lifestyle)/drop/${dropId}`)}
-        >
-          <LinearGradient
-            colors={[
-              'rgba(15,23,42,0.8)',
-              'rgba(15,23,42,0.35)',
-              'rgba(15,23,42,0)',
-            ]}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 0.9, y: 0 }}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.perkBadge}>
-            <Icon
-              name="checkmark.seal.fill"
-              size={12}
-              tintColor={colors.light.neutral.white}
+        {discount && (
+          <Pressable
+            style={styles.perkBanner}
+            accessibilityRole="button"
+            onPress={() => router.push(`/(lifestyle)/drop/${dropId}`)}
+          >
+            <LinearGradient
+              colors={[
+                'rgba(15,23,42,0.8)',
+                'rgba(15,23,42,0.35)',
+                'rgba(15,23,42,0)',
+              ]}
+              start={{ x: 0, y: 1 }}
+              end={{ x: 0.9, y: 0 }}
+              style={StyleSheet.absoluteFill}
             />
-            <Text style={styles.perkBadgeText}>Member perk</Text>
-          </View>
-          <Text style={styles.perkTitle}>10% off,{'\n'}always on</Text>
-          <Text style={styles.perkSubtitle}>
-            Your discount is applied automatically at checkout.
-          </Text>
-        </Pressable>
+            <View style={styles.perkBadge}>
+              <Icon
+                name="checkmark.seal.fill"
+                size={12}
+                tintColor={colors.light.neutral.white}
+              />
+              <Text style={styles.perkBadgeText}>Member perk</Text>
+            </View>
+            <Text style={styles.perkTitle}>
+              {discount.percentage}% off,{'\n'}always on
+            </Text>
+            <Text style={styles.perkSubtitle}>
+              Your discount is applied automatically at checkout.
+            </Text>
+          </Pressable>
+        )}
 
         <Text variant="label" style={styles.sectionLabel}>
           Happening now
         </Text>
 
-        {drop && product && (
+        {drop && (
           <Pressable
             style={[
               styles.dropCard,
@@ -149,17 +158,17 @@ export default function LifestyleScreen() {
 
             <View style={styles.dropBody}>
               <Text style={[styles.dropName, { color: theme.text }]}>
-                {product.name}
+                {drop.title}
               </Text>
               <View style={styles.dropPriceRow}>
                 <Text style={[styles.dropPrice, { color: theme.text }]}>
-                  {formatNaira(product.price)}
+                  {drop.price === undefined ? '' : formatNaira(drop.price)}
                 </Text>
-                {!!product.compareAtPrice && (
+                {drop.compareAtPrice !== undefined && (
                   <Text
                     style={[styles.dropPriceStrike, { color: theme.textSoft }]}
                   >
-                    {formatNaira(product.compareAtPrice)}
+                    {formatNaira(drop.compareAtPrice)}
                   </Text>
                 )}
               </View>
@@ -248,7 +257,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontSize: 24,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   headerSpacer: {
     width: 44,
@@ -287,7 +296,7 @@ const styles = StyleSheet.create({
   perkTitle: {
     color: colors.light.neutral.white,
     fontSize: 30,
-    fontWeight: '800',
+    fontWeight: '500',
     lineHeight: 34,
     marginBottom: 8,
   },
@@ -344,7 +353,7 @@ const styles = StyleSheet.create({
   },
   dropName: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     marginBottom: 8,
   },
   dropPriceRow: {
@@ -406,7 +415,7 @@ const styles = StyleSheet.create({
   },
   moreCardTitle: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     lineHeight: 24,
   },
   moreCardTitleRow: {
@@ -422,7 +431,7 @@ const styles = StyleSheet.create({
   },
   moreCardSubtitlePurple: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.light.primary[600],
   },
 })

@@ -1,8 +1,9 @@
+import { TextInput } from '@/components/ui/AppText'
 import { LoadingState } from '@/components/ui/ContentState'
 import { useTheme } from '@/hooks/use-theme'
 import { FlashList } from '@shopify/flash-list'
 import { useRouter } from 'expo-router'
-import { StyleSheet, TextInput, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from '@/components/ui/Icon'
 

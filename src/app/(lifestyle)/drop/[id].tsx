@@ -3,19 +3,19 @@ import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { GlassView } from '@/components/ui/GlassView'
 import {
-  findDrop,
-  findProduct,
   formatNaira,
   discountPercent,
-} from '@/components/commerce'
+} from '@/components/commerce/lifestyle.data'
+import { purchaseUrlOf } from '@/components/commerce/perks.mappers'
+import { useMemberDrops, usePurchaseLink } from '@/api/hooks/perks.hooks'
 import { useCountdown } from '@/hooks/use-countdown'
-import { useLifestyleStore, useUIStore } from '@/store'
+import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import type { TesterStatus } from '@/types/commerce'
@@ -66,14 +66,19 @@ export default function DropDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
-  const drop = findDrop(id)
-  const product = findProduct()
-  const testerStatus = useLifestyleStore((s) => s.testerStatus[id] ?? 'none')
+  const drops = useMemberDrops()
+  const drop = drops.data?.find((d) => d.id === id)
+  const purchase = usePurchaseLink(id, !!drop)
+  const testerStatus = drop?.testerStatus ?? 'none'
   const { hours, minutes, seconds } = useCountdown(
-    drop?.publicStartsAt ?? NO_DROP_TARGET,
+    drop?.closesAt ?? NO_DROP_TARGET,
   )
 
-  if (!drop || !product) {
+  if (!drop && drops.isLoading) {
+    return <View style={[styles.safeArea, { backgroundColor: theme.bg }]} />
+  }
+
+  if (!drop) {
     return (
       <PageNotFound
         title="Drop not found"
@@ -83,7 +88,17 @@ export default function DropDetailScreen() {
   }
 
   const teaser = teaserCopy(id)[testerStatus]
-  const pct = discountPercent(product.price, product.compareAtPrice)
+  const pct = discountPercent(drop.price ?? 0, drop.compareAtPrice)
+  const openShop = () => {
+    const url = purchaseUrlOf(purchase.data) ?? drop.productUrl
+    if (!url) {
+      showToast('Shop link is not available yet.', 'info')
+      return
+    }
+    Linking.openURL(url).catch(() =>
+      showToast('Could not open the shop.', 'error'),
+    )
+  }
 
   return (
     <SafeAreaView
@@ -146,11 +161,11 @@ export default function DropDetailScreen() {
 
           <View style={styles.priceRow}>
             <Text style={[styles.price, { color: theme.text }]}>
-              {formatNaira(product.price)}
+              {drop.price === undefined ? '' : formatNaira(drop.price)}
             </Text>
-            {!!product.compareAtPrice && (
+            {drop.compareAtPrice !== undefined && (
               <Text style={[styles.priceStrike, { color: theme.textSoft }]}>
-                {formatNaira(product.compareAtPrice)}
+                {formatNaira(drop.compareAtPrice)}
               </Text>
             )}
             {pct > 0 && (
@@ -177,12 +192,7 @@ export default function DropDetailScreen() {
             </View>
           </View>
 
-          <Pressable
-            style={styles.shopButton}
-            onPress={() =>
-              showToast('Checkout is coming soon — stay tuned!', 'info')
-            }
-          >
+          <Pressable style={styles.shopButton} onPress={openShop}>
             <Text style={styles.shopButtonText}>Shop this drop</Text>
             <Icon
               name="arrow.right"

@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   queueTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   queueSubtitle: {
     fontSize: 14,
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: 12,
   },
   tiles: {

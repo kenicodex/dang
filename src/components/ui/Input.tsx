@@ -1,17 +1,15 @@
+import { Text, TextInput } from '@/components/ui/AppText'
 import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { ReactNode, useState } from 'react'
 import {
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   TextInputProps,
   View,
   ViewStyle,
   StyleProp,
 } from 'react-native'
-
 import { colors } from '@/theme/colors'
 
 interface InputProps extends TextInputProps {

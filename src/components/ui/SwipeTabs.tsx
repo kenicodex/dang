@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import {
   NativeScrollEvent,
   ScrollViewProps,
@@ -10,6 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native'
 
+import { useTheme } from '@/hooks/use-theme'
 import { Tabs, type TabItem } from './Tabs'
 
 interface SwipeTabsProps<T extends string> {
@@ -31,6 +32,7 @@ interface SwipeTabsProps<T extends string> {
    * Optional header that scrolls with the page (for example a profile cover).
    * When set, each page is its own vertical scroll view: header, tab row, then content.
    * When omitted, the tab row stays fixed and each page fills the space below it.
+   * With scrollProps and no header, each page scrolls vertically on its own.
    */
   header?: ReactNode
   /** Props for each page's vertical scroll in header mode (for example refreshControl). */
@@ -52,8 +54,10 @@ export function SwipeTabs<T extends string>({
   scrollProps,
   tabsWrapper,
 }: SwipeTabsProps<T>) {
-  const { width } = useWindowDimensions()
+  const { width, height: windowHeight } = useWindowDimensions()
   const pagerRef = useRef<ScrollView>(null)
+  const theme = useTheme()
+  const [pageHeights, setPageHeights] = useState<Record<string, number>>({})
   const order = tabs.map((t) => t.value)
   const index = Math.max(0, order.indexOf(value))
 
@@ -61,7 +65,6 @@ export function SwipeTabs<T extends string>({
   useEffect(() => {
     pagerRef.current?.scrollTo({ x: index * width, animated: true })
     // Only re-run when the selected tab or width changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, width])
 
   const tabsEl = (
@@ -82,11 +85,25 @@ export function SwipeTabs<T extends string>({
   }
 
   const pages = tabs.map((t) => (
-    <View key={t.value} style={{ width, flex: header ? undefined : 1 }}>
+    <View
+      key={t.value}
+      style={{ width, flex: header ? undefined : 1 }}
+      onLayout={
+        header
+          ? (e) => {
+              const h = e.nativeEvent.layout.height
+              setPageHeights((prev) =>
+                prev[t.value] === h ? prev : { ...prev, [t.value]: h },
+              )
+            }
+          : undefined
+      }
+    >
       {header ? (
-        <PageScroll {...scrollProps}>
-          {header}
-          {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
+        children(t.value)
+      ) : scrollProps ? (
+        // Without a header, each page still scrolls on its own, so only the content swipes.
+        <PageScroll style={{ flex: 1 }} {...scrollProps}>
           {children(t.value)}
         </PageScroll>
       ) : (
@@ -96,18 +113,33 @@ export function SwipeTabs<T extends string>({
   ))
 
   if (header) {
+    // The whole page scrolls vertically. The tab row sticks to the top, and only the
+    // content below it swipes sideways. The pager takes the height of the visible page.
+    // At least one screen tall, so the page can always scroll even when a tab's content is short.
+    const currentHeight = Math.max(pageHeights[order[index]] ?? 0, windowHeight)
     return (
       <ScrollView
-        ref={pagerRef}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={settle}
-        contentOffset={{ x: index * width, y: 0 }}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        stickyHeaderIndices={[1]}
+        {...scrollProps}
       >
-        {pages}
+        {header}
+        <View style={{ backgroundColor: theme.bg }}>
+          {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
+        </View>
+        <ScrollView
+          ref={pagerRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={settle}
+          contentOffset={{ x: index * width, y: 0 }}
+          style={{ height: currentHeight }}
+          contentContainerStyle={{ alignItems: 'flex-start' }}
+        >
+          {pages}
+        </ScrollView>
       </ScrollView>
     )
   }

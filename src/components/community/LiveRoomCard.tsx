@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'expo-router'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { LinearGradient } from 'expo-linear-gradient'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -9,6 +10,9 @@ import { useRemindMeMutation } from '@/api/hooks/spaces.hooks'
 import { useTheme } from '@/hooks/use-theme'
 import { useUIStore } from '@/store/useUIStore'
 import type { PostLive } from '@/types/community'
+
+// 135deg gradient from the design: top-left to bottom-right.
+const LIVE_GRADIENT = ['#D23AED', '#E546E2'] as const
 
 interface LiveRoomCardProps {
   live: PostLive
@@ -53,6 +57,52 @@ export function LiveRoomCard({ live, spaceId }: LiveRoomCardProps) {
           showToast('Could not update your reminder', 'error')
         },
       },
+    )
+  }
+
+  if (live.isLive) {
+    // Live posts get the highlighted block: red LIVE pill, white text, and a
+    // translucent Join Live button on the right.
+    return (
+      <LinearGradient
+        colors={LIVE_GRADIENT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.liveBox}
+      >
+        <View style={styles.livePill}>
+          <View style={styles.liveDot} />
+          <Text style={styles.pillText}>LIVE</Text>
+        </View>
+
+        <Text style={styles.liveTitle}>{live.title}</Text>
+        <Text style={styles.liveHost}>Hosted by {hostName}</Text>
+
+        <View style={styles.liveFooter}>
+          <View style={styles.liveMembers}>
+            {members.slice(0, 3).map((member, i) => (
+              <Avatar
+                key={member.id ?? i}
+                uri={member.avatarUrl ?? undefined}
+                initials={member.displayName?.slice(0, 2) || '??'}
+                size="xs"
+                style={styles.liveMemberAvatar}
+              />
+            ))}
+            <Text style={styles.liveCount}>{live.joinedCount} Listening</Text>
+          </View>
+
+          <Pressable
+            onPress={onJoin}
+            disabled={!joinable}
+            accessibilityRole="button"
+            accessibilityLabel="Join live room"
+            style={[styles.joinButton, !joinable && styles.joinButtonOff]}
+          >
+            <Text style={styles.joinText}>Join Live</Text>
+          </Pressable>
+        </View>
+      </LinearGradient>
     )
   }
 
@@ -117,6 +167,72 @@ export function LiveRoomCard({ live, spaceId }: LiveRoomCardProps) {
 }
 
 const styles = StyleSheet.create({
+  liveBox: {
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+    gap: 8,
+  },
+  livePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: '#E5484D',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  liveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#FFFFFF',
+  },
+  liveTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '500',
+    marginTop: 4,
+  },
+  liveHost: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 15,
+  },
+  liveFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  liveMembers: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  liveMemberAvatar: {
+    marginRight: -8,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  liveCount: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    marginLeft: 14,
+  },
+  joinButton: {
+    backgroundColor: 'rgba(255,255,255,0.28)',
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    borderRadius: 999,
+  },
+  joinButtonOff: {
+    opacity: 0.5,
+  },
+  joinText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
   box: {
     borderWidth: 1,
     borderRadius: 12,

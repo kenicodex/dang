@@ -1,5 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useEventsStore } from '@/store/useEventsStore'
+import { useUIStore } from '@/store/useUIStore'
+
 import {
   eventsApi,
   type EventListParams,
@@ -89,12 +92,35 @@ export function useCancelTicket() {
   })
 }
 
+/**
+ * Saving is optimistic: the store flips at once, the request runs in a queue
+ * (mutations with the same scope run one after another, in order), and a
+ * failure puts the event back and shows a message.
+ */
 export function useSaveEvent() {
   const invalidate = useInvalidateEvents()
   return useMutation({
+    scope: { id: 'event-save-queue' },
     mutationFn: ({ id, saved }: { id: string; saved: boolean }) =>
       saved ? eventsApi.saveEvent(id) : eventsApi.unsaveEvent(id),
-    onSuccess: invalidate,
+    onMutate: ({ id, saved }) => {
+      const previous = useEventsStore.getState().savedEventIds.includes(id)
+      useEventsStore.getState().setSaved(id, saved)
+      return { id, previous }
+    },
+    onError: (error, _vars, context) => {
+      if (context)
+        useEventsStore.getState().setSaved(context.id, context.previous)
+      useUIStore
+        .getState()
+        .showToast(
+          error instanceof Error && error.message
+            ? error.message
+            : "Couldn't update your saved events.",
+          'error',
+        )
+    },
+    onSettled: invalidate,
   })
 }
 

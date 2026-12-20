@@ -1,14 +1,9 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
 import React, { ReactNode } from 'react'
 import { Image } from 'expo-image'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -471,7 +466,7 @@ const styles = StyleSheet.create({
   },
   panelTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     color: roomColors.text,
   },
   panelDivider: {
@@ -504,7 +499,7 @@ const styles = StyleSheet.create({
   },
   chatName: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: roomColors.textMuted,
     marginBottom: 4,
   },
@@ -566,7 +561,7 @@ const styles = StyleSheet.create({
   },
   peopleName: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: roomColors.text,
   },
   peopleRole: {

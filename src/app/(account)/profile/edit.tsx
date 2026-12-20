@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
@@ -8,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -365,6 +365,21 @@ export default function EditProfileScreen() {
           </Pressable>
         </View>
 
+        <Pressable
+          style={[
+            styles.businessBanner,
+            { backgroundColor: theme.brandSoft, borderColor: theme.brandText },
+          ]}
+          onPress={() => router.push('/(account)/business')}
+          accessibilityRole="button"
+          accessibilityLabel="Complete your business profile"
+        >
+          <Text style={[styles.businessBannerText, { color: theme.brandText }]}>
+            Complete your business profile
+          </Text>
+          <Icon name="chevron.right" size={14} tintColor={theme.brandText} />
+        </Pressable>
+
         <View style={styles.form}>
           <Input
             label="First name"
@@ -475,7 +490,10 @@ export default function EditProfileScreen() {
 
           <Button
             title="Save"
-            style={styles.saveButton}
+            style={[
+              styles.saveButton,
+              { backgroundColor: colors.light.primary[500] },
+            ]}
             loading={isSaving || uploadingPhoto}
             disabled={!!usernameError || uploadingPhoto}
             onPress={handleSave}
@@ -573,6 +591,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  businessBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginHorizontal: 20,
+    marginBottom: 16,
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  businessBannerText: {
+    fontSize: 15,
+    fontWeight: '600',
   },
   avatarSection: {
     alignItems: 'center',

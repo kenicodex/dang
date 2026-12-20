@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   },
   warningTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 2,
   },
   warningBody: {
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   },
   reasonTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 14,
   },
   reasonRow: {

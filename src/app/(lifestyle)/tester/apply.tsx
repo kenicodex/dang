@@ -9,8 +9,12 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
-import { SKIN_TYPES, TESTER_INTERESTS } from '@/components/commerce'
-import { useLifestyleStore } from '@/store'
+import {
+  SKIN_TYPES,
+  TESTER_INTERESTS,
+} from '@/components/commerce/lifestyle.data'
+import { useApplyToTest } from '@/api/hooks/perks.hooks'
+import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 function toggle(list: string[], value: string) {
@@ -23,27 +27,47 @@ export default function BecomeATesterScreen() {
   const theme = useTheme()
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const applyForTester = useLifestyleStore((s) => s.applyForTester)
+  const applyToTest = useApplyToTest()
+  const showToast = useUIStore((s) => s.showToast)
 
   const resolvedDropId = dropId ?? ''
   const [interests, setInterests] = useState<string[]>([])
   const [skinType, setSkinType] = useState('')
   const [address, setAddress] = useState('')
+  const [motivation, setMotivation] = useState('')
   const [skinTypeSheetVisible, setSkinTypeSheetVisible] = useState(false)
 
   const canSubmit =
-    interests.length > 0 && !!skinType && address.trim().length > 0
+    interests.length > 0 &&
+    !!skinType &&
+    address.trim().length >= 5 &&
+    motivation.trim().length >= 10 &&
+    !!resolvedDropId
 
   const submit = () => {
-    if (!canSubmit) return
-    const outcome = applyForTester({
-      dropId: resolvedDropId,
-      interests,
-      skinType,
-      deliveryAddress: address.trim(),
-    })
-    router.replace(
-      `/(lifestyle)/tester/${outcome === 'selected' ? 'selected' : outcome}?dropId=${resolvedDropId}` as any,
+    if (!canSubmit || applyToTest.isPending) return
+    applyToTest.mutate(
+      {
+        dropId: resolvedDropId,
+        interests,
+        skinType,
+        deliveryAddress: address.trim(),
+        motivation: motivation.trim(),
+      },
+      {
+        onSuccess: () => {
+          router.replace(
+            `/(lifestyle)/tester/pending?dropId=${resolvedDropId}` as any,
+          )
+        },
+        onError: (error) =>
+          showToast(
+            error instanceof Error && error.message
+              ? error.message
+              : 'Could not submit your application. Try again.',
+            'error',
+          ),
+      },
     )
   }
 
@@ -153,12 +177,22 @@ export default function BecomeATesterScreen() {
           placeholder="where should we send products?"
           multiline
         />
+
+        <Text style={[styles.label, { color: theme.text }]}>
+          Why do you want to test?
+        </Text>
+        <Input
+          value={motivation}
+          onChangeText={setMotivation}
+          placeholder="Tell us a little about you (at least 10 characters)"
+          multiline
+        />
       </ScrollView>
 
       <View style={styles.footer}>
         <Button
           title="Submit application"
-          disabled={!canSubmit}
+          disabled={!canSubmit || applyToTest.isPending}
           onPress={submit}
           style={styles.submitButton}
         />

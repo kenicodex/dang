@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   },
   qrTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 12,
   },
   qrRow: {
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   },
   contactName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     marginTop: 2,
   },
   contactPhone: {

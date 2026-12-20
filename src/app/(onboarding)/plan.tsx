@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
@@ -8,69 +8,51 @@ import { StepHeader } from '@/components/flow/StepHeader'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
+import { LoadingState } from '@/components/ui/ContentState'
 import { ApiError } from '@/api/client'
 import { useRegisterMutation } from '@/api/hooks/auth.hooks'
+import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
+import { toPlanTier } from '@/components/account/billing.data'
 import { useUpdateProfileMutation } from '@/api/hooks/users.hooks'
 import { uploadsApi } from '@/api/services/uploads.service'
+import type { MembershipPlan } from '@/types/subscriptions'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
 /** Version of the terms shown to the user at sign-up. Bump when the terms change. */
 const TERMS_VERSION = '2026-12'
 
-type PlanKey = 'leader' | 'boss' | 'baby'
 type BillingCycle = 'monthly' | 'yearly'
 
+/** A plan-picker option built from GET /payments/tiers. */
 interface Plan {
+  key: string
   label: string
-  recommended?: boolean
+  recommended: boolean
   monthly: number
+  yearly: number
+  currency: string
   benefits: string[]
 }
 
-const PLANS: Record<PlanKey, Plan> = {
-  leader: {
-    label: 'Dang Leader',
-    monthly: 25000,
-    // TODO: replace with the Dang Leader benefit list once it is confirmed.
-    benefits: [
-      'Daily faith posts & reflections',
-      'Community access & streaks',
-      '1:1 mentorship calls',
-      'VIP access to in-person events',
-    ],
-  },
-  boss: {
-    label: 'Dang Boss',
-    recommended: true,
-    monthly: 10000,
-    benefits: [
-      'Free expert led classes- 90 minutes',
-      'Exclusive DANG product testing',
-      'Monthly therapy session',
-      'Member spotlight',
-      'Access to newsletter',
-      'BTS content',
-      'Early access to resources',
-      'Discount on products',
-    ],
-  },
-  baby: {
-    label: 'Dang Baby',
-    monthly: 4000,
-    // TODO: replace with the Dang Baby benefit list once it is confirmed.
-    benefits: [
-      'Daily faith posts & reflections',
-      'Community access & streaks',
-      'Basic prayer library',
-    ],
-  },
+function toPlan(plan: MembershipPlan): Plan {
+  const option = toPlanTier(plan)
+  return {
+    key: option.key,
+    label: option.label,
+    recommended: !!option.recommended,
+    monthly: option.monthly,
+    yearly: option.annual ?? option.monthly * 12,
+    currency: option.currency,
+    benefits: option.features,
+  }
 }
 
-const PLAN_ORDER: PlanKey[] = ['leader', 'boss', 'baby']
-
-function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString('en-US')}`
+function formatMoney(amount: number, currency: string) {
+  if (currency === 'NGN') return `₦${amount.toLocaleString('en-US')}`
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(
+    amount,
+  )
 }
 
 export default function PlanStepScreen() {
@@ -91,14 +73,31 @@ export default function PlanStepScreen() {
   const { mutateAsync: register, isPending } = useRegisterMutation()
   const { mutateAsync: updateProfile } = useUpdateProfileMutation()
   const showToast = useUIStore((s) => s.showToast)
-  const [planKey, setPlanKey] = useState<PlanKey>('boss')
+  const {
+    data: tiers = [],
+    isPending: tiersPending,
+    isError: tiersError,
+    refetch: refetchTiers,
+  } = useSubscriptionTiers()
+  const plans = useMemo(
+    () =>
+      tiers
+        .filter((plan) => plan.isActive)
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map(toPlan),
+    [tiers],
+  )
+  const [planKey, setPlanKey] = useState<string | null>(null)
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
 
-  const plan = PLANS[planKey]
-  const yearlyTotal = Math.round(plan.monthly * 12 * 0.8)
+  const selectedKey =
+    planKey ?? plans.find((p) => p.recommended)?.key ?? plans[0]?.key
+  const plan = plans.find((p) => p.key === selectedKey)
+  const yearlyTotal = plan?.yearly ?? 0
   const yearlyPerMonth = Math.round(yearlyTotal / 12)
 
   const handleContinue = async () => {
+    if (!plan) return
     const { firstName, lastName, handle, email, password } = params
     if (!firstName || !lastName || !handle || !email || !password) {
       showToast(
@@ -151,6 +150,32 @@ export default function PlanStepScreen() {
     }
   }
 
+  if (tiersPending) {
+    return (
+      <FlowScreen>
+        <StepHeader onBack={() => router.back()} />
+        <LoadingState variant="card" count={2} />
+      </FlowScreen>
+    )
+  }
+
+  if (!plan) {
+    return (
+      <FlowScreen>
+        <StepHeader onBack={() => router.back()} />
+        <View style={styles.container}>
+          <Text variant="h2">Plans aren&apos;t available right now</Text>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+            {tiersError
+              ? 'Check your connection and try again.'
+              : 'Please check back shortly.'}
+          </Text>
+          <Button title="Try again" onPress={() => void refetchTiers()} />
+        </View>
+      </FlowScreen>
+    )
+  }
+
   return (
     <FlowScreen>
       <StepHeader onBack={() => router.back()} />
@@ -175,11 +200,12 @@ export default function PlanStepScreen() {
             { backgroundColor: theme.surface },
           ]}
         >
-          {PLAN_ORDER.map((key) => {
-            const selected = key === planKey
+          {plans.map((option) => {
+            const key = option.key
+            const selected = key === selectedKey
             return (
               <View key={key} style={styles.tabWrapper}>
-                {PLANS[key].recommended && (
+                {option.recommended && (
                   <View style={styles.recommendedBadge}>
                     <Text style={styles.recommendedText}>recommended</Text>
                   </View>
@@ -206,7 +232,7 @@ export default function PlanStepScreen() {
                     ]}
                     numberOfLines={1}
                   >
-                    {PLANS[key].label}
+                    {option.label}
                   </Text>
                 </Pressable>
               </View>
@@ -263,7 +289,7 @@ export default function PlanStepScreen() {
               <Radio selected={cycle === 'monthly'} />
             </View>
             <Text style={[styles.pricingPrice, { color: theme.text }]}>
-              {formatNaira(plan.monthly)}
+              {formatMoney(plan.monthly, plan?.currency ?? 'NGN')}
               <Text style={[styles.pricingUnit, { color: theme.textMuted }]}>
                 /mo
               </Text>
@@ -292,13 +318,14 @@ export default function PlanStepScreen() {
               <Radio selected={cycle === 'yearly'} />
             </View>
             <Text style={[styles.pricingPrice, { color: theme.text }]}>
-              {formatNaira(yearlyTotal)}
+              {formatMoney(yearlyTotal, plan?.currency ?? 'NGN')}
               <Text style={[styles.pricingUnit, { color: theme.textMuted }]}>
                 /yr
               </Text>
             </Text>
             <Text style={[styles.pricingCaption, { color: theme.textMuted }]}>
-              {formatNaira(yearlyPerMonth)}/mo · Billed annually
+              {formatMoney(yearlyPerMonth, plan?.currency ?? 'NGN')}/mo · Billed
+              annually
             </Text>
           </Pressable>
         </View>

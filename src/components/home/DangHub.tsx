@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   },
   trendingTitle: {
     color: colors.light.neutral.white,
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 15,
   },
   trendingMeta: {
@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   moodRow: {
     flexDirection: 'row',
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   seeAll: {
     color: colors.light.primary[500],
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   personName: {
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 4,
   },
   personRole: {
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
   },
   courseTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   durationChip: {
     alignSelf: 'flex-start',
@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
   },
   spaceName: {
     color: colors.light.neutral.white,
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 15,
   },
   spaceMeta: {

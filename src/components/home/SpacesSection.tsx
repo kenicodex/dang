@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   name: {
     color: colors.light.neutral.white,
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 15,
   },
   posts: {

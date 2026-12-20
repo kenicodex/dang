@@ -2,10 +2,21 @@ import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { StyleSheet } from 'react-native'
 
-export function DangFooter() {
+type FooterVariant = 'default' | 'policy'
+
+const GRADIENTS: Record<FooterVariant, [string, string, ...string[]]> = {
+  default: ['rgba(102,96,224,0.04)', 'rgba(102,96,224,0.18)'],
+  policy: ['#FFFFFF', '#C4C1F4', '#FFFFFF'],
+}
+
+export function DangFooter({
+  variant = 'default',
+}: {
+  variant?: FooterVariant
+}) {
   return (
     <LinearGradient
-      colors={['rgba(102,96,224,0.04)', 'rgba(102,96,224,0.18)']}
+      colors={GRADIENTS[variant]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={styles.footer}

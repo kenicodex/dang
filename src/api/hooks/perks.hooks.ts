@@ -1,6 +1,8 @@
+import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { perksApi } from '@/api/services/perks.service'
+import { toMemberDrops } from '@/components/commerce/perks.mappers'
 import type { ApplyTesterRequest, SubmitFeedbackRequest } from '@/types/perks'
 
 export const perksKeys = {
@@ -22,6 +24,28 @@ export function useDrops() {
     queryKey: perksKeys.drops,
     queryFn: () => perksApi.listDrops(),
   })
+}
+
+/** Drops mapped for the member screens, with my tester application merged in. */
+export function useMemberDrops() {
+  const drops = useDrops()
+  const applications = useMyTesterApplications()
+  const data = useMemo(
+    () =>
+      drops.data
+        ? toMemberDrops(drops.data, applications.data ?? [])
+        : undefined,
+    [drops.data, applications.data],
+  )
+  return {
+    data,
+    isLoading: drops.isLoading,
+    isError: drops.isError,
+    refetch: () => {
+      drops.refetch()
+      applications.refetch()
+    },
+  }
 }
 
 export function usePurchaseLink(dropId: string, enabled = true) {

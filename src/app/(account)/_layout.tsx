@@ -10,6 +10,8 @@ export default function AccountLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="history" />
       <Stack.Screen name="leaderboard" />
+      <Stack.Screen name="challenges" />
+      <Stack.Screen name="points-info" />
       <Stack.Screen name="profile" />
       <Stack.Screen name="profile/edit" />
       <Stack.Screen name="subscription" />
@@ -29,6 +31,9 @@ export default function AccountLayout() {
       <Stack.Screen name="terms" />
       <Stack.Screen name="delete-account" />
       <Stack.Screen name="updates" />
+      <Stack.Screen name="business/index" />
+      <Stack.Screen name="business/form" />
+      <Stack.Screen name="business/archives" />
     </Stack>
   )
 }

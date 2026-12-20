@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     marginTop: 4,
   },
   bold: {

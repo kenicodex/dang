@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -7,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import { Icon } from '@/components/ui/Icon'

@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
   },
   liveTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.light.neutral.white,
     paddingHorizontal: 20,
     marginBottom: 14,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   },
   tileNameText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.light.neutral.white,
   },
   tileMicBadge: {

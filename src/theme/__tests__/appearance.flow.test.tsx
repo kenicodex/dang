@@ -1,5 +1,5 @@
+import { Text as RNText } from '@/components/ui/AppText'
 import React from 'react'
-import { Text as RNText } from 'react-native'
 import { act, render, screen } from '@testing-library/react-native'
 
 import { useTheme } from '@/hooks/use-theme'
@@ -13,7 +13,7 @@ function Probe() {
 describe('appearance choice reaches components', () => {
   it('switches the theme background when the preference changes', async () => {
     await render(<Probe />)
-    expect(screen.getByTestId('bg').props.children).toBe('#FFFFFF')
+    expect(screen.getByTestId('bg').props.children).toBe('#ECEDEF')
 
     await act(async () => {
       useAppearanceStore.getState().setPreference('dark')
@@ -23,6 +23,6 @@ describe('appearance choice reaches components', () => {
     await act(async () => {
       useAppearanceStore.getState().setPreference('light')
     })
-    expect(screen.getByTestId('bg').props.children).toBe('#FFFFFF')
+    expect(screen.getByTestId('bg').props.children).toBe('#ECEDEF')
   })
 })

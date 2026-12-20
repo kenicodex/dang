@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
   },
   hostName: {
     color: colors.light.primary[500],
-    fontWeight: '700',
+    fontWeight: '500',
   },
   detailGrid: {
     flexDirection: 'row',
@@ -781,7 +781,7 @@ const styles = StyleSheet.create({
   },
   speakerName: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   speakerRole: {
     fontSize: 12,

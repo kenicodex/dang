@@ -1,8 +1,8 @@
+import { Text } from '@/components/ui/AppText'
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useAppearanceStore } from '@/store/useAppearanceStore'
 import { resolveScheme, themes } from '@/theme/themes'
-import { Appearance, Pressable, StyleSheet, Text, View } from 'react-native'
-
+import { Appearance, Pressable, StyleSheet, View } from 'react-native'
 import { reportError } from '@/lib/errorReporting'
 
 interface Props {

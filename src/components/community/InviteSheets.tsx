@@ -1,13 +1,12 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useMemo, useState } from 'react'
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native'
-
 import { ApiError } from '@/api/client'
 import {
   useAssignSpaceMemberRoleMutation,

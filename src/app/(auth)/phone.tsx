@@ -2,7 +2,7 @@ import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { ApiError } from '@/api/client'
 import { useSendOtpMutation } from '@/api/hooks/auth.hooks'
@@ -11,10 +11,17 @@ import { FooterNote } from '@/components/flow/FooterNote'
 import { NextFab } from '@/components/flow/NextFab'
 import { StepHeader } from '@/components/flow/StepHeader'
 import { Input } from '@/components/ui/Input'
-import { Sheet } from '@/components/ui/Sheet'
+import { SearchableSheet } from '@/components/ui/SearchableSheet'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
 import { COUNTRIES, DEFAULT_COUNTRY } from '@/constants/countries'
+
+const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({
+  key: c.iso,
+  label: c.name,
+  icon: c.flag,
+  trailing: c.dialCode,
+}))
 
 export default function PhoneSignUpScreen() {
   const theme = useTheme()
@@ -93,35 +100,18 @@ export default function PhoneSignUpScreen() {
         </View>
       </View>
 
-      <Sheet
+      <SearchableSheet
         visible={pickerVisible}
         onClose={() => setPickerVisible(false)}
         title="Choose your country"
-      >
-        <ScrollView
-          style={styles.countryList}
-          keyboardShouldPersistTaps="handled"
-        >
-          {COUNTRIES.map((c) => (
-            <Pressable
-              key={c.iso}
-              style={styles.countryRow}
-              onPress={() => {
-                setCountry(c)
-                setPickerVisible(false)
-              }}
-            >
-              <Text style={styles.flag}>{c.flag}</Text>
-              <Text style={[styles.countryName, { color: theme.text }]}>
-                {c.name}
-              </Text>
-              <Text style={[styles.countryCode, { color: theme.text }]}>
-                {c.dialCode}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </Sheet>
+        searchPlaceholder="Search countries"
+        options={COUNTRY_OPTIONS}
+        selectedKey={country.iso}
+        onSelect={(iso) => {
+          const c = COUNTRIES.find((x) => x.iso === iso)
+          if (c) setCountry(c)
+        }}
+      />
     </FlowScreen>
   )
 }

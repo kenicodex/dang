@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import { useTheme } from '@/hooks/use-theme'
 import { comingSoon } from '@/components/ui/comingSoon'
@@ -9,7 +10,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import * as Clipboard from 'expo-clipboard'

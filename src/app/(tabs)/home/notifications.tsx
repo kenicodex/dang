@@ -541,7 +541,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   markAllText: {
     fontSize: 13,

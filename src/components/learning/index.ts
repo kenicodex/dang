@@ -1,3 +1,4 @@
+export * from './CourseCover'
 export * from './CourseCard'
 export * from './LessonProgress'
 export * from './LiveSessionCard'

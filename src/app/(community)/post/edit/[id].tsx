@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useUpdatePostMutation } from '@/api/hooks/posts.hooks'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
@@ -11,7 +12,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

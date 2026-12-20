@@ -1,13 +1,13 @@
+import type { TextInput as RNTextInput } from 'react-native'
+import { TextInput } from '@/components/ui/AppText'
 import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
 import {
-  TextInput,
   TextInputKeyPressEvent,
   View,
   StyleSheet,
   useWindowDimensions,
 } from 'react-native'
-
 import { colors } from '@/theme/colors'
 
 interface OtpInputProps {
@@ -32,7 +32,7 @@ export function OtpInput({
   horizontalInset = 48,
 }: OtpInputProps) {
   const theme = useTheme()
-  const inputs = useRef<Array<TextInput | null>>([])
+  const inputs = useRef<Array<RNTextInput | null>>([])
   const { width: screenWidth } = useWindowDimensions()
 
   const availableWidth = screenWidth - horizontalInset

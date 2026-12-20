@@ -1,7 +1,9 @@
+import type { TextInput as RNTextInput } from 'react-native'
+import { TextInput } from '@/components/ui/AppText'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import React, { useRef, useState } from 'react'
-import { Pressable, StyleSheet, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -28,7 +30,7 @@ export function ReplyComposerBar({
   const theme = useTheme()
   const [content, setContent] = useState('')
   const [isFocused, setIsFocused] = useState(false)
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<RNTextInput>(null)
   const insets = useSafeAreaInsets()
 
   const expanded = isFocused || content.length > 0 || !!replyingToName
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
   },
   replyingName: {
     color: colors.light.primary[600],
-    fontWeight: '700',
+    fontWeight: '500',
   },
   inputRow: {
     flexDirection: 'row',

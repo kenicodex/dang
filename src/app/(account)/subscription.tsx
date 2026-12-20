@@ -1,17 +1,17 @@
-import { useRouter } from 'expo-router'
+import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Icon } from '@/components/ui/Icon'
+import { useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { Button } from '@/components/ui/Button'
 import {
   formatNaira,
   formatPlanDate,
   useCurrentPlan,
 } from '@/components/account'
+import { Button } from '@/components/ui/Button'
+import { Text } from '@/components/ui/Text'
 import { useBillingStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
@@ -26,6 +26,7 @@ export default function SubscriptionScreen() {
   const { plan: currentPlan } = useCurrentPlan()
 
   const isPaused = status === 'paused'
+  console.log({ currentPlan })
 
   return (
     <SafeAreaView

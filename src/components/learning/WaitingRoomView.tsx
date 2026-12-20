@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   title: {
     color: roomColors.text,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     textAlign: 'center',
   },
   subtitle: {

@@ -629,15 +629,17 @@ export default function SpaceDetailScreen() {
                       </Text>
                     )}
 
-                    <Pressable
-                      onPress={() =>
-                        router.push(`/(circles)/${space.id}/invite`)
-                      }
-                    >
-                      <Text style={styles.seeMore}>
-                        Invite someone to this space
-                      </Text>
-                    </Pressable>
+                    {isModerator && (
+                      <Pressable
+                        onPress={() =>
+                          router.push(`/(circles)/${space.id}/invite`)
+                        }
+                      >
+                        <Text style={styles.seeMore}>
+                          Invite someone to this space
+                        </Text>
+                      </Pressable>
+                    )}
                   </View>
                 )}
               </View>
@@ -936,7 +938,7 @@ const styles = StyleSheet.create({
   },
   aboutHeading: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     marginTop: 8,
   },
   aboutDivider: {
@@ -986,7 +988,7 @@ const styles = StyleSheet.create({
   },
   memberName: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   memberHandle: {
     fontSize: 13,

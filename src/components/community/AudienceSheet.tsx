@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   allSistersIcon: {
     width: 44,

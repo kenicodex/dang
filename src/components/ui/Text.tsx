@@ -1,12 +1,6 @@
+import { Text as RNText } from '@/components/ui/AppText'
 import React from 'react'
-import {
-  Text as RNText,
-  TextProps,
-  TextStyle,
-  StyleProp,
-  StyleSheet,
-} from 'react-native'
-
+import { TextProps, TextStyle, StyleProp, StyleSheet } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 
 type Variant = 'h1' | 'h2' | 'h3' | 'body' | 'caption' | 'label'
@@ -63,7 +57,7 @@ const styles = StyleSheet.create({
   },
   h3: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: -0.2,
     lineHeight: 24,
   },

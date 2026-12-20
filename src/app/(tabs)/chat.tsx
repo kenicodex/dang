@@ -1,4 +1,5 @@
 import { Icon } from '@/components/ui/Icon'
+import { comingSoon } from '@/components/ui/comingSoon'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
 import { FlashList } from '@shopify/flash-list'
@@ -82,11 +83,11 @@ export default function MessagesScreen() {
           </Pressable>
           <Pressable
             style={styles.headerButton}
-            onPress={() => router.push('/(chat)/starred')}
+            onPress={() => comingSoon('Chat search')}
             accessibilityRole="button"
-            accessibilityLabel="Starred chats"
+            accessibilityLabel="Search chats"
           >
-            <Icon name="star.fill" size={17} tintColor={theme.text} />
+            <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
           </Pressable>
         </View>
       </View>
@@ -103,6 +104,7 @@ export default function MessagesScreen() {
         value={tab}
         onChange={setTab}
         style={styles.tabsRow}
+        stretch
       >
         {(page) => (
           <FlashList
@@ -184,12 +186,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabsRow: {
-    paddingHorizontal: 20,
-    marginTop: 16,
+    marginTop: 12,
   },
   content: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
     paddingBottom: 100,
   },
 })

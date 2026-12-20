@@ -1,75 +1,91 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
-import { findProduct } from '@/components/commerce'
-import { useLifestyleStore, useUIStore } from '@/store'
+import {
+  useMemberDrops,
+  useSubmitTesterFeedback,
+} from '@/api/hooks/perks.hooks'
+import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import type { TesterFeedback } from '@/types/commerce'
+import type { WouldBuy } from '@/types/perks'
 
 const MAX_COMMENT_LENGTH = 150
 
 const WOULD_BUY_OPTIONS: {
-  value: TesterFeedback['wouldBuy']
+  value: WouldBuy
   label: string
   emoji: string
   tint: string
 }[] = [
   {
-    value: 'yes',
+    value: 'YES',
     label: 'Yes',
     emoji: '💚',
     tint: colors.light.semantic.success,
   },
   {
-    value: 'maybe',
+    value: 'MAYBE',
     label: 'Maybe',
     emoji: '',
     tint: colors.light.semantic.warning,
   },
-  { value: 'no', label: 'No', emoji: '', tint: colors.light.semantic.error },
+  { value: 'NO', label: 'No', emoji: '', tint: colors.light.semantic.error },
 ]
 
 export default function TesterFeedbackScreen() {
   const theme = useTheme()
   const router = useRouter()
   const { dropId } = useLocalSearchParams<{ dropId?: string }>()
-  const submitFeedback = useLifestyleStore((s) => s.submitFeedback)
   const showToast = useUIStore((s) => s.showToast)
+  const drops = useMemberDrops()
+  const submitFeedback = useSubmitTesterFeedback()
 
-  const product = findProduct()
-  const resolvedDropId = dropId ?? ''
+  const drop = drops.data?.find((d) => d.id === dropId)
   const [rating, setRating] = useState(0)
-  const [wouldBuy, setWouldBuy] = useState<TesterFeedback['wouldBuy'] | null>(
-    null,
-  )
+  const [wouldBuy, setWouldBuy] = useState<WouldBuy | null>(null)
   const [comment, setComment] = useState('')
 
-  const canSubmit = rating > 0 && !!wouldBuy
+  const canSubmit =
+    rating > 0 &&
+    !!wouldBuy &&
+    comment.trim().length >= 2 &&
+    !!drop?.applicationId
 
   const submit = () => {
-    if (!canSubmit || !wouldBuy) return
-    submitFeedback({
-      dropId: resolvedDropId,
-      rating,
-      wouldBuy,
-      comment: comment.trim() || undefined,
-    })
-    showToast('Thanks for your feedback!', 'success')
-    router.replace('/(tabs)/home/lifestyle')
+    if (!canSubmit || !wouldBuy || !drop?.applicationId) return
+    submitFeedback.mutate(
+      {
+        applicationId: drop.applicationId,
+        input: {
+          rating,
+          wouldBuy,
+          comments: comment.trim(),
+          productName: drop.title,
+        },
+      },
+      {
+        onSuccess: () => {
+          showToast('Thanks for your feedback!', 'success')
+          router.replace('/(tabs)/home/lifestyle')
+        },
+        onError: (error) =>
+          showToast(
+            error instanceof Error && error.message
+              ? error.message
+              : 'Could not send your feedback. Try again.',
+            'error',
+          ),
+      },
+    )
   }
 
   return (
@@ -109,7 +125,7 @@ export default function TesterFeedbackScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {product && (
+        {drop && (
           <View
             style={[
               styles.productRow,
@@ -118,7 +134,7 @@ export default function TesterFeedbackScreen() {
             ]}
           >
             <Image
-              source={{ uri: product.imageUrl }}
+              source={{ uri: drop.coverUrl }}
               style={[
                 styles.productThumb,
                 { backgroundColor: theme.surfaceAlt },
@@ -128,7 +144,7 @@ export default function TesterFeedbackScreen() {
             />
             <View>
               <Text style={[styles.productName, { color: theme.text }]}>
-                {product.name}
+                {drop.title}
               </Text>
             </View>
           </View>

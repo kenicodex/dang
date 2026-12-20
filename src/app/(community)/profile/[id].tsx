@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 21,
-    fontWeight: '800',
+    fontWeight: '500',
   },
   handle: {
     fontSize: 14,

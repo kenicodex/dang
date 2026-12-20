@@ -97,8 +97,230 @@ export default function ProfileScreen() {
   const handlePostPress = (post: Post) =>
     router.push(`/(community)/thread/${post.id}`)
 
+  const headerEl = (
+    <View>
+      <>
+        <View style={styles.coverWrap}>
+          {profile.coverImageUrl ? (
+            <Image
+              source={{ uri: profile.coverImageUrl }}
+              style={styles.cover}
+              contentFit="cover"
+            />
+          ) : (
+            // No cover photo yet: show the brand gradient so the header is not blank.
+            <LinearGradient
+              colors={[colors.light.primary[500], colors.light.primary[300]]}
+              style={styles.cover}
+            />
+          )}
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', theme.bg]}
+            style={styles.coverFade}
+          />
+
+          <SafeAreaView edges={['top']} style={styles.coverBar}>
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.back()}
+              >
+                <Icon
+                  name="chevron.left"
+                  size={18}
+                  tintColor={colors.light.neutral.white}
+                />
+              </Pressable>
+            </GlassView>
+            <View style={styles.coverActions}>
+              <GlassView
+                style={styles.circleButtonGlass}
+                radius="full"
+                glassEffectStyle="clear"
+                isInteractive
+              >
+                <Pressable
+                  style={styles.circleButtonInner}
+                  onPress={() => router.push('/(community)/search')}
+                >
+                  <Icon
+                    name="magnifyingglass"
+                    size={16}
+                    tintColor={colors.light.neutral.white}
+                  />
+                </Pressable>
+              </GlassView>
+              <GlassView
+                style={styles.circleButtonGlass}
+                radius="full"
+                glassEffectStyle="clear"
+                isInteractive
+              >
+                <Pressable
+                  style={styles.circleButtonInner}
+                  onPress={openDrawer}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open menu"
+                >
+                  <Icon
+                    name="list.bullet"
+                    size={16}
+                    tintColor={colors.light.neutral.white}
+                  />
+                </Pressable>
+              </GlassView>
+            </View>
+          </SafeAreaView>
+
+          <View
+            style={[
+              styles.avatarWrap,
+              { backgroundColor: theme.bg },
+              { backgroundColor: theme.bg },
+            ]}
+          >
+            <Avatar
+              uri={profile.avatarUrl}
+              initials={initialsOf(profile.displayName)}
+              size="xl"
+            />
+          </View>
+        </View>
+
+        <View style={styles.body}>
+          <Text variant="h2" style={styles.name}>
+            {profile.displayName}
+          </Text>
+          <Text style={[styles.handle, { color: theme.textMuted }]}>
+            {profile.handle}
+          </Text>
+
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <View style={styles.statAvatars}>
+                {following.slice(0, 2).map((member, i) => (
+                  <Avatar
+                    key={member.id}
+                    uri={member.avatarUrl}
+                    initials={initialsOf(member.displayName)}
+                    size="xs"
+                    style={
+                      i === 0
+                        ? [styles.statAvatar, { borderColor: theme.bg }]
+                        : [
+                            [styles.statAvatar, { borderColor: theme.bg }],
+                            styles.statAvatarOverlap,
+                          ]
+                    }
+                  />
+                ))}
+              </View>
+              <Text style={[styles.statText, { color: theme.textMuted }]}>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
+                  {formatCount(profile.followingCount ?? 0)}
+                </Text>{' '}
+                Following
+              </Text>
+            </View>
+            <View style={styles.statItem}>
+              <View style={styles.statAvatars}>
+                {followers.slice(0, 2).map((member, i) => (
+                  <Avatar
+                    key={member.id}
+                    uri={member.avatarUrl}
+                    initials={initialsOf(member.displayName)}
+                    size="xs"
+                    style={
+                      i === 0
+                        ? [styles.statAvatar, { borderColor: theme.bg }]
+                        : [
+                            [styles.statAvatar, { borderColor: theme.bg }],
+                            styles.statAvatarOverlap,
+                          ]
+                    }
+                  />
+                ))}
+              </View>
+              <Text style={[styles.statText, { color: theme.textMuted }]}>
+                <Text style={[styles.statNumber, { color: theme.text }]}>
+                  {formatCount(profile.followerCount ?? 0)}
+                </Text>{' '}
+                Followers
+              </Text>
+            </View>
+          </View>
+
+          {!!profile.bio && (
+            <Text style={[styles.bio, { color: theme.textAlt }]}>
+              {profile.bio}
+            </Text>
+          )}
+
+          <View style={styles.metaRow}>
+            {!!profile.website && (
+              <View style={styles.metaItem}>
+                <Icon name="link" size={13} tintColor={theme.textSoft} />
+                <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                  {profile.website}
+                </Text>
+              </View>
+            )}
+            {!!profile.location && (
+              <View style={styles.metaItem}>
+                <Icon name="mappin" size={13} tintColor={theme.textSoft} />
+                <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                  {profile.location}
+                </Text>
+              </View>
+            )}
+            <View style={styles.metaItem}>
+              <Icon name="calendar" size={13} tintColor={theme.textSoft} />
+              <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                Joined {formatJoined(profile.createdAt)}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.actionsRow}>
+            <Button
+              title="Edit Profile"
+              icon={
+                <Icon
+                  name="pencil"
+                  size={15}
+                  tintColor={colors.light.neutral.white}
+                />
+              }
+              style={styles.editButton}
+              onPress={() => router.push('/(account)/profile/edit')}
+            />
+            <Pressable
+              style={[
+                styles.shareButton,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Share profile"
+              onPress={() => comingSoon('Sharing profiles')}
+            >
+              <Icon name="paperplane" size={17} tintColor={theme.text} />
+            </Pressable>
+          </View>
+        </View>
+      </>
+    </View>
+  )
+
   return (
-    <View
+    // Starts below the status bar so the sticky tab row never slides under it.
+    <SafeAreaView
+      edges={['top']}
       style={[
         styles.root,
         { backgroundColor: theme.bg },
@@ -106,6 +328,7 @@ export default function ProfileScreen() {
       ]}
     >
       <SwipeTabs
+        header={headerEl}
         tabs={[
           { value: 'posts', label: 'Posts', icon: 'pencil' },
           { value: 'reposts', label: 'Reposts', icon: 'arrow.2.squarepath' },
@@ -118,226 +341,6 @@ export default function ProfileScreen() {
           refreshControl: refreshControl,
           contentContainerStyle: styles.scrollContent,
         }}
-        header={
-          <>
-            <View style={styles.coverWrap}>
-              {profile.coverImageUrl ? (
-                <Image
-                  source={{ uri: profile.coverImageUrl }}
-                  style={styles.cover}
-                  contentFit="cover"
-                />
-              ) : (
-                // No cover photo yet: show the brand gradient so the header is not blank.
-                <LinearGradient
-                  colors={[
-                    colors.light.primary[500],
-                    colors.light.primary[300],
-                  ]}
-                  style={styles.cover}
-                />
-              )}
-              <LinearGradient
-                colors={['rgba(255,255,255,0)', theme.bg]}
-                style={styles.coverFade}
-              />
-
-              <SafeAreaView edges={['top']} style={styles.coverBar}>
-                <GlassView
-                  style={styles.circleButtonGlass}
-                  radius="full"
-                  glassEffectStyle="clear"
-                  isInteractive
-                >
-                  <Pressable
-                    style={styles.circleButtonInner}
-                    onPress={() => router.back()}
-                  >
-                    <Icon
-                      name="chevron.left"
-                      size={18}
-                      tintColor={colors.light.neutral.white}
-                    />
-                  </Pressable>
-                </GlassView>
-                <View style={styles.coverActions}>
-                  <GlassView
-                    style={styles.circleButtonGlass}
-                    radius="full"
-                    glassEffectStyle="clear"
-                    isInteractive
-                  >
-                    <Pressable
-                      style={styles.circleButtonInner}
-                      onPress={() => router.push('/(community)/search')}
-                    >
-                      <Icon
-                        name="magnifyingglass"
-                        size={16}
-                        tintColor={colors.light.neutral.white}
-                      />
-                    </Pressable>
-                  </GlassView>
-                  <GlassView
-                    style={styles.circleButtonGlass}
-                    radius="full"
-                    glassEffectStyle="clear"
-                    isInteractive
-                  >
-                    <Pressable
-                      style={styles.circleButtonInner}
-                      onPress={openDrawer}
-                      accessibilityRole="button"
-                      accessibilityLabel="Open menu"
-                    >
-                      <Icon
-                        name="list.bullet"
-                        size={16}
-                        tintColor={colors.light.neutral.white}
-                      />
-                    </Pressable>
-                  </GlassView>
-                </View>
-              </SafeAreaView>
-
-              <View
-                style={[
-                  styles.avatarWrap,
-                  { backgroundColor: theme.bg },
-                  { backgroundColor: theme.bg },
-                ]}
-              >
-                <Avatar
-                  uri={profile.avatarUrl}
-                  initials={initialsOf(profile.displayName)}
-                  size="xl"
-                />
-              </View>
-            </View>
-
-            <View style={styles.body}>
-              <Text variant="h2" style={styles.name}>
-                {profile.displayName}
-              </Text>
-              <Text style={[styles.handle, { color: theme.textMuted }]}>
-                {profile.handle}
-              </Text>
-
-              <View style={styles.statsRow}>
-                <View style={styles.statItem}>
-                  <View style={styles.statAvatars}>
-                    {following.slice(0, 2).map((member, i) => (
-                      <Avatar
-                        key={member.id}
-                        uri={member.avatarUrl}
-                        initials={initialsOf(member.displayName)}
-                        size="xs"
-                        style={
-                          i === 0
-                            ? [styles.statAvatar, { borderColor: theme.bg }]
-                            : [
-                                [styles.statAvatar, { borderColor: theme.bg }],
-                                styles.statAvatarOverlap,
-                              ]
-                        }
-                      />
-                    ))}
-                  </View>
-                  <Text style={[styles.statText, { color: theme.textMuted }]}>
-                    <Text style={[styles.statNumber, { color: theme.text }]}>
-                      {formatCount(profile.followingCount ?? 0)}
-                    </Text>{' '}
-                    Following
-                  </Text>
-                </View>
-                <View style={styles.statItem}>
-                  <View style={styles.statAvatars}>
-                    {followers.slice(0, 2).map((member, i) => (
-                      <Avatar
-                        key={member.id}
-                        uri={member.avatarUrl}
-                        initials={initialsOf(member.displayName)}
-                        size="xs"
-                        style={
-                          i === 0
-                            ? [styles.statAvatar, { borderColor: theme.bg }]
-                            : [
-                                [styles.statAvatar, { borderColor: theme.bg }],
-                                styles.statAvatarOverlap,
-                              ]
-                        }
-                      />
-                    ))}
-                  </View>
-                  <Text style={[styles.statText, { color: theme.textMuted }]}>
-                    <Text style={[styles.statNumber, { color: theme.text }]}>
-                      {formatCount(profile.followerCount ?? 0)}
-                    </Text>{' '}
-                    Followers
-                  </Text>
-                </View>
-              </View>
-
-              {!!profile.bio && (
-                <Text style={[styles.bio, { color: theme.textAlt }]}>
-                  {profile.bio}
-                </Text>
-              )}
-
-              <View style={styles.metaRow}>
-                {!!profile.website && (
-                  <View style={styles.metaItem}>
-                    <Icon name="link" size={13} tintColor={theme.textSoft} />
-                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                      {profile.website}
-                    </Text>
-                  </View>
-                )}
-                {!!profile.location && (
-                  <View style={styles.metaItem}>
-                    <Icon name="mappin" size={13} tintColor={theme.textSoft} />
-                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                      {profile.location}
-                    </Text>
-                  </View>
-                )}
-                <View style={styles.metaItem}>
-                  <Icon name="calendar" size={13} tintColor={theme.textSoft} />
-                  <Text style={[styles.metaText, { color: theme.textSoft }]}>
-                    Joined {formatJoined(profile.createdAt)}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.actionsRow}>
-                <Button
-                  title="Edit Profile"
-                  icon={
-                    <Icon
-                      name="pencil"
-                      size={15}
-                      tintColor={colors.light.neutral.white}
-                    />
-                  }
-                  style={styles.editButton}
-                  onPress={() => router.push('/(account)/profile/edit')}
-                />
-                <Pressable
-                  style={[
-                    styles.shareButton,
-                    { backgroundColor: theme.surface },
-                    { backgroundColor: theme.surface },
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Share profile"
-                  onPress={() => comingSoon('Sharing profiles')}
-                >
-                  <Icon name="paperplane" size={17} tintColor={theme.text} />
-                </Pressable>
-              </View>
-            </View>
-          </>
-        }
       >
         {(page) => (
           <>
@@ -445,7 +448,7 @@ export default function ProfileScreen() {
           weight="bold"
         />
       </Pressable>
-    </View>
+    </SafeAreaView>
   )
 }
 

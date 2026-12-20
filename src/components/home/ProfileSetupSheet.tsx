@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.light.neutral.white,
     marginTop: 2,
   },
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   itemTitleDone: {
     color: '#2E7D32',

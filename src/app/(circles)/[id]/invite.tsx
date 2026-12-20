@@ -9,10 +9,56 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ApiError } from '@/api/client'
-import { useInviteToSpaceMutation } from '@/api/hooks/spaces.hooks'
-import { useUIStore } from '@/store'
+import {
+  useInviteToSpaceMutation,
+  useSpace,
+  useSpaceMembers,
+} from '@/api/hooks/spaces.hooks'
+import { isSpaceModerator } from '@/components/community/spaceRoles'
+import { useAuthStore, useUIStore } from '@/store'
 
+/** Only moderators and owners can invite people; everyone else sees a notice. */
 export default function CircleInviteScreen() {
+  const theme = useTheme()
+  const router = useRouter()
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const currentUserId = useAuthStore((s) => s.user?.id)
+  const { data: space, isPending: spacePending } = useSpace(id ?? '')
+  const { data: members = [], isPending: membersPending } = useSpaceMembers(
+    id ?? '',
+  )
+
+  if (spacePending || membersPending) return null
+
+  if (!space || !isSpaceModerator(space, members, currentUserId)) {
+    return (
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: theme.bg }}
+        edges={['top', 'bottom']}
+      >
+        <Pressable
+          onPress={() => router.back()}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          style={styles.noAccessClose}
+        >
+          <Icon name="xmark" size={16} tintColor={theme.text} />
+        </Pressable>
+        <View style={styles.noAccess}>
+          <Text variant="h3">Only moderators can invite people</Text>
+          <Text style={{ color: theme.textMuted, textAlign: 'center' }}>
+            Ask a moderator of this space to send an invite.
+          </Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
+  return <CircleInviteForm />
+}
+
+function CircleInviteForm() {
   const theme = useTheme()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
@@ -86,6 +132,17 @@ export default function CircleInviteScreen() {
 }
 
 const styles = StyleSheet.create({
+  noAccessClose: {
+    alignSelf: 'flex-start',
+    padding: 16,
+  },
+  noAccess: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 32,
+  },
   safeArea: {
     flex: 1,
   },

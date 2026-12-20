@@ -640,7 +640,7 @@ const styles = StyleSheet.create({
   roomTitle: {
     color: ROOM.text,
     fontSize: 22,
-    fontWeight: '600',
+    fontWeight: '500',
     paddingHorizontal: 16,
     marginTop: 8,
   },
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   tileName: {
     color: ROOM.text,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     maxWidth: '100%',
   },
   tileRole: {
@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
   endedTitle: {
     color: ROOM.text,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
     textAlign: 'center',
   },
   endedBody: {

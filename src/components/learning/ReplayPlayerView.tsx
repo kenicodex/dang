@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   sessionTitle: {
     color: roomColors.text,
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '500',
     marginTop: 16,
     marginBottom: 14,
   },

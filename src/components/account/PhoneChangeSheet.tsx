@@ -1,6 +1,6 @@
+import { Text, TextInput } from '@/components/ui/AppText'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
-
+import { Pressable, StyleSheet, View } from 'react-native'
 import {
   useConfirmPhoneChangeMutation,
   useRequestPhoneChangeMutation,

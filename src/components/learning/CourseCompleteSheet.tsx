@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     maxWidth: 300,
   },
   courseTitle: {
-    fontWeight: '700',
+    fontWeight: '500',
   },
   statsRow: {
     flexDirection: 'row',

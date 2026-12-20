@@ -1,3 +1,4 @@
+import { TextInput } from '@/components/ui/AppText'
 import { useEffect, useState } from 'react'
 import { router } from 'expo-router'
 import {
@@ -5,7 +6,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

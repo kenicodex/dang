@@ -34,18 +34,17 @@ export default function EventsScreen() {
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
-  const toggleSave = useEventsStore((s) => s.toggleSave)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const eventsQuery = useEvents()
   const events = eventsQuery.data?.items ?? []
   const pastQuery = useEvents({ when: 'past' })
   const pastEvents = pastQuery.data?.items ?? []
   const saveMutation = useSaveEvent()
-  const toggleSaveEvent = (id: string) =>
-    saveMutation.mutate(
-      { id, saved: !savedEventIds.includes(id) },
-      { onSuccess: () => toggleSave(id) },
-    )
+  // Reads the store at press time, so quick repeated taps toggle correctly.
+  const toggleSaveEvent = (id: string) => {
+    const saved = useEventsStore.getState().savedEventIds.includes(id)
+    saveMutation.mutate({ id, saved: !saved })
+  }
   const FEATURED = events.find((e) => e.isFeatured) ?? events[0]
   const GRID = events.filter((e) => e.id !== FEATURED?.id).slice(0, 2)
 
@@ -340,7 +339,7 @@ const styles = StyleSheet.create({
   },
   featuredTitle: {
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '500',
     color: colors.light.neutral.white,
     marginBottom: 10,
   },

@@ -7,7 +7,6 @@ import {
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useMemo, useState } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -35,6 +34,7 @@ import {
   EnrollModal,
   CertificatePreview,
   CourseCompleteSheet,
+  CourseCover,
   SessionListCard,
   type CourseLesson,
   type CourseResource,
@@ -321,14 +321,13 @@ export default function CourseDetailScreen() {
         {course.title}
       </Text>
 
-      <Image
-        source={{ uri: course.coverUrl }}
+      <CourseCover
+        coverUrl={course.coverUrl}
         style={[
           styles.hero,
           { backgroundColor: theme.surfaceAlt },
           { backgroundColor: theme.surfaceAlt },
         ]}
-        contentFit="cover"
       />
     </>
   )
@@ -605,7 +604,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   description: {
     fontSize: 14,
@@ -662,11 +661,11 @@ const styles = StyleSheet.create({
   },
   instructorName: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   certificateHeading: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
     marginBottom: 12,
   },
   progressCaption: {

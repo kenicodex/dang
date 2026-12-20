@@ -1,7 +1,11 @@
 import { toArray } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
-import type { Subscription, SubscriptionTier } from '@/types/subscriptions'
+import type {
+  MembershipPlan,
+  Subscription,
+  SubscriptionTier,
+} from '@/types/subscriptions'
 import type {
   CheckoutSession,
   Currency,
@@ -15,7 +19,7 @@ import type {
 
 /** Covers the member /payments endpoints (plans, subscription, cards, history). */
 export interface SubscriptionsService {
-  listTiers: () => Promise<SubscriptionTier[]>
+  listTiers: () => Promise<MembershipPlan[]>
   startSubscription: (
     input: InitializeSubscriptionInput,
   ) => Promise<CheckoutSession>

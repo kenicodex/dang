@@ -33,6 +33,8 @@ import { colors } from '@/theme/colors'
 import type { AuthSessionInfo } from '@/types/auth'
 import { initialsOf } from '@/lib/initials'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { useCurrentPlan } from '@/components/account/useCurrentPlan'
+import { formatMoney, formatPlanDate } from '@/components/account/billing.data'
 
 type RowTone = 'default' | 'warning' | 'danger'
 
@@ -170,6 +172,7 @@ function SettingsRow({
 }
 
 export default function SettingsScreen() {
+  const { plan: currentPlan } = useCurrentPlan()
   const theme = useTheme()
   const appearance = useAppearanceStore((s) => s.preference)
   const setAppearance = useAppearanceStore((s) => s.setPreference)
@@ -304,7 +307,9 @@ export default function SettingsScreen() {
                 size={10}
                 tintColor={colors.light.tertiary[600]}
               />
-              <Text style={styles.tierBadgeText}>Growth Member</Text>
+              <Text style={styles.tierBadgeText}>
+                {currentPlan ? currentPlan.name : 'Free member'}
+              </Text>
             </View>
           </View>
           <Pressable
@@ -384,7 +389,11 @@ export default function SettingsScreen() {
           <SettingsRow
             icon="creditcard.fill"
             title="Subscription"
-            subtitle="Growth · ₦10,000/mo · Renews Aug 1, 2026"
+            subtitle={
+              currentPlan
+                ? `${currentPlan.name} · ${formatMoney(currentPlan.monthlyPrice, currentPlan.currency)}/mo · Renews ${formatPlanDate(currentPlan.renewalDate)}`
+                : 'No active plan'
+            }
             onPress={() => router.push('/(account)/subscription')}
             isFirst
           />
