@@ -195,6 +195,8 @@ export function useRemoveReactionMutation() {
 export function useDeleteAnonymousPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: (id: string) => postsApi.deleteAnonymousPost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
@@ -204,6 +206,8 @@ export function useDeleteAnonymousPostMutation() {
 
 export function useReportPostMutation() {
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       postsApi.reportPost(id, reason),
   })
@@ -212,6 +216,8 @@ export function useReportPostMutation() {
 export function useRepostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, input }: { id: string; input?: RepostInput }) =>
       postsApi.repostPost(id, input),
     onSuccess: () => {
@@ -250,6 +256,8 @@ export function useUpdatePostMutation() {
 export function useDeletePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: (id: string) => postsApi.deletePost(id),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: postsKeys.thread(id) })
@@ -261,6 +269,8 @@ export function useDeletePostMutation() {
 export function useApprovePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: (id: string) => postsApi.approvePost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
@@ -271,6 +281,8 @@ export function useApprovePostMutation() {
 export function useRejectPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       postsApi.rejectPost(id, reason),
     onSuccess: () => {
@@ -282,6 +294,8 @@ export function useRejectPostMutation() {
 export function usePinPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: (id: string) => postsApi.pinPost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
@@ -292,6 +306,8 @@ export function usePinPostMutation() {
 export function useUnpinPostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: (id: string) => postsApi.unpinPost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: postsKeys.all })
@@ -315,6 +331,8 @@ export function useUnmaskPostMutation() {
 export function useSavePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, saved }: { id: string; saved: boolean }) =>
       saved ? postsApi.savePost(id) : postsApi.unsavePost(id),
     onSuccess: () => {
@@ -331,6 +349,8 @@ function invalidateFeeds(queryClient: ReturnType<typeof useQueryClient>) {
 export function useHidePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, hidden }: { id: string; hidden: boolean }) =>
       hidden ? postsApi.hidePost(id) : postsApi.unhidePost(id),
     onSuccess: () => invalidateFeeds(queryClient),
@@ -347,6 +367,8 @@ export function useMutedMembers() {
 export function useMuteMemberMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ userId, muted }: { userId: string; muted: boolean }) =>
       muted ? postsApi.muteMember(userId) : postsApi.unmuteMember(userId),
     onSuccess: () => {
@@ -375,6 +397,8 @@ export function useRecordPostViewMutation() {
 export function useRemoveSpacePostMutation() {
   const queryClient = useQueryClient()
   return useMutation({
+    // Queued: post actions run one after another, in the order they were chosen.
+    scope: { id: 'post-actions' },
     mutationFn: ({ id, input }: { id: string; input: RemoveSpacePostInput }) =>
       postsApi.removePost(id, input),
     onSuccess: () => invalidateFeeds(queryClient),

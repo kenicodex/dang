@@ -3,9 +3,11 @@ import {
   type ActionSheetAction,
 } from '@/components/ui/ActionSheet'
 import {
+  postsKeys,
   useDeleteAnonymousPostMutation,
   useDeletePostMutation,
   useHidePostMutation,
+  useMutedMembers,
   useMuteMemberMutation,
   usePinPostMutation,
   useRejectPostMutation,
@@ -22,6 +24,7 @@ import type { Post } from '@/types/community'
 import { router } from 'expo-router'
 import { Alert, Share } from 'react-native'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 
 const REPORT_REASONS = [
   'Harassment or bullying',
@@ -61,7 +64,9 @@ interface PostMoreMenuProps {
 export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
   const user = useAuthStore((s) => s.user)
   const showToast = useUIStore((s) => s.showToast)
+  const queryClient = useQueryClient()
   const [stage, setStage] = useState<Stage>('menu')
+  const mutedMembers = useMutedMembers()
 
   const save = useSavePostMutation()
   const repost = useRepostMutation()
@@ -78,8 +83,43 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
 
   const fail = (e: unknown) =>
     showToast(e instanceof Error ? e.message : 'Something went wrong.', 'error')
-  const done = (message: string) => () => {
+
+  /**
+   * Runs an action right away: the confirmation shows at once, and the request is
+   * queued behind earlier post actions. A failed request shows an error toast.
+   */
+  const queue = <T,>(
+    mutate: (input: T, options: { onError: (e: unknown) => void }) => void,
+    input: T,
+    message: string,
+  ) => {
     showToast(message, 'success')
+    mutate(input, { onError: fail })
+  }
+
+  const isMuted =
+    !!post.authorId &&
+    (mutedMembers.data ?? []).some((m) => m.id === post.authorId)
+
+  /** Mutes or unmutes the author in the cache straight away, rolling back if the request fails. */
+  const setMuted = (userId: string, muted: boolean) => {
+    const key = [...postsKeys.all, 'muted'] as const
+    const previous = queryClient.getQueryData<{ id: string }[]>(key)
+    queryClient.setQueryData<{ id: string }[]>(key, (list = []) =>
+      muted
+        ? [...list.filter((m) => m.id !== userId), { id: userId }]
+        : list.filter((m) => m.id !== userId),
+    )
+    showToast(muted ? 'Member muted' : 'Member unmuted', 'success')
+    mute.mutate(
+      { userId, muted },
+      {
+        onError: (e) => {
+          queryClient.setQueryData(key, previous)
+          fail(e)
+        },
+      },
+    )
   }
 
   const isOwn = !!user && post.authorId === user.id
@@ -97,11 +137,9 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
 
   const confirmDelete = () => {
     const doDelete = () => {
-      const mutation = post.isAnonymous ? removeAnonymous : remove
-      mutation.mutate(post.id, {
-        onSuccess: done('Post deleted'),
-        onError: fail,
-      })
+      if (post.isAnonymous)
+        queue(removeAnonymous.mutate, post.id, 'Post deleted')
+      else queue(remove.mutate, post.id, 'Post deleted')
       close()
     }
     Alert.alert('Delete post?', 'This cannot be undone.', [
@@ -114,14 +152,10 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
     {
       label: post.hasBookmarked ? 'Unsave post' : 'Save post',
       onPress: () => {
-        save.mutate(
+        queue(
+          save.mutate,
           { id: post.id, saved: !post.hasBookmarked },
-          {
-            onSuccess: done(
-              post.hasBookmarked ? 'Removed from saved' : 'Saved',
-            ),
-            onError: fail,
-          },
+          post.hasBookmarked ? 'Removed from saved' : 'Saved',
         )
         close()
       },
@@ -129,10 +163,7 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
     {
       label: 'Repost',
       onPress: () => {
-        repost.mutate(
-          { id: post.id },
-          { onSuccess: done('Reposted'), onError: fail },
-        )
+        queue(repost.mutate, { id: post.id }, 'Reposted')
         close()
       },
     },
@@ -146,22 +177,16 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
     {
       label: 'Hide from my feed',
       onPress: () => {
-        hide.mutate(
-          { id: post.id, hidden: true },
-          { onSuccess: done('Post hidden'), onError: fail },
-        )
+        queue(hide.mutate, { id: post.id, hidden: true }, 'Post hidden')
         close()
       },
     },
     ...(canMuteAuthor
       ? [
           {
-            label: `Mute ${post.author?.displayName ?? 'this member'}`,
+            label: `${isMuted ? 'Unmute' : 'Mute'} ${post.author?.displayName ?? 'this member'}`,
             onPress: () => {
-              mute.mutate(
-                { userId: post.authorId as string, muted: true },
-                { onSuccess: done('Member muted'), onError: fail },
-              )
+              setMuted(post.authorId as string, !isMuted)
               close()
             },
           },
@@ -197,17 +222,14 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
         ? {
             label: 'Unpin post',
             onPress: () => {
-              unpin.mutate(post.id, {
-                onSuccess: done('Unpinned'),
-                onError: fail,
-              })
+              queue(unpin.mutate, post.id, 'Unpinned')
               close()
             },
           }
         : {
             label: 'Pin post',
             onPress: () => {
-              pin.mutate(post.id, { onSuccess: done('Pinned'), onError: fail })
+              queue(pin.mutate, post.id, 'Pinned')
               close()
             },
           },
@@ -217,10 +239,7 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
         {
           label: 'Approve post',
           onPress: () => {
-            approve.mutate(post.id, {
-              onSuccess: done('Approved'),
-              onError: fail,
-            })
+            queue(approve.mutate, post.id, 'Approved')
             close()
           },
         },
@@ -248,28 +267,24 @@ export function PostMoreMenu({ post, visible, onClose }: PostMoreMenuProps) {
   const actions =
     stage === 'report'
       ? reasonActions(REPORT_REASONS, (reason) => {
-          report.mutate(
+          queue(
+            report.mutate,
             { id: post.id, reason },
-            {
-              onSuccess: done('Thanks, our moderators will review it'),
-              onError: fail,
-            },
+            'Thanks, our moderators will review it',
           )
           close()
         })
       : stage === 'reject'
         ? reasonActions(MODERATION_REASONS, (reason) => {
-            reject.mutate(
-              { id: post.id, reason },
-              { onSuccess: done('Post rejected'), onError: fail },
-            )
+            queue(reject.mutate, { id: post.id, reason }, 'Post rejected')
             close()
           })
         : stage === 'remove'
           ? reasonActions(MODERATION_REASONS, (reason) => {
-              removeFromSpace.mutate(
+              queue(
+                removeFromSpace.mutate,
                 { id: post.id, input: { reason } },
-                { onSuccess: done('Post removed'), onError: fail },
+                'Post removed',
               )
               close()
             })

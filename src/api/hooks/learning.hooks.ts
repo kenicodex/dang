@@ -129,7 +129,12 @@ export function useBuyCourse() {
     }: {
       courseId: string
       input: BuyCourseInput
-    }) => learningApi.buyCourse(courseId, input),
+    }) =>
+      learningApi.buyCourse(courseId, input).then((result) => {
+        // DEBUG: payment initiation response
+        console.log('[DEBUG] buyCourse response', { courseId, input, result })
+        return result
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: learningKeys.all })
     },

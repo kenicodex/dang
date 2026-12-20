@@ -1,10 +1,17 @@
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/hooks/use-theme'
 import { colors } from '@/theme/colors'
 import { Image } from 'expo-image'
 import { useEffect, useState } from 'react'
-import { LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  LayoutChangeEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 
 const ASPECT = 4 / 3
 
@@ -91,15 +98,32 @@ export function PostMedia({ mediaUrls, onPress }: PostMediaProps) {
                         <Text variant="caption">Image unavailable </Text>
                       </View>
                     ) : (
-                      <Image
-                        source={{ uri: item.url }}
-                        style={{ width, height: width / ASPECT }}
-                        contentFit="cover"
-                        transition={150}
-                        onError={() =>
-                          setFailed((prev) => ({ ...prev, [item.url]: true }))
+                      <Pressable
+                        style={StyleSheet.absoluteFill}
+                        accessibilityRole="image"
+                        accessibilityLabel="Open image"
+                        onPress={() =>
+                          item.kind === 'image' &&
+                          openImageViewer(
+                            visual
+                              .filter((m) => m.kind === 'image')
+                              .map((m) => m.url),
+                            visual
+                              .filter((m) => m.kind === 'image')
+                              .findIndex((m) => m.url === item.url),
+                          )
                         }
-                      />
+                      >
+                        <Image
+                          source={{ uri: item.url }}
+                          style={{ width, height: width / ASPECT }}
+                          contentFit="cover"
+                          transition={150}
+                          onError={() =>
+                            setFailed((prev) => ({ ...prev, [item.url]: true }))
+                          }
+                        />
+                      </Pressable>
                     )}
                     {item.kind === 'video' && (
                       <View style={[StyleSheet.absoluteFill, styles.center]}>

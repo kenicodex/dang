@@ -6,10 +6,14 @@ export function useCountdown(targetDate: Date) {
   )
 
   useEffect(() => {
-    const timer = setInterval(
-      () => setRemainingMs(targetDate.getTime() - Date.now()),
-      1000,
-    )
+    // Already over: nothing to tick, so no re-renders.
+    if (targetDate.getTime() - Date.now() <= 0) return
+    const timer = setInterval(() => {
+      const ms = targetDate.getTime() - Date.now()
+      setRemainingMs(ms)
+      // Stop ticking once the target has passed.
+      if (ms <= 0) clearInterval(timer)
+    }, 1000)
     return () => clearInterval(timer)
   }, [targetDate])
 

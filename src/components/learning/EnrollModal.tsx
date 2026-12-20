@@ -1,8 +1,8 @@
 import React from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { Sheet } from '@/components/ui/Sheet'
 
 import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
@@ -24,98 +24,62 @@ export function EnrollModal({
   onEnroll,
 }: EnrollModalProps) {
   const theme = useTheme()
+  const { height: windowHeight } = useWindowDimensions()
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="fullScreen"
-      onRequestClose={onClose}
-    >
-      <SafeAreaView
-        style={[
-          styles.safeArea,
-          { backgroundColor: theme.bgAlt },
-          { backgroundColor: theme.bgAlt },
-        ]}
-        edges={['top', 'bottom']}
+    <Sheet visible={visible} onClose={onClose} snapPoint={windowHeight * 0.75}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        style={{ maxHeight: windowHeight * 0.75 - 140 }}
       >
-        <Pressable
+        <Text style={[styles.eyebrow, { color: theme.textSoft }]}>
+          Enroll in this course
+        </Text>
+        <Text variant="h2" style={styles.courseTitle}>
+          {course.title}
+        </Text>
+
+        <View
           style={[
-            styles.closeButton,
+            styles.card,
             { backgroundColor: theme.surface },
             { backgroundColor: theme.surface },
           ]}
-          onPress={onClose}
-          hitSlop={12}
         >
-          <Icon name="xmark" size={16} tintColor={theme.text} />
-        </Pressable>
-
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
-          <Text style={[styles.eyebrow, { color: theme.textSoft }]}>
-            Enroll in this course
+          <Text style={[styles.cardTitle, { color: theme.text }]}>
+            What you&rsquo;ll learn
           </Text>
-          <Text variant="h2" style={styles.courseTitle}>
-            {course.title}
-          </Text>
-
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: theme.surface },
-              { backgroundColor: theme.surface },
-            ]}
-          >
-            <Text style={[styles.cardTitle, { color: theme.text }]}>
-              What you&rsquo;ll learn
-            </Text>
-            {course.whatYouLearn.map((item) => (
-              <View key={item} style={styles.row}>
-                <View style={styles.checkBubble}>
-                  <Icon
-                    name="checkmark"
-                    size={11}
-                    tintColor={colors.light.primary[600]}
-                    weight="bold"
-                  />
-                </View>
-                <Text style={[styles.rowText, { color: theme.textAlt }]}>
-                  {item}
-                </Text>
+          {course.whatYouLearn.map((item) => (
+            <View key={item} style={styles.row}>
+              <View style={styles.checkBubble}>
+                <Icon
+                  name="checkmark"
+                  size={11}
+                  tintColor={colors.light.primary[600]}
+                  weight="bold"
+                />
               </View>
-            ))}
-          </View>
-        </ScrollView>
-
-        <View style={styles.footer}>
-          <Button
-            title="Enroll Now"
-            onPress={onEnroll}
-            style={styles.enrollButton}
-          />
+              <Text style={[styles.rowText, { color: theme.textAlt }]}>
+                {item}
+              </Text>
+            </View>
+          ))}
         </View>
-      </SafeAreaView>
-    </Modal>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <Button
+          title="Enroll Now"
+          onPress={onEnroll}
+          style={styles.enrollButton}
+        />
+      </View>
+    </Sheet>
   )
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  closeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 20,
-    marginTop: 8,
-  },
   content: {
     paddingHorizontal: 20,
     paddingTop: 24,

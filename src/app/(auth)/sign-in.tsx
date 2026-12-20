@@ -11,11 +11,14 @@ import { Input } from '@/components/ui/Input'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
 import { useTheme } from '@/hooks/use-theme'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
+import { resetTo } from '@/lib/navigation'
 
 export default function SignInScreen() {
   const theme = useTheme()
   const router = useRouter()
   const { mutateAsync: login, isPending: isLoading } = useLoginMutation()
+  useBlockBackWhile(isLoading)
   const showToast = useUIStore((s) => s.showToast)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,7 +28,7 @@ export default function SignInScreen() {
       const res = await login({ email: email.trim(), password })
       const message = `Welcome back, ${email.trim()}!`
       showToast(message, 'success')
-      router.replace('/home')
+      resetTo('/home')
     } catch (err) {
       const message =
         err instanceof ApiError

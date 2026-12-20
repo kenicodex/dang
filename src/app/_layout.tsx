@@ -1,6 +1,8 @@
+import { ImageViewerHost } from '@/components/ui/ImageViewer'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { PaystackProvider } from 'react-native-paystack-webview'
 import { useEffect } from 'react'
 import { Appearance } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
@@ -76,37 +78,44 @@ function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider value={navigationTheme}>
-        <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
-        <AnimatedSplashOverlay />
-        <ErrorBoundary variant="silent">
-          <ToastHost />
-        </ErrorBoundary>
-        <ErrorBoundary variant="silent">
-          <AppSideDrawer />
-        </ErrorBoundary>
-        <ErrorBoundary variant="silent">
-          <AppUpdatePrompt />
-        </ErrorBoundary>
-        <ErrorBoundary variant="full">
-          <DismissKeyboardView>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="(onboarding)" />
-              <Stack.Screen name="(auth)" />
-              <Stack.Screen name="(account)" />
-              <Stack.Screen name="(chat)" />
-              <Stack.Screen name="(circles)" />
-              <Stack.Screen name="(community)" />
-              <Stack.Screen name="(events)" />
-              <Stack.Screen name="(founder)" />
-              <Stack.Screen name="(learning)" />
-              <Stack.Screen name="(lifestyle)" />
-            </Stack>
-          </DismissKeyboardView>
-        </ErrorBoundary>
-      </ThemeProvider>
+      <PaystackProvider
+        publicKey={process.env.EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY ?? ''}
+      >
+        <ThemeProvider value={navigationTheme}>
+          <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
+          <AnimatedSplashOverlay />
+          <ErrorBoundary variant="silent">
+            <ToastHost />
+          </ErrorBoundary>
+          <ErrorBoundary variant="silent">
+            <ImageViewerHost />
+          </ErrorBoundary>
+          <ErrorBoundary variant="silent">
+            <AppSideDrawer />
+          </ErrorBoundary>
+          <ErrorBoundary variant="silent">
+            <AppUpdatePrompt />
+          </ErrorBoundary>
+          <ErrorBoundary variant="full">
+            <DismissKeyboardView>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="(onboarding)" />
+                <Stack.Screen name="(auth)" />
+                <Stack.Screen name="(account)" />
+                <Stack.Screen name="(chat)" />
+                <Stack.Screen name="(circles)" />
+                <Stack.Screen name="(community)" />
+                <Stack.Screen name="(events)" />
+                <Stack.Screen name="(founder)" />
+                <Stack.Screen name="(learning)" />
+                <Stack.Screen name="(lifestyle)" />
+              </Stack>
+            </DismissKeyboardView>
+          </ErrorBoundary>
+        </ThemeProvider>
+      </PaystackProvider>
     </QueryClientProvider>
   )
 }

@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { subscriptionsApi } from '@/api/services/subscriptions.service'
 import type {
+  BillingCycle,
   Currency,
   InitializeSubscriptionInput,
   PauseSubscriptionInput,
+  PaymentMethodKind,
   PaymentQuery,
 } from '@/types/payments'
 
@@ -67,6 +69,32 @@ export function useStartSubscription() {
     mutationFn: (input: InitializeSubscriptionInput) =>
       subscriptionsApi.startSubscription(input),
     onSuccess: invalidate,
+  })
+}
+
+/**
+ * Starts a plan change through the member checkout endpoint. It does not refresh
+ * the plan: the screen does that once the payment succeeds, so a cancelled or
+ * failed payment leaves the current plan as it was.
+ */
+export function useChangePlan() {
+  return useMutation({
+    mutationFn: (input: {
+      planId: string
+      billingCycle: BillingCycle
+      method?: PaymentMethodKind
+    }) =>
+      subscriptionsApi
+        .startSubscription({
+          provider: 'PAYSTACK',
+          currency: 'NGN',
+          ...input,
+        })
+        .then((result) => {
+          // DEBUG: payment initiation response
+          console.log('[DEBUG] startSubscription response', { input, result })
+          return result
+        }),
   })
 }
 

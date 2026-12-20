@@ -8,11 +8,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useNearbyMembers, useRecommendations } from '@/api/hooks/users.hooks'
-import {
-  CATEGORIES,
-  NearbyMemberCard,
-  SuggestedMemberCard,
-} from '@/components/members'
+import { NearbyMemberCard, SuggestedMemberCard } from '@/components/members'
 import { Text } from '@/components/ui/Text'
 
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -20,13 +16,37 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useMembersStore } from '@/store'
 import { colors } from '@/theme/colors'
 
-// Category chips use display names; the API takes its own enum values.
-const NEARBY_INTEREST: Record<string, string | undefined> = {
-  All: undefined,
-  Finance: 'Finances',
-  Business: 'Business',
-  Networking: 'Networking',
-  Social: 'Social',
+// Filter chips. Each one matches a member's occupation or industry.
+const CHIPS = [
+  'All',
+  'Finance',
+  'Business',
+  'Networking',
+  'Social',
+  'Media',
+  'Tech',
+  'Faith',
+  'Other',
+]
+
+/** True when the chip matches the member's occupation or industry. */
+function occupationMatches(
+  member: { occupation?: string | null; industry?: string | null },
+  category: string,
+) {
+  if (category === 'All') return true
+  const occupation = [member.occupation, member.industry]
+    .filter((v): v is string => !!v)
+    .map((v) => v.toLowerCase())
+  if (occupation.length === 0) return false
+  const matches = (label: string) =>
+    occupation.some((o) => o.includes(label) || label.includes(o))
+  if (category === 'Other') {
+    // Other: members whose occupation does not match any named chip.
+    const named = CHIPS.filter((c) => c !== 'All' && c !== 'Other')
+    return !named.some((c) => matches(c.toLowerCase()))
+  }
+  return matches(category.toLowerCase())
 }
 
 function Section({
@@ -60,13 +80,13 @@ export default function SistersNearYouScreen() {
   const [dismissedIds, setDismissedIds] = useState<string[]>([])
   const { data: recommendations = [], isLoading: recLoading } =
     useRecommendations()
-  console.log({ recommendations })
   const { data: nearbyResult, isLoading: nearbyLoading } = useNearbyMembers({
-    interest: NEARBY_INTEREST[category],
-    limit: 20,
+    limit: 50,
   })
+  // Filtered by occupation on the client, so the chips work on who they are, not their interests.
   const nearby = (nearbyResult?.items ?? []).filter(
-    (member) => !dismissedIds.includes(member.id),
+    (member) =>
+      !dismissedIds.includes(member.id) && occupationMatches(member, category),
   )
 
   const suggested = recommendations
@@ -105,7 +125,7 @@ export default function SistersNearYouScreen() {
         style={styles.categoryScroll}
         contentContainerStyle={styles.categoryContent}
       >
-        {CATEGORIES.map((c) => {
+        {CHIPS.map((c) => {
           const isSelected = category === c
           return (
             <Pressable

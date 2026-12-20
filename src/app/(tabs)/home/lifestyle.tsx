@@ -49,7 +49,6 @@ export default function LifestyleScreen() {
   const openDrawer = useUIStore((s) => s.openDrawer)
   const drops = useMemberDrops()
   const discount = memberDiscountOf(useMemberDiscount().data)
-  console.log({ discount })
   // Show the first drop whose member window is still open, else the first drop.
   const [now] = useState(() => Date.now())
   const drop =

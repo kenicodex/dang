@@ -1,7 +1,13 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { FooterNote } from '@/components/flow/FooterNote'
@@ -74,102 +80,113 @@ export default function SignUpFormScreen() {
     <FlowScreen>
       <StepHeader onBack={() => router.back()} />
 
-      <View style={styles.container}>
-        <Text variant="h2">Welcome to DANG!</Text>
-        <Text style={[styles.subtitle, { color: theme.textMuted }]}>
-          Let&rsquo;s start by getting to know you.
-        </Text>
-
-        <View style={styles.nameRow}>
-          <View style={styles.half}>
-            <Input
-              containerStyle={styles.field}
-              label="First name"
-              required
-              value={firstName}
-              onChangeText={setFirstName}
-              placeholder="E.G John"
-              autoCapitalize="words"
-              maxLength={40}
-            />
-          </View>
-          <View style={styles.half}>
-            <Input
-              containerStyle={styles.field}
-              label="Last name"
-              required
-              value={lastName}
-              onChangeText={setLastName}
-              placeholder="E.G Doe"
-              autoCapitalize="words"
-              maxLength={40}
-            />
-          </View>
-        </View>
-
-        <Input
-          containerStyle={styles.field}
-          label="Email address"
-          required
-          value={email}
-          onChangeText={setEmail}
-          placeholder="E.G Email@emailer.com"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-
-        <Input
-          containerStyle={styles.field}
-          label="Password"
-          required
-          value={password}
-          onChangeText={setPassword}
-          placeholder="••••••••"
-          showPasswordToggle
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <View style={styles.rules}>
-          {rules.map((rule) => (
-            <View key={rule.label} style={styles.ruleRow}>
-              <Icon
-                name={rule.met ? 'checkmark.circle.fill' : 'circle'}
-                size={14}
-                tintColor={
-                  rule.met ? colors.light.primary[500] : theme.textSoft
-                }
-              />
-              <Text
-                style={[
-                  [styles.ruleText, { color: theme.textSoft }],
-                  rule.met && [styles.ruleTextMet, { color: theme.text }],
-                ]}
-              >
-                {rule.label}
-              </Text>
-            </View>
-          ))}
-          <Text style={[styles.recommended, { color: theme.textMuted }]}>
-            Recommended: three words with a number, like Sister-Rise-2026
+      <KeyboardAvoidingView
+        style={styles.fill}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={24}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text variant="h2">Welcome to DANG!</Text>
+          <Text style={[styles.subtitle, { color: theme.textMuted }]}>
+            Let&rsquo;s start by getting to know you.
           </Text>
-        </View>
 
-        <Input
-          containerStyle={styles.field}
-          label="Password"
-          required
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          placeholder="••••••••"
-          showPasswordToggle
-          autoCapitalize="none"
-          autoCorrect={false}
-          error={
-            confirmPassword && !matches ? 'Passwords do not match' : undefined
-          }
-        />
-      </View>
+          <View style={styles.nameRow}>
+            <View style={styles.half}>
+              <Input
+                containerStyle={styles.field}
+                label="First name"
+                required
+                value={firstName}
+                onChangeText={setFirstName}
+                placeholder="E.G John"
+                autoCapitalize="words"
+                maxLength={40}
+              />
+            </View>
+            <View style={styles.half}>
+              <Input
+                containerStyle={styles.field}
+                label="Last name"
+                required
+                value={lastName}
+                onChangeText={setLastName}
+                placeholder="E.G Doe"
+                autoCapitalize="words"
+                maxLength={40}
+              />
+            </View>
+          </View>
+
+          <Input
+            containerStyle={styles.field}
+            label="Email address"
+            required
+            value={email}
+            onChangeText={setEmail}
+            placeholder="E.G Email@emailer.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <Input
+            containerStyle={styles.field}
+            label="Password"
+            required
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            showPasswordToggle
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <Input
+            containerStyle={styles.field}
+            label="Confirm Password"
+            required
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            placeholder="••••••••"
+            showPasswordToggle
+            autoCapitalize="none"
+            autoCorrect={false}
+            error={
+              confirmPassword && !matches ? 'Passwords do not match' : undefined
+            }
+          />
+
+          <View style={styles.rules}>
+            {rules.map((rule) => (
+              <View key={rule.label} style={styles.ruleRow}>
+                <Icon
+                  name={rule.met ? 'checkmark.circle.fill' : 'circle'}
+                  size={14}
+                  tintColor={
+                    rule.met ? colors.light.primary[500] : theme.textSoft
+                  }
+                />
+                <Text
+                  style={[
+                    [styles.ruleText, { color: theme.textSoft }],
+                    rule.met && [styles.ruleTextMet, { color: theme.text }],
+                  ]}
+                >
+                  {rule.label}
+                </Text>
+              </View>
+            ))}
+            <Text style={[styles.recommended, { color: theme.textMuted }]}>
+              Recommended: three words with a number, like Sister-Rise-2026
+            </Text>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       <View style={styles.footer}>
         {missing && (
@@ -189,10 +206,13 @@ export default function SignUpFormScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  fill: {
     flex: 1,
+  },
+  container: {
     paddingHorizontal: 24,
     paddingTop: 16,
+    paddingBottom: 24,
   },
   subtitle: {
     marginTop: 6,

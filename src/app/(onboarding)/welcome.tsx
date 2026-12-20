@@ -1,7 +1,7 @@
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 
 import { FlowScreen } from '@/components/flow/FlowScreen'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
+import { resetTo } from '@/lib/navigation'
 
 const NEXT_STEPS = [
   {
@@ -29,7 +30,6 @@ const NEXT_STEPS = [
 
 export default function WelcomeStepScreen() {
   const theme = useTheme()
-  const router = useRouter()
   const params = useLocalSearchParams<{ firstName?: string; plan?: string }>()
   const user = useAuthStore((s) => s.user)
 
@@ -41,7 +41,7 @@ export default function WelcomeStepScreen() {
     ? `DANG ${params.plan.replace(/^Dang\s+/i, '')} Member`
     : 'DANG Member'
 
-  const goHome = () => router.replace('/(tabs)/home')
+  const goHome = () => resetTo('/(tabs)/home')
 
   return (
     <FlowScreen>

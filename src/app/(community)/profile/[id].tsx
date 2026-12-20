@@ -1,3 +1,4 @@
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { Icon } from '@/components/ui/Icon'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
@@ -8,6 +9,8 @@ import { useMemo, useState } from 'react'
 import { Linking, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { ApiError } from '@/api/client'
+import { useStartDirectMessage } from '@/api/hooks/chat.hooks'
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import {
@@ -29,11 +32,9 @@ import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { initialsOf } from '@/lib/initials'
-import { useCommunityStore } from '@/store/useCommunityStore'
 import { useAuthStore } from '@/store/useAuthStore'
+import { useCommunityStore } from '@/store/useCommunityStore'
 import { useUIStore } from '@/store/useUIStore'
-import { useStartDirectMessage } from '@/api/hooks/chat.hooks'
-import { ApiError } from '@/api/client'
 import { colors } from '@/theme/colors'
 
 type ProfileTab = 'posts' | 'replies' | 'media' | 'reposts'
@@ -246,6 +247,9 @@ export default function ProfileScreen() {
                   </Pressable>
                 </View>
               </View>
+            </View>
+
+            <View style={styles.body}>
               <View
                 style={[
                   styles.avatarWrap,
@@ -260,9 +264,6 @@ export default function ProfileScreen() {
                   ring
                 />
               </View>
-            </View>
-
-            <View style={styles.body}>
               <View style={styles.nameRow}>
                 <Text style={[styles.name, { color: theme.text }]}>
                   {member.displayName}
@@ -595,11 +596,28 @@ export default function ProfileScreen() {
                     <View style={styles.mediaGrid}>
                       {media.map((item) => (
                         <View key={item.id} style={styles.mediaTile}>
-                          <Image
-                            source={{ uri: item.url }}
+                          <Pressable
                             style={styles.mediaImage}
-                            contentFit="cover"
-                          />
+                            accessibilityRole="image"
+                            accessibilityLabel="Open image"
+                            onPress={() =>
+                              !item.isVideo &&
+                              openImageViewer(
+                                media
+                                  .filter((m) => !m.isVideo)
+                                  .map((m) => m.url),
+                                media
+                                  .filter((m) => !m.isVideo)
+                                  .findIndex((m) => m.id === item.id),
+                              )
+                            }
+                          >
+                            <Image
+                              source={{ uri: item.url }}
+                              style={styles.mediaImage}
+                              contentFit="cover"
+                            />
+                          </Pressable>
                           {item.isVideo && (
                             <View style={styles.playButton}>
                               <Icon
@@ -671,9 +689,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarWrap: {
-    position: 'absolute',
-    left: 20,
-    bottom: -AVATAR_XL / 2,
+    // Pulled up so the avatar overlaps the bottom of the cover.
+    marginTop: -AVATAR_XL / 2,
     width: AVATAR_XL,
     height: AVATAR_XL,
     borderRadius: AVATAR_XL / 2,
@@ -682,7 +699,7 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 20,
-    paddingTop: AVATAR_XL / 2 + 12,
+    paddingTop: 8,
     paddingBottom: 40,
   },
   nameRow: {

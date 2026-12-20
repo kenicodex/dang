@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '27',
+    buildNumber: '28',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
@@ -70,7 +70,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
-    versionCode: 27,
+    versionCode: 28,
   },
   web: {
     output: 'static',
@@ -94,7 +94,8 @@ const config: ExpoConfig = {
     // Daily call SDK: camera/mic permissions, foreground service, native WebRTC.
     [
       '@daily-co/config-plugin-rn-daily-js',
-      { enableCamera: true, enableMicrophone: true },
+      // Screen share needs a native rebuild (iOS adds a broadcast extension).
+      { enableCamera: true, enableMicrophone: true, enableScreenShare: true },
     ],
     'expo-apple-authentication',
     // Google sign-in plugin: only added once the reversed iOS client ID is set in EAS.

@@ -37,15 +37,20 @@ export function useMemberDrops() {
         : undefined,
     [drops.data, applications.data],
   )
-  return {
-    data,
-    isLoading: drops.isLoading,
-    isError: drops.isError,
-    refetch: () => {
-      drops.refetch()
-      applications.refetch()
-    },
-  }
+  const refetchDrops = drops.refetch
+  const refetchApplications = applications.refetch
+  return useMemo(
+    () => ({
+      data,
+      isLoading: drops.isLoading,
+      isError: drops.isError,
+      refetch: () => {
+        refetchDrops()
+        refetchApplications()
+      },
+    }),
+    [data, drops.isLoading, drops.isError, refetchDrops, refetchApplications],
+  )
 }
 
 export function usePurchaseLink(dropId: string, enabled = true) {

@@ -1,3 +1,5 @@
+import { LiveSessionsStrip } from '@/components/community/LiveSessionsStrip'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
@@ -283,7 +285,7 @@ export default function SpaceDetailScreen() {
       string,
       string,
     ],
-    emoji: space.emoji ?? '💬',
+    emoji: space.emoji ?? '',
   }
 
   const onComposePress = () => {
@@ -326,11 +328,18 @@ export default function SpaceDetailScreen() {
           <>
             <LinearGradient colors={style.gradient} style={styles.banner}>
               {space.coverImageUrl ? (
-                <Image
-                  source={{ uri: space.coverImageUrl }}
+                <Pressable
                   style={StyleSheet.absoluteFill}
-                  contentFit="cover"
-                />
+                  accessibilityRole="image"
+                  accessibilityLabel="Open cover photo"
+                  onPress={() => openImageViewer([space.coverImageUrl!])}
+                >
+                  <Image
+                    source={{ uri: space.coverImageUrl }}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                  />
+                </Pressable>
               ) : null}
               <SafeAreaView edges={['top']} style={styles.bannerBar}>
                 <GlassView
@@ -389,6 +398,7 @@ export default function SpaceDetailScreen() {
               </SafeAreaView>
               <Text style={styles.bannerEmoji}>{style.emoji}</Text>
             </LinearGradient>
+            <LiveSessionsStrip spaceId={id} />
 
             <View style={styles.body}>
               <Text variant="h1" style={styles.name}>

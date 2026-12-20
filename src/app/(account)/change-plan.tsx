@@ -3,9 +3,14 @@ import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { usePaystack } from 'react-native-paystack-webview'
 
-import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
+import {
+  useChangePlan,
+  useSubscriptionTiers,
+} from '@/api/hooks/subscriptions.hooks'
 import {
   PlanChangeSheet,
   formatNaira,
@@ -18,6 +23,8 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { useAuthStore } from '@/store/useAuthStore'
+import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
 type BillingCycle = 'monthly' | 'yearly'
@@ -28,13 +35,20 @@ export default function ChangePlanScreen() {
   const router = useRouter()
   const { data: tiers = [], isLoading: tiersLoading } = useSubscriptionTiers()
   const { plan: currentPlan } = useCurrentPlan()
+  // Free plans have no price, so they are not offered for payment.
   const planTiers = tiers
     .filter((p) => p.isActive)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((p) => toPlanTier(p))
+    .filter((p) => p.monthly > 0 || (p.annual ?? 0) > 0)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const [cycle, setCycle] = useState<BillingCycle>('yearly')
   const [sheetVisible, setSheetVisible] = useState(false)
+  const changePlan = useChangePlan()
+  const queryClient = useQueryClient()
+  const { popup } = usePaystack()
+  const authEmail = useAuthStore((s) => s.user?.email)
+  const showToast = useUIStore((s) => s.showToast)
   const plan = planTiers.find((p) => p.key === selectedKey) ?? planTiers[0]
   if (tiersLoading) {
     return (
@@ -76,7 +90,9 @@ export default function ChangePlanScreen() {
           Upgrade anytime.
         </Text>
 
-        <View style={styles.segmentTrack}>
+        <View
+          style={[styles.segmentTrack, { backgroundColor: theme.surfaceAlt }]}
+        >
           {planTiers.map((option) => {
             const isSelected = option.key === plan.key
             return (
@@ -220,7 +236,10 @@ export default function ChangePlanScreen() {
           title={`Continue with ${plan.label}`}
           size="lg"
           style={styles.cta}
-          onPress={() => setSheetVisible(true)}
+          disabled={amount <= 0}
+          onPress={() => {
+            if (amount > 0) setSheetVisible(true)
+          }}
         />
         <Text style={[styles.legal, { color: theme.textSoft }]}>
           Cancel anytime. Plans auto-renew until cancelled.
@@ -234,16 +253,54 @@ export default function ChangePlanScreen() {
         cycle={cycle}
         amount={amount}
         isCurrentPlan={isCurrentPlan}
-        onConfirmed={(methodLabel) =>
-          router.push({
-            pathname: '/(account)/change-plan-success',
-            params: {
-              planLabel: plan.label,
-              amount: String(amount),
-              cycle,
-              methodLabel,
+        onConfirmed={(methodLabel, method) =>
+          changePlan.mutate(
+            {
+              planId: plan.key,
+              billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
+              method,
             },
-          })
+            {
+              onSuccess: (session) => {
+                const goToSuccess = () =>
+                  router.push({
+                    pathname: '/(account)/change-plan-success',
+                    params: {
+                      planLabel: plan.label,
+                      amount: String(amount),
+                      cycle,
+                      methodLabel,
+                    },
+                  })
+                // No payment due (for example a credit covers it): the plan has changed now.
+                if (!session?.reference || !authEmail) {
+                  goToSuccess()
+                  return
+                }
+                // The server created the pending subscription under this reference; Paystack's webhook confirms it.
+                popup.checkout({
+                  email: authEmail,
+                  amount,
+                  reference: session.reference,
+                  onSuccess: () => {
+                    queryClient.invalidateQueries({
+                      queryKey: ['subscriptions'],
+                    })
+                    queryClient.invalidateQueries({ queryKey: ['users', 'me'] })
+                    goToSuccess()
+                  },
+                  onCancel: () => showToast('Payment cancelled.', 'info'),
+                  onError: () =>
+                    showToast('Payment could not be completed.', 'error'),
+                })
+              },
+              onError: (e) =>
+                showToast(
+                  e instanceof Error ? e.message : 'Could not change plan.',
+                  'error',
+                ),
+            },
+          )
         }
       />
     </FlowScreen>
@@ -271,7 +328,6 @@ const styles = StyleSheet.create({
   },
   segmentTrack: {
     flexDirection: 'row',
-    backgroundColor: colors.light.neutral.surface,
     borderRadius: 999,
     padding: 4,
     marginBottom: 16,
@@ -330,7 +386,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 10,
-    backgroundColor: colors.light.primary[100],
+    backgroundColor: 'rgba(102,96,224,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -351,7 +407,6 @@ const styles = StyleSheet.create({
   },
   pricingCardSelected: {
     borderColor: colors.light.primary[500],
-    backgroundColor: colors.light.primary[50],
   },
   pricingHeader: {
     flexDirection: 'row',

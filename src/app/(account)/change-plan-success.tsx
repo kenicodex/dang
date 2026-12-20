@@ -87,7 +87,7 @@ export default function ChangePlanSuccessScreen() {
           </Text>
         </Text>
 
-        <View style={styles.receiptCard}>
+        <View style={[styles.receiptCard, { backgroundColor: theme.surface }]}>
           <Text style={[styles.receiptText, { color: theme.textAlt }]}>
             Receipt sent to{' '}
             <Text style={[styles.receiptEmail, { color: theme.text }]}>
@@ -115,6 +115,8 @@ export default function ChangePlanSuccessScreen() {
             title="Done"
             onPress={() => router.replace('/(account)/subscription')}
             style={styles.doneButton}
+            // The gradient behind it is always purple, so the label stays white in both modes.
+            textStyle={{ color: colors.light.neutral.white }}
           />
         </LinearGradient>
       </View>
@@ -152,7 +154,8 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: colors.light.primary[100],
+    // Translucent tint so the badge reads on both light and dark backgrounds.
+    backgroundColor: 'rgba(102,96,224,0.18)',
     borderWidth: 2,
     borderColor: colors.light.primary[300],
     alignItems: 'center',
@@ -197,7 +200,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   receiptCard: {
-    backgroundColor: colors.light.primary[50],
     borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 12,

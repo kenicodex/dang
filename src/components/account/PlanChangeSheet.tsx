@@ -14,6 +14,7 @@ import {
   usePaymentMethods,
   useSavedCards,
 } from '@/api/hooks/subscriptions.hooks'
+import type { PaymentMethodKind } from '@/types/payments'
 import { colors } from '@/theme/colors'
 
 const WALLET_LABELS: Record<string, string> = {
@@ -29,7 +30,7 @@ interface PlanChangeSheetProps {
   cycle: 'monthly' | 'yearly'
   amount: number
   isCurrentPlan: boolean
-  onConfirmed: (methodLabel: string) => void
+  onConfirmed: (methodLabel: string, method: PaymentMethodKind) => void
 }
 
 export function PlanChangeSheet({
@@ -92,7 +93,11 @@ export function PlanChangeSheet({
     ''
 
   const handleConfirm = () => {
-    onConfirmed(selectedLabel)
+    const isCard = cards.some((c) => c.id === selectedId)
+    const method: PaymentMethodKind = isCard
+      ? 'CARD'
+      : ((selectedId || walletMethods[0]?.id || 'CARD') as PaymentMethodKind)
+    onConfirmed(selectedLabel, method)
     handleClose()
   }
 

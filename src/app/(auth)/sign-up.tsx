@@ -11,6 +11,7 @@ import { FlowScreen } from '@/components/flow/FlowScreen'
 import { useOAuthSignIn } from '@/hooks/use-oauth-sign-in'
 import { colors } from '@/theme/colors'
 import { GOOGLE_SIGN_IN_ENABLED } from '@/constants/features'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
 
 export default function SignUpScreen() {
   const theme = useTheme()
@@ -18,6 +19,7 @@ export default function SignUpScreen() {
   const router = useRouter()
   const { appleAvailable, handleAppleSignIn, handleGoogleSignIn, isLoading } =
     useOAuthSignIn()
+  useBlockBackWhile(isLoading)
 
   return (
     <FlowScreen gradient={false}>

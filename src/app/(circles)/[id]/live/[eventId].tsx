@@ -1,3 +1,4 @@
+import { useTheme } from '@/hooks/use-theme'
 import {
   useEffect,
   useMemo,
@@ -5,12 +6,21 @@ import {
   useState,
   type ComponentProps,
 } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  Animated,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import type {
-  DailyCall,
-  DailyParticipant,
+import {
+  DailyMediaView,
+  type DailyCall,
+  type DailyParticipant,
 } from '@daily-co/react-native-daily-js'
 
 import { ApiError } from '@/api/client'
@@ -36,7 +46,6 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
-import { comingSoon } from '@/components/ui/comingSoon'
 import { initialsOf } from '@/lib/initials'
 import { loadDaily } from '@/lib/daily'
 import { useAuthStore, useUIStore } from '@/store'
@@ -52,8 +61,66 @@ const ROOM = {
   chip: '#FFFFFF',
 }
 
+const REACTIONS = ['👏', '❤️', '🙏', '🔥', '😂', '🎉']
+
+let messageSeq = 0
+/** Unique id for a chat line or reaction sent from this device. */
+const nextMessageId = () => `${messageSeq++}`
+
+/** One emoji that drifts up and fades out, then calls onDone. */
+function FloatingReaction({
+  emoji,
+  onDone,
+}: {
+  emoji: string
+  onDone: () => void
+}) {
+  const [progress] = useState(() => new Animated.Value(0))
+  // Random sideways drift, fixed for this emoji's lifetime.
+  const [drift] = useState(() => (Math.random() - 0.5) * 80)
+
+  useEffect(() => {
+    // Runs once per emoji. onDone only removes it from the list.
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 2200,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) onDone()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [progress])
+
+  return (
+    <Animated.Text
+      style={[
+        styles.floatingEmoji,
+        {
+          opacity: progress.interpolate({
+            inputRange: [0, 0.7, 1],
+            outputRange: [1, 1, 0],
+          }),
+          transform: [
+            {
+              translateY: progress.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, -260],
+              }),
+            },
+            { translateX: drift },
+          ],
+        },
+      ]}
+    >
+      {emoji}
+    </Animated.Text>
+  )
+}
+
 type Role = 'Host' | 'Speaker' | 'Listener'
 type Filter = 'all' | 'speakers' | 'listeners'
+
+type VideoTrack = ComponentProps<typeof DailyMediaView>['videoTrack']
 
 interface RoomMember {
   id: string
@@ -61,6 +128,25 @@ interface RoomMember {
   role: Role
   muted: boolean
   isLocal: boolean
+  /** Camera is on and its track is ready to show. */
+  videoTrack: VideoTrack
+  /** Screen share is on and its track is ready to show. */
+  screenTrack: VideoTrack
+}
+
+interface ChatLine {
+  id: string
+  name: string
+  text: string
+  mine: boolean
+}
+
+// Daily reports each track as { state, persistentTrack }. 'playable' means it is flowing.
+type DailyTrackFields = {
+  tracks?: {
+    video?: { state?: string; persistentTrack?: VideoTrack }
+    screenVideo?: { state?: string; persistentTrack?: VideoTrack }
+  }
 }
 
 // Daily exposes a room owner and per-participant send permissions. The owner is the host,
@@ -83,16 +169,24 @@ function roleOf(p: DailyParticipant): Role {
 }
 
 function toRoomMember(p: DailyParticipant): RoomMember {
+  const tracks = (p as unknown as DailyTrackFields).tracks
+  const camera = tracks?.video
+  const screen = tracks?.screenVideo
   return {
     id: p.session_id,
     name: p.user_name?.trim() || 'Member',
     role: roleOf(p),
     muted: !p.audio,
     isLocal: !!p.local,
+    videoTrack:
+      camera?.state === 'playable' ? (camera.persistentTrack ?? null) : null,
+    screenTrack:
+      screen?.state === 'playable' ? (screen.persistentTrack ?? null) : null,
   }
 }
 
 export default function LiveRoomScreen() {
+  const theme = useTheme()
   const router = useRouter()
   const { id, eventId } = useLocalSearchParams<{
     id: string
@@ -129,6 +223,11 @@ export default function LiveRoomScreen() {
   const [peopleOpen, setPeopleOpen] = useState(false)
   const [ended, setEnded] = useState(false)
   const [connecting, setConnecting] = useState(true)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chat, setChat] = useState<ChatLine[]>([])
+  const [draft, setDraft] = useState('')
+  const [reactionsOpen, setReactionsOpen] = useState(false)
+  const [floats, setFloats] = useState<{ id: string; emoji: string }[]>([])
 
   const callRef = useRef<DailyCall | null>(null)
   const leavingRef = useRef(false)
@@ -195,6 +294,26 @@ export default function LiveRoomScreen() {
     )
   }
 
+  // Adds an emoji that floats up for everyone. Keys are unique per emoji.
+  const addFloat = (emoji: string) =>
+    setFloats((prev) => [...prev.slice(-30), { id: nextMessageId(), emoji }])
+  const removeFloat = (id: string) =>
+    setFloats((prev) => prev.filter((f) => f.id !== id))
+
+  const sendReaction = (emoji: string) => {
+    if (!callRef.current) return
+    callRef.current.sendAppMessage(
+      {
+        type: 'reaction',
+        id: nextMessageId(),
+        emoji,
+      },
+      '*',
+    )
+    // Daily does not echo a sender's own message back, so show it here too.
+    addFloat(emoji)
+  }
+
   // Join once: the server returns the Daily room and whether I'm the host.
   useEffect(() => {
     if (!id || !eventId || attempted.current) return
@@ -219,7 +338,8 @@ export default function LiveRoomScreen() {
 
         const call = Daily.createCallObject({
           audioSource: session.isHost,
-          videoSource: false,
+          // The camera is available to turn on; it starts off (see startVideoOff below).
+          videoSource: true,
         })
         callRef.current = call
 
@@ -238,8 +358,47 @@ export default function LiveRoomScreen() {
           // The room closed for everyone (the host ended it), not because I left.
           if (!leavingRef.current) setEnded(true)
         })
-        call.on('error', () =>
-          showToast('The live room dropped. Try joining again.', 'error'),
+        // In-room chat travels over the call itself, so every member sees it live.
+        call.on('app-message', (event: { data?: unknown; fromId?: string }) => {
+          console.log('[DEBUG] app-message received', event)
+          const data = event.data as
+            | {
+                type?: string
+                id?: string
+                name?: string
+                text?: string
+                emoji?: string
+              }
+            | undefined
+          if (data?.type === 'reaction' && typeof data.emoji === 'string') {
+            const emoji = data.emoji
+            addFloat(emoji)
+            return
+          }
+          if (data?.type !== 'chat' || !data.text) return
+          setChat((prev) => [
+            ...prev,
+            {
+              id: data.id ?? `${Date.now()}`,
+              name: data.name ?? 'Member',
+              text: data.text ?? '',
+              mine: false,
+            },
+          ])
+        })
+        call.on('error', (e: { errorMsg?: string }) => {
+          console.log('[DEBUG] daily error', e)
+          showToast(
+            e?.errorMsg || 'The live room dropped. Try joining again.',
+            'error',
+          )
+        })
+        // Screen share: the user cancelled the picker, or the system stopped it.
+        call.on('local-screen-share-canceled', () =>
+          showToast('Screen share was cancelled.', 'info'),
+        )
+        call.on('local-screen-share-started', () =>
+          console.log('[DEBUG] screen share started'),
         )
 
         await call.join({
@@ -276,6 +435,52 @@ export default function LiveRoomScreen() {
     const next = !micOn
     setMicOn(next)
     void callRef.current?.setLocalAudio(next)
+  }
+
+  const local0 = members.find((m) => m.isLocal)
+
+  const toggleCamera = () => {
+    const next = !local0?.videoTrack
+    try {
+      callRef.current?.setLocalVideo(next)
+    } catch {
+      showToast('Could not change your camera.', 'error')
+    }
+  }
+
+  const toggleScreenShare = () => {
+    if (!callRef.current) {
+      showToast('You are not connected to the room yet.', 'error')
+      return
+    }
+    try {
+      if (local0?.screenTrack) callRef.current.stopScreenShare()
+      else callRef.current.startScreenShare()
+    } catch (err) {
+      console.log('[DEBUG] startScreenShare failed', err)
+      showToast('Could not start screen sharing on this device.', 'error')
+    }
+  }
+
+  const sendChat = () => {
+    const text = draft.trim()
+    if (!text) return
+    if (!callRef.current) {
+      showToast('You are not connected to the room yet.', 'error')
+      return
+    }
+    const name = local0?.name ?? 'You'
+    const message = {
+      type: 'chat',
+      id: nextMessageId(),
+      name,
+      text,
+    }
+    console.log('[DEBUG] app-message sent', message)
+    callRef.current.sendAppMessage(message, '*')
+    // Daily does not echo a sender's own message back, so add it here.
+    setChat((prev) => [...prev, { id: message.id, name, text, mine: true }])
+    setDraft('')
   }
 
   // Once I am a speaker, my raised hand no longer counts.
@@ -364,12 +569,37 @@ export default function LiveRoomScreen() {
         <Text style={styles.hostText}>Hosted by {hostName}</Text>
       </View>
 
+      {members
+        .filter((m) => m.screenTrack)
+        .map((m) => (
+          <View key={`screen-${m.id}`} style={styles.screenShare}>
+            <DailyMediaView
+              videoTrack={m.screenTrack}
+              audioTrack={null}
+              objectFit="contain"
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.tileNameBadge}>
+              <Text style={styles.tileNameText}>{m.name} is sharing</Text>
+            </View>
+          </View>
+        ))}
+
       <ScrollView contentContainerStyle={styles.grid}>
         {connecting && members.length === 0 ? (
           <Text style={styles.status}>Connecting…</Text>
         ) : (
           members.map((m) => (
             <View key={m.id} style={styles.tile}>
+              {m.videoTrack && (
+                <DailyMediaView
+                  videoTrack={m.videoTrack}
+                  audioTrack={null}
+                  mirror={m.isLocal}
+                  objectFit="cover"
+                  style={StyleSheet.absoluteFill}
+                />
+              )}
               <View style={styles.tileTop}>
                 <View
                   style={[
@@ -396,6 +626,33 @@ export default function LiveRoomScreen() {
         )}
       </ScrollView>
 
+      {/* Emojis drift up over the room. Taps pass through them. */}
+      <View style={styles.floatLayer} pointerEvents="none">
+        {floats.map((f) => (
+          <FloatingReaction
+            key={f.id}
+            emoji={f.emoji}
+            onDone={() => removeFloat(f.id)}
+          />
+        ))}
+      </View>
+
+      {reactionsOpen && (
+        <View style={styles.reactionPicker}>
+          {REACTIONS.map((emoji) => (
+            <Pressable
+              key={emoji}
+              style={styles.reactionOption}
+              onPress={() => sendReaction(emoji)}
+              accessibilityRole="button"
+              accessibilityLabel={`Send ${emoji}`}
+            >
+              <Text style={styles.reactionOptionText}>{emoji}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
       <View style={styles.controls}>
         {canSpeak ? (
           <ControlButton
@@ -412,10 +669,36 @@ export default function LiveRoomScreen() {
             onPress={toggleHand}
           />
         )}
+        {canSpeak && (
+          <>
+            <ControlButton
+              icon={local0?.videoTrack ? 'video.fill' : 'video.slash.fill'}
+              label={local0?.videoTrack ? 'Camera off' : 'Camera'}
+              tint={local0?.videoTrack ? ROOM.text : ROOM.live}
+              onPress={toggleCamera}
+            />
+            <ControlButton
+              icon={
+                local0?.screenTrack
+                  ? 'rectangle.on.rectangle.slash'
+                  : 'rectangle.on.rectangle'
+              }
+              label={local0?.screenTrack ? 'Stop' : 'Share'}
+              tint={local0?.screenTrack ? '#FBBF24' : ROOM.text}
+              onPress={toggleScreenShare}
+            />
+          </>
+        )}
+        <ControlButton
+          icon="face.smiling"
+          label="React"
+          tint={reactionsOpen ? '#FBBF24' : ROOM.text}
+          onPress={() => setReactionsOpen((v) => !v)}
+        />
         <ControlButton
           icon="message"
           label="Chat"
-          onPress={() => comingSoon('Live room chat')}
+          onPress={() => setChatOpen(true)}
         />
         <ControlButton
           icon="person.2"
@@ -456,6 +739,55 @@ export default function LiveRoomScreen() {
           </Pressable>
         </View>
       )}
+
+      <Sheet
+        visible={chatOpen}
+        onClose={() => setChatOpen(false)}
+        title="Live chat"
+      >
+        <FlatList
+          data={chat}
+          keyExtractor={(item) => item.id}
+          style={styles.chatList}
+          ListEmptyComponent={
+            <Text style={styles.personRole}>No messages yet</Text>
+          }
+          renderItem={({ item }) => (
+            <View style={styles.chatLine}>
+              <Text style={styles.personName}>
+                {item.mine ? 'You' : item.name}
+              </Text>
+              <Text style={[styles.chatText, { color: theme.text }]}>
+                {item.text}
+              </Text>
+            </View>
+          )}
+        />
+        <View style={styles.chatInputRow}>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Say something"
+            placeholderTextColor={theme.textSoft}
+            style={[
+              styles.chatInput,
+              { backgroundColor: theme.surfaceAlt, color: theme.text },
+            ]}
+            onSubmitEditing={sendChat}
+            returnKeyType="send"
+            maxLength={300}
+          />
+          <Pressable
+            onPress={sendChat}
+            disabled={!draft.trim()}
+            style={[styles.chatSend, !draft.trim() && styles.chatSendOff]}
+            accessibilityRole="button"
+            accessibilityLabel="Send message"
+          >
+            <Text style={styles.chatSendText}>Send</Text>
+          </Pressable>
+        </View>
+      </Sheet>
 
       <Sheet
         visible={peopleOpen}
@@ -800,6 +1132,96 @@ const styles = StyleSheet.create({
   personRole: {
     fontSize: 12,
     color: '#6B7280',
+  },
+  floatLayer: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingBottom: 100,
+  },
+  floatingEmoji: {
+    fontSize: 34,
+    position: 'absolute',
+    bottom: 0,
+  },
+  reactionPicker: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 96,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    backgroundColor: ROOM.tile,
+    borderRadius: 999,
+    paddingVertical: 8,
+  },
+  reactionOption: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reactionOptionText: {
+    fontSize: 24,
+  },
+  tileNameBadge: {
+    position: 'absolute',
+    left: 8,
+    bottom: 8,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  tileNameText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#FFFFFF',
+  },
+  screenShare: {
+    height: 220,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderRadius: 14,
+    overflow: 'hidden',
+    backgroundColor: '#000000',
+  },
+  chatList: {
+    maxHeight: 320,
+    marginBottom: 12,
+  },
+  chatLine: {
+    paddingVertical: 6,
+    gap: 2,
+  },
+  chatText: {
+    fontSize: 14,
+  },
+  chatInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  chatInput: {
+    flex: 1,
+    height: 42,
+    borderRadius: 21,
+    paddingHorizontal: 14,
+    fontSize: 14,
+  },
+  chatSend: {
+    height: 42,
+    paddingHorizontal: 16,
+    borderRadius: 21,
+    backgroundColor: '#7C6CF0',
+    justifyContent: 'center',
+  },
+  chatSendOff: {
+    opacity: 0.4,
+  },
+  chatSendText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   handsBlock: {
     gap: 4,

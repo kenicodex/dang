@@ -120,6 +120,8 @@ const ANDROID_ICON_MAP: Record<string, string> = {
   qrcode: 'qr_code',
   receipt: 'receipt_long',
   'rectangle.portrait.and.arrow.right': 'logout',
+  'rectangle.on.rectangle': 'screen_share',
+  'rectangle.on.rectangle.slash': 'stop_screen_share',
   rosette: 'military_tech',
   seal: 'verified',
   'shield.fill': 'shield',

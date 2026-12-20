@@ -151,7 +151,8 @@ const styles = StyleSheet.create({
   },
   cardSelected: {
     borderColor: colors.light.primary[500],
-    backgroundColor: colors.light.primary[50],
+    // Translucent tint so the selected card reads in both light and dark mode.
+    backgroundColor: 'rgba(102,96,224,0.18)',
   },
   iconBox: {
     width: 56,

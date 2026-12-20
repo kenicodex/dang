@@ -54,7 +54,10 @@ export function SwipeTabs<T extends string>({
   scrollProps,
   tabsWrapper,
 }: SwipeTabsProps<T>) {
-  const { width, height: windowHeight } = useWindowDimensions()
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions()
+  // In header mode the pager sits inside the page's padding, so measure the room it really gets.
+  const [pagerWidth, setPagerWidth] = useState(0)
+  const width = header && pagerWidth > 0 ? pagerWidth : windowWidth
   const pagerRef = useRef<ScrollView>(null)
   const theme = useTheme()
   const [pageHeights, setPageHeights] = useState<Record<string, number>>({})
@@ -128,18 +131,26 @@ export function SwipeTabs<T extends string>({
         <View style={{ backgroundColor: theme.bg }}>
           {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
         </View>
-        <ScrollView
-          ref={pagerRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={settle}
-          contentOffset={{ x: index * width, y: 0 }}
-          style={{ height: currentHeight }}
-          contentContainerStyle={{ alignItems: 'flex-start' }}
+        <View
+          style={{ width: '100%' }}
+          onLayout={(e) => {
+            const w = e.nativeEvent.layout.width
+            setPagerWidth((prev) => (prev === w ? prev : w))
+          }}
         >
-          {pages}
-        </ScrollView>
+          <ScrollView
+            ref={pagerRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={settle}
+            contentOffset={{ x: index * width, y: 0 }}
+            style={{ height: currentHeight }}
+            contentContainerStyle={{ alignItems: 'flex-start' }}
+          >
+            {pages}
+          </ScrollView>
+        </View>
       </ScrollView>
     )
   }

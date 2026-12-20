@@ -1,21 +1,17 @@
-import { useTheme } from '@/hooks/use-theme'
+import { Icon } from '@/components/ui/Icon'
 import {
   PageError,
   PageLoading,
   PageNotFound,
 } from '@/components/ui/PageStates'
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useMemo, useState } from 'react'
+import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Icon } from '@/components/ui/Icon'
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { useMemo, useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Text } from '@/components/ui/Text'
-import { Avatar } from '@/components/ui/Avatar'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
-import { EmptyState } from '@/components/ui/EmptyState'
-import { FilterChips } from '@/components/ui/FilterChips'
+import { ApiError } from '@/api/client'
 import {
   useBuyCourse,
   useCertificates,
@@ -26,30 +22,37 @@ import {
   useWatchedLessons,
 } from '@/api/hooks'
 import {
-  toCourseDetail,
-  type CourseDetailApi,
-  countCourseLessons,
-  CourseOverviewCard,
-  ModuleAccordion,
-  EnrollModal,
   CertificatePreview,
+  countCourseLessons,
   CourseCompleteSheet,
   CourseCover,
+  EnrollModal,
+  ModuleAccordion,
   SessionListCard,
+  toCourseDetail,
+  type CourseDetailApi,
   type CourseLesson,
   type CourseResource,
   type SessionEntry,
   type SessionStatus,
 } from '@/components/learning'
+import { Avatar } from '@/components/ui/Avatar'
+import { CheckoutWebView } from '@/components/payments/CheckoutWebView'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { FilterChips } from '@/components/ui/FilterChips'
+import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { Text } from '@/components/ui/Text'
+import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store'
 import { useUIStore } from '@/store/useUIStore'
-import { ApiError } from '@/api/client'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { initialsOf } from '@/lib/initials'
-import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 
 type UnenrolledTab = 'information' | 'content'
+
+// Temporarily off: paid courses cannot be bought from the app until this is re-enabled.
+const PAID_ENROLLMENT_ENABLED = false
 type EnrolledTab = 'content' | 'live' | 'resources' | 'information'
 type SessionFilter = 'all' | SessionStatus
 
@@ -108,6 +111,7 @@ export default function CourseDetailScreen() {
   const [enrolledTab, setEnrolledTab] = useState<EnrolledTab>('content')
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
   const [enrollModalVisible, setEnrollModalVisible] = useState(false)
+  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>()
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all')
   const [completeSheetVisible, setCompleteSheetVisible] = useState(
     justCompleted === '1',
@@ -511,6 +515,10 @@ export default function CourseDetailScreen() {
               e instanceof ApiError ? e.message : "Couldn't complete that.",
               'error',
             )
+          if (paid && !PAID_ENROLLMENT_ENABLED) {
+            showToast('Paid courses are not available yet.', 'info')
+            return
+          }
           if (paid) {
             buyCourse.mutate(
               {
@@ -524,7 +532,12 @@ export default function CourseDetailScreen() {
               {
                 onSuccess: (result) => {
                   setEnrollModalVisible(false)
-                  if (result.checkoutUrl) Linking.openURL(result.checkoutUrl)
+                  if (result.checkoutUrl) setCheckoutUrl(result.checkoutUrl)
+                  else
+                    showToast(
+                      'Could not start the payment. Please try again.',
+                      'error',
+                    )
                 },
                 onError,
               },
@@ -538,6 +551,20 @@ export default function CourseDetailScreen() {
             },
             onError,
           })
+        }}
+      />
+
+      <CheckoutWebView
+        url={checkoutUrl}
+        onClose={(completed) => {
+          setCheckoutUrl(undefined)
+          if (!completed) return
+          // Enrolment appears once the server has the payment (webhook), so refetch.
+          enrollmentsQuery.refetch()
+          showToast(
+            'Payment received. Your course will unlock shortly.',
+            'success',
+          )
         }}
       />
 

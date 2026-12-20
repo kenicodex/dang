@@ -1,3 +1,4 @@
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -97,12 +98,18 @@ function GroupMessageBubbleBase({
                 ]}
               >
                 {!!message.image && (
-                  <Image
-                    source={{ uri: message.image.url }}
-                    style={styles.photo}
-                    contentFit="cover"
-                    accessibilityLabel="Photo"
-                  />
+                  <Pressable
+                    accessibilityRole="image"
+                    accessibilityLabel="Open photo"
+                    onPress={() => openImageViewer([message.image!.url])}
+                  >
+                    <Image
+                      source={{ uri: message.image.url }}
+                      style={styles.photo}
+                      contentFit="cover"
+                      accessibilityLabel="Photo"
+                    />
+                  </Pressable>
                 )}
                 {!!message.content && (
                   <Text

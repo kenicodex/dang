@@ -57,6 +57,27 @@ export function OtpInput({
     }
   }
 
+  /**
+   * Input from a box: a typed digit, or a whole code (keyboard suggestion, SMS autofill, paste).
+   * A whole code fills from this box onward, and focus moves to the next empty box.
+   */
+  const onBoxChange = (index: number, text: string) => {
+    const digits = text.replace(/[^0-9]/g, '')
+    const current = value[index] ?? ''
+    // A digit typed into a filled box arrives as "old + new": keep only the new one.
+    const incoming =
+      current && digits.length > 1 && digits[0] === current
+        ? digits.slice(1)
+        : digits
+    if (incoming.length <= 1) {
+      setDigit(index, incoming)
+      return
+    }
+    const filled = (value.slice(0, index) + incoming).slice(0, length)
+    onChangeText(filled)
+    inputs.current[Math.min(filled.length, length - 1)]?.focus()
+  }
+
   const onKeyPress = (index: number, e: TextInputKeyPressEvent) => {
     if (e.nativeEvent.key === 'Backspace' && !value[index] && index > 0) {
       inputs.current[index - 1]?.focus()
@@ -86,12 +107,13 @@ export function OtpInput({
               digit && styles.boxFilled,
             ]}
             value={digit}
-            onChangeText={(d) =>
-              setDigit(index, d.replace(/[^0-9]/g, '').slice(-1))
-            }
+            onChangeText={(d) => onBoxChange(index, d)}
             onKeyPress={(e) => onKeyPress(index, e)}
             keyboardType="number-pad"
-            maxLength={1}
+            // The keyboard suggestion and SMS autofill send the whole code, so no per-box limit.
+            textContentType="oneTimeCode"
+            autoComplete="sms-otp"
+            importantForAutofill="yes"
             autoFocus={autoFocus && index === 0}
             textAlign="center"
           />

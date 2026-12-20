@@ -54,8 +54,8 @@ export const CANCELLATION_LOSSES = [
 ]
 
 /**
- * The member's current plan: the tier whose `tier` key matches `membershipTier`
- * from /users/me. The renewal date comes from the subscription when there is one.
+ * The member's current plan, matched from the active subscription. The renewal
+ * date comes from the subscription.
  */
 export function toCurrentPlan(
   plan: MembershipPlan | undefined,

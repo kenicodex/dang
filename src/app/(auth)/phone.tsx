@@ -15,6 +15,7 @@ import { SearchableSheet } from '@/components/ui/SearchableSheet'
 import { Text } from '@/components/ui/Text'
 import { useUIStore } from '@/store/useUIStore'
 import { COUNTRIES, DEFAULT_COUNTRY } from '@/constants/countries'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
 
 const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({
   key: c.iso,
@@ -27,6 +28,7 @@ export default function PhoneSignUpScreen() {
   const theme = useTheme()
   const router = useRouter()
   const { mutateAsync: sendOtp, isPending: isLoading } = useSendOtpMutation()
+  useBlockBackWhile(isLoading)
   const showToast = useUIStore((s) => s.showToast)
   const [country, setCountry] = useState(DEFAULT_COUNTRY)
   const [number, setNumber] = useState('')
@@ -36,7 +38,7 @@ export default function PhoneSignUpScreen() {
     const phone = `${country.dialCode}${number.replace(/\D/g, '')}`
     try {
       await sendOtp({ phone })
-      router.push({ pathname: '/(auth)/verify', params: { phone } })
+      router.replace({ pathname: '/(auth)/verify', params: { phone } })
     } catch (err) {
       const message =
         err instanceof ApiError

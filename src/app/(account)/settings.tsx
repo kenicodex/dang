@@ -35,6 +35,7 @@ import { initialsOf } from '@/lib/initials'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { useCurrentPlan } from '@/components/account/useCurrentPlan'
 import { formatMoney, formatPlanDate } from '@/components/account/billing.data'
+import { resetTo } from '@/lib/navigation'
 
 type RowTone = 'default' | 'warning' | 'danger'
 
@@ -213,7 +214,7 @@ export default function SettingsScreen() {
   const handleLogout = () => {
     setLogoutSheetVisible(false)
     logout(undefined)
-    router.replace('/(auth)')
+    resetTo('/(auth)')
   }
 
   const {

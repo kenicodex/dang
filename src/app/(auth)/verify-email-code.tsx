@@ -1,6 +1,6 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useEffect, useRef, useState } from 'react'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/ui/Icon'
 
@@ -16,6 +16,8 @@ import {
 import { useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
+import { resetTo } from '@/lib/navigation'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 30
@@ -23,18 +25,19 @@ const RESEND_SECONDS = 30
 /** Reached right after register() succeeds, since verifying email requires an authenticated session. */
 export default function VerifyEmailCodeScreen() {
   const theme = useTheme()
-  const router = useRouter()
   const showToast = useUIStore((s) => s.showToast)
   const { mutateAsync: verifyEmail, isPending } = useVerifyEmailMutation()
   const { mutateAsync: resendVerification, isPending: isResending } =
     useResendEmailVerificationMutation()
+  // The code step can't be left by going back, for its whole lifetime.
+  useBlockBackWhile(true)
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(0)
   const hasSentInitialCode = useRef(false)
 
   const params = useLocalSearchParams<{ firstName?: string; plan?: string }>()
   const goNext = () =>
-    router.replace({
+    resetTo({
       pathname: '/(onboarding)/welcome',
       params: { firstName: params.firstName, plan: params.plan },
     })

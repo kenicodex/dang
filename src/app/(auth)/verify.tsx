@@ -16,6 +16,7 @@ import {
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { DismissKeyboardView } from '@/components/ui/DismissKeyboardView'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
 
 const CODE_LENGTH = 6
 const RESEND_SECONDS = 28
@@ -33,6 +34,7 @@ export default function VerifyScreen() {
   const { mutateAsync: verifyOtp, isPending: isLoading } =
     useVerifyOtpMutation()
   const { mutateAsync: sendOtp } = useSendOtpMutation()
+  useBlockBackWhile(isLoading)
   const showToast = useUIStore((s) => s.showToast)
   const [code, setCode] = useState('')
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS)
@@ -60,7 +62,7 @@ export default function VerifyScreen() {
   const handleNext = async () => {
     try {
       await verifyOtp({ phone, code })
-      router.push({ pathname: '/(auth)/email', params: { phone } })
+      router.replace({ pathname: '/(auth)/email', params: { phone } })
     } catch (err) {
       const message =
         err instanceof ApiError

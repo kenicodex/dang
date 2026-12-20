@@ -1,3 +1,4 @@
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
@@ -12,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
 import { NO_PROFILE } from '@/components/account/profile.data'
+import { MemberListSheet } from '@/components/members/MemberListSheet'
 import { PostCard } from '@/components/community'
 import {
   postMediaUrls,
@@ -57,8 +59,15 @@ export default function ProfileScreen() {
   useMe()
   const authUser = useAuthStore((s) => s.user)
   const profile = authUser ?? NO_PROFILE
-  const { data: followers = [] } = useFollowers(profile.id)
-  const { data: following = [] } = useFollowing(profile.id)
+  const { data: followers = [], isLoading: followersLoading } = useFollowers(
+    profile.id,
+  )
+  const { data: following = [], isLoading: followingLoading } = useFollowing(
+    profile.id,
+  )
+  const [listSheet, setListSheet] = useState<'followers' | 'following' | null>(
+    null,
+  )
   const [tab, setTab] = useState<ProfileTab>('posts')
 
   const { data: postsPage, isLoading: postsLoading } = useUserPosts(
@@ -201,7 +210,12 @@ export default function ProfileScreen() {
           </Text>
 
           <View style={styles.statsRow}>
-            <View style={styles.statItem}>
+            <Pressable
+              style={styles.statItem}
+              onPress={() => setListSheet('following')}
+              accessibilityRole="button"
+              accessibilityLabel="View following"
+            >
               <View style={styles.statAvatars}>
                 {following.slice(0, 2).map((member, i) => (
                   <Avatar
@@ -222,12 +236,17 @@ export default function ProfileScreen() {
               </View>
               <Text style={[styles.statText, { color: theme.textMuted }]}>
                 <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(profile.followingCount ?? 0)}
+                  {formatCount(following?.length ?? 0)}
                 </Text>{' '}
                 Following
               </Text>
-            </View>
-            <View style={styles.statItem}>
+            </Pressable>
+            <Pressable
+              style={styles.statItem}
+              onPress={() => setListSheet('followers')}
+              accessibilityRole="button"
+              accessibilityLabel="View followers"
+            >
               <View style={styles.statAvatars}>
                 {followers.slice(0, 2).map((member, i) => (
                   <Avatar
@@ -248,12 +267,29 @@ export default function ProfileScreen() {
               </View>
               <Text style={[styles.statText, { color: theme.textMuted }]}>
                 <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(profile.followerCount ?? 0)}
+                  {formatCount(followers?.length ?? 0)}
                 </Text>{' '}
                 Followers
               </Text>
-            </View>
+            </Pressable>
           </View>
+
+          <MemberListSheet
+            visible={listSheet === 'followers'}
+            onClose={() => setListSheet(null)}
+            title="Followers"
+            members={followers}
+            isLoading={followersLoading}
+            emptyTitle="No followers yet"
+          />
+          <MemberListSheet
+            visible={listSheet === 'following'}
+            onClose={() => setListSheet(null)}
+            title="Following"
+            members={following}
+            isLoading={followingLoading}
+            emptyTitle="Not following anyone yet"
+          />
 
           {!!profile.bio && (
             <Text style={[styles.bio, { color: theme.textAlt }]}>
@@ -414,11 +450,28 @@ export default function ProfileScreen() {
                           { backgroundColor: theme.surfaceAlt },
                         ]}
                       >
-                        <Image
-                          source={{ uri: item.url }}
+                        <Pressable
                           style={styles.mediaImage}
-                          contentFit="cover"
-                        />
+                          accessibilityRole="image"
+                          accessibilityLabel="Open image"
+                          onPress={() =>
+                            item.type === 'image' &&
+                            openImageViewer(
+                              profileMedia
+                                .filter((m) => m.type === 'image')
+                                .map((m) => m.url),
+                              profileMedia
+                                .filter((m) => m.type === 'image')
+                                .findIndex((m) => m.id === item.id),
+                            )
+                          }
+                        >
+                          <Image
+                            source={{ uri: item.url }}
+                            style={styles.mediaImage}
+                            contentFit="cover"
+                          />
+                        </Pressable>
                         {item.type === 'video' && (
                           <View style={styles.mediaPlayBadge}>
                             <Icon

@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
-import { useEventCalendar } from '@/api/hooks'
+import { useEventCalendar, useMyEvents } from '@/api/hooks'
 import type { EventCalendarDay } from '@/api/services/events.service'
 import { useEventsStore } from '@/store'
 import { colors } from '@/theme/colors'
@@ -21,6 +21,7 @@ import {
   eventIsVirtual,
   eventImageUrl,
   eventDurationLabel,
+  eventStart,
 } from '@/lib/events/eventView'
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -39,17 +40,54 @@ const MONTH_NAMES = [
   'December',
 ]
 
-/** Events on one day, from the calendar endpoint's per-day groups (date is YYYY-MM-DD). */
-function eventsOnDay(
-  days: EventCalendarDay[],
-  month: number,
-  year: number,
-  day: number,
-): Event[] {
-  const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-  return days
-    .filter((d) => d.date.slice(0, 10) === key)
-    .flatMap((d) => d.events ?? [])
+function dayKey(year: number, month: number, day: number) {
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** The event's calendar day (YYYY-MM-DD) in the event's own timezone. */
+function eventDayKey(event: Event): string {
+  const date = eventStart(event)
+  if (Number.isNaN(date.getTime())) return ''
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: event.timezone || undefined,
+    }).format(date)
+  } catch {
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date)
+  }
+}
+
+/** Groups events by YYYY-MM-DD from the calendar endpoint and the user's own events. Duplicates are dropped. */
+function groupByDay(
+  calendarDays: EventCalendarDay[],
+  myEvents: Event[],
+): Map<string, Event[]> {
+  const byDay = new Map<string, Event[]>()
+  const seen = new Map<string, Set<string>>()
+  const add = (key: string, event: Event) => {
+    if (!key || !event?.id) return
+    let ids = seen.get(key)
+    if (!ids) {
+      ids = new Set()
+      seen.set(key, ids)
+    }
+    if (ids.has(event.id)) return
+    ids.add(event.id)
+    byDay.set(key, [...(byDay.get(key) ?? []), event])
+  }
+  for (const d of calendarDays) {
+    const key = d.date?.slice(0, 10)
+    for (const event of d.events ?? []) add(key, event)
+  }
+  for (const event of myEvents) add(eventDayKey(event), event)
+  return byDay
 }
 
 export default function EventCalendarScreen() {
@@ -66,9 +104,36 @@ export default function EventCalendarScreen() {
   const month = viewDate.getMonth()
   const monthParam = `${year}-${String(month + 1).padStart(2, '0')}`
   const eventsQuery = useEventCalendar(monthParam)
-  const calendarDays = eventsQuery.data ?? []
+  const upcomingQuery = useMyEvents('upcoming')
+  const savedQuery = useMyEvents('saved')
+  const completedQuery = useMyEvents('completed')
+  const upcomingEvents = useMemo(
+    () => upcomingQuery.data ?? [],
+    [upcomingQuery.data],
+  )
+  const upcomingIds = useMemo(
+    () => new Set(upcomingEvents.map((e) => e.id)),
+    [upcomingEvents],
+  )
+  const eventsLoading =
+    eventsQuery.isLoading ||
+    upcomingQuery.isLoading ||
+    savedQuery.isLoading ||
+    completedQuery.isLoading
 
-  const weeks = useMemo(() => {
+  const eventsByDay = useMemo(
+    () =>
+      groupByDay(eventsQuery.data ?? [], [
+        ...upcomingEvents,
+        ...(savedQuery.data ?? []),
+        ...(completedQuery.data ?? []),
+      ]),
+    [eventsQuery.data, upcomingEvents, savedQuery.data, completedQuery.data],
+  )
+  const eventsOnDay = (day: number): Event[] =>
+    eventsByDay.get(dayKey(year, month, day)) ?? []
+
+  const weeks = (() => {
     const firstWeekday = new Date(year, month, 1).getDay()
     const daysInMonth = new Date(year, month + 1, 0).getDate()
     const cells: (number | null)[] = Array.from(
@@ -80,11 +145,13 @@ export default function EventCalendarScreen() {
     const rows: (number | null)[][] = []
     for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7))
     return rows
-  }, [year, month])
+  })()
 
   const dayStatus = (day: number) => {
-    const dayEvents = eventsOnDay(calendarDays, month, year, day)
-    const isRegistered = dayEvents.some((e) => rsvpedEventIds.includes(e.id))
+    const dayEvents = eventsOnDay(day)
+    const isRegistered = dayEvents.some(
+      (e) => upcomingIds.has(e.id) || rsvpedEventIds.includes(e.id),
+    )
     const isPast =
       new Date(year, month, day) <
       new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -94,7 +161,7 @@ export default function EventCalendarScreen() {
     return 'none'
   }
 
-  const selectedEvents = eventsOnDay(calendarDays, month, year, selectedDay)
+  const selectedEvents = eventsOnDay(selectedDay)
 
   const changeMonth = (delta: number) => {
     setViewDate(new Date(year, month + delta, 1))
@@ -232,7 +299,7 @@ export default function EventCalendarScreen() {
           Events on {MONTH_NAMES[month]} {selectedDay}
         </Text>
 
-        {eventsQuery.isLoading ? (
+        {eventsLoading ? (
           <LoadingState variant="list" count={2} />
         ) : selectedEvents.length > 0 ? (
           selectedEvents.map((event) => (

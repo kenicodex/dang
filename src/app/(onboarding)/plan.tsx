@@ -1,7 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 
 import { FlowScreen } from '@/components/flow/FlowScreen'
 import { StepHeader } from '@/components/flow/StepHeader'
@@ -11,13 +17,19 @@ import { Button } from '@/components/ui/Button'
 import { LoadingState } from '@/components/ui/ContentState'
 import { ApiError } from '@/api/client'
 import { useRegisterMutation } from '@/api/hooks/auth.hooks'
-import { useSubscriptionTiers } from '@/api/hooks/subscriptions.hooks'
+import {
+  useChangePlan,
+  useSubscriptionTiers,
+} from '@/api/hooks/subscriptions.hooks'
 import { toPlanTier } from '@/components/account/billing.data'
 import { useUpdateProfileMutation } from '@/api/hooks/users.hooks'
 import { uploadsApi } from '@/api/services/uploads.service'
 import type { MembershipPlan } from '@/types/subscriptions'
+import { CheckoutWebView } from '@/components/payments/CheckoutWebView'
+import { resetTo } from '@/lib/navigation'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
 
 /** Version of the terms shown to the user at sign-up. Bump when the terms change. */
 const TERMS_VERSION = '2026-12'
@@ -72,6 +84,15 @@ export default function PlanStepScreen() {
   }>()
   const { mutateAsync: register, isPending } = useRegisterMutation()
   const { mutateAsync: updateProfile } = useUpdateProfileMutation()
+  const { mutateAsync: startPlan } = useChangePlan()
+  const [paying, setPaying] = useState(false)
+  // Busy from the moment sign-up starts until the account and payment are done.
+  const busy = isPending || paying
+  useBlockBackWhile(busy)
+  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>()
+  // Resolves the pending payment when the checkout page closes.
+  const checkoutDone = useRef<((paid: boolean) => void) | null>(null)
+  const checkoutResult = useRef(false)
   const showToast = useUIStore((s) => s.showToast)
   const {
     data: tiers = [],
@@ -84,7 +105,9 @@ export default function PlanStepScreen() {
       tiers
         .filter((plan) => plan.isActive)
         .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map(toPlan),
+        .map(toPlan)
+        // Free plans have no price, so they are not offered for payment.
+        .filter((plan) => plan.monthly > 0 || plan.yearly > 0),
     [tiers],
   )
   const [planKey, setPlanKey] = useState<string | null>(null)
@@ -95,6 +118,39 @@ export default function PlanStepScreen() {
   const plan = plans.find((p) => p.key === selectedKey)
   const yearlyTotal = plan?.yearly ?? 0
   const yearlyPerMonth = Math.round(yearlyTotal / 12)
+
+  /**
+   * Starts the subscription for the chosen plan and opens the in-app checkout.
+   * Sign-up is already done, so a cancelled or failed payment does not block it.
+   */
+  const payForPlan = async () => {
+    if (!plan) return
+    try {
+      const session = await startPlan({
+        planId: plan.key,
+        billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
+      })
+      // No checkout URL means no payment is due (for example a credit covers it).
+      if (!session?.checkoutUrl) return
+      const paid = await new Promise<boolean>((resolve) => {
+        checkoutDone.current = resolve
+        setCheckoutUrl(session.checkoutUrl)
+      })
+      if (!paid) {
+        showToast(
+          'Payment not completed. You can subscribe later from your profile.',
+          'info',
+        )
+      }
+    } catch (err) {
+      showToast(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not start your subscription. You can subscribe later.',
+        'error',
+      )
+    }
+  }
 
   const handleContinue = async () => {
     if (!plan) return
@@ -137,7 +193,9 @@ export default function PlanStepScreen() {
           )
         }
       }
-      router.push({
+      setPaying(true)
+      await payForPlan().finally(() => setPaying(false))
+      resetTo({
         pathname: '/(auth)/verify-email-code',
         params: { firstName, plan: plan.label },
       })
@@ -179,6 +237,12 @@ export default function PlanStepScreen() {
   return (
     <FlowScreen>
       <StepHeader onBack={() => router.back()} />
+
+      {busy && (
+        <View style={[styles.busy, { backgroundColor: theme.overlay }]}>
+          <ActivityIndicator size="large" color={colors.light.primary[500]} />
+        </View>
+      )}
 
       <ScrollView
         style={styles.scroll}
@@ -341,6 +405,19 @@ export default function PlanStepScreen() {
           Cancel anytime. Plans auto-renew until cancelled.
         </Text>
       </ScrollView>
+
+      <CheckoutWebView
+        url={checkoutUrl}
+        onClose={(completed) => {
+          setCheckoutUrl(undefined)
+          checkoutResult.current = completed
+        }}
+        // Resolve only after the modal has gone, so the navigation to the code step is not dropped.
+        onDismissed={() => {
+          checkoutDone.current?.(checkoutResult.current)
+          checkoutDone.current = null
+        }}
+      />
     </FlowScreen>
   )
 }
@@ -360,6 +437,12 @@ function Radio({ selected }: { selected: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  busy: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
   scroll: {
     flex: 1,
   },
