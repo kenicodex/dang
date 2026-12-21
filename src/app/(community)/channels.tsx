@@ -40,7 +40,6 @@ export default function SpacesScreen() {
     tab: 'mine',
     category: categoryParam,
   })
-  console.log({ minePage })
   // The API lists oldest first, so sort newest first here. Each page shows only its own list,
   // so swiping never shows the other tab's spaces.
   const isLoading = tab === 'mine' ? mineLoading : discoverLoading

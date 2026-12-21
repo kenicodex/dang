@@ -1,10 +1,11 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Icon } from '@/components/ui/Icon'
 import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/hooks/use-theme'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 type Tone = 'info' | 'danger'
 
@@ -35,7 +36,7 @@ export function ModerationConfirmDialog({
   const confirmColor = isDanger ? theme.danger : colors.light.semantic.success
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -89,7 +90,7 @@ export function ModerationConfirmDialog({
           </View>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

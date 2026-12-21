@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 
@@ -13,6 +13,7 @@ import {
   eventStartTime,
   eventIsVirtual,
 } from '@/lib/events/eventView'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface TicketSheetProps {
   visible: boolean
@@ -29,7 +30,7 @@ export function TicketSheet({
 }: TicketSheetProps) {
   const theme = useTheme()
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -103,7 +104,7 @@ export function TicketSheet({
           <Button title="Close" onPress={onClose} style={styles.closeButton} />
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

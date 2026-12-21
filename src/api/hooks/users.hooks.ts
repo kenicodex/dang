@@ -72,7 +72,6 @@ export function useMe(enabled = true) {
     queryFn: async () => {
       const raw = await usersApi.getMe()
       // Temporary: logs the raw /users/me response for debugging.
-      console.log('GET /users/me', raw)
       return syncUser(raw)
     },
     enabled,

@@ -91,8 +91,6 @@ export function useChangePlan() {
           ...input,
         })
         .then((result) => {
-          // DEBUG: payment initiation response
-          console.log('[DEBUG] startSubscription response', { input, result })
           return result
         }),
   })

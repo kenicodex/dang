@@ -26,7 +26,6 @@ export default function SpacesInCommonScreen() {
   } = useOpenSpacesIn(id ?? '')
   // Spaces this member is in that I am not in, as the server pages them.
   const openSpaces = openPages?.pages.flatMap((page) => page.items) ?? []
-  console.log(openSpaces)
 
   return (
     <SafeAreaView

@@ -8,14 +8,7 @@ import { useState } from 'react'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  Share,
-  StyleSheet,
-  View,
-} from 'react-native'
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient'
 
@@ -23,6 +16,7 @@ import { Text } from '@/components/ui/Text'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { ActionSheet } from '@/components/ui/ActionSheet'
+import { usePaystack } from 'react-native-paystack-webview'
 import {
   useDownloadCalendarFile,
   useEvent,
@@ -66,6 +60,8 @@ export default function EventRSVPScreen() {
   const showToast = useUIStore((s) => s.showToast)
 
   const [step, setStep] = useState<RSVPStep>('details')
+  // Paystack checkout for a paid event, shown in-app. Set until the page closes.
+  const { popup } = usePaystack()
   // Prefill attendee details from the signed-in member's profile.
   const profile = useAuthStore((s) => s.user)
   const profileName = profile
@@ -77,9 +73,6 @@ export default function EventRSVPScreen() {
   const [email, setEmail] = useState(profile?.email ?? '')
   const [disability, setDisability] = useState('')
   const [optionsVisible, setOptionsVisible] = useState(false)
-  const [cardNumber, setCardNumber] = useState('')
-  const [expiry, setExpiry] = useState('')
-  const [cvv, setCvv] = useState('')
   const [couponCode, setCouponCode] = useState('')
   const [appliedCoupon, setAppliedCoupon] = useState('')
   const [couponPrice, setCouponPrice] = useState<EventPrice | null>(null)
@@ -132,10 +125,6 @@ export default function EventRSVPScreen() {
   const remaining = event.seatsRemaining ?? 0
   const progress = capacity > 0 ? Math.min(1, remaining / capacity) : 0
   const canConfirm = fullName.trim().length > 0 && email.trim().length > 0
-  const canPay =
-    cardNumber.trim().length > 0 &&
-    expiry.trim().length > 0 &&
-    cvv.trim().length > 0
 
   // Adds the event's date, time and location to the device calendar
   // straight after RSVP, using the server's .ics file as the source.
@@ -539,32 +528,23 @@ export default function EventRSVPScreen() {
                 <Text
                   style={[styles.paymentFieldLabel, { color: theme.textAlt }]}
                 >
-                  Card Number
+                  Payment method
                 </Text>
               </View>
-              <Input
-                placeholder="1234 5678 9012 3456"
-                keyboardType="number-pad"
-                value={cardNumber}
-                onChangeText={setCardNumber}
-                containerStyle={styles.field}
-              />
-              <View style={styles.row}>
-                <Input
-                  placeholder="MM / YY"
-                  value={expiry}
-                  onChangeText={setExpiry}
-                  containerStyle={styles.rowField}
+              {/* Card, bank and USSD details are entered on Paystack's secure page, not here. */}
+              <View style={styles.paymentFieldLabelRow}>
+                <Icon
+                  name="checkmark.circle.fill"
+                  size={16}
+                  tintColor={colors.light.primary[500]}
                 />
-                <Input
-                  placeholder="CVV"
-                  keyboardType="number-pad"
-                  secureTextEntry
-                  value={cvv}
-                  onChangeText={setCvv}
-                  containerStyle={styles.rowField}
-                />
+                <Text style={[styles.paymentFieldLabel, { color: theme.text }]}>
+                  Paystack
+                </Text>
               </View>
+              <Text style={[styles.footerHint, { color: theme.textSoft }]}>
+                Pay securely with your card, bank transfer or USSD on Paystack.
+              </Text>
             </View>
 
             <View
@@ -731,8 +711,7 @@ export default function EventRSVPScreen() {
         ) : step === 'payment' ? (
           <>
             <Button
-              title={`Pay ${formatNaira(total)}`}
-              disabled={!canPay}
+              title="Continue with Paystack"
               onPress={() => setStep('confirmation')}
               style={styles.footerButton}
             />
@@ -742,7 +721,11 @@ export default function EventRSVPScreen() {
           </>
         ) : (
           <Button
-            title="Confirm Registration"
+            title={
+              isPaid
+                ? `Pay ${formatNaira(total)} with Paystack`
+                : 'Confirm Registration'
+            }
             disabled={rsvpMutation.isPending}
             loading={rsvpMutation.isPending}
             onPress={async () => {
@@ -757,10 +740,44 @@ export default function EventRSVPScreen() {
                     ...(couponApplied ? { couponCode: appliedCoupon } : {}),
                   },
                 })
+                if (isPaid) {
+                  // Paid: the spot is confirmed only after the Paystack checkout completes.
+                  const ticketId = result.ticketId ?? undefined
+                  if (!result.reference) {
+                    showToast(
+                      'Could not start the payment. Please try again.',
+                      'error',
+                    )
+                    return
+                  }
+                  popup.checkout({
+                    email: email.trim(),
+                    // Prices are in naira. The Paystack library converts to kobo itself.
+                    amount: Math.round(total),
+                    reference: result.reference,
+                    onSuccess: () => {
+                      // The server confirms the payment (webhook), so refetch the event too.
+                      eventsQuery.refetch()
+                      rsvp(event.id)
+                      if (ticketId) setTicket(event.id, ticketId)
+                      setStep('success')
+                      addToCalendarAutomatically(event.id, event.title)
+                    },
+                    onCancel: () =>
+                      showToast(
+                        'Payment was not completed. Your spot is not confirmed yet.',
+                        'info',
+                      ),
+                    onError: () =>
+                      showToast(
+                        'Payment could not be completed. Your spot is not confirmed yet.',
+                        'error',
+                      ),
+                  })
+                  return
+                }
                 rsvp(event.id)
                 if (result.ticketId) setTicket(event.id, result.ticketId)
-                if (result.checkoutUrl)
-                  await Linking.openURL(result.checkoutUrl)
                 setStep('success')
                 addToCalendarAutomatically(event.id, event.title)
               } catch (err) {

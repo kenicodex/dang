@@ -1,9 +1,9 @@
 import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { usePaystack } from 'react-native-paystack-webview'
 
@@ -280,7 +280,8 @@ export default function ChangePlanScreen() {
                 // The server created the pending subscription under this reference; Paystack's webhook confirms it.
                 popup.checkout({
                   email: authEmail,
-                  amount,
+                  // Plan prices are in naira. The Paystack library converts to kobo itself.
+                  amount: Math.round(amount),
                   reference: session.reference,
                   onSuccess: () => {
                     queryClient.invalidateQueries({

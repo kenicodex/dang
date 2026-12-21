@@ -25,7 +25,7 @@ import { toPlanTier } from '@/components/account/billing.data'
 import { useUpdateProfileMutation } from '@/api/hooks/users.hooks'
 import { uploadsApi } from '@/api/services/uploads.service'
 import type { MembershipPlan } from '@/types/subscriptions'
-import { CheckoutWebView } from '@/components/payments/CheckoutWebView'
+import { usePaystack } from 'react-native-paystack-webview'
 import { resetTo } from '@/lib/navigation'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
@@ -89,10 +89,9 @@ export default function PlanStepScreen() {
   // Busy from the moment sign-up starts until the account and payment are done.
   const busy = isPending || paying
   useBlockBackWhile(busy)
-  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>()
-  // Resolves the pending payment when the checkout page closes.
-  const checkoutDone = useRef<((paid: boolean) => void) | null>(null)
-  const checkoutResult = useRef(false)
+  const { popup } = usePaystack()
+  // Set once the account exists, so a retry after a closed checkout does not register again.
+  const accountCreated = useRef(false)
   const showToast = useUIStore((s) => s.showToast)
   const {
     data: tiers = [],
@@ -123,18 +122,26 @@ export default function PlanStepScreen() {
    * Starts the subscription for the chosen plan and opens the in-app checkout.
    * Sign-up is already done, so a cancelled or failed payment does not block it.
    */
-  const payForPlan = async () => {
-    if (!plan) return
+  const payForPlan = async (): Promise<boolean> => {
+    if (!plan || !params.email) return false
     try {
       const session = await startPlan({
         planId: plan.key,
         billingCycle: cycle === 'yearly' ? 'ANNUAL' : 'MONTHLY',
       })
-      // No checkout URL means no payment is due (for example a credit covers it).
-      if (!session?.checkoutUrl) return
+      // No reference means no payment is due (for example a credit covers it).
+      if (!session?.reference) return true
+      const amount = cycle === 'yearly' ? plan.yearly : plan.monthly
       const paid = await new Promise<boolean>((resolve) => {
-        checkoutDone.current = resolve
-        setCheckoutUrl(session.checkoutUrl)
+        popup.checkout({
+          email: params.email!,
+          // Plan prices are in naira. The Paystack library converts to kobo itself.
+          amount: Math.round(amount),
+          reference: session.reference!,
+          onSuccess: () => resolve(true),
+          onCancel: () => resolve(false),
+          onError: () => resolve(false),
+        })
       })
       if (!paid) {
         showToast(
@@ -142,6 +149,7 @@ export default function PlanStepScreen() {
           'info',
         )
       }
+      return paid
     } catch (err) {
       showToast(
         err instanceof ApiError
@@ -149,10 +157,15 @@ export default function PlanStepScreen() {
           : 'Could not start your subscription. You can subscribe later.',
         'error',
       )
+      return false
     }
   }
 
-  const handleContinue = async () => {
+  /**
+   * withPayment: pay for the chosen plan, then send the OTP code step.
+   * Otherwise (limited free trial): no payment, and no OTP code is sent.
+   */
+  const handleContinue = async (withPayment: boolean) => {
     if (!plan) return
     const { firstName, lastName, handle, email, password } = params
     if (!firstName || !lastName || !handle || !email || !password) {
@@ -164,37 +177,54 @@ export default function PlanStepScreen() {
       return
     }
     try {
-      await register({
-        email,
-        password,
-        // The API stores displayName as given, so send the full name, not the handle.
-        displayName: `${firstName} ${lastName}`.trim(),
-        firstName,
-        lastName,
-        termsVersion: TERMS_VERSION,
-        phone: params.phone,
-        industry: params.industry,
-        city: params.city,
-        country: params.country,
-      })
-      if (params.photoUri) {
-        // Register signs the user in, so the photo can go through the upload service now.
-        // A failed photo does not block sign-up; the user can add it from Edit Profile.
-        try {
-          const uploaded = await uploadsApi.uploadImage(
-            params.photoUri,
-            'AVATAR',
-          )
-          await updateProfile({ avatarUploadId: uploaded.uploadId })
-        } catch {
-          showToast(
-            'Your photo could not be saved. Add it from Edit Profile.',
-            'info',
-          )
+      if (!accountCreated.current) {
+        await register({
+          email,
+          password,
+          // The API stores displayName as given, so send the full name, not the handle.
+          displayName: `${firstName} ${lastName}`.trim(),
+          firstName,
+          lastName,
+          termsVersion: TERMS_VERSION,
+          phone: params.phone,
+          industry: params.industry,
+          city: params.city,
+          country: params.country,
+        })
+        accountCreated.current = true
+        if (params.photoUri) {
+          // Register signs the user in, so the photo can go through the upload service now.
+          // A failed photo does not block sign-up; the user can add it from Edit Profile.
+          try {
+            const uploaded = await uploadsApi.uploadImage(
+              params.photoUri,
+              'AVATAR',
+            )
+            await updateProfile({ avatarUploadId: uploaded.uploadId })
+          } catch {
+            showToast(
+              'Your photo could not be saved. Add it from Edit Profile.',
+              'info',
+            )
+          }
         }
       }
+
+      if (!withPayment) {
+        // Trial users have no payment step, but still verify their email.
+        resetTo({
+          pathname: '/(auth)/verify-email-code',
+          params: { firstName, plan: 'Free trial' },
+        })
+        return
+      }
       setPaying(true)
-      await payForPlan().finally(() => setPaying(false))
+      const paid = await payForPlan().finally(() => setPaying(false))
+      if (!paid) {
+        // Closed or failed checkout: stay on the plan screen so the user can try again.
+        return
+      }
+      // Payment completed: only now send the user to the OTP code step.
       resetTo({
         pathname: '/(auth)/verify-email-code',
         params: { firstName, plan: plan.label },
@@ -396,28 +426,23 @@ export default function PlanStepScreen() {
 
         <Button
           title={`Continue with ${plan.label}`}
-          onPress={handleContinue}
+          onPress={() => handleContinue(true)}
           loading={isPending}
           disabled={isPending}
           style={styles.cta}
+        />
+        <Button
+          title="Continue with limited free trial"
+          variant="outline"
+          onPress={() => handleContinue(false)}
+          loading={isPending}
+          disabled={isPending}
+          style={styles.trial}
         />
         <Text style={[styles.cancelNote, { color: theme.textSoft }]}>
           Cancel anytime. Plans auto-renew until cancelled.
         </Text>
       </ScrollView>
-
-      <CheckoutWebView
-        url={checkoutUrl}
-        onClose={(completed) => {
-          setCheckoutUrl(undefined)
-          checkoutResult.current = completed
-        }}
-        // Resolve only after the modal has gone, so the navigation to the code step is not dropped.
-        onDismissed={() => {
-          checkoutDone.current?.(checkoutResult.current)
-          checkoutDone.current = null
-        }}
-      />
     </FlowScreen>
   )
 }
@@ -588,6 +613,9 @@ const styles = StyleSheet.create({
   },
   cta: {
     marginTop: 20,
+  },
+  trial: {
+    marginTop: 12,
   },
   cancelNote: {
     textAlign: 'center',

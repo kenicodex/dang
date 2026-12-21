@@ -295,7 +295,7 @@ export default function CreatePostScreen() {
         }),
       )
       setIsUploading(false)
-      await createPost({
+      const created = await createPost({
         spaceId: communityId,
         contentType: 'TEXT',
         body: content.trim(),
@@ -308,6 +308,7 @@ export default function CreatePostScreen() {
       router.back()
     } catch (err) {
       setIsUploading(false)
+      console.error('[create-post] error', err)
       const message =
         err instanceof ApiError || err instanceof Error
           ? err.message

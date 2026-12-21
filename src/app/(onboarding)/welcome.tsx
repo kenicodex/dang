@@ -11,6 +11,7 @@ import { Text } from '@/components/ui/Text'
 import { useAuthStore } from '@/store/useAuthStore'
 import { colors } from '@/theme/colors'
 import { resetTo } from '@/lib/navigation'
+import { useBlockBackWhile } from '@/hooks/useBlockBackWhile'
 
 const NEXT_STEPS = [
   {
@@ -40,6 +41,9 @@ export default function WelcomeStepScreen() {
   const membership = params.plan
     ? `DANG ${params.plan.replace(/^Dang\s+/i, '')} Member`
     : 'DANG Member'
+
+  // Onboarding is finished and paid for: back must not return to the payment or verification steps.
+  useBlockBackWhile(true)
 
   const goHome = () => resetTo('/(tabs)/home')
 

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Icon } from '@/components/ui/Icon'
@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Avatar } from '@/components/ui/Avatar'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface DrawerItem {
   icon: SymbolViewProps['name']
@@ -64,7 +65,7 @@ export function SideDrawer({
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -145,7 +146,7 @@ export function SideDrawer({
 
         <Pressable style={styles.backdrop} onPress={onClose} />
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -3,7 +3,6 @@ import { useMemo, useRef, useState } from 'react'
 import {
   Animated,
   FlatList,
-  Modal,
   PanResponder,
   Platform,
   Pressable,
@@ -18,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { useImageViewerStore } from '@/store/useImageViewerStore'
+import { AppModal } from '@/components/ui/AppModal'
 
 /** Drag distance (px) past which a release closes the viewer. */
 const DISMISS_DISTANCE = 120
@@ -75,7 +75,7 @@ export function ImageViewerHost() {
   }, [close, drag, height, translateY])
 
   return (
-    <Modal
+    <AppModal
       visible={!!urls}
       transparent
       animationType="fade"
@@ -165,7 +165,7 @@ export function ImageViewerHost() {
           </SafeAreaView>
         </Animated.View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

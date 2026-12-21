@@ -32,7 +32,6 @@ export default function MessagesScreen() {
 
   const { client, userId } = useChatClient()
   const { channels, loading, error, reload } = useChatChannels(client, userId)
-  console.log({ channels })
   const threads = channels.map((channel) => toThreadSummary(channel, userId))
   const personalThreads = threads.filter((t) => t.kind === 'personal')
   const groupThreads = threads.filter((t) => t.kind === 'group')

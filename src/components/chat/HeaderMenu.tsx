@@ -1,10 +1,11 @@
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 import { Text } from '@/components/ui/Text'
 import { shadows } from '@/theme/shadows'
+import { AppModal } from '@/components/ui/AppModal'
 
 export interface HeaderMenuItem {
   icon: SymbolViewProps['name']
@@ -28,7 +29,7 @@ export function HeaderMenu({
 }: HeaderMenuProps) {
   const theme = useTheme()
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -74,7 +75,7 @@ export function HeaderMenu({
           ))}
         </View>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 

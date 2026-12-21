@@ -1,7 +1,6 @@
 import React, { ReactNode, useEffect, useState } from 'react'
 import {
   View,
-  Modal,
   ModalProps,
   Keyboard,
   Pressable,
@@ -11,6 +10,7 @@ import {
 } from 'react-native'
 import { Text } from './Text'
 import { useTheme } from '@/hooks/use-theme'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface SheetProps extends Omit<ModalProps, 'animationType' | 'transparent'> {
   visible: boolean
@@ -52,7 +52,7 @@ export function Sheet({
   }, [])
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -84,7 +84,7 @@ export function Sheet({
           </Pressable>
         </View>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 

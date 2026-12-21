@@ -1,10 +1,11 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 
 import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import { useTheme } from '@/hooks/use-theme'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface DailyCompleteModalProps {
   visible: boolean
@@ -26,7 +27,7 @@ export function DailyCompleteModal({
 }: DailyCompleteModalProps) {
   const theme = useTheme()
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -106,7 +107,7 @@ export function DailyCompleteModal({
           </Pressable>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

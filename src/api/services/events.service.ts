@@ -94,6 +94,8 @@ export interface EventCalendarDay {
 /** Response shape not published. The ticket id and checkout link are read if present. */
 export interface RsvpResult {
   ticketId?: string
+  /** Paystack transaction reference for a paid RSVP, used to open the payment popup. */
+  reference?: string
   checkoutUrl?: string
   [key: string]: unknown
 }
@@ -117,9 +119,13 @@ export interface EventsService {
   attachRecording: (id: string, recordingUrl: string) => Promise<void>
   checkInTicket: (ticketCode: string) => Promise<EventTicket>
   cancelTicket: (ticketId: string, reason: string) => Promise<void>
-  createJoinToken: (
-    id: string,
-  ) => Promise<{ token: string; [key: string]: unknown }>
+  /** The Daily room to join and this member's token. isHost is true for the event host. */
+  createJoinToken: (id: string) => Promise<{
+    token: string
+    roomUrl: string
+    isHost?: boolean
+    [key: string]: unknown
+  }>
 }
 
 /**

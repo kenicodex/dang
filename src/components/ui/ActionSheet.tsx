@@ -1,10 +1,11 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useRef } from 'react'
-import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from './Text'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 export interface ActionSheetAction {
   label: string
@@ -31,7 +32,7 @@ export function ActionSheet({
   const pendingAction = useRef<(() => void) | null>(null)
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -76,7 +77,7 @@ export function ActionSheet({
           </Pressable>
         </SafeAreaView>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 

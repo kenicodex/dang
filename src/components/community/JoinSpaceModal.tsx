@@ -1,4 +1,4 @@
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import { GlassView } from '@/components/ui/GlassView'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { colors } from '@/theme/colors'
 import type { Space } from '@/api/services/spaces.service'
 import { CATEGORY_STYLE } from './spaces.data'
+import { AppModal } from '@/components/ui/AppModal'
 
 const PERKS = [
   'Participate in discussions',
@@ -42,7 +43,7 @@ export function JoinSpaceModal({
     .filter(Boolean)
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       animationType="slide"
       presentationStyle="fullScreen"
@@ -145,7 +146,7 @@ export function JoinSpaceModal({
           />
         </View>
       </SafeAreaView>
-    </Modal>
+    </AppModal>
   )
 }
 

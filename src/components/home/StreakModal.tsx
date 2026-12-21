@@ -1,11 +1,12 @@
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const RAY_COUNT = 16
@@ -25,7 +26,7 @@ export function StreakModal({
 }: StreakModalProps) {
   const theme = useTheme()
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -107,7 +108,7 @@ export function StreakModal({
           </SafeAreaView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

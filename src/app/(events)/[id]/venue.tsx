@@ -4,7 +4,6 @@ import {
   PageLoading,
   PageNotFound,
 } from '@/components/ui/PageStates'
-import { comingSoon } from '@/components/ui/comingSoon'
 import { Image } from 'expo-image'
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -19,6 +18,9 @@ import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { eventStartTime } from '@/lib/events/eventView'
+import { useStartDirectMessage } from '@/api/hooks/chat.hooks'
+import { ApiError } from '@/api/client'
+import { useUIStore } from '@/store/useUIStore'
 
 export default function EventVenueScreen() {
   const theme = useTheme()
@@ -26,6 +28,27 @@ export default function EventVenueScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const eventsQuery = useEvent(id)
   const event = eventsQuery.data
+  const startDirectMessage = useStartDirectMessage()
+  const showToast = useUIStore((s) => s.showToast)
+
+  // Opens a direct chat with the event host, as the profile screen does for members.
+  const messageOrganizer = () => {
+    const hostId = event?.hostId
+    if (!hostId) {
+      showToast('The organizer cannot be messaged for this event.', 'info')
+      return
+    }
+    if (startDirectMessage.isPending) return
+    startDirectMessage.mutate(hostId, {
+      onSuccess: (channel) =>
+        router.push(`/(chat)/thread/${channel.channelId}`),
+      onError: (e) =>
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't start that chat.",
+          'error',
+        ),
+    })
+  }
 
   if (eventsQuery.isPending) return <PageLoading />
   if (eventsQuery.isError) {
@@ -191,6 +214,7 @@ export default function EventVenueScreen() {
               label="Organizer"
               name={event.organizerName}
               phone={event.organizerPhone}
+              onMessage={messageOrganizer}
             />
           )}
           {event.emergencyContactName && (
@@ -239,10 +263,13 @@ function ContactRow({
   label,
   name,
   phone,
+  onMessage,
 }: {
   label: string
   name: string
   phone?: string
+  /** Opens a chat with this contact. The chat button shows only when this is set. */
+  onMessage?: () => void
 }) {
   const theme = useTheme()
   return (
@@ -260,18 +287,20 @@ function ContactRow({
         <Text style={[styles.contactName, { color: theme.text }]}>{name}</Text>
         {phone && <Text style={styles.contactPhone}>{phone}</Text>}
       </View>
-      <Pressable
-        style={styles.chatButton}
-        accessibilityRole="button"
-        accessibilityLabel="Message organizer"
-        onPress={() => comingSoon('Messaging the organizer')}
-      >
-        <Icon
-          name="bubble.left.fill"
-          size={15}
-          tintColor={colors.light.primary[500]}
-        />
-      </Pressable>
+      {onMessage && (
+        <Pressable
+          style={styles.chatButton}
+          accessibilityRole="button"
+          accessibilityLabel={`Message ${label.toLowerCase()}`}
+          onPress={onMessage}
+        >
+          <Icon
+            name="bubble.left.fill"
+            size={15}
+            tintColor={colors.light.primary[500]}
+          />
+        </Pressable>
+      )}
     </View>
   )
 }

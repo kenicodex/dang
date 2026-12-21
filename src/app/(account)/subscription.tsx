@@ -26,7 +26,6 @@ export default function SubscriptionScreen() {
   const { plan: currentPlan } = useCurrentPlan()
 
   const isPaused = status === 'paused'
-  console.log({ currentPlan })
 
   return (
     <SafeAreaView

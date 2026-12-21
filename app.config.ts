@@ -41,11 +41,14 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '28',
+    buildNumber: '29',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
       ITSAppUsesNonExemptEncryption: false,
+      // Keeps the live room's microphone running when the app is in the background.
+      // Without it iOS suspends the call and the mic cuts out.
+      UIBackgroundModes: ['audio'],
       // iOS requires the UIScene lifecycle. Without this manifest the app hits
       // UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption and RCTFatal on launch.
       UIApplicationSceneManifest: {
@@ -70,7 +73,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
-    versionCode: 28,
+    versionCode: 29,
   },
   web: {
     output: 'static',

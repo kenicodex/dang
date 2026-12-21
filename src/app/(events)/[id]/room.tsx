@@ -5,16 +5,22 @@ import {
   PageNotFound,
 } from '@/components/ui/PageStates'
 import { comingSoon } from '@/components/ui/comingSoon'
-import { useState } from 'react'
-import { Image } from 'expo-image'
+import { useEffect, useState } from 'react'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, StyleSheet, View } from 'react-native'
+import {
+  FlatList,
+  Linking,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native'
+import { DailyMediaView } from '@daily-co/react-native-daily-js'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import {
   useCreateJoinToken,
@@ -25,7 +31,17 @@ import { ApiError } from '@/api/client'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import type { EventParticipant } from '@/types/events'
-import { eventStartDate, eventStartTime } from '@/lib/events/eventView'
+import {
+  eventStart,
+  eventStartDate,
+  eventStartTime,
+} from '@/lib/events/eventView'
+import { EventWaitingRoom } from '@/components/events/EventWaitingRoom'
+import { initialsOf } from '@/lib/initials'
+import { useEventCall, type CallSession } from '@/lib/eventCall'
+import { useAuthStore } from '@/store/useAuthStore'
+import { FloatingEmoji } from '@/components/live/FloatingEmoji'
+import { Sheet } from '@/components/ui/Sheet'
 
 type RoomState = 'waiting' | 'live' | 'ended'
 
@@ -35,9 +51,8 @@ export default function EventRoomScreen() {
   const eventsQuery = useEvent(id)
   const event = eventsQuery.data
   const [state, setState] = useState<RoomState>('waiting')
-  const [muted, setMuted] = useState(true)
-  const [cameraOn, setCameraOn] = useState(false)
-  const [handRaised, setHandRaised] = useState(false)
+  // The Daily room and token from the join call. Set when the member joins.
+  const [session, setSession] = useState<CallSession | null>(null)
   const joinTokenMutation = useCreateJoinToken()
   const recordViewMutation = useRecordRecordingView()
   const showToast = useUIStore((s) => s.showToast)
@@ -60,79 +75,15 @@ export default function EventRoomScreen() {
   // No API endpoint yet for a live participant roster beyond event.participants.
   const participants = event.participants ?? []
   const host = participants.find((p) => p.isHost)
-  const others = participants.filter((p) => p.id !== host?.id)
   const joinedCount = participants.length
 
   if (state === 'live') {
     return (
-      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-        <View style={styles.liveTopBar}>
-          <Pressable
-            style={styles.circleButtonDark}
-            onPress={() => setState('ended')}
-          >
-            <Icon
-              name="xmark"
-              size={16}
-              tintColor={colors.light.neutral.white}
-            />
-          </Pressable>
-          <View style={styles.liveTopRight}>
-            <View style={styles.countPill}>
-              <Icon
-                name="person.2.fill"
-                size={11}
-                tintColor={colors.light.neutral.white}
-              />
-              <Text style={styles.countPillText}>{joinedCount}</Text>
-            </View>
-            <View style={styles.livePill}>
-              <View
-                style={[styles.liveDot, { backgroundColor: theme.surface }]}
-              />
-              <Text style={styles.livePillText}>LIVE</Text>
-            </View>
-          </View>
-        </View>
-
-        <Text style={styles.liveTitle}>{event.title}</Text>
-
-        <View style={styles.grid}>
-          {host && <ParticipantTile participant={host} big />}
-          {others.map((p) => (
-            <ParticipantTile key={p.id} participant={p} />
-          ))}
-        </View>
-
-        <View style={styles.toolbar}>
-          <ToolbarButton
-            icon={muted ? 'mic.slash.fill' : 'mic.fill'}
-            label={muted ? 'Unmute' : 'Mute'}
-            active={muted}
-            onPress={() => setMuted((v) => !v)}
-          />
-          <ToolbarButton
-            icon={cameraOn ? 'video.fill' : 'video.slash.fill'}
-            label="Camera"
-            active={!cameraOn}
-            onPress={() => setCameraOn((v) => !v)}
-          />
-          <ToolbarButton
-            icon="hand.raised.fill"
-            label="Hand"
-            active={handRaised}
-            onPress={() => setHandRaised((v) => !v)}
-          />
-          <ToolbarButton icon="bubble.left.fill" label="Chat" />
-          <ToolbarButton icon="person.2.fill" label="People" />
-          <ToolbarButton
-            icon="phone.down.fill"
-            label="Leave"
-            danger
-            onPress={() => setState('ended')}
-          />
-        </View>
-      </SafeAreaView>
+      <LiveRoom
+        event={event}
+        session={session}
+        onLeave={() => setState('ended')}
+      />
     )
   }
 
@@ -160,9 +111,7 @@ export default function EventRoomScreen() {
               tintColor={colors.light.primary[300]}
             />
           </View>
-          <Text variant="h2" style={styles.whiteTitle}>
-            Session Ended
-          </Text>
+          <Text style={styles.endedTitle}>Session Ended</Text>
           <Text style={styles.mutedTitle}>{event.title}</Text>
           <Text style={styles.mutedSubtitle}>
             {eventStartDate(event)} · {eventStartTime(event)}
@@ -171,7 +120,16 @@ export default function EventRoomScreen() {
           <View style={styles.infoCard}>
             <Text style={styles.infoCardLabel}>Host</Text>
             <View style={styles.hostRow}>
-              <Avatar initials={host?.initials ?? ''} size="sm" />
+              <View
+                style={[
+                  styles.hostAvatar,
+                  { backgroundColor: host?.color ?? '#6660E0' },
+                ]}
+              >
+                <Text style={styles.hostAvatarText}>
+                  {host?.initials ?? ''}
+                </Text>
+              </View>
               <View>
                 <Text style={styles.whiteBold}>{event.host ?? host?.name}</Text>
                 <View style={styles.statusRow}>
@@ -192,19 +150,22 @@ export default function EventRoomScreen() {
         </View>
 
         <View style={styles.endedFooter}>
-          <Button
+          <RoomButton
             title="Watch Recording"
-            variant="outline"
-            style={[styles.leaveButton, { backgroundColor: theme.surface }]}
-            textStyle={styles.whiteText}
             onPress={() => {
               recordViewMutation.mutate(id)
-              comingSoon('Recording playback')
+              if (event.recordingUrl) {
+                void Linking.openURL(event.recordingUrl).catch(() =>
+                  showToast("Couldn't open the recording.", 'error'),
+                )
+              } else {
+                showToast('The recording is not ready yet.', 'info')
+              }
             }}
           />
-          <Button
+          <RoomButton
             title="View Discussion"
-            style={styles.joinButton}
+            filled
             onPress={() => comingSoon('Discussions')}
           />
         </View>
@@ -212,85 +173,63 @@ export default function EventRoomScreen() {
     )
   }
 
+  const joinNow = () =>
+    joinTokenMutation.mutate(id, {
+      onSuccess: (res) => {
+        setSession({
+          roomUrl: res.roomUrl,
+          token: res.token,
+          isHost: !!res.isHost,
+        })
+        setState('live')
+      },
+      onError: (e) =>
+        showToast(
+          e instanceof ApiError ? e.message : "Couldn't join the livestream.",
+          'error',
+        ),
+    })
+
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
-      <View style={styles.topBarSimple}>
-        <Pressable
-          style={styles.circleButtonDark}
-          onPress={() => router.back()}
-        >
-          <Icon
-            name="chevron.left"
-            size={18}
-            tintColor={colors.light.neutral.white}
-          />
-        </Pressable>
-      </View>
+    <EventWaitingRoom
+      title={event.title}
+      hostName={event.host ?? host?.name ?? 'Host'}
+      dateLabel={`${eventStartDate(event)} · ${eventStartTime(event)}`}
+      startsAt={eventStart(event)}
+      participants={participants}
+      joining={joinTokenMutation.isPending}
+      onJoin={joinNow}
+      onLeave={() => router.back()}
+    />
+  )
+}
 
-      <View style={styles.centerBody}>
-        <View style={styles.iconCircle}>
-          <Icon
-            name="video.fill"
-            size={30}
-            tintColor={colors.light.primary[300]}
-          />
-        </View>
-        <Text variant="h2" style={styles.whiteTitle}>
-          Waiting Room
-        </Text>
-        <Text style={styles.mutedTitle}>{event.title}</Text>
-        <Text style={styles.mutedSubtitle}>
-          The host will let you in shortly
-        </Text>
-
-        <View style={styles.infoCard}>
-          <Text style={styles.infoCardLabel}>Host</Text>
-          <View style={styles.hostRow}>
-            <Avatar initials={host?.initials ?? ''} size="sm" />
-            <View>
-              <Text style={styles.whiteBold}>{event.host ?? host?.name}</Text>
-              <View style={styles.statusRow}>
-                <View style={styles.liveDotSmall} />
-                <Text style={styles.liveNowText}>Live now</Text>
-              </View>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.infoCard}>
-          <View style={styles.participantsHeaderRow}>
-            <Text style={styles.infoCardLabel}>Participants</Text>
-            <Text style={styles.infoCardValue}>{joinedCount} joined</Text>
-          </View>
-          <ParticipantAvatarRow participants={participants} />
-        </View>
-      </View>
-
-      <View style={styles.footer}>
-        <Button
-          title="Leave"
-          style={[styles.leaveButton, { backgroundColor: theme.surface }]}
-          onPress={() => router.back()}
-        />
-        <Button
-          title="▷ Join Now"
-          style={styles.joinButton}
-          loading={joinTokenMutation.isPending}
-          onPress={() =>
-            joinTokenMutation.mutate(id, {
-              onSuccess: () => setState('live'),
-              onError: (e) =>
-                showToast(
-                  e instanceof ApiError
-                    ? e.message
-                    : "Couldn't join the livestream.",
-                  'error',
-                ),
-            })
-          }
-        />
-      </View>
-    </SafeAreaView>
+/** A plain pill button with its own colours. The shared Button paints its variant background over custom styles. */
+function RoomButton({
+  title,
+  onPress,
+  filled,
+  disabled,
+}: {
+  title: string
+  onPress: () => void
+  filled?: boolean
+  disabled?: boolean
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={[
+        styles.roomButton,
+        filled ? styles.roomButtonFilled : styles.roomButtonGhost,
+        disabled && styles.roomButtonDisabled,
+      ]}
+    >
+      <Text style={styles.roomButtonText}>{title}</Text>
+    </Pressable>
   )
 }
 
@@ -314,52 +253,339 @@ function ParticipantAvatarRow({
           <Text style={styles.avatarInitials}>{p.initials}</Text>
         </View>
       ))}
-      <View
-        style={[styles.avatarWrap, styles.avatarOverlap, styles.avatarOverflow]}
-      >
-        <Text style={styles.avatarOverflowText}>+12</Text>
-      </View>
+      {participants.length > visible.length && (
+        <View
+          style={[
+            styles.avatarWrap,
+            styles.avatarOverlap,
+            styles.avatarOverflow,
+          ]}
+        >
+          <Text style={styles.avatarOverflowText}>
+            +{participants.length - visible.length}
+          </Text>
+        </View>
+      )}
     </View>
   )
 }
 
-function ParticipantTile({
-  participant,
-  big,
+const REACTIONS = ['👍', '❤️', '👏', '🎉']
+
+/**
+ * The live event room, joined to Daily. Mic, camera, hand, chat, reactions,
+ * the people list and leaving all go through useEventCall.
+ */
+function LiveRoom({
+  event,
+  session,
+  onLeave,
 }: {
-  participant: EventParticipant
-  big?: boolean
+  event: { title: string }
+  session: CallSession | null
+  onLeave: () => void
 }) {
   const theme = useTheme()
+  const showToast = useUIStore((s) => s.showToast)
+  // My name as the app knows it: shown to others and on my chat and reactions.
+  const myName = useAuthStore((s) => {
+    const u = s.user
+    return u
+      ? [u.firstName, u.lastName].filter(Boolean).join(' ') || undefined
+      : undefined
+  })
+  const call = useEventCall(session, onLeave, myName)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [peopleOpen, setPeopleOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  // Chat lines seen while the chat sheet was open. The rest are unread.
+  const [seenChat, setSeenChat] = useState(0)
+  const unread = chatOpen ? 0 : Math.max(0, call.chat.length - seenChat)
+  const raisedCount = call.members.filter((m) => m.hand).length
+
+  // Everything in the chat counts as read when the sheet opens or closes.
+  const openChat = () => {
+    setSeenChat(call.chat.length)
+    setChatOpen(true)
+  }
+  const closeChat = () => {
+    setSeenChat(call.chat.length)
+    setChatOpen(false)
+  }
+
+  // Surfaces call errors (for example a dropped connection) as toasts.
+  const { error, clearError } = call
+  useEffect(() => {
+    if (error) {
+      showToast(error, 'error')
+      clearError()
+    }
+  }, [error, clearError, showToast])
+
+  // Shows a message from an action, if it failed.
+  const report = (message: string | null) => {
+    if (message) showToast(message, 'error')
+  }
+
+  const sendDraft = () => {
+    const text = draft.trim()
+    if (!text) return
+    report(call.sendChat(text))
+    setDraft('')
+  }
+
+  const leave = () => {
+    call.leave()
+    onLeave()
+  }
+
   return (
-    <View style={[styles.tile, big && styles.tileBig]}>
-      {participant.avatarUrl ? (
-        <Image
-          source={{ uri: participant.avatarUrl }}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-        />
-      ) : (
-        <View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.tileFallback,
-            { backgroundColor: participant.color },
-          ]}
-        >
-          <Text style={styles.tileInitials}>{participant.initials}</Text>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <View style={styles.liveTopBar}>
+        <Pressable style={styles.circleButtonDark} onPress={leave}>
+          <Icon name="xmark" size={16} tintColor={colors.light.neutral.white} />
+        </Pressable>
+        <View style={styles.liveTopRight}>
+          <Pressable
+            style={styles.countPill}
+            onPress={() => setPeopleOpen(true)}
+          >
+            <Icon
+              name="person.2.fill"
+              size={11}
+              tintColor={colors.light.neutral.white}
+            />
+            <Text style={styles.countPillText}>{call.members.length}</Text>
+          </Pressable>
+          {raisedCount > 0 && (
+            <View style={styles.countPill}>
+              <Icon
+                name="hand.raised.fill"
+                size={11}
+                tintColor={colors.light.neutral.white}
+              />
+              <Text style={styles.countPillText}>{raisedCount}</Text>
+            </View>
+          )}
+          <View style={styles.livePill}>
+            <View
+              style={[styles.liveDot, { backgroundColor: theme.surface }]}
+            />
+            <Text style={styles.livePillText}>LIVE</Text>
+          </View>
         </View>
-      )}
-      <View style={styles.tileNameBadge}>
-        <Text style={styles.tileNameText} numberOfLines={1}>
-          {participant.name}
-          {participant.isHost ? ' · Host' : ''}
-        </Text>
       </View>
-      <View style={styles.tileMicBadge}>
-        <Icon name="mic.slash.fill" size={11} tintColor={theme.danger} />
+
+      <Text style={styles.liveTitle}>{event.title}</Text>
+
+      {call.members
+        .filter((m) => m.screenTrack)
+        .map((m) => (
+          <View key={`screen-${m.id}`} style={styles.screenShare}>
+            <DailyMediaView
+              videoTrack={m.screenTrack}
+              audioTrack={null}
+              objectFit="contain"
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.tileNameBadge}>
+              <Text style={styles.tileNameText}>
+                {m.isLocal ? 'You are' : `${m.name} is`} sharing
+              </Text>
+            </View>
+          </View>
+        ))}
+
+      {/* flex: 1 gives the people grid the space between the title and the toolbar. */}
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.grid}>
+        {call.members.length === 0 ? (
+          <Text style={styles.mutedSubtitle}>Connecting…</Text>
+        ) : (
+          call.members.map((m) => (
+            <View key={m.id} style={styles.tile}>
+              {m.hand && (
+                <View style={styles.handBadge}>
+                  <Icon name="hand.raised.fill" size={13} tintColor="#111827" />
+                </View>
+              )}
+              {m.videoTrack ? (
+                <DailyMediaView
+                  videoTrack={m.videoTrack}
+                  audioTrack={null}
+                  mirror={m.isLocal}
+                  objectFit="cover"
+                  style={StyleSheet.absoluteFill}
+                />
+              ) : (
+                <View style={[StyleSheet.absoluteFill, styles.tileFallback]}>
+                  <Text style={styles.tileInitials}>{initialsOf(m.name)}</Text>
+                </View>
+              )}
+              <View style={styles.tileNameBadge}>
+                <Text style={styles.tileNameText} numberOfLines={1}>
+                  {m.name}
+                  {m.isOwner ? ' · Host' : ''}
+                  {m.hand ? ' ✋' : ''}
+                </Text>
+              </View>
+              {m.muted && (
+                <View style={styles.tileMicBadge}>
+                  <Icon
+                    name="mic.slash.fill"
+                    size={11}
+                    tintColor={theme.danger}
+                  />
+                </View>
+              )}
+            </View>
+          ))
+        )}
+      </ScrollView>
+
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {call.floaters.map((f) => (
+          <FloatingEmoji
+            key={f.key}
+            emoji={f.emoji}
+            left={f.left}
+            onDone={() => call.removeFloater(f.key)}
+          />
+        ))}
       </View>
-    </View>
+
+      <View style={styles.toolbar}>
+        <ToolbarButton
+          icon={call.micOn ? 'mic.fill' : 'mic.slash.fill'}
+          label={call.micOn ? 'Mute' : 'Unmute'}
+          active={!call.micOn}
+          onPress={() => void call.toggleMic().then(report)}
+        />
+        <ToolbarButton
+          icon={call.cameraOn ? 'video.fill' : 'video.slash.fill'}
+          label="Camera"
+          active={!call.cameraOn}
+          onPress={() => report(call.toggleCamera())}
+        />
+        <ToolbarButton
+          icon="hand.raised.fill"
+          label="Hand"
+          active={call.handRaised}
+          onPress={() => void call.toggleHand().then(report)}
+        />
+        <ToolbarButton
+          icon="bubble.left.fill"
+          label="Chat"
+          badge={unread}
+          onPress={openChat}
+        />
+        <ToolbarButton
+          icon="display"
+          label="Share screen"
+          active={call.members.some((m) => m.isLocal && m.screenTrack)}
+          onPress={() => report(call.toggleScreenShare())}
+        />
+        <ToolbarButton
+          icon="person.2.fill"
+          label="People"
+          onPress={() => setPeopleOpen(true)}
+        />
+        <ToolbarButton
+          icon="phone.down.fill"
+          label="Leave"
+          danger
+          onPress={leave}
+        />
+      </View>
+
+      <Sheet visible={chatOpen} onClose={closeChat} title="Live chat">
+        <FlatList
+          data={call.chat}
+          keyExtractor={(item) => item.id}
+          // Capped so the reactions row and the input below always fit in the sheet.
+          style={{ maxHeight: 260 }}
+          ListEmptyComponent={
+            <Text style={[styles.sheetMuted, { color: theme.textSoft }]}>
+              No messages yet
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <View style={{ paddingVertical: 6 }}>
+              <Text style={[styles.sheetBold, { color: theme.text }]}>
+                {item.mine ? 'You' : item.name}
+              </Text>
+              <Text style={[styles.sheetText, { color: theme.text }]}>
+                {item.text}
+              </Text>
+            </View>
+          )}
+        />
+        <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 6 }}>
+          {REACTIONS.map((emoji) => (
+            <Pressable
+              key={emoji}
+              onPress={() => report(call.sendReaction(emoji))}
+              accessibilityRole="button"
+              accessibilityLabel={`Send ${emoji} reaction`}
+            >
+              <Text style={{ fontSize: 22 }}>{emoji}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Say something"
+            placeholderTextColor={theme.textSoft}
+            onSubmitEditing={sendDraft}
+            style={{
+              flex: 1,
+              color: theme.text,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: theme.backgroundElement,
+              borderRadius: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+            }}
+          />
+          <Pressable onPress={sendDraft} disabled={!draft.trim()}>
+            <Text style={[styles.sheetBold, { color: theme.text }]}>Send</Text>
+          </Pressable>
+        </View>
+      </Sheet>
+
+      <Sheet
+        visible={peopleOpen}
+        onClose={() => setPeopleOpen(false)}
+        title={`People · ${call.members.length}`}
+      >
+        {call.members.map((m) => (
+          <View
+            key={m.id}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingVertical: 8,
+            }}
+          >
+            <Text style={[styles.sheetBold, { color: theme.text }]}>
+              {m.name}
+              {m.isOwner ? ' · Host' : ''}
+              {m.hand ? ' ✋' : ''}
+            </Text>
+            {session?.isHost && !m.isLocal && !m.muted && (
+              <Pressable onPress={() => report(call.muteMember(m.id))}>
+                <Text style={[styles.sheetText, { color: theme.text }]}>
+                  Mute
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        ))}
+      </Sheet>
+    </SafeAreaView>
   )
 }
 
@@ -368,16 +594,24 @@ function ToolbarButton({
   label,
   active,
   danger,
+  badge,
   onPress,
 }: {
   icon: SymbolViewProps['name']
   label: string
   active?: boolean
   danger?: boolean
+  /** A count shown on the corner, for example unread chat messages. */
+  badge?: number
   onPress?: () => void
 }) {
   return (
-    <Pressable style={styles.toolbarButton} onPress={onPress}>
+    <Pressable
+      style={styles.toolbarButton}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <View
         style={[
           styles.toolbarIconWrap,
@@ -386,6 +620,11 @@ function ToolbarButton({
         ]}
       >
         <Icon name={icon} size={17} tintColor={colors.light.neutral.white} />
+        {!!badge && badge > 0 && (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text>
+          </View>
+        )}
       </View>
     </Pressable>
   )
@@ -483,6 +722,25 @@ const styles = StyleSheet.create({
   liveNowText: {
     fontSize: 12,
     color: '#34D399',
+  },
+  endedTitle: {
+    color: colors.light.neutral.white,
+    fontSize: 24,
+    fontWeight: '600',
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  hostAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hostAvatarText: {
+    color: colors.light.neutral.white,
+    fontSize: 13,
+    fontWeight: '700',
   },
   endedDot: {
     width: 6,
@@ -611,9 +869,76 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 8,
   },
+  screenShare: {
+    height: 220,
+    marginHorizontal: 16,
+    marginBottom: 10,
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: '#000000',
+  },
+  roomButton: {
+    flex: 1,
+    height: 52,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roomButtonFilled: {
+    backgroundColor: colors.light.primary[500],
+  },
+  roomButtonGhost: {
+    backgroundColor: 'rgba(255,255,255,0.14)',
+  },
+  roomButtonDisabled: {
+    opacity: 0.6,
+  },
+  roomButtonText: {
+    color: colors.light.neutral.white,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  sheetBold: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  sheetText: {
+    fontSize: 15,
+  },
+  sheetMuted: {
+    fontSize: 13,
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.light.neutral.white,
+  },
+  handBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#FBBF24',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tile: {
     width: '48%',
-    aspectRatio: 1,
+    height: 180,
     borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: '#1A1A24',

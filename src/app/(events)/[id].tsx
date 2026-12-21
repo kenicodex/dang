@@ -29,12 +29,13 @@ import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import {
   eventDurationLabel,
+  eventEndTime,
   eventImageUrl,
   eventIsVirtual,
   eventPriceLabel,
   eventStartDate,
-  eventEndTime,
   eventStartTime,
+  viewerIsGoing,
 } from '@/lib/events/eventView'
 import { initialsOf } from '@/lib/initials'
 import { useEventsStore } from '@/store'
@@ -75,7 +76,8 @@ export default function EventDetailScreen() {
     )
   }
 
-  const isGoing = rsvpedEventIds.includes(event.id)
+  // The server's ticket counts too, so a paid or confirmed RSVP never shows RSVP again.
+  const isGoing = rsvpedEventIds.includes(event.id) || viewerIsGoing(event)
   const capacity = event.capacity ?? 0
   // null means unlimited seats: no sold-out state and no progress bar.
   const unlimited = event.seatsRemaining === null
@@ -486,25 +488,34 @@ export default function EventDetailScreen() {
           { backgroundColor: theme.bg },
         ]}
       >
-        <Button
-          title={
-            isGoing
-              ? "✓ You're Going"
-              : isFull
-                ? onWaitlist
-                  ? 'Leave waitlist'
-                  : 'Join waitlist'
-                : 'RSVP Now'
-          }
-          variant={isGoing ? 'outline' : 'primary'}
-          style={styles.footerButton}
-          loading={waitlistMutation.isPending}
-          onPress={() =>
-            isFull
-              ? toggleWaitlist()
-              : router.push(`/(events)/${event.id}/rsvp`)
-          }
-        />
+        {/* Attendees with a live room get the room; everyone else sees RSVP. */}
+        {isGoing && event.hasLiveRoom ? (
+          <Button
+            title="Join live room"
+            style={styles.footerButton}
+            onPress={() => router.push(`/(events)/${event.id}/room`)}
+          />
+        ) : (
+          <Button
+            title={
+              isGoing
+                ? "✓ You're Going"
+                : isFull
+                  ? onWaitlist
+                    ? 'Leave waitlist'
+                    : 'Join waitlist'
+                  : 'RSVP Now'
+            }
+            variant={isGoing ? 'outline' : 'primary'}
+            style={styles.footerButton}
+            loading={waitlistMutation.isPending}
+            onPress={() =>
+              isFull
+                ? toggleWaitlist()
+                : router.push(`/(events)/${event.id}/rsvp`)
+            }
+          />
+        )}
         <Pressable
           style={styles.locationButton}
           onPress={toggleSave}

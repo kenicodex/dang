@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 
 import { Avatar } from '@/components/ui/Avatar'
@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
 import { initialsOf } from '@/lib/initials'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface DeleteMessageModalProps {
   visible: boolean
@@ -28,7 +29,7 @@ export function DeleteMessageModal({
 }: DeleteMessageModalProps) {
   const theme = useTheme()
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="fade"
@@ -88,7 +89,7 @@ export function DeleteMessageModal({
           </Pressable>
         </Pressable>
       </Pressable>
-    </Modal>
+    </AppModal>
   )
 }
 

@@ -110,7 +110,6 @@ export default function HomeScreen() {
     isFetchingNextPage,
   } = useFeed({ sort: 'NEW' })
   const { data: following = [] } = useFollowing(user?.id ?? '')
-  console.log({ feedPage })
   const authorIds = useMemo(
     () =>
       (feedPage?.items ?? [])

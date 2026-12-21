@@ -348,7 +348,6 @@ function NotificationGroup({
   items: NotificationItem[]
   onRowPress: (item: NotificationItem) => void
 }) {
-  console.log({ items })
   if (items.length === 0) return null
   return (
     <View>

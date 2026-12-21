@@ -1,5 +1,5 @@
 import { useTheme } from '@/hooks/use-theme'
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 
 import { Button } from '@/components/ui/Button'
@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Text } from '@/components/ui/Text'
 import type { AuthUser } from '@/types/auth'
 import { colors } from '@/theme/colors'
+import { AppModal } from '@/components/ui/AppModal'
 
 interface SetupItem {
   key: string
@@ -76,7 +77,7 @@ export function ProfileSetupSheet({
   }
 
   return (
-    <Modal
+    <AppModal
       visible={visible}
       transparent
       animationType="slide"
@@ -176,7 +177,7 @@ export function ProfileSetupSheet({
           </ScrollView>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   )
 }
 

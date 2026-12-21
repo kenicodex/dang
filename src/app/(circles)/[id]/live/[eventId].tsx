@@ -1,5 +1,15 @@
 import { useTheme } from '@/hooks/use-theme'
 import {
+  DailyMediaView,
+  type DailyCall,
+  type DailyParticipant,
+} from '@daily-co/react-native-daily-js'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import {
+  getRecordingPermissionsAsync,
+  requestRecordingPermissionsAsync,
+} from 'expo-audio'
+import {
   useEffect,
   useMemo,
   useRef,
@@ -7,6 +17,7 @@ import {
   type ComponentProps,
 } from 'react'
 import {
+  Animated,
   FlatList,
   Pressable,
   ScrollView,
@@ -15,12 +26,6 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useLocalSearchParams, useRouter } from 'expo-router'
-import {
-  DailyMediaView,
-  type DailyCall,
-  type DailyParticipant,
-} from '@daily-co/react-native-daily-js'
 
 import { ApiError } from '@/api/client'
 import {
@@ -45,8 +50,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { Sheet } from '@/components/ui/Sheet'
 import { Text } from '@/components/ui/Text'
-import { initialsOf } from '@/lib/initials'
 import { loadDaily } from '@/lib/daily'
+import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useUIStore } from '@/store'
 
 // The live room is a dark stage, so it uses fixed colours rather than the app theme.
@@ -61,8 +66,12 @@ const ROOM = {
 }
 
 let messageSeq = 0
-/** Unique id for a chat line sent from this device. */
-const nextMessageId = () => `${messageSeq++}`
+/**
+ * Unique id for a chat line. Every device counts from 0, so a plain counter collides
+ * across members; the random part keeps ids unique room-wide (they are list keys).
+ */
+const nextMessageId = () =>
+  `${Date.now()}-${messageSeq++}-${Math.random().toString(36).slice(2, 8)}`
 
 type Role = 'Host' | 'Speaker' | 'Listener'
 type Filter = 'all' | 'speakers' | 'listeners'
@@ -132,6 +141,94 @@ function toRoomMember(p: DailyParticipant): RoomMember {
   }
 }
 
+/**
+ * Turns an app-message payload into a chat line, or null if it is not chat.
+ * Two shapes arrive: ours ({ type: 'chat', id, name, text }) and the one other
+ * clients send ({ event: 'chat-msg', message, name, date, room }).
+ */
+function parseChatLine(raw: unknown, fromId?: string): ChatLine | null {
+  if (!raw || typeof raw !== 'object') return null
+  const d = raw as Record<string, unknown>
+  let text: unknown
+  let id: unknown
+  if (d.type === 'chat') {
+    text = d.text
+    id = d.id
+  } else if (d.kind === 'chat') {
+    // { kind: 'chat', id, text, authorName, sentAt, audience }
+    text = d.text
+    id = d.id
+    if (typeof d.authorName === 'string') d.name = d.authorName
+  } else if (d.event === 'chat-msg') {
+    text = d.message
+    id = `${fromId ?? 'anon'}-${String(d.date ?? Date.now())}`
+  } else {
+    return null
+  }
+  if (typeof text !== 'string' || !text.trim()) return null
+  const name = typeof d.name === 'string' && d.name.trim() ? d.name : 'Member'
+  return {
+    id: typeof id === 'string' && id ? id : `${Date.now()}-${Math.random()}`,
+    name,
+    text,
+    mine: false,
+  }
+}
+
+/** One emoji that drifts up the screen and fades out, then reports it is done. */
+function FloatingEmoji({
+  emoji,
+  left,
+  onDone,
+}: {
+  emoji: string
+  left: `${number}%`
+  onDone: () => void
+}) {
+  // Created once; the interpolations are built with it so render never reads a ref.
+  const [anim] = useState(() => {
+    const progress = new Animated.Value(0)
+    return {
+      progress,
+      opacity: progress.interpolate({
+        inputRange: [0, 0.7, 1],
+        outputRange: [1, 1, 0],
+      }),
+      translateY: progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [0, -280],
+      }),
+    }
+  })
+  useEffect(() => {
+    const run = Animated.timing(anim.progress, {
+      toValue: 1,
+      duration: 2400,
+      useNativeDriver: true,
+    })
+    run.start(({ finished }) => {
+      if (finished) onDone()
+    })
+    return () => run.stop()
+    // Runs once per emoji; onDone is stable enough for a one-shot animation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <Animated.Text
+      style={{
+        position: 'absolute',
+        bottom: 170,
+        left,
+        fontSize: 34,
+        opacity: anim.opacity,
+        transform: [{ translateY: anim.translateY }],
+      }}
+    >
+      {emoji}
+    </Animated.Text>
+  )
+}
+
 export default function LiveRoomScreen() {
   const theme = useTheme()
   const router = useRouter()
@@ -176,6 +273,21 @@ export default function LiveRoomScreen() {
   const [facing, setFacing] = useState<'user' | 'environment'>('user')
   const [chat, setChat] = useState<ChatLine[]>([])
   const [draft, setDraft] = useState('')
+  // Reactions drifting up the screen. Each removes itself when its animation ends.
+  const [floaters, setFloaters] = useState<
+    { key: string; emoji: string; left: `${number}%` }[]
+  >([])
+  const addFloater = (emoji: string) =>
+    setFloaters((prev) => [
+      ...prev.slice(-19),
+      {
+        key: `${Date.now()}-${Math.random()}`,
+        emoji,
+        left: `${10 + Math.round(Math.random() * 70)}%` as const,
+      },
+    ])
+  const removeFloater = (key: string) =>
+    setFloaters((prev) => prev.filter((f) => f.key !== key))
   // Session ids of members whose hand is up. Shared with everyone over the call.
   const [raisedIds, setRaisedIds] = useState<Set<string>>(() => new Set())
 
@@ -273,7 +385,10 @@ export default function LiveRoomScreen() {
         }
 
         const call = Daily.createCallObject({
-          audioSource: session.isHost,
+          // Always true: Daily refuses to unmute a call created with audioSource false,
+          // so a listener invited to speak could never turn the mic on. Listeners still
+          // join muted (startAudioOff below), and Daily only sends audio for speakers.
+          audioSource: true,
           // The camera is available to turn on; it starts off (see startVideoOff below).
           videoSource: true,
         })
@@ -282,6 +397,18 @@ export default function LiveRoomScreen() {
         const sync = () => {
           const all = Object.values(call.participants())
           setMembers(all.map(toRoomMember))
+          // Hands are shared through each participant's userData (Daily's hand-raising pattern).
+          setRaisedIds(
+            new Set(
+              all
+                .filter(
+                  (p) =>
+                    (p.userData as { handRaised?: boolean } | undefined)
+                      ?.handRaised,
+                )
+                .map((p) => p.session_id),
+            ),
+          )
           const me = all.find((p) => p.local)
           if (me) {
             setMicOn(!!me.audio)
@@ -312,18 +439,6 @@ export default function LiveRoomScreen() {
                 muted?: boolean
               }
             | undefined
-          console.log('[DEBUG] app-message received', data, event.fromId)
-          if (data?.type === 'hand' && event.fromId) {
-            const from = event.fromId
-            const up = !!data.raised
-            setRaisedIds((prev) => {
-              const next = new Set(prev)
-              if (up) next.add(from)
-              else next.delete(from)
-              return next
-            })
-            return
-          }
           if (data?.type === 'mute' && data.target) {
             const me = callRef.current?.participants().local?.session_id
             if (data.target === me) {
@@ -349,16 +464,16 @@ export default function LiveRoomScreen() {
             }
             return
           }
-          if (data?.type !== 'chat' || !data.text) return
-          setChat((prev) => [
-            ...prev,
-            {
-              id: data.id ?? `${Date.now()}`,
-              name: data.name ?? 'Member',
-              text: data.text ?? '',
-              mine: false,
-            },
-          ])
+          // Reactions float over the screen; they are not added to the chat.
+          const reaction = event.data as
+            { kind?: string; emoji?: unknown } | undefined
+          if (reaction?.kind === 'reaction') {
+            if (typeof reaction.emoji === 'string') addFloater(reaction.emoji)
+            return
+          }
+          const line = parseChatLine(event.data, event.fromId)
+          if (!line) return
+          setChat((prev) => [...prev, line])
         })
         call.on('error', (e: { errorMsg?: string }) => {
           showToast(
@@ -397,11 +512,29 @@ export default function LiveRoomScreen() {
   }, [id, eventId])
 
   // Speakers and the host control their mic. Listeners raise a hand instead.
-  const toggleMic = () => {
+  // Unmuting needs microphone permission first. Muting never does.
+  const toggleMic = async () => {
+    const call = callRef.current
+    if (!call) return
     const next = !micOn
-    setMicOn(next)
-    setLocalMuted(!next)
-    void callRef.current?.setLocalAudio(next)
+    if (next) {
+      let perm = await getRecordingPermissionsAsync()
+      if (!perm.granted) {
+        if (perm.canAskAgain) perm = await requestRecordingPermissionsAsync()
+        if (!perm.granted) {
+          showToast(
+            'Microphone access is off. Allow it in Settings to speak.',
+            'error',
+          )
+          return
+        }
+      }
+    }
+    // Daily is the source of truth: read the state back after toggling.
+    call.setLocalAudio(next)
+    const on = call.localAudio()
+    setMicOn(on)
+    setLocalMuted(!on)
   }
 
   const local0 = members.find((m) => m.isLocal)
@@ -427,6 +560,32 @@ export default function LiveRoomScreen() {
     }
   }
 
+  // Same app-message shape as chat, with kind 'reaction' and the emoji in text.
+  const sendReaction = (emoji: string) => {
+    const call = callRef.current
+    if (!call) {
+      showToast('You are not connected to the room yet.', 'error')
+      return
+    }
+    const name = local0?.name ?? 'You'
+    const id = nextMessageId()
+    call.sendAppMessage(
+      {
+        kind: 'reaction',
+        id,
+        emoji,
+        authorName: name,
+        sentAt: new Date().toLocaleTimeString([], {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+        audience: 'everyone',
+      },
+      '*',
+    )
+    addFloater(emoji)
+  }
+
   const sendChat = () => {
     const text = draft.trim()
     if (!text) return
@@ -435,13 +594,21 @@ export default function LiveRoomScreen() {
       return
     }
     const name = local0?.name ?? 'You'
+    // Same shape the web app sends and listens for: { kind: 'chat', id, text, authorName, sentAt, audience }.
+    const id = nextMessageId()
     const message = {
-      type: 'chat',
-      id: nextMessageId(),
-      name,
+      kind: 'chat',
+      id,
       text,
+      authorName: name,
+      sentAt: new Date().toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+      audience: 'everyone',
     }
-    callRef.current.sendAppMessage(message, '*')
+    const call = callRef.current
+    call.sendAppMessage(message, '*')
     // Daily does not echo a sender's own message back, so add it here.
     setChat((prev) => [...prev, { id: message.id, name, text, mine: true }])
     setDraft('')
@@ -452,23 +619,22 @@ export default function LiveRoomScreen() {
 
   const toggleHand = () => {
     if (!id || !eventId) return
-    const next = !raisedHand
-    setHandRaised(next)
-    // Everyone in the room sees the hand, so tell them over the call too.
-    const mySession = callRef.current?.participants().local?.session_id
-    console.log('[DEBUG] toggleHand', { next, mySession })
-    if (mySession) {
-      setRaisedIds((prev) => {
-        const set = new Set(prev)
-        if (next) set.add(mySession)
-        else set.delete(mySession)
-        return set
-      })
-      callRef.current?.sendAppMessage({ type: 'hand', raised: next }, '*')
-    }
+    // Toggle from the real hand state, not raisedHand: that one hides the hand once
+    // you are a speaker, which made the button send a raise instead of a drop.
+    const next = !handRaised
+    const action = next ? 'raise' : 'drop'
+    // The server decides first. Only after it accepts do the room and my button change,
+    // so a rejected request (e.g. 403) never shows the hand to anyone.
     const options = {
+      onSuccess: () => {
+        setHandRaised(next)
+        // Daily shares this through my userData; everyone gets participant-updated.
+        const payload = { handRaised: next }
+        void callRef.current?.setUserData(payload).catch((err: unknown) => {
+          showToast('Could not update your hand.', 'error')
+        })
+      },
       onError: (err: unknown) => {
-        setHandRaised(!next)
         showToast(
           err instanceof ApiError ? err.message : 'Could not update your hand.',
           'error',
@@ -488,7 +654,6 @@ export default function LiveRoomScreen() {
       try {
         callRef.current.updateParticipant(member.id, { setAudio: false })
       } catch (err) {
-        console.log('[DEBUG] updateParticipant threw', err)
         showToast('Could not mute them.', 'error')
         return
       }
@@ -802,6 +967,17 @@ export default function LiveRoomScreen() {
         </View>
       )}
 
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        {floaters.map((f) => (
+          <FloatingEmoji
+            key={f.key}
+            emoji={f.emoji}
+            left={f.left}
+            onDone={() => removeFloater(f.key)}
+          />
+        ))}
+      </View>
+
       <Sheet
         visible={chatOpen}
         onClose={() => setChatOpen(false)}
@@ -825,6 +1001,18 @@ export default function LiveRoomScreen() {
             </View>
           )}
         />
+        <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 6 }}>
+          {['👍', '❤️', '👏', '🎉'].map((emoji) => (
+            <Pressable
+              key={emoji}
+              onPress={() => sendReaction(emoji)}
+              accessibilityRole="button"
+              accessibilityLabel={`Send ${emoji} reaction`}
+            >
+              <Text style={{ fontSize: 22 }}>{emoji}</Text>
+            </Pressable>
+          ))}
+        </View>
         <View style={styles.chatInputRow}>
           <TextInput
             value={draft}

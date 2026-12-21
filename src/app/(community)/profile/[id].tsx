@@ -49,7 +49,6 @@ export default function ProfileScreen() {
     isError: memberError,
     refetch: refetchMember,
   } = useMemberProfile(id ?? '')
-  console.log(member)
   const { data: spacesPage } = useSpaces()
   const { data: postsPage, isLoading: postsLoading } = useUserPosts(id ?? '', {
     tab: 'posts',
