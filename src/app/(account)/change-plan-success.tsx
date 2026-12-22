@@ -29,6 +29,12 @@ export default function ChangePlanSuccessScreen() {
 
   const isRenewal = planLabel === currentPlan?.name
 
+  // Change-plan is replaced by this screen, so going back lands on the screen the user started from.
+  const goBackOrSubscription = () => {
+    if (router.canGoBack()) router.back()
+    else router.replace('/(account)/subscription')
+  }
+
   return (
     <SafeAreaView
       style={[
@@ -44,7 +50,7 @@ export default function ChangePlanSuccessScreen() {
           { backgroundColor: theme.surface },
           { backgroundColor: theme.surface },
         ]}
-        onPress={() => router.back()}
+        onPress={goBackOrSubscription}
       >
         <Icon name="chevron.left" size={18} tintColor={theme.text} />
       </Pressable>
@@ -113,7 +119,16 @@ export default function ChangePlanSuccessScreen() {
         >
           <Button
             title="Done"
-            onPress={() => router.replace('/(account)/subscription')}
+            onPress={() =>
+              // A new plan asks why the user upgraded. A renewal returns to the screen the user came from
+              // (Subscription or a community prompt); change-plan was replaced, so it is never reached.
+              isRenewal
+                ? goBackOrSubscription()
+                : router.replace({
+                    pathname: '/(account)/change-plan-reason',
+                    params: { planLabel },
+                  })
+            }
             style={styles.doneButton}
             // The gradient behind it is always purple, so the label stays white in both modes.
             textStyle={{ color: colors.light.neutral.white }}

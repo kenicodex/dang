@@ -154,7 +154,10 @@ export function DangHub() {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 onPress={() => chooseMood(m.key)}
-                style={[styles.mood, selected && styles.moodSelected]}
+                style={[
+                  styles.mood,
+                  selected && { backgroundColor: theme.brandSoft },
+                ]}
               >
                 <Text style={styles.moodEmoji}>{m.emoji}</Text>
                 <Text style={[styles.moodLabel, { color: theme.textSoft }]}>
@@ -411,9 +414,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: 12,
     gap: 4,
-  },
-  moodSelected: {
-    backgroundColor: colors.light.primary[50],
   },
   moodEmoji: {
     fontSize: 28,

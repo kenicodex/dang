@@ -15,6 +15,8 @@ interface EnrollModalProps {
   course: CourseDetail
   onClose: () => void
   onEnroll: () => void
+  /** True while the enrollment request is in flight. Shows a spinner and blocks repeat taps. */
+  submitting?: boolean
 }
 
 export function EnrollModal({
@@ -22,6 +24,7 @@ export function EnrollModal({
   course,
   onClose,
   onEnroll,
+  submitting = false,
 }: EnrollModalProps) {
   const theme = useTheme()
   const { height: windowHeight } = useWindowDimensions()
@@ -72,6 +75,8 @@ export function EnrollModal({
         <Button
           title="Enroll Now"
           onPress={onEnroll}
+          loading={submitting}
+          disabled={submitting}
           style={styles.enrollButton}
         />
       </View>

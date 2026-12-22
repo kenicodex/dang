@@ -51,6 +51,7 @@
     "react-native-web": "~0.21.0",
     "react-native-webview": "13.16.1",
     "react-native-worklets": "0.10.1",
+    "socket.io-client": "^4.8.4",
     "stream-chat": "^10.6.0"
   },
   "devDependencies": {

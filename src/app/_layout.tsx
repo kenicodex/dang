@@ -1,10 +1,12 @@
 import { ImageViewerHost } from '@/components/ui/ImageViewer'
+import { logAppearance } from '@/lib/appearanceLog'
+import { useRealtimeSync } from '@/realtime/sync'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { PaystackProvider } from 'react-native-paystack-webview'
 import { useEffect } from 'react'
-import { Appearance } from 'react-native'
+import { Appearance, Platform } from 'react-native'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts } from 'expo-font'
 
@@ -34,6 +36,12 @@ const APP_FONTS = {
   'PlusJakartaSans-ExtraBold': require('../../assets/fonts/Plus_Jakarta_Sans/static/PlusJakartaSans-ExtraBold.ttf'),
 }
 
+// Runs inside the query provider so realtime events can refresh cached data.
+function RealtimeSync() {
+  useRealtimeSync()
+  return null
+}
+
 function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(APP_FONTS)
   const hydrateAppearance = useAppearanceStore((s) => s.hydrate)
@@ -48,9 +56,41 @@ function RootLayout() {
   // Light and Dark set the app-wide scheme so React Navigation and useColorScheme follow the choice.
   // Always pass a concrete scheme: passing null crashes the Android bridge.
   useEffect(() => {
-    // Experiment: "Match device" sets no override, so the app follows userInterfaceStyle "automatic" as Expo documents.
-    if (preference !== 'system') Appearance.setColorScheme(resolved)
+    // "Match device" clears any earlier Light/Dark override ('unspecified' follows the system),
+    // so the app tracks the device theme live without a reload.
+    logAppearance('applying preference', {
+      preference,
+      resolved,
+      deviceScheme: Appearance.getColorScheme(),
+    })
+    // On Android, changing the night mode makes AppCompat recreate the activity, which looks like a
+    // reload. The app already draws its own colors from the chosen scheme, so Android skips the override.
+    if (Platform.OS === 'android') {
+      logAppearance(
+        'skipped native override on Android to avoid activity recreation',
+      )
+      return
+    }
+    Appearance.setColorScheme(
+      preference === 'system' ? 'unspecified' : resolved,
+    )
   }, [preference, resolved])
+  // Logs every device theme change while the app is open.
+  useEffect(() => {
+    logAppearance('listening for device theme changes', {
+      deviceScheme: Appearance.getColorScheme(),
+    })
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+      logAppearance('device theme changed', {
+        deviceScheme: colorScheme,
+        preference: useAppearanceStore.getState().preference,
+      })
+    })
+    return () => {
+      logAppearance('stopped listening for device theme changes')
+      subscription.remove()
+    }
+  }, [])
   // Screens with no explicit background fall back to the navigation theme, so it uses the same tokens.
   const tokens = themes[resolved]
   const navigationTheme =
@@ -78,6 +118,7 @@ function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <RealtimeSync />
       <PaystackProvider
         publicKey={process.env.EXPO_PUBLIC_PAYSTACK_PUBLIC_KEY ?? ''}
       >

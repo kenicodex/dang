@@ -471,7 +471,11 @@ export default function EditProfileScreen() {
                     key={interest}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: selected }}
-                    style={[styles.tag, selected && styles.tagSelected]}
+                    style={[
+                      styles.tag,
+                      { backgroundColor: theme.brandSoft },
+                      selected && styles.tagSelected,
+                    ]}
                     onPress={() => toggleInterest(interest)}
                   >
                     <Text
@@ -709,7 +713,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: colors.light.primary[50],
   },
   tagSelected: {
     backgroundColor: colors.light.primary[500],

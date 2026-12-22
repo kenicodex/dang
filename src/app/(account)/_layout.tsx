@@ -17,6 +17,7 @@ export default function AccountLayout() {
       <Stack.Screen name="subscription" />
       <Stack.Screen name="change-plan" />
       <Stack.Screen name="change-plan-success" />
+      <Stack.Screen name="change-plan-reason" />
       <Stack.Screen name="manage-subscriptions" />
       <Stack.Screen name="payment-history" />
       <Stack.Screen name="billing" />

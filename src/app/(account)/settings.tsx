@@ -28,7 +28,6 @@ import { useBlockedAccounts } from '@/api/hooks/users.hooks'
 import { currentAppVersion } from '@/services/appUpdate'
 import { useAuthStore } from '@/store/useAuthStore'
 import { useUIStore } from '@/store/useUIStore'
-import * as Updates from 'expo-updates'
 import { colors } from '@/theme/colors'
 import type { AuthSessionInfo } from '@/types/auth'
 import { initialsOf } from '@/lib/initials'
@@ -183,14 +182,6 @@ export default function SettingsScreen() {
         (APPEARANCE_ORDER.indexOf(appearance) + 1) % APPEARANCE_ORDER.length
       ]
     await setAppearance(next)
-    // Match device: reload so the app picks up the device's current theme from a fresh start.
-    if (next === 'system') {
-      try {
-        await Updates.reloadAsync()
-      } catch {
-        // Reload is unavailable in some development builds; the theme still applies on next launch.
-      }
-    }
   }
   const authUser = useAuthStore((s) => s.user)
   const { mutate: logout } = useLogoutMutation()
@@ -517,7 +508,13 @@ export default function SettingsScreen() {
         ) : (
           <View style={styles.sessionsList}>
             {sessions.map((session) => (
-              <View key={session.id} style={styles.sessionRow}>
+              <View
+                key={session.id}
+                style={[
+                  styles.sessionRow,
+                  { backgroundColor: theme.brandSoft },
+                ]}
+              >
                 <View
                   style={[
                     styles.sessionIcon,
@@ -605,7 +602,13 @@ export default function SettingsScreen() {
         ) : (
           <View style={styles.sessionsList}>
             {blockedAccounts.map((account) => (
-              <View key={account.id} style={styles.sessionRow}>
+              <View
+                key={account.id}
+                style={[
+                  styles.sessionRow,
+                  { backgroundColor: theme.brandSoft },
+                ]}
+              >
                 <Avatar
                   uri={account.avatarUrl}
                   initials={initialsOf(account.displayName)}
@@ -849,7 +852,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.light.primary[50],
     borderRadius: 16,
     padding: 12,
   },

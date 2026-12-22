@@ -27,7 +27,9 @@ import type { DirectoryBusiness } from '@/types/directory'
 import { initialsOf } from '@/lib/initials'
 
 const CARD_GRADIENT = ['#832388', '#932883', '#A32E7E'] as const
+// With several cards, the next card peeks in on the right. A single card fills the content width.
 const CARD_WIDTH = Dimensions.get('window').width - 56
+const FULL_CARD_WIDTH = Dimensions.get('window').width - 40
 
 /** Card background: a left-to-right gradient with two soft white circles. */
 function CardBackground() {
@@ -77,6 +79,7 @@ export default function BusinessCardScreen() {
   const archivedCount = businesses.length - active.length
 
   const [index, setIndex] = useState(0)
+  const cardWidth = active.length > 1 ? CARD_WIDTH : FULL_CARD_WIDTH
   const [sheetOpen, setSheetOpen] = useState(false)
   const [step, setStep] = useState<SheetStep>('actions')
   const current: DirectoryBusiness | undefined = active[index]
@@ -208,21 +211,22 @@ export default function BusinessCardScreen() {
           <>
             <ScrollView
               horizontal
+              scrollEnabled={active.length > 1}
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              snapToInterval={CARD_WIDTH + 12}
+              snapToInterval={cardWidth + 12}
               decelerationRate="fast"
               contentContainerStyle={styles.carousel}
               onMomentumScrollEnd={(e) =>
                 setIndex(
-                  Math.round(e.nativeEvent.contentOffset.x / (CARD_WIDTH + 12)),
+                  Math.round(e.nativeEvent.contentOffset.x / (cardWidth + 12)),
                 )
               }
             >
               {active.map((business) => (
                 <View
                   key={business.id}
-                  style={[styles.card, { width: CARD_WIDTH }]}
+                  style={[styles.card, { width: cardWidth }]}
                 >
                   <CardBackground />
                   <Text style={styles.brand}>Dang!</Text>

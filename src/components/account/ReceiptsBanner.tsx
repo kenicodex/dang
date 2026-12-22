@@ -11,7 +11,7 @@ export function ReceiptsBanner() {
   const showToast = useUIStore((s) => s.showToast)
 
   return (
-    <View style={styles.banner}>
+    <View style={[styles.banner, { backgroundColor: theme.brandSoft }]}>
       <Icon
         name="arrow.down.circle"
         size={18}
@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.light.primary[50],
     borderRadius: 16,
     padding: 14,
     marginBottom: 16,

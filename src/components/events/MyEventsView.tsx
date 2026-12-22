@@ -131,7 +131,13 @@ export function MyEventsView({
           <LoadingState variant="card" count={2} />
         ) : pastEvents.length > 0 ? (
           pastEvents.map((pe) => (
-            <View key={pe.id} style={styles.completedCard}>
+            <View
+              key={pe.id}
+              style={[
+                styles.completedCard,
+                { backgroundColor: theme.brandSoft },
+              ]}
+            >
               <Text style={styles.completedEyebrow}>Session Ended</Text>
               <Text style={[styles.completedTitle, { color: theme.text }]}>
                 {pe.title}
@@ -617,7 +623,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   completedCard: {
-    backgroundColor: colors.light.primary[50],
     borderRadius: 18,
     padding: 16,
     marginBottom: 12,

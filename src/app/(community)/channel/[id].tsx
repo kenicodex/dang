@@ -6,12 +6,17 @@ import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useMemo, useState, type ComponentProps } from 'react'
+import { useEffect, useMemo, useState, type ComponentProps } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
-import { usePendingSpacePosts, useSpacePosts } from '@/api/hooks/posts.hooks'
+import {
+  postsKeys,
+  usePendingSpacePosts,
+  useSpacePosts,
+} from '@/api/hooks/posts.hooks'
 import {
   useApplyToSpaceMutation,
   useJoinSpaceMutation,
@@ -46,8 +51,9 @@ import { Sheet } from '@/components/ui/Sheet'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { followSpace } from '@/realtime/socket'
 import { initialsOf } from '@/lib/initials'
-import { useAuthStore, useUIStore } from '@/store'
+import { useAuthStore, useRealtimeStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
 type DetailTab = 'overview' | 'trending' | 'media' | 'members' | 'about'
@@ -195,6 +201,19 @@ export default function SpaceDetailScreen() {
     [space?.guidelines],
   )
 
+  // Follow this space's realtime updates while the screen is open.
+  useEffect(() => {
+    if (!id) return
+    return followSpace(id)
+  }, [id])
+  const queryClient = useQueryClient()
+  const newPostCount = useRealtimeStore((s) => s.newPosts[id ?? ''] ?? 0)
+  const showNewPosts = () => {
+    if (!id) return
+    useRealtimeStore.getState().clearNewPosts(id)
+    queryClient.invalidateQueries({ queryKey: [...postsKeys.all, 'space', id] })
+  }
+
   if (isSpaceLoading) {
     return (
       <SafeAreaView
@@ -305,6 +324,16 @@ export default function SpaceDetailScreen() {
       ]}
       edges={['bottom']}
     >
+      {newPostCount > 0 && (
+        <Pressable
+          onPress={showNewPosts}
+          style={[styles.newPosts, { backgroundColor: theme.brandSoft }]}
+        >
+          <Text style={[styles.newPostsText, { color: theme.brandText }]}>
+            New posts
+          </Text>
+        </Pressable>
+      )}
       <SwipeTabs
         tabs={
           isModerator
@@ -809,6 +838,17 @@ function MoreRow({
 }
 
 const styles = StyleSheet.create({
+  newPosts: {
+    alignSelf: 'center',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    marginBottom: 8,
+  },
+  newPostsText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
   spacer: {
     flex: 1,
   },

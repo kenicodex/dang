@@ -56,7 +56,9 @@ export function PinnedSessionBanner({
       <Pressable
         style={[
           styles.card,
-          isLive && [styles.cardLive, { backgroundColor: theme.dangerSoft }],
+          isLive
+            ? [styles.cardLive, { backgroundColor: theme.dangerSoft }]
+            : { backgroundColor: theme.brandSoft },
         ]}
         onPress={expanded ? undefined : onPress}
       >
@@ -250,7 +252,6 @@ const styles = StyleSheet.create({
   card: {
     marginHorizontal: 16,
     marginBottom: 12,
-    backgroundColor: colors.light.primary[50],
     borderRadius: 18,
     padding: 14,
   },

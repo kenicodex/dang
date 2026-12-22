@@ -108,6 +108,7 @@ export function DailyIntentionSheet({
                           borderColor: theme.border,
                         },
                       ],
+                      isOn && { backgroundColor: theme.brandSoft },
                       isOn && styles.tileOn,
                     ]}
                   >
@@ -214,7 +215,6 @@ const styles = StyleSheet.create({
   },
   tileOn: {
     borderColor: colors.light.primary[500],
-    backgroundColor: colors.light.primary[50],
   },
   check: {
     position: 'absolute',

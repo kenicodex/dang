@@ -1,5 +1,5 @@
-import { openImageViewer } from '@/components/ui/ImageViewer'
 import { Icon } from '@/components/ui/Icon'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
@@ -248,7 +248,7 @@ export default function ProfileScreen() {
               </View>
             </View>
 
-            <View style={styles.body}>
+            <View style={[styles.body, styles.headerBody]}>
               <View
                 style={[
                   styles.avatarWrap,
@@ -701,6 +701,10 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 40,
   },
+  // The header's body ends at the tabs, so it needs no bottom space of its own.
+  headerBody: {
+    paddingBottom: 24,
+  },
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -781,7 +785,7 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 20,
+    marginBottom: 0,
   },
   actionButton: {
     flex: 1,
@@ -789,10 +793,10 @@ const styles = StyleSheet.create({
   },
   followButton: {
     borderRadius: 999,
-    marginBottom: 20,
+    marginBottom: 0,
   },
   tabs: {
-    marginBottom: 16,
+    marginBottom: 0,
   },
   tabContent: {
     gap: 12,

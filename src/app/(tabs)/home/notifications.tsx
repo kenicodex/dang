@@ -299,7 +299,7 @@ function NotificationRow({
     <Pressable
       accessibilityRole="button"
       onPress={() => onPress(item)}
-      style={[styles.row, item.unread && styles.rowUnread]}
+      style={[styles.row, item.unread && { backgroundColor: theme.brandSoft }]}
     >
       <NotificationLeading item={item} />
       <View style={styles.rowContent}>
@@ -563,9 +563,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 20,
     paddingVertical: 12,
-  },
-  rowUnread: {
-    backgroundColor: colors.light.primary[50],
   },
   avatarWrap: {
     position: 'relative',

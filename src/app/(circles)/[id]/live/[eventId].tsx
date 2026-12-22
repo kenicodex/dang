@@ -1,4 +1,5 @@
 import { useTheme } from '@/hooks/use-theme'
+import { followLiveRoom } from '@/realtime/socket'
 import {
   DailyMediaView,
   type DailyCall,
@@ -236,6 +237,11 @@ export default function LiveRoomScreen() {
     id: string
     eventId: string
   }>()
+  // Follow this live room's realtime updates while the screen is open.
+  useEffect(() => {
+    if (!eventId) return
+    return followLiveRoom(eventId)
+  }, [eventId])
   const showToast = useUIStore((s) => s.showToast)
 
   const { data: meetings = [] } = useSpaceMeetings(id ?? '')

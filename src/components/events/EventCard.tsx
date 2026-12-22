@@ -149,7 +149,13 @@ function EventCardBase({
         <View style={styles.footer}>
           <View style={styles.footerInfo}>
             <View style={styles.priceRow}>
-              <View style={[styles.pricePill, isFree && styles.pricePillFree]}>
+              <View
+                style={[
+                  styles.pricePill,
+                  { backgroundColor: theme.brandSoft },
+                  isFree && styles.pricePillFree,
+                ]}
+              >
                 <Text
                   style={[
                     styles.priceText,

@@ -66,7 +66,10 @@ export function ModuleAccordion({
                   return (
                     <Pressable
                       key={lesson.id}
-                      style={styles.lessonRow}
+                      style={[
+                        styles.lessonRow,
+                        { backgroundColor: theme.brandSoft },
+                      ]}
                       onPress={() => onSelectLesson?.(lesson)}
                     >
                       <Icon
@@ -140,7 +143,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
-    backgroundColor: colors.light.primary[50],
     borderRadius: 12,
     paddingHorizontal: 12,
     marginTop: 8,

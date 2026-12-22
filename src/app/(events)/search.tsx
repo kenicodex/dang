@@ -501,7 +501,11 @@ function SearchResultCard({
 
         <View style={cardStyles.footer}>
           <View
-            style={[cardStyles.pricePill, isFree && cardStyles.pricePillFree]}
+            style={[
+              cardStyles.pricePill,
+              { backgroundColor: theme.brandSoft },
+              isFree && cardStyles.pricePillFree,
+            ]}
           >
             <Text
               style={[

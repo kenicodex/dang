@@ -1,5 +1,4 @@
 import { Icon } from '@/components/ui/Icon'
-import { useTheme } from '@/hooks/use-theme'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -24,7 +23,6 @@ export function StreakModal({
   streakCount = 0,
   completedDays = [true, true, true, true, false, false, false],
 }: StreakModalProps) {
-  const theme = useTheme()
   return (
     <AppModal
       visible={visible}
@@ -41,10 +39,11 @@ export function StreakModal({
                 style={[
                   styles.ray,
                   {
+                    // White rays, alternating in strength.
                     backgroundColor:
                       i % 2 === 0
                         ? 'rgba(255,255,255,0.35)'
-                        : 'rgba(102,96,224,0.18)',
+                        : 'rgba(255,255,255,0.18)',
                     transform: [{ rotate: `${(360 / RAY_COUNT) * i}deg` }],
                   },
                 ]}
@@ -58,7 +57,7 @@ export function StreakModal({
               onPress={onClose}
               hitSlop={12}
             >
-              <Icon name="xmark" size={16} tintColor={theme.text} />
+              <Icon name="xmark" size={16} tintColor={STREAK_TEXT} />
             </Pressable>
 
             <View style={styles.body}>
@@ -66,10 +65,10 @@ export function StreakModal({
                 <Text style={styles.mascotEmoji}>🔥</Text>
               </View>
 
-              <Text style={[styles.count, { color: theme.text }]}>
+              <Text style={[styles.count, { color: STREAK_TEXT }]}>
                 {streakCount}
               </Text>
-              <Text style={[styles.countLabel, { color: theme.text }]}>
+              <Text style={[styles.countLabel, { color: STREAK_TEXT }]}>
                 Days Streak!
               </Text>
 
@@ -82,7 +81,7 @@ export function StreakModal({
                   ) : (
                     <Text
                       key={i}
-                      style={[styles.dayLetter, { color: theme.text }]}
+                      style={[styles.dayLetter, { color: STREAK_TEXT }]}
                     >
                       {label}
                     </Text>
@@ -111,6 +110,9 @@ export function StreakModal({
     </AppModal>
   )
 }
+
+// Text and close icon on the streak modal use the brand purple.
+const STREAK_TEXT = colors.light.primary[500]
 
 const styles = StyleSheet.create({
   wrap: {

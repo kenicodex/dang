@@ -506,6 +506,7 @@ export default function CourseDetailScreen() {
       <EnrollModal
         visible={enrollModalVisible}
         course={course}
+        submitting={enrollInCourse.isPending || buyCourse.isPending}
         onClose={() => setEnrollModalVisible(false)}
         onEnroll={() => {
           const paid =

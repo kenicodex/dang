@@ -262,8 +262,9 @@ export default function ChangePlanScreen() {
             },
             {
               onSuccess: (session) => {
+                // Replace the change-plan screen so the success screen never returns to it.
                 const goToSuccess = () =>
-                  router.push({
+                  router.replace({
                     pathname: '/(account)/change-plan-success',
                     params: {
                       planLabel: plan.label,
