@@ -1,10 +1,15 @@
-import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { router } from 'expo-router'
 import type { SymbolViewProps } from 'expo-symbols'
 import { useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import {
@@ -12,6 +17,7 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from '@/api/hooks/notifications.hooks'
+import { useFollowMemberMutation } from '@/api/hooks/users.hooks'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -45,10 +51,12 @@ interface NotificationItem {
   timeAgo: string
   unread: boolean
   actorName?: string
-  actorAvatarSeed?: string
+  actorAvatarUrl?: string
   title: string
   body?: string
   promoImage?: boolean
+  /** The API notification, kept so a tap can find the screen it refers to. */
+  raw: ApiNotification
 }
 
 const SOCIAL_VARIANTS: NotificationVariant[] = [
@@ -192,12 +200,103 @@ const VARIANTS = new Set<string>([
 const ACTOR_TITLE =
   /^(\S+) (reposted|liked|replied|mentioned|followed|commented)\b\s*/
 
+/** First non-empty string among the given fields of the API notification. */
+function pick(n: object, keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = (n as Record<string, unknown>)[key]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return undefined
+}
+
+/**
+ * Maps the API's deepLink (for example "/events/<id>?reminder=15m") to a route in this app.
+ * The app's folders are route groups, so the API paths are rewritten to include them.
+ * Returns null for paths the app has no screen for (for example admin pages).
+ */
+function routeFromDeepLink(link: string): string | null {
+  const [path, query] = link.split('?')
+  const suffix = query ? `?${query}` : ''
+  const live = /^\/spaces\/([^/]+)\/live\/([^/]+)$/.exec(path)
+  if (live) return `/(circles)/${live[1]}/live/${live[2]}${suffix}`
+  const match = /^\/(events|users|messages|posts)\/([^/]+)$/.exec(path)
+  if (!match) return null
+  const [, kind, id] = match
+  const route = {
+    events: `/(events)/${id}`,
+    users: `/(community)/profile/${id}`,
+    messages: `/(chat)/thread/${id}`,
+    posts: `/(community)/thread/${id}`,
+  }[kind as 'events' | 'users' | 'messages' | 'posts']
+  return `${route}${suffix}`
+}
+
+/**
+ * The screen a notification refers to, or null if it can't be found from the data.
+ * Checks the deepLink first, then the screen for its kind.
+ */
+function routeForNotification(n: ApiNotification): string | null {
+  const deepLink = pick(n, ['deepLink'])
+  if (deepLink) {
+    const route = routeFromDeepLink(deepLink)
+    if (route) return route
+  }
+
+  const postId = pick(n, ['postId', 'targetPostId'])
+  const eventId = pick(n, ['eventId', 'targetEventId'])
+  const spaceId = pick(n, ['spaceId', 'circleId'])
+  const actorId =
+    pick(n, ['actorId', 'fromUserId', 'senderId']) ??
+    pick(n.actor ?? {}, ['id'])
+  const courseId = pick(n, ['courseId'])
+  const dropId = pick(n, ['dropId'])
+  const entityId = pick(n, ['entityId', 'targetId'])
+
+  switch (n.variant ?? n.type) {
+    case 'LIKE':
+    case 'REPLY':
+    case 'REPOST':
+    case 'MENTION':
+    case 'like':
+    case 'reply':
+    case 'repost':
+    case 'mention': {
+      const id = postId ?? entityId
+      return id ? `/(community)/thread/${id}` : null
+    }
+    case 'FOLLOW':
+    case 'follow':
+      return actorId ? `/(community)/profile/${actorId}` : null
+    case 'EVENT':
+    case 'EVENT_REMINDER':
+    case 'session':
+      return eventId ? `/(events)/${eventId}` : null
+    case 'anon-live':
+      return spaceId && eventId ? `/(circles)/${spaceId}/live/${eventId}` : null
+    case 'anon-rejected':
+      return spaceId ? `/(circles)/${spaceId}` : null
+    case 'LEARNING':
+    case 'course-complete':
+      return courseId ? `/(learning)/course/${courseId}` : null
+    case 'drop':
+      return dropId ? `/(lifestyle)/drop/${dropId}` : null
+    case 'PAYMENT':
+    case 'subscription':
+      return '/(account)/subscription'
+    case 'streak':
+      return '/(account)/challenges'
+    default:
+      return null
+  }
+}
+
 function toRow(n: ApiNotification): NotificationItem {
   const rawTitle = n.title?.trim() || 'New notification'
   let actorName =
     typeof n.actorName === 'string' && n.actorName.trim()
       ? n.actorName.trim()
-      : undefined
+      : pick(n.actor ?? {}, ['displayName', 'handle'])
+  const actorAvatarUrl = pick(n.actor ?? {}, ['avatarUrl'])
   let title = rawTitle
   if (!actorName) {
     const match = ACTOR_TITLE.exec(rawTitle)
@@ -206,20 +305,29 @@ function toRow(n: ApiNotification): NotificationItem {
       title = `${match[2]} ${rawTitle.slice(match[0].length)}`.trim()
     }
   }
+  // The name is shown on its own line, so drop it from the title ("X followed you" -> "followed you").
+  if (actorName && title.startsWith(actorName)) {
+    title = title.slice(actorName.length).trim()
+  }
   const variant =
     typeof n.variant === 'string' && VARIANTS.has(n.variant)
       ? (n.variant as NotificationVariant)
       : (n.type && TYPE_VARIANT[n.type]) || 'session'
   return {
     id: n.id,
+    raw: n,
     variant,
     day:
       n.day === 'today' || n.day === 'yesterday' || n.day === 'earlier'
         ? n.day
         : dayOf(n.createdAt),
     timeAgo: n.timeAgo ?? timeAgo(n.createdAt),
-    unread: typeof n.unread === 'boolean' ? n.unread : n.read === false,
+    unread:
+      typeof n.unread === 'boolean'
+        ? n.unread
+        : n.isRead === false || n.read === false,
     actorName,
+    actorAvatarUrl,
     title,
     body: n.body,
   }
@@ -242,10 +350,11 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
   const theme = useTheme()
   if (item.variant === 'follow') {
     return (
-      <View style={[styles.followAvatarWrap, { borderColor: theme.bg }]}>
+      <View style={styles.followAvatarWrap}>
         <Avatar
+          uri={item.actorAvatarUrl}
           initials={item.actorName ? initials(item.actorName) : '?'}
-          size="sm"
+          size="md"
         />
       </View>
     )
@@ -256,6 +365,7 @@ function NotificationLeading({ item }: { item: NotificationItem }) {
     return (
       <View style={styles.avatarWrap}>
         <Avatar
+          uri={item.actorAvatarUrl}
           initials={item.actorName ? initials(item.actorName) : '?'}
           size="md"
         />
@@ -295,6 +405,8 @@ function NotificationRow({
   onPress: (item: NotificationItem) => void
 }) {
   const theme = useTheme()
+  const followBack = useFollowMemberMutation()
+  const actorId = pick(item.raw.actor ?? {}, ['id'])
   return (
     <Pressable
       accessibilityRole="button"
@@ -326,12 +438,14 @@ function NotificationRow({
           </Text>
         )}
 
-        {item.variant === 'follow' && (
+        {item.variant === 'follow' && actorId && (
           <Button
-            title="Follow Back"
+            title={followBack.isSuccess ? 'Following' : 'Follow Back'}
             size="sm"
+            loading={followBack.isPending}
+            disabled={followBack.isPending || followBack.isSuccess}
             style={styles.followBackButton}
-            onPress={() => comingSoon('Following members')}
+            onPress={() => followBack.mutate(actorId)}
           />
         )}
       </View>
@@ -403,7 +517,6 @@ export default function NotificationsScreen() {
   const notificationsQuery = useNotifications()
   const markRead = useMarkNotificationRead()
   const markAllRead = useMarkAllNotificationsRead()
-
   const notifications = useMemo(
     () =>
       (notificationsQuery.data?.pages ?? [])
@@ -424,6 +537,10 @@ export default function NotificationsScreen() {
 
   const onRowPress = (item: NotificationItem) => {
     if (item.unread) markRead.mutate(item.id)
+    const route = routeForNotification(item.raw)
+    if (route) {
+      router.push(route as Parameters<typeof router.push>[0])
+    }
   }
 
   return (
@@ -475,7 +592,12 @@ export default function NotificationsScreen() {
             showsVerticalScrollIndicator={false}
           >
             {notificationsQuery.isPending ? (
-              <EmptyState compact title="Loading notifications…" />
+              <View style={styles.loading}>
+                <ActivityIndicator color={colors.light.primary[500]} />
+                <Text style={[styles.loadingText, { color: theme.textMuted }]}>
+                  Loading notifications…
+                </Text>
+              </View>
             ) : notificationsQuery.isError ? (
               <EmptyState
                 compact
@@ -553,6 +675,15 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: 120,
   },
+  loading: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 48,
+  },
+  loadingText: {
+    fontSize: 14,
+  },
   groupLabel: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -583,8 +714,10 @@ const styles = StyleSheet.create({
     width: 44,
   },
   followAvatarWrap: {
-    borderRadius: 999,
-    borderWidth: 2,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   followAvatarOverlap: {
     marginLeft: -14,

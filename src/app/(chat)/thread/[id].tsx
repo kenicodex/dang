@@ -342,7 +342,8 @@ export default function ChatThreadScreen() {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Android runs edge-to-edge, so adjustResize no longer shrinks the window; 'height' lifts the composer.
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}
       >
         {messages.length === 0 ? (

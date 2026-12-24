@@ -1,13 +1,13 @@
 import { LiveSessionsStrip } from '@/components/community/LiveSessionsStrip'
-import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { Icon } from '@/components/ui/Icon'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { useTheme } from '@/hooks/use-theme'
+import { useQueryClient } from '@tanstack/react-query'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState, type ComponentProps } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -51,8 +51,9 @@ import { Sheet } from '@/components/ui/Sheet'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
-import { followSpace } from '@/realtime/socket'
 import { initialsOf } from '@/lib/initials'
+import { logSpace } from '@/lib/spaceLog'
+import { followSpace } from '@/realtime/socket'
 import { useAuthStore, useRealtimeStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 
@@ -125,6 +126,7 @@ export default function SpaceDetailScreen() {
     error: spaceError,
     refetch: refetchSpace,
   } = useSpace(id ?? '')
+
   const isSpacePlanError =
     spaceError instanceof ApiError &&
     (spaceError.code === 'PLAN_ACCESS' || spaceError.status === 403)
@@ -204,8 +206,26 @@ export default function SpaceDetailScreen() {
   // Follow this space's realtime updates while the screen is open.
   useEffect(() => {
     if (!id) return
-    return followSpace(id)
+    logSpace('opened space', { spaceId: id })
+    const stopFollowing = followSpace(id)
+    return () => {
+      logSpace('closed space', { spaceId: id })
+      stopFollowing()
+    }
   }, [id])
+  // Logs the space details each time they load or refresh.
+  useEffect(() => {
+    if (!space) return
+    logSpace('space details', {
+      id: space.id,
+      name: space.name,
+      category: space.category,
+      memberCount: space.memberCount,
+      isMember: space.isMember,
+      membership: space.membership,
+      updatedAt: space.updatedAt,
+    })
+  }, [space])
   const queryClient = useQueryClient()
   const newPostCount = useRealtimeStore((s) => s.newPosts[id ?? ''] ?? 0)
   const showNewPosts = () => {

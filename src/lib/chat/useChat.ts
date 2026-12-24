@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AppState } from 'react-native'
 import { nsToDate } from 'stream-chat'
 import type { Channel, LocalMessage, StreamChat } from 'stream-chat'
 
@@ -27,6 +28,19 @@ const LIST_EVENTS = new Set([
   'member.removed',
   'member.updated',
   'read.updated',
+])
+
+/**
+ * Events that change unread counts or read state without changing the channel list.
+ * The list re-reads each channel's Stream state for these, instead of querying again.
+ */
+const COUNT_EVENTS = new Set([
+  'message.read',
+  'message.delivered',
+  'notification.mark_read',
+  'notification.mark_unread',
+  'notification.message_new',
+  'connection.ok',
 ])
 
 /** A shared empty list, so memoized values do not change identity between renders. */
@@ -98,6 +112,24 @@ export function useChatClient() {
 
 function formatChatTime(date: Date): string {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
+
+const DAY_MS = 86_400_000
+
+function startOfDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+}
+
+/** Day heading for a message: Today, Yesterday, or a date (with the year if it is not this year). */
+function dayLabel(date: Date, now: Date = new Date()): string {
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY_MS)
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  return date.toLocaleDateString([], {
+    day: 'numeric',
+    month: 'short',
+    year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  })
 }
 
 export function toThreadSummary(
@@ -302,7 +334,12 @@ export function useChatChannels(client: StreamChat | null, userId?: string) {
 
     load()
     const sub = client.on((event) => {
-      if (event.type && LIST_EVENTS.has(event.type)) load()
+      if (!event.type) return
+      if (LIST_EVENTS.has(event.type)) load()
+      else if (COUNT_EVENTS.has(event.type)) {
+        // A new array makes the list re-read every channel's unread count from Stream state.
+        setChannels((current) => [...current])
+      }
     })
     return () => {
       cancelled = true
@@ -373,11 +410,16 @@ export function useChatThread(
     const unsubscribeState = ch.messagePaginator.state.subscribe(() => {
       setRevision((r) => r + 1)
     })
+    // Coming back to the app with this chat open reads whatever arrived while it was in the background.
+    const appSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') ch.markReadViaReporter().catch(() => undefined)
+    })
 
     return () => {
       cancelled = true
       sub.unsubscribe()
       unsubscribeState()
+      appSub.remove()
       ch.stopWatching().catch(() => undefined)
     }
   }, [client, channelId])
@@ -495,12 +537,30 @@ export function useChatThread(
 
   // Rebuilt only when the paginator's list or the pending photos change, not on every render.
   const messages = useMemo(
-    () => [
-      ...latest.map((m) =>
-        toChatMessage(m, channelId, userId, channel ?? undefined),
-      ),
-      ...pendingPhotos.map((p) => toPendingMessage(p, channelId, userId)),
-    ],
+    () => {
+      // Put a day heading on the first message of each day, in the order the list shows them.
+      const days = latest.map((m) => startOfDay(nsToDate(m.created_at)))
+      const withDates = latest.map((m, i) => {
+        const message = toChatMessage(
+          m,
+          channelId,
+          userId,
+          channel ?? undefined,
+        )
+        const date = nsToDate(m.created_at)
+        const label =
+          i === 0 || days[i] !== days[i - 1] ? dayLabel(date) : undefined
+        return label ? { ...message, dateLabel: label } : message
+      })
+      const pending = pendingPhotos.map((p) =>
+        toPendingMessage(p, channelId, userId),
+      )
+      const lastDay = days[days.length - 1]
+      if (pending.length > 0 && lastDay !== startOfDay(new Date())) {
+        pending[0] = { ...pending[0], dateLabel: 'Today' }
+      }
+      return [...withDates, ...pending]
+    },
     // `latest` is the paginator's own array, so its identity changes only with its contents.
     // `revision` changes on read/delivery events, which move the receipt ticks.
     // eslint-disable-next-line react-hooks/exhaustive-deps

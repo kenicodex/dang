@@ -25,6 +25,9 @@ export interface NotificationItem {
   title?: string
   body?: string
   read?: boolean
+  /** What the API actually sends for read state. */
+  isRead?: boolean
+  readAt?: string | null
   createdAt?: string
   /** Display fields some responses send already prepared. */
   variant?: string
@@ -32,6 +35,14 @@ export interface NotificationItem {
   timeAgo?: string
   unread?: boolean
   actorName?: string
+  /** Where tapping the notification leads, e.g. "/events/<id>?reminder=15m". */
+  deepLink?: string
+  actor?: {
+    id?: string
+    displayName?: string
+    handle?: string
+    avatarUrl?: string
+  }
   [key: string]: unknown
 }
 
