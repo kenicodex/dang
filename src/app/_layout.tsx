@@ -1,5 +1,6 @@
 import { ImageViewerHost } from '@/components/ui/ImageViewer'
 import { logAppearance } from '@/lib/appearanceLog'
+import { NotificationPopup } from '@/components/notifications/NotificationPopup'
 import { useRealtimeSync } from '@/realtime/sync'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -136,6 +137,9 @@ function RootLayout() {
           </ErrorBoundary>
           <ErrorBoundary variant="silent">
             <AppUpdatePrompt />
+          </ErrorBoundary>
+          <ErrorBoundary variant="silent">
+            <NotificationPopup />
           </ErrorBoundary>
           <ErrorBoundary variant="full">
             <DismissKeyboardView>

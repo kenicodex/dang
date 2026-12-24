@@ -7,13 +7,16 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { Socket } from 'socket.io-client'
 
 import { eventsKeys } from '@/api/hooks/events.hooks'
+import { notificationsApi } from '@/api/services/notifications.service'
 import { notificationKeys } from '@/api/hooks/notifications.hooks'
 import { postsKeys } from '@/api/hooks/posts.hooks'
 import { spacesKeys } from '@/api/hooks/spaces.hooks'
 import { subscriptionsKeys } from '@/api/hooks/subscriptions.hooks'
 import { usersKeys } from '@/api/hooks/users.hooks'
 import { useAuthStore } from '@/store/useAuthStore'
+import { useNotificationPopupStore } from '@/store/useNotificationPopupStore'
 import { useRealtimeStore } from '@/store/useRealtimeStore'
+import type { NotificationItem } from '@/types/notifications'
 import { connectRealtime, disconnectRealtime } from './socket'
 
 interface PaymentUpdated {
@@ -34,12 +37,48 @@ interface LiveRoomState {
   eventId?: string
 }
 
+/** Ids of notifications the app already knows about. Null until the first list is loaded. */
+let knownNotificationIds: Set<string> | null = null
+
+function isUnread(item: NotificationItem) {
+  return item.isRead === false || item.read === false
+}
+
+/** Records the notifications that already exist, so only later ones trigger a popup. */
+async function primeKnownNotifications() {
+  knownNotificationIds = null
+  try {
+    const page = await notificationsApi.listNotifications({ limit: 20 })
+    knownNotificationIds = new Set(page.items.map((item) => item.id))
+  } catch {
+    // Without a baseline, the next change is treated as known, so no popup is shown for it.
+    knownNotificationIds = new Set()
+  }
+}
+
+/** Shows a popup for the newest unread notification that has not been seen before. */
+async function announceNewNotifications() {
+  try {
+    const page = await notificationsApi.listNotifications({ limit: 20 })
+    const known = knownNotificationIds ?? new Set<string>()
+    const fresh = page.items.filter((item) => !known.has(item.id))
+    for (const item of page.items) known.add(item.id)
+    knownNotificationIds = known
+    const newest = fresh.find(isUnread)
+    if (newest) useNotificationPopupStore.getState().show(newest)
+  } catch {
+    // A failed refresh only means no popup; the list still refreshes below.
+  }
+}
+
 function bind(socket: Socket, queryClient: QueryClient) {
   const invalidate = (queryKey: readonly unknown[]) =>
     queryClient.invalidateQueries({ queryKey })
 
+  void primeKnownNotifications()
   socket.on('notifications.changed', () => {
     invalidate(notificationKeys.all)
+    void announceNewNotifications()
   })
 
   socket.on('payment.updated', (_p: PaymentUpdated) => {
