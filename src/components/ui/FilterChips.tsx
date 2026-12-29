@@ -1,4 +1,5 @@
-import { ScrollView, Pressable, StyleSheet } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
+import { PressableScale } from './PressableScale'
 import { useTheme } from '@/hooks/use-theme'
 
 import { Text } from './Text'
@@ -31,7 +32,7 @@ export function FilterChips<T extends string>({
       {chips.map((chip) => {
         const active = chip.value === value
         return (
-          <Pressable
+          <PressableScale
             key={chip.value}
             style={[
               styles.chip,
@@ -48,7 +49,7 @@ export function FilterChips<T extends string>({
             >
               {chip.label}
             </Text>
-          </Pressable>
+          </PressableScale>
         )
       })}
     </ScrollView>

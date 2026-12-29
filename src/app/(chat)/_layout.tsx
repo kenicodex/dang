@@ -16,6 +16,7 @@ export default function ChatDetailLayout() {
       <Stack.Screen name="profile/[id]" />
       <Stack.Screen name="session/[id]" />
       <Stack.Screen name="media/[id]" />
+      <Stack.Screen name="forward" />
       <Stack.Screen name="call/[id]" options={{ animation: 'fade' }} />
     </Stack>
   )

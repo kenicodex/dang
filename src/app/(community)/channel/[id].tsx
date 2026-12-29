@@ -408,42 +408,44 @@ export default function SpaceDetailScreen() {
                     />
                   </Pressable>
                 </GlassView>
-                <GlassView
-                  style={styles.circleButtonGlass}
-                  radius="full"
-                  glassEffectStyle="clear"
-                  isInteractive
-                >
-                  <Pressable
-                    style={styles.circleButtonInner}
-                    onPress={() => router.push('/(community)/search')}
+                <View style={styles.bannerActions}>
+                  <GlassView
+                    style={styles.circleButtonGlass}
+                    radius="full"
+                    glassEffectStyle="clear"
+                    isInteractive
                   >
-                    <Icon
-                      name="magnifyingglass"
-                      size={16}
-                      tintColor={colors.light.neutral.white}
-                    />
-                  </Pressable>
-                </GlassView>
-                <GlassView
-                  style={styles.circleButtonGlass}
-                  radius="full"
-                  glassEffectStyle="clear"
-                  isInteractive
-                >
-                  <Pressable
-                    style={styles.circleButtonInner}
-                    onPress={() => setMoreVisible(true)}
-                    accessibilityRole="button"
-                    accessibilityLabel="More actions"
+                    <Pressable
+                      style={styles.circleButtonInner}
+                      onPress={() => router.push('/(community)/search')}
+                    >
+                      <Icon
+                        name="magnifyingglass"
+                        size={16}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    </Pressable>
+                  </GlassView>
+                  <GlassView
+                    style={styles.circleButtonGlass}
+                    radius="full"
+                    glassEffectStyle="clear"
+                    isInteractive
                   >
-                    <Icon
-                      name="ellipsis"
-                      size={16}
-                      tintColor={colors.light.neutral.white}
-                    />
-                  </Pressable>
-                </GlassView>
+                    <Pressable
+                      style={styles.circleButtonInner}
+                      onPress={() => setMoreVisible(true)}
+                      accessibilityRole="button"
+                      accessibilityLabel="More actions"
+                    >
+                      <Icon
+                        name="ellipsis"
+                        size={16}
+                        tintColor={colors.light.neutral.white}
+                      />
+                    </Pressable>
+                  </GlassView>
+                </View>
               </SafeAreaView>
               <Text style={styles.bannerEmoji}>{style.emoji}</Text>
             </LinearGradient>
@@ -910,6 +912,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
+  },
+  bannerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   circleButtonGlass: {
     width: 36,

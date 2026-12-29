@@ -1,9 +1,9 @@
 import { router } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useEvents, useSaveEvent } from '@/api/hooks'
+import { useInfiniteEvents, useSaveEvent } from '@/api/hooks'
 import { EventCard } from '@/components/events'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
@@ -14,7 +14,7 @@ import { useEventsStore } from '@/store'
 /** Events that have already happened, from GET /events?when=past. */
 export default function PastEventsScreen() {
   const theme = useTheme()
-  const pastQuery = useEvents({ when: 'past' })
+  const pastQuery = useInfiniteEvents({ when: 'past' })
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
   const toggleSave = useEventsStore((s) => s.toggleSave)
   const saveMutation = useSaveEvent()
@@ -46,6 +46,17 @@ export default function PastEventsScreen() {
       ) : (
         <FlashList
           data={events}
+          onEndReached={() => {
+            if (pastQuery.hasNextPage && !pastQuery.isFetchingNextPage) {
+              void pastQuery.fetchNextPage()
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            pastQuery.isFetchingNextPage ? (
+              <ActivityIndicator style={{ marginVertical: 16 }} />
+            ) : null
+          }
           keyExtractor={(event) => event.id}
           renderItem={({ item: event }) => (
             <EventCard

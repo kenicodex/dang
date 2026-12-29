@@ -1,12 +1,13 @@
-import { BackButton } from '@/components/ui/BackButton'
+import { PageEnter } from '@/components/ui/PageEnter'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { LoadingState } from '@/components/ui/ContentState'
+import { BackButton } from '@/components/ui/BackButton'
 import { Icon } from '@/components/ui/Icon'
 import { useTheme } from '@/hooks/use-theme'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useContinueWatching, useCourses, useEnrollments } from '@/api/hooks'
 import {
@@ -26,6 +27,7 @@ export default function LearningHubScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
   const router = useRouter()
+  const insets = useSafeAreaInsets()
   const [tab, setTab] = useState<HubTab>('discover')
   const [category, setCategory] = useState('All')
   const [myCoursesFilter, setMyCoursesFilter] = useState(MY_COURSES_FILTERS[0])
@@ -76,145 +78,153 @@ export default function LearningHubScreen() {
   const goToCourse = (id: string) => router.push(`/(learning)/course/${id}`)
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: theme.bgAlt },
-        { backgroundColor: theme.bgAlt },
-      ]}
-      edges={['top']}
-    >
-      <View style={styles.header}>
-        <BackButton />
-        <Text variant="h2" style={styles.headerTitle}>
-          Learning Hub
-        </Text>
-        <Pressable
-          style={[
-            styles.searchButton,
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Search courses"
-          onPress={() => comingSoon('Course search')}
-        >
-          <Icon name="magnifyingglass" size={18} tintColor={theme.text} />
-        </Pressable>
-      </View>
-
-      <SwipeTabs
-        tabs={[
-          { value: 'discover', label: 'Discover' },
-          { value: 'myCourses', label: 'My Courses' },
+    <PageEnter>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bgAlt },
+          { backgroundColor: theme.bgAlt },
         ]}
-        value={tab}
-        onChange={setTab}
-        style={styles.tabRow}
+        edges={['top']}
       >
-        {(page) => (
-          <>
-            {page === 'discover' ? (
-              <ScrollView
-                refreshControl={refreshControl}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={false}
-              >
-                {featuredCourse && (
-                  <FeaturedCourseCard
-                    course={featuredCourse}
-                    onPress={() => goToCourse(featuredCourse.id)}
-                  />
-                )}
+        <View style={styles.header}>
+          <BackButton />
+          <Text variant="h2" style={styles.headerTitle}>
+            Learning Hub
+          </Text>
+          <Pressable
+            style={[
+              styles.searchButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Search courses"
+            onPress={() => comingSoon('Course search')}
+          >
+            <Icon name="magnifyingglass" size={18} tintColor={theme.text} />
+          </Pressable>
+        </View>
 
-                <FilterChips
-                  chips={categories.map((c) => ({ value: c, label: c }))}
-                  value={category}
-                  onChange={setCategory}
-                />
-
-                <View style={styles.list}>
-                  {coursesQuery.isLoading && (
-                    <LoadingState variant="card" count={3} />
-                  )}
-                  {discoverCourses.map((course) => (
-                    <CourseListCard
-                      key={course.id}
-                      course={course}
-                      onPress={() => goToCourse(course.id)}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-            ) : (
-              <ScrollView
-                refreshControl={refreshControl}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={false}
-              >
-                <FilterChips
-                  chips={MY_COURSES_FILTERS.map((c) => ({
-                    value: c,
-                    label: c,
-                  }))}
-                  value={myCoursesFilter}
-                  onChange={setMyCoursesFilter}
-                />
-
-                <Pressable
-                  style={[
-                    styles.certificatesRow,
-                    { backgroundColor: theme.surface },
+        <SwipeTabs
+          tabs={[
+            { value: 'discover', label: 'Discover' },
+            { value: 'myCourses', label: 'My Courses' },
+          ]}
+          value={tab}
+          onChange={setTab}
+          style={styles.tabRow}
+        >
+          {(page) => (
+            <>
+              {page === 'discover' ? (
+                <ScrollView
+                  refreshControl={refreshControl}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={[
+                    styles.content,
+                    { paddingBottom: insets.bottom + 110 },
                   ]}
-                  accessibilityRole="button"
-                  onPress={() => router.push('/(learning)/certificates')}
+                  showsVerticalScrollIndicator={false}
                 >
-                  <Icon name="star" size={16} tintColor={theme.text} />
-                  <Text variant="label">My certificates</Text>
-                </Pressable>
+                  {featuredCourse && (
+                    <FeaturedCourseCard
+                      course={featuredCourse}
+                      onPress={() => goToCourse(featuredCourse.id)}
+                    />
+                  )}
 
-                {(continueQuery.data ?? []).length > 0 && (
-                  <View style={styles.continueSection}>
-                    <Text variant="h3">Continue watching</Text>
-                    {(continueQuery.data ?? []).map((lesson) => (
-                      <Pressable
-                        key={lesson.id}
-                        style={[
-                          styles.continueRow,
-                          { backgroundColor: theme.surface },
-                        ]}
-                        accessibilityRole="button"
-                        onPress={() =>
-                          router.push(`/(learning)/lesson/${lesson.id}`)
-                        }
-                      >
-                        <Text variant="label">{lesson.title}</Text>
-                      </Pressable>
+                  <FilterChips
+                    chips={categories.map((c) => ({ value: c, label: c }))}
+                    value={category}
+                    onChange={setCategory}
+                  />
+
+                  <View style={styles.list}>
+                    {coursesQuery.isLoading && (
+                      <LoadingState variant="card" count={3} />
+                    )}
+                    {discoverCourses.map((course) => (
+                      <CourseListCard
+                        key={course.id}
+                        course={course}
+                        onPress={() => goToCourse(course.id)}
+                      />
                     ))}
                   </View>
-                )}
+                </ScrollView>
+              ) : (
+                <ScrollView
+                  refreshControl={refreshControl}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={[
+                    styles.content,
+                    { paddingBottom: insets.bottom + 110 },
+                  ]}
+                  showsVerticalScrollIndicator={false}
+                >
+                  <FilterChips
+                    chips={MY_COURSES_FILTERS.map((c) => ({
+                      value: c,
+                      label: c,
+                    }))}
+                    value={myCoursesFilter}
+                    onChange={setMyCoursesFilter}
+                  />
 
-                <View style={styles.list}>
-                  {coursesQuery.isLoading && (
-                    <LoadingState variant="card" count={3} />
+                  <Pressable
+                    style={[
+                      styles.certificatesRow,
+                      { backgroundColor: theme.surface },
+                    ]}
+                    accessibilityRole="button"
+                    onPress={() => router.push('/(learning)/certificates')}
+                  >
+                    <Icon name="star" size={16} tintColor={theme.text} />
+                    <Text variant="label">My certificates</Text>
+                  </Pressable>
+
+                  {(continueQuery.data ?? []).length > 0 && (
+                    <View style={styles.continueSection}>
+                      <Text variant="h3">Continue watching</Text>
+                      {(continueQuery.data ?? []).map((lesson) => (
+                        <Pressable
+                          key={lesson.id}
+                          style={[
+                            styles.continueRow,
+                            { backgroundColor: theme.surface },
+                          ]}
+                          accessibilityRole="button"
+                          onPress={() =>
+                            router.push(`/(learning)/lesson/${lesson.id}`)
+                          }
+                        >
+                          <Text variant="label">{lesson.title}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
                   )}
-                  {myCourses.map((course) => (
-                    <CourseListCard
-                      key={course.id}
-                      course={course}
-                      onPress={() => goToCourse(course.id)}
-                    />
-                  ))}
-                </View>
-              </ScrollView>
-            )}
-          </>
-        )}
-      </SwipeTabs>
-    </SafeAreaView>
+
+                  <View style={styles.list}>
+                    {coursesQuery.isLoading && (
+                      <LoadingState variant="card" count={3} />
+                    )}
+                    {myCourses.map((course) => (
+                      <CourseListCard
+                        key={course.id}
+                        course={course}
+                        onPress={() => goToCourse(course.id)}
+                      />
+                    ))}
+                  </View>
+                </ScrollView>
+              )}
+            </>
+          )}
+        </SwipeTabs>
+      </SafeAreaView>
+    </PageEnter>
   )
 }
 

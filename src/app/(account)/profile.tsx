@@ -1,24 +1,24 @@
-import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useUserPosts, useUserReposts } from '@/api/hooks/posts.hooks'
 import { useFollowers, useFollowing, useMe } from '@/api/hooks/users.hooks'
 import { NO_PROFILE } from '@/components/account/profile.data'
-import { MemberListSheet } from '@/components/members/MemberListSheet'
 import { PostCard } from '@/components/community'
 import {
   postMediaUrls,
   toLegacyPost,
 } from '@/components/community/postAdapters'
+import { MemberListSheet } from '@/components/members/MemberListSheet'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -28,12 +28,68 @@ import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore } from '@/store/useAuthStore'
-import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import type { Post } from '@/types/community'
+import type { Post, PostModerationStatus } from '@/types/community'
 
 type ProfileTab = 'posts' | 'reposts' | 'media'
+type PostFilter = 'all' | PostModerationStatus
+
+const POST_FILTERS: { value: PostFilter; label: string }[] = [
+  { value: 'all', label: 'All Posts' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+]
+
+/** Following / Followers: overlapping member avatars, the count, and its label below. */
+function StatItem({
+  members,
+  count,
+  label,
+  onPress,
+}: {
+  members: { id: string; displayName: string; avatarUrl?: string | null }[]
+  count: number
+  label: string
+  onPress: () => void
+}) {
+  const theme = useTheme()
+  return (
+    <Pressable
+      style={styles.statItem}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`View ${label.toLowerCase()}`}
+    >
+      <View style={styles.statTop}>
+        <View style={styles.statAvatars}>
+          {members.slice(0, 2).map((member, i) => (
+            <Avatar
+              key={member.id}
+              uri={member.avatarUrl ?? undefined}
+              initials={initialsOf(member.displayName)}
+              size="xs"
+              style={
+                i === 0
+                  ? [styles.statAvatar, { borderColor: theme.bg }]
+                  : [
+                      styles.statAvatar,
+                      styles.statAvatarOverlap,
+                      { borderColor: theme.bg },
+                    ]
+              }
+            />
+          ))}
+        </View>
+        <Text style={[styles.statNumber, { color: theme.text }]}>
+          {formatCount(count)}
+        </Text>
+      </View>
+      <Text style={[styles.statText, { color: theme.textMuted }]}>{label}</Text>
+    </Pressable>
+  )
+}
 
 const COVER_HEIGHT = 300
 const AVATAR_OVERLAP = 48
@@ -54,7 +110,6 @@ function formatJoined(date: Date | undefined) {
 
 export default function ProfileScreen() {
   const theme = useTheme()
-  const openDrawer = useUIStore((s) => s.openDrawer)
   const { refreshControl } = usePullToRefresh()
   useMe()
   const authUser = useAuthStore((s) => s.user)
@@ -69,6 +124,7 @@ export default function ProfileScreen() {
     null,
   )
   const [tab, setTab] = useState<ProfileTab>('posts')
+  const [postFilter, setPostFilter] = useState<PostFilter>('all')
 
   const { data: postsPage, isLoading: postsLoading } = useUserPosts(
     profile.id,
@@ -89,6 +145,10 @@ export default function ProfileScreen() {
   const profilePosts = (postsPage?.items ?? []).map((post) =>
     toLegacyPost(post),
   )
+  const visiblePosts =
+    postFilter === 'all'
+      ? profilePosts
+      : profilePosts.filter((post) => post.moderationStatus === postFilter)
   const profileReposts = reposts.map((repost) => ({
     id: repost.id,
     comment: repost.comment,
@@ -146,44 +206,25 @@ export default function ProfileScreen() {
                 />
               </Pressable>
             </GlassView>
-            <View style={styles.coverActions}>
-              <GlassView
-                style={styles.circleButtonGlass}
-                radius="full"
-                glassEffectStyle="clear"
-                isInteractive
+            <GlassView
+              style={styles.circleButtonGlass}
+              radius="full"
+              glassEffectStyle="clear"
+              isInteractive
+            >
+              <Pressable
+                style={styles.circleButtonInner}
+                onPress={() => router.push('/(community)/search')}
+                accessibilityRole="button"
+                accessibilityLabel="Search"
               >
-                <Pressable
-                  style={styles.circleButtonInner}
-                  onPress={() => router.push('/(community)/search')}
-                >
-                  <Icon
-                    name="magnifyingglass"
-                    size={16}
-                    tintColor={colors.light.neutral.white}
-                  />
-                </Pressable>
-              </GlassView>
-              <GlassView
-                style={styles.circleButtonGlass}
-                radius="full"
-                glassEffectStyle="clear"
-                isInteractive
-              >
-                <Pressable
-                  style={styles.circleButtonInner}
-                  onPress={openDrawer}
-                  accessibilityRole="button"
-                  accessibilityLabel="Open menu"
-                >
-                  <Icon
-                    name="list.bullet"
-                    size={16}
-                    tintColor={colors.light.neutral.white}
-                  />
-                </Pressable>
-              </GlassView>
-            </View>
+                <Icon
+                  name="magnifyingglass"
+                  size={16}
+                  tintColor={colors.light.neutral.white}
+                />
+              </Pressable>
+            </GlassView>
           </SafeAreaView>
 
           <View
@@ -202,76 +243,29 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.body}>
-          <Text variant="h2" style={styles.name}>
-            {profile.displayName}
-          </Text>
-          <Text style={[styles.handle, { color: theme.textMuted }]}>
-            {profile.handle}
-          </Text>
-
-          <View style={styles.statsRow}>
-            <Pressable
-              style={styles.statItem}
-              onPress={() => setListSheet('following')}
-              accessibilityRole="button"
-              accessibilityLabel="View following"
-            >
-              <View style={styles.statAvatars}>
-                {following.slice(0, 2).map((member, i) => (
-                  <Avatar
-                    key={member.id}
-                    uri={member.avatarUrl}
-                    initials={initialsOf(member.displayName)}
-                    size="xs"
-                    style={
-                      i === 0
-                        ? [styles.statAvatar, { borderColor: theme.bg }]
-                        : [
-                            [styles.statAvatar, { borderColor: theme.bg }],
-                            styles.statAvatarOverlap,
-                          ]
-                    }
-                  />
-                ))}
-              </View>
-              <Text style={[styles.statText, { color: theme.textMuted }]}>
-                <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(following?.length ?? 0)}
-                </Text>{' '}
-                Following
+          <View style={styles.identityRow}>
+            <View style={styles.identityText}>
+              <Text variant="h2" style={styles.name}>
+                {profile.displayName}
               </Text>
-            </Pressable>
-            <Pressable
-              style={styles.statItem}
-              onPress={() => setListSheet('followers')}
-              accessibilityRole="button"
-              accessibilityLabel="View followers"
-            >
-              <View style={styles.statAvatars}>
-                {followers.slice(0, 2).map((member, i) => (
-                  <Avatar
-                    key={member.id}
-                    uri={member.avatarUrl}
-                    initials={initialsOf(member.displayName)}
-                    size="xs"
-                    style={
-                      i === 0
-                        ? [styles.statAvatar, { borderColor: theme.bg }]
-                        : [
-                            [styles.statAvatar, { borderColor: theme.bg }],
-                            styles.statAvatarOverlap,
-                          ]
-                    }
-                  />
-                ))}
-              </View>
-              <Text style={[styles.statText, { color: theme.textMuted }]}>
-                <Text style={[styles.statNumber, { color: theme.text }]}>
-                  {formatCount(followers?.length ?? 0)}
-                </Text>{' '}
-                Followers
+              <Text style={[styles.handle, { color: theme.textMuted }]}>
+                {profile.handle}
               </Text>
-            </Pressable>
+            </View>
+            <View style={styles.statsRow}>
+              <StatItem
+                members={following}
+                count={following.length}
+                label="Following"
+                onPress={() => setListSheet('following')}
+              />
+              <StatItem
+                members={followers}
+                count={followers.length}
+                label="Followers"
+                onPress={() => setListSheet('followers')}
+              />
+            </View>
           </View>
 
           <MemberListSheet
@@ -354,9 +348,9 @@ export default function ProfileScreen() {
   )
 
   return (
-    // Starts below the status bar so the sticky tab row never slides under it.
+    // No top inset: the cover runs under the status bar; the buttons on it add their own inset.
     <SafeAreaView
-      edges={['top']}
+      edges={[]}
       style={[
         styles.root,
         { backgroundColor: theme.bg },
@@ -381,13 +375,48 @@ export default function ProfileScreen() {
         {(page) => (
           <>
             <View style={styles.tabContent}>
+              {page === 'posts' && (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.filterRow}
+                >
+                  {POST_FILTERS.map((f) => {
+                    const active = postFilter === f.value
+                    return (
+                      <Pressable
+                        key={f.value}
+                        onPress={() => setPostFilter(f.value)}
+                        style={[
+                          styles.filterChip,
+                          { backgroundColor: theme.surface },
+                          active && styles.filterChipActive,
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.filterLabel,
+                            {
+                              color: active
+                                ? colors.light.neutral.white
+                                : theme.text,
+                            },
+                          ]}
+                        >
+                          {f.label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </ScrollView>
+              )}
               {page === 'posts' &&
                 (postsLoading ? (
                   <LoadingState variant="card" count={2} />
-                ) : profilePosts.length === 0 ? (
+                ) : visiblePosts.length === 0 ? (
                   <EmptyState title="No post yet 🌱" />
                 ) : (
-                  profilePosts.map((post) => (
+                  visiblePosts.map((post) => (
                     <PostCard
                       key={post.id}
                       post={post}
@@ -571,15 +600,45 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 2,
   },
+  identityRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  identityText: {
+    flex: 1,
+    marginRight: 12,
+  },
   statsRow: {
     flexDirection: 'row',
-    gap: 20,
-    marginTop: 14,
+    gap: 18,
   },
   statItem: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  statTop: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+  },
+  filterRow: {
+    flexDirection: 'row',
     gap: 8,
+    paddingBottom: 4,
+  },
+  filterChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 999,
+  },
+  filterChipActive: {
+    backgroundColor: colors.light.primary[500],
+  },
+  filterLabel: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   statAvatars: {
     flexDirection: 'row',
@@ -591,9 +650,10 @@ const styles = StyleSheet.create({
     marginLeft: -8,
   },
   statText: {
-    fontSize: 14,
+    fontSize: 13,
   },
   statNumber: {
+    fontSize: 15,
     fontWeight: '700',
   },
   bio: {

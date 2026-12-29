@@ -1,7 +1,8 @@
 import { comingSoon } from '@/components/ui/comingSoon'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { useTheme } from '@/hooks/use-theme'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Image } from 'expo-image'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
@@ -13,7 +14,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { colors } from '@/theme/colors'
-import type { CircleSession, MediaItem } from '@/types/chat'
+import type { CircleSession, MediaItem, ChatMessage } from '@/types/chat'
+import { useChatClient, useChatThread } from '@/lib/chat/useChat'
 import { initialsOf } from '@/lib/initials'
 
 type MediaTab = 'gallery' | 'docs' | 'links' | 'events'
@@ -32,6 +34,53 @@ const FILE_ICONS: Record<string, SymbolViewProps['name']> = {
   link: 'link',
 }
 
+/** Gallery, docs and links for a chat, built from the photos, files and link previews in its messages. */
+function mediaItemsFrom(
+  messages: ChatMessage[],
+  threadId: string,
+): MediaItem[] {
+  const items: MediaItem[] = []
+  let dateGroup = 'Earlier'
+  for (const m of messages) {
+    if (m.dateLabel) dateGroup = m.dateLabel
+    const base = {
+      threadId,
+      fromMe: m.fromMe,
+      senderName: m.senderName ?? '',
+      dateGroup,
+    }
+    if (m.image) {
+      items.push({
+        ...base,
+        id: `${m.id}-image`,
+        kind: 'image',
+        imageUrl: m.image.url,
+      })
+    }
+    if (m.file) {
+      items.push({
+        ...base,
+        id: `${m.id}-file`,
+        kind: 'doc',
+        title: m.file.name,
+        url: m.file.url,
+      })
+    }
+    if (m.link) {
+      items.push({
+        ...base,
+        id: `${m.id}-link`,
+        kind: 'link',
+        title: m.link.title,
+        subtitle: m.link.url,
+        url: m.link.url,
+        imageUrl: m.link.imageUrl,
+      })
+    }
+  }
+  return items
+}
+
 export default function ChatMediaScreen() {
   const theme = useTheme()
   const { id, tab: initialTab } = useLocalSearchParams<{
@@ -41,9 +90,11 @@ export default function ChatMediaScreen() {
   const [tab, setTab] = useState<MediaTab>(
     (initialTab as MediaTab) ?? 'gallery',
   )
-  // No API endpoint yet.
+  const { client, userId } = useChatClient()
+  const { messages } = useChatThread(client, id, userId)
+  const items = useMemo(() => mediaItemsFrom(messages, id), [messages, id])
+  // No API endpoint yet for events.
   const session = undefined as CircleSession | undefined
-  const items: MediaItem[] = []
 
   const galleryItems = items.filter(
     (i) => i.kind === 'image' || i.kind === 'video',
@@ -111,8 +162,21 @@ export default function ChatMediaScreen() {
           >
             {page === 'gallery' && (
               <View style={styles.grid}>
-                {galleryItems.map((item) => (
-                  <View key={item.id} style={styles.gridTile}>
+                {galleryItems.map((item, index) => (
+                  <Pressable
+                    key={item.id}
+                    style={styles.gridTile}
+                    accessibilityRole="image"
+                    accessibilityLabel="Open photo"
+                    onPress={() =>
+                      openImageViewer(
+                        galleryItems.flatMap((g) =>
+                          g.imageUrl ? [g.imageUrl] : [],
+                        ),
+                        index,
+                      )
+                    }
+                  >
                     <Image
                       source={{ uri: item.imageUrl }}
                       style={styles.gridImage}
@@ -127,7 +191,7 @@ export default function ChatMediaScreen() {
                         />
                       </View>
                     )}
-                  </View>
+                  </Pressable>
                 ))}
               </View>
             )}

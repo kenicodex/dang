@@ -41,7 +41,7 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '31',
+    buildNumber: '32',
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
@@ -81,6 +81,19 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    [
+      'expo-audio',
+      {
+        microphonePermission: 'Allow Dang to record voice notes in chat.',
+      },
+    ],
+    [
+      'expo-media-library',
+      {
+        photosPermission: 'Allow Dang to access your photos to save images.',
+        savePhotosPermission: 'Allow Dang to save images to your photos.',
+      },
+    ],
     [
       'expo-splash-screen',
       {

@@ -6,10 +6,18 @@ import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  ActivityIndicator,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useEvents, useSaveEvent } from '@/api/hooks'
+import { useEvents, useInfiniteEvents, useSaveEvent } from '@/api/hooks'
 import {
   EventCard,
   FeaturedEventCard,
@@ -20,11 +28,16 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import {
+  eventImageUrl,
+  eventStartDate,
+  viewerIsGoing,
+} from '@/lib/events/eventView'
 import { initialsOf } from '@/lib/initials'
 import { useAuthStore, useEventsStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { shadows } from '@/theme/shadows'
-import { eventImageUrl, eventStartDate } from '@/lib/events/eventView'
+import type { Event } from '@/types/events'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
@@ -34,13 +47,19 @@ export default function EventsScreen() {
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
   const savedEventIds = useEventsStore((s) => s.savedEventIds)
+  const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
-  const eventsQuery = useEvents()
+  const eventsQuery = useInfiniteEvents()
   const events = eventsQuery.data?.items ?? []
   const pastQuery = useEvents({ when: 'past' })
   const pastEvents = pastQuery.data?.items ?? []
   const saveMutation = useSaveEvent()
   // Reads the store at press time, so quick repeated taps toggle correctly.
+  // RSVP'd if made on this device, or the server says the viewer is going.
+  const isRsvped = (event: Event) =>
+    rsvpedEventIds.includes(event.id) ||
+    event.rsvpStatus === 'yes' ||
+    viewerIsGoing(event)
   const toggleSaveEvent = (id: string) => {
     const saved = useEventsStore.getState().savedEventIds.includes(id)
     saveMutation.mutate({ id, saved: !saved })
@@ -115,6 +134,22 @@ export default function EventsScreen() {
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
+            scrollEventThrottle={200}
+            onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
+              const { contentOffset, layoutMeasurement, contentSize } =
+                e.nativeEvent
+              // Load the next page once the user is within ~400px of the bottom.
+              const nearEnd =
+                contentOffset.y + layoutMeasurement.height >=
+                contentSize.height - 400
+              if (
+                nearEnd &&
+                eventsQuery.hasNextPage &&
+                !eventsQuery.isFetchingNextPage
+              ) {
+                void eventsQuery.fetchNextPage()
+              }
+            }}
           >
             {page === 'discover' ? (
               <>
@@ -200,6 +235,7 @@ export default function EventsScreen() {
                     key={event.id}
                     event={event}
                     saved={savedEventIds.includes(event.id)}
+                    rsvped={isRsvped(event)}
                     onPress={() => router.push(`/(events)/${event.id}`)}
                     onToggleSave={() => toggleSaveEvent(event.id)}
                     onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
@@ -207,6 +243,9 @@ export default function EventsScreen() {
                 ))}
                 {eventsQuery.isPending && (
                   <LoadingState variant="card" count={2} />
+                )}
+                {eventsQuery.isFetchingNextPage && (
+                  <ActivityIndicator style={styles.pageLoader} />
                 )}
                 {!eventsQuery.isPending && upcoming.length === 0 && (
                   <EmptyState
@@ -253,6 +292,7 @@ export default function EventsScreen() {
                         key={event.id}
                         event={event}
                         saved={savedEventIds.includes(event.id)}
+                        rsvped={isRsvped(event)}
                         onPress={() => router.push(`/(events)/${event.id}`)}
                         onToggleSave={() => toggleSaveEvent(event.id)}
                         onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
@@ -317,6 +357,7 @@ const styles = StyleSheet.create({
   tabsRow: {
     paddingHorizontal: 20,
   },
+  pageLoader: { marginVertical: 16 },
   content: {
     paddingHorizontal: 20,
     paddingTop: 16,

@@ -41,6 +41,9 @@ interface SwipeTabsProps<T extends string> {
   tabsWrapper?: (tabs: ReactNode) => ReactNode
 }
 
+/** Space between neighbouring pages while swiping. */
+const PAGE_GUTTER = 16
+
 /** Tabs you can also swipe between. Tapping a tab slides to its page; swiping updates the tab. */
 export function SwipeTabs<T extends string>({
   tabs,
@@ -90,7 +93,12 @@ export function SwipeTabs<T extends string>({
   const pages = tabs.map((t) => (
     <View
       key={t.value}
-      style={{ width, flex: header ? undefined : 1 }}
+      style={{
+        width,
+        flex: header ? undefined : 1,
+        // Half the gutter on each side, so neighbouring pages never touch while swiping.
+        paddingHorizontal: PAGE_GUTTER / 2,
+      }}
       onLayout={
         header
           ? (e) => {

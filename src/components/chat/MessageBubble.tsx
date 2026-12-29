@@ -1,3 +1,4 @@
+import { AudioBubble } from '@/components/chat/AudioBubble'
 import { openImageViewer } from '@/components/ui/ImageViewer'
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
@@ -18,13 +19,19 @@ import type { ChatMessage } from '@/types/chat'
 interface MessageBubbleProps {
   message: ChatMessage
   onLongPress?: () => void
+  /** Opens the photo viewer on the tapped photo. Defaults to viewing just that photo. */
+  onOpenImage?: (url: string) => void
 }
 
 const WAVEFORM_HEIGHTS = [
   6, 12, 18, 10, 20, 8, 16, 22, 12, 6, 14, 20, 10, 18, 8, 16, 12, 20, 6, 14,
 ]
 
-function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
+function MessageBubbleBase({
+  message,
+  onLongPress,
+  onOpenImage,
+}: MessageBubbleProps) {
   const theme = useTheme()
   if (message.kind === 'divider') {
     return (
@@ -69,7 +76,9 @@ function MessageBubbleBase({ message, onLongPress }: MessageBubbleProps) {
               />
             </View>
           )}
-          {message.kind === 'text' && <TextBubble message={message} />}
+          {message.kind === 'text' && (
+            <TextBubble message={message} onOpenImage={onOpenImage} />
+          )}
           {message.kind === 'call' && <CallBubble message={message} />}
           {message.kind === 'voice' && <VoiceBubble message={message} />}
           {message.kind === 'link' && <LinkBubble message={message} />}
@@ -116,7 +125,13 @@ function ReadTicks({ status }: { status?: ChatMessage['status'] }) {
   )
 }
 
-function TextBubble({ message }: { message: ChatMessage }) {
+function TextBubble({
+  message,
+  onOpenImage,
+}: {
+  message: ChatMessage
+  onOpenImage?: (url: string) => void
+}) {
   const theme = useTheme()
   return (
     <View
@@ -152,7 +167,11 @@ function TextBubble({ message }: { message: ChatMessage }) {
           <Pressable
             accessibilityRole="image"
             accessibilityLabel="Open photo"
-            onPress={() => openImageViewer([message.image!.url])}
+            onPress={() =>
+              onOpenImage
+                ? onOpenImage(message.image!.url)
+                : openImageViewer([message.image!.url])
+            }
           >
             <Image
               source={{ uri: message.image.url }}
@@ -164,7 +183,7 @@ function TextBubble({ message }: { message: ChatMessage }) {
           {message.pending && <UploadSpinner />}
         </View>
       )}
-      {!!message.content && (
+      {(!!message.content || !!message.deleted) && (
         <Text
           style={
             message.fromMe
@@ -172,7 +191,11 @@ function TextBubble({ message }: { message: ChatMessage }) {
               : [styles.bubbleTextThem, { color: theme.text }]
           }
         >
-          {message.content}
+          {message.deleted ? (
+            <Text style={styles.deletedText}>This message was deleted</Text>
+          ) : (
+            message.content
+          )}
         </Text>
       )}
       <View style={styles.bubbleFooter}>
@@ -293,6 +316,9 @@ function FileBubble({ message }: { message: ChatMessage }) {
   const tint = message.fromMe ? '#FFFFFF' : theme.text
   // Nothing to open until the upload has finished.
   const uploading = !!message.pending || !file.url
+  if (file.isAudio && file.url && !uploading) {
+    return <AudioBubble url={file.url} fromMe={!!message.fromMe} />
+  }
   return (
     <Pressable
       onPress={uploading ? undefined : () => void Linking.openURL(file.url)}
@@ -543,6 +569,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
   },
+  deletedText: {
+    fontStyle: 'italic',
+    opacity: 0.6,
+  },
   bubbleFooter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -663,3 +693,19 @@ const styles = StyleSheet.create({
 })
 
 export const MessageBubble = memo(MessageBubbleBase)
+
+/** Non-text content (voice, link, file, link preview). The group bubble reuses it so both chat types render the same attachments. */
+export function MessageBody({ message }: { message: ChatMessage }) {
+  return (
+    <>
+      {message.kind === 'voice' && <VoiceBubble message={message} />}
+      {message.kind === 'link' && <LinkBubble message={message} />}
+      {message.kind === 'file' && message.file && (
+        <FileBubble message={message} />
+      )}
+      {message.kind === 'text' && !!message.link && (
+        <LinkCard link={message.link} fromMe={message.fromMe} />
+      )}
+    </>
+  )
+}

@@ -19,6 +19,8 @@ import {
 interface EventCardProps {
   event: Event
   saved?: boolean
+  /** True when the viewer has RSVP'd on this device, even if the list response omits it. */
+  rsvped?: boolean
   onPress?: () => void
   onToggleSave?: () => void
   onRSVP?: () => void
@@ -27,6 +29,7 @@ interface EventCardProps {
 function EventCardBase({
   event,
   saved,
+  rsvped,
   onPress,
   onToggleSave,
   onRSVP,
@@ -197,7 +200,7 @@ function EventCardBase({
             ) : null}
           </View>
 
-          {s.going ? (
+          {s.going || rsvped ? (
             <View style={[styles.goingButton, { borderColor: theme.success }]}>
               <Icon
                 name="checkmark.circle.fill"

@@ -30,8 +30,13 @@ import {
 import { useAuthStore } from '@/store'
 import { pickImageFromCamera, pickImageFromLibrary } from '@/lib/imagePicker'
 import { pickFileFromDevice } from '@/lib/filePicker'
+import {
+  formatVoiceDuration,
+  useVoiceRecorder,
+} from '@/lib/chat/useVoiceRecorder'
 import { useUIStore } from '@/store/useUIStore'
 import { useChatClient, useChatThread } from '@/lib/chat/useChat'
+import { openImageViewer } from '@/components/ui/ImageViewer'
 import { LoadingState } from '@/components/ui/ContentState'
 import { colors } from '@/theme/colors'
 import type { ChatMessage, CircleSession } from '@/types/chat'
@@ -63,6 +68,17 @@ export default function ChatThreadScreen() {
     onKeystroke,
     sendFile,
   } = useChatThread(client, id, userId)
+  const voice = useVoiceRecorder()
+  // Every photo in the chat, so the viewer can swipe from one to the next.
+  const chatPhotoMessages = messages.filter((m) => !!m.image)
+  const chatPhotos = chatPhotoMessages.map((m) => m.image?.url ?? '')
+  const openPhoto = (url: string) =>
+    openImageViewer(chatPhotos, Math.max(0, chatPhotos.indexOf(url)), {
+      onDelete: (i) => {
+        const target = chatPhotoMessages[i]
+        return target ? remove(target.id) : Promise.resolve()
+      },
+    })
   const showToast = useUIStore((s) => s.showToast)
   // Circle sessions have no chat endpoint; they are shown from the live-room API when wired.
   const session = undefined as CircleSession | undefined
@@ -105,6 +121,41 @@ export default function ChatThreadScreen() {
   }
 
   const handleAttach = () => setAttachMenuVisible(true)
+
+  const toggleVoice = async () => {
+    try {
+      if (voice.isRecording) {
+        const uri = await voice.stop()
+        if (!uri) return
+        const sending = sendFile({
+          uri,
+          name: `Voice note ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.m4a`,
+          mimeType: 'audio/mp4',
+        })
+        setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+        await sending
+        return
+      }
+      const result = await voice.start()
+      if (result === 'denied') {
+        showToast(
+          'Allow microphone access in Settings to record voice notes.',
+          'error',
+        )
+      }
+    } catch (e) {
+      showToast(
+        e instanceof Error && e.message
+          ? `Couldn't record: ${e.message}`
+          : "Couldn't record. Try again.",
+        'error',
+      )
+    }
+  }
+
+  const cancelVoice = () => {
+    void voice.stop()
+  }
 
   const attachFrom = async (source: 'photo' | 'camera' | 'file') => {
     setAttachMenuVisible(false)
@@ -366,6 +417,7 @@ export default function ChatThreadScreen() {
               isGroup ? (
                 <GroupMessageBubble
                   message={message}
+                  onOpenImage={openPhoto}
                   onLongPress={() => setActionSheetMessage(message)}
                   onPressCall={() =>
                     router.push(
@@ -377,6 +429,7 @@ export default function ChatThreadScreen() {
               ) : (
                 <MessageBubble
                   message={message}
+                  onOpenImage={openPhoto}
                   onLongPress={() => setActionSheetMessage(message)}
                 />
               )
@@ -421,46 +474,91 @@ export default function ChatThreadScreen() {
               : `${typingNames.length} people are typing…`}
           </Text>
         )}
-        <View style={styles.composer}>
-          <Pressable
-            style={styles.attachButton}
-            hitSlop={6}
-            accessibilityRole="button"
-            accessibilityLabel="Attach photo"
-            onPress={() => void handleAttach()}
-          >
-            <Icon name="plus" size={18} tintColor={theme.text} />
-          </Pressable>
-          <View
-            style={[
-              styles.inputField,
-              { backgroundColor: theme.surface },
-              { backgroundColor: theme.surface },
-            ]}
-          >
-            <TextInput
-              value={draft}
-              onChangeText={(text) => {
-                setDraft(text)
-                onKeystroke()
-              }}
-              placeholder={
-                messages.length === 0 ? 'Hello' : 'Write message here'
-              }
-              placeholderTextColor={theme.textSoft}
-              style={[styles.input, { color: theme.text }]}
-              multiline
-            />
-            <Icon name="face.smiling" size={18} tintColor={theme.textSoft} />
+        {voice.isRecording ? (
+          <View style={styles.composer}>
+            <Pressable
+              style={styles.attachButton}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Cancel recording"
+              onPress={cancelVoice}
+            >
+              <Icon name="xmark" size={18} tintColor={theme.text} />
+            </Pressable>
+            <View
+              style={[styles.inputField, { backgroundColor: theme.surface }]}
+            >
+              <Icon name="mic.fill" size={16} tintColor="#E5484D" />
+              <Text style={[styles.recordingTime, { color: theme.text }]}>
+                Recording {formatVoiceDuration(voice.durationMs)}
+              </Text>
+            </View>
+            <Pressable
+              style={styles.sendButton}
+              accessibilityRole="button"
+              accessibilityLabel="Send voice note"
+              onPress={() => void toggleVoice()}
+            >
+              <Icon
+                name="paperplane.fill"
+                size={16}
+                tintColor={colors.light.neutral.white}
+              />
+            </Pressable>
           </View>
-          <Pressable style={styles.sendButton} onPress={handleSend}>
-            <Icon
-              name="paperplane.fill"
-              size={16}
-              tintColor={colors.light.neutral.white}
-            />
-          </Pressable>
-        </View>
+        ) : (
+          <View style={styles.composer}>
+            <Pressable
+              style={styles.attachButton}
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Attach photo"
+              onPress={() => void handleAttach()}
+            >
+              <Icon name="plus" size={18} tintColor={theme.text} />
+            </Pressable>
+            <View
+              style={[
+                styles.inputField,
+                { backgroundColor: theme.surface },
+                { backgroundColor: theme.surface },
+              ]}
+            >
+              <TextInput
+                value={draft}
+                onChangeText={(text) => {
+                  setDraft(text)
+                  onKeystroke()
+                }}
+                placeholder={
+                  messages.length === 0 ? 'Hello' : 'Write message here'
+                }
+                placeholderTextColor={theme.textSoft}
+                style={[styles.input, { color: theme.text }]}
+                multiline
+              />
+              <Icon name="face.smiling" size={18} tintColor={theme.textSoft} />
+            </View>
+            {!draft.trim() && (
+              <Pressable
+                style={styles.attachButton}
+                hitSlop={6}
+                accessibilityRole="button"
+                accessibilityLabel="Record voice note"
+                onPress={() => void toggleVoice()}
+              >
+                <Icon name="mic.fill" size={18} tintColor={theme.text} />
+              </Pressable>
+            )}
+            <Pressable style={styles.sendButton} onPress={handleSend}>
+              <Icon
+                name="paperplane.fill"
+                size={16}
+                tintColor={colors.light.neutral.white}
+              />
+            </Pressable>
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       {!isGroup && (
@@ -671,12 +769,18 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
     fontSize: 13,
   },
+  recordingTime: {
+    fontSize: 15,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingTop: 10,
+    paddingBottom: 20,
   },
   attachButton: {
     width: 36,

@@ -1,9 +1,9 @@
 import { Text } from '@/components/ui/AppText'
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme'
 import { ReactNode } from 'react'
+import { PressableScale } from '@/components/ui/PressableScale'
 import {
   ActivityIndicator,
-  Pressable,
   PressableProps,
   StyleSheet,
   TextStyle,
@@ -64,7 +64,7 @@ export function Button({
     } as const
   )[variant]
   return (
-    <Pressable
+    <PressableScale
       disabled={disabled || loading}
       style={[
         styles.base,
@@ -95,7 +95,7 @@ export function Button({
           </Text>
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   )
 }
 

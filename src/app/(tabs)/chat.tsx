@@ -1,3 +1,4 @@
+import { PageEnter } from '@/components/ui/PageEnter'
 import { Icon } from '@/components/ui/Icon'
 import { comingSoon } from '@/components/ui/comingSoon'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
@@ -43,116 +44,118 @@ export default function MessagesScreen() {
   const openThread = (id: string) => router.push(`/(chat)/thread/${id}`)
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: theme.bg },
-        { backgroundColor: theme.bg },
-      ]}
-      edges={['top']}
-    >
-      <View style={styles.headerRow}>
-        <Pressable
-          onPress={openDrawer}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Open menu"
-        >
-          <Avatar
-            uri={user?.avatarUrl}
-            initials={initialsOf(firstName)}
-            size="sm"
-          />
-        </Pressable>
-        <Text variant="h3" style={styles.title}>
-          Messages
-        </Text>
-        <View
-          style={[
-            styles.headerActions,
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-        >
-          <Pressable
-            style={styles.headerButton}
-            onPress={() => router.push('/(chat)/new')}
-          >
-            <Icon name="square.and.pencil" size={17} tintColor={theme.text} />
-          </Pressable>
-          <Pressable
-            style={styles.headerButton}
-            onPress={() => comingSoon('Chat search')}
-            accessibilityRole="button"
-            accessibilityLabel="Search chats"
-          >
-            <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
-          </Pressable>
-        </View>
-      </View>
-
-      <SwipeTabs
-        tabs={[
-          {
-            value: 'personal',
-            label: 'Personal',
-            badge: totalUnread || undefined,
-          },
-          { value: 'group', label: 'Group' },
+    <PageEnter>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
         ]}
-        value={tab}
-        onChange={setTab}
-        style={styles.tabsRow}
-        stretch
+        edges={['top']}
       >
-        {(page) => (
-          <FlashList
-            data={page === 'personal' ? personalThreads : groupThreads}
-            keyExtractor={(thread) => thread.id}
-            renderItem={({ item: thread }) => (
-              <ThreadRow
-                thread={thread}
-                onPress={() => openThread(thread.id)}
-              />
-            )}
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            ListEmptyComponent={
-              loading ? (
-                <LoadingState variant="list" count={3} />
-              ) : error ? (
-                <ChatEmptyState
-                  title="Couldn't load your chats"
-                  description="Check your connection and reopen this tab."
-                  actionLabel="Try again"
-                  onAction={reload}
+        <View style={styles.headerRow}>
+          <Pressable
+            onPress={openDrawer}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Open menu"
+          >
+            <Avatar
+              uri={user?.avatarUrl}
+              initials={initialsOf(firstName)}
+              size="sm"
+            />
+          </Pressable>
+          <Text variant="h3" style={styles.title}>
+            Messages
+          </Text>
+          <View
+            style={[
+              styles.headerActions,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+          >
+            <Pressable
+              style={styles.headerButton}
+              onPress={() => router.push('/(chat)/new')}
+            >
+              <Icon name="square.and.pencil" size={17} tintColor={theme.text} />
+            </Pressable>
+            <Pressable
+              style={styles.headerButton}
+              onPress={() => comingSoon('Chat search')}
+              accessibilityRole="button"
+              accessibilityLabel="Search chats"
+            >
+              <Icon name="magnifyingglass" size={17} tintColor={theme.text} />
+            </Pressable>
+          </View>
+        </View>
+
+        <SwipeTabs
+          tabs={[
+            {
+              value: 'personal',
+              label: 'Personal',
+              badge: totalUnread || undefined,
+            },
+            { value: 'group', label: 'Group' },
+          ]}
+          value={tab}
+          onChange={setTab}
+          style={styles.tabsRow}
+          stretch
+        >
+          {(page) => (
+            <FlashList
+              data={page === 'personal' ? personalThreads : groupThreads}
+              keyExtractor={(thread) => thread.id}
+              renderItem={({ item: thread }) => (
+                <ThreadRow
+                  thread={thread}
+                  onPress={() => openThread(thread.id)}
                 />
-              ) : (
-                <ChatEmptyState
-                  title="Start your message"
-                  description={
-                    page === 'personal'
-                      ? 'Start conversation with other friends.'
-                      : 'Make your conversations with divisions or friends more structured and organized'
-                  }
-                  actionLabel={
-                    page === 'personal' ? 'Add New Message' : 'Start Group'
-                  }
-                  onAction={() =>
-                    router.push(
+              )}
+              contentContainerStyle={styles.content}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                loading ? (
+                  <LoadingState variant="list" count={3} />
+                ) : error ? (
+                  <ChatEmptyState
+                    title="Couldn't load your chats"
+                    description="Check your connection and reopen this tab."
+                    actionLabel="Try again"
+                    onAction={reload}
+                  />
+                ) : (
+                  <ChatEmptyState
+                    title="Start your message"
+                    description={
                       page === 'personal'
-                        ? '/(chat)/new'
-                        : '/(chat)/new?mode=group',
-                    )
-                  }
-                />
-              )
-            }
-          />
-        )}
-      </SwipeTabs>
-    </SafeAreaView>
+                        ? 'Start conversation with other friends.'
+                        : 'Make your conversations with divisions or friends more structured and organized'
+                    }
+                    actionLabel={
+                      page === 'personal' ? 'Add New Message' : 'Start Group'
+                    }
+                    onAction={() =>
+                      router.push(
+                        page === 'personal'
+                          ? '/(chat)/new'
+                          : '/(chat)/new?mode=group',
+                      )
+                    }
+                  />
+                )
+              }
+            />
+          )}
+        </SwipeTabs>
+      </SafeAreaView>
+    </PageEnter>
   )
 }
 

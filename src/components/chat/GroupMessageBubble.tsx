@@ -1,4 +1,5 @@
 import { openImageViewer } from '@/components/ui/ImageViewer'
+import { MessageBody } from '@/components/chat/MessageBubble'
 import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -17,6 +18,8 @@ import { initialsOf } from '@/lib/initials'
 interface GroupMessageBubbleProps {
   message: ChatMessage
   onLongPress?: () => void
+  /** Opens the photo viewer on the tapped photo. Defaults to viewing just that photo. */
+  onOpenImage?: (url: string) => void
   onPressCall?: () => void
   onPressMore?: () => void
 }
@@ -24,6 +27,7 @@ interface GroupMessageBubbleProps {
 function GroupMessageBubbleBase({
   message,
   onLongPress,
+  onOpenImage,
   onPressCall,
   onPressMore,
 }: GroupMessageBubbleProps) {
@@ -97,11 +101,28 @@ function GroupMessageBubbleBase({
                       ],
                 ]}
               >
+                {!!message.quoted && (
+                  <View
+                    style={[styles.quoteBlock, { backgroundColor: theme.bg }]}
+                  >
+                    <View style={styles.quoteBar} />
+                    <Text
+                      style={[styles.quoteText, { color: theme.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      {message.quoted}
+                    </Text>
+                  </View>
+                )}
                 {!!message.image && (
                   <Pressable
                     accessibilityRole="image"
                     accessibilityLabel="Open photo"
-                    onPress={() => openImageViewer([message.image!.url])}
+                    onPress={() =>
+                      onOpenImage
+                        ? onOpenImage(message.image!.url)
+                        : openImageViewer([message.image!.url])
+                    }
                   >
                     <Image
                       source={{ uri: message.image.url }}
@@ -111,7 +132,7 @@ function GroupMessageBubbleBase({
                     />
                   </Pressable>
                 )}
-                {!!message.content && (
+                {(!!message.content || !!message.deleted) && (
                   <Text
                     style={
                       fromMe
@@ -119,7 +140,13 @@ function GroupMessageBubbleBase({
                         : [styles.bubbleTextThem, { color: theme.textAlt }]
                     }
                   >
-                    {message.content}
+                    {message.deleted ? (
+                      <Text style={styles.deletedText}>
+                        This message was deleted
+                      </Text>
+                    ) : (
+                      message.content
+                    )}
                   </Text>
                 )}
               </View>
@@ -131,6 +158,7 @@ function GroupMessageBubbleBase({
                 onPressMore={onPressMore}
               />
             )}
+            <MessageBody message={message} />
           </Pressable>
 
           {!!message.reactions?.length && (
@@ -307,6 +335,26 @@ const styles = StyleSheet.create({
   bubbleTextThem: {
     fontSize: 14,
     lineHeight: 20,
+  },
+  quoteBlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginBottom: 6,
+  },
+  quoteBar: {
+    width: 3,
+    alignSelf: 'stretch',
+    borderRadius: 2,
+    backgroundColor: '#9CA3AF',
+  },
+  quoteText: { flex: 1, fontSize: 13 },
+  deletedText: {
+    fontStyle: 'italic',
+    opacity: 0.6,
   },
   reactionsRow: {
     flexDirection: 'row',

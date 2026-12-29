@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { useTheme } from '@/hooks/use-theme'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
+import { PressableScale } from './PressableScale'
 import { router } from 'expo-router'
 
 import { Icon } from './Icon'
@@ -19,7 +20,7 @@ export function goBack() {
 export function BackButton({ onPress }: BackButtonProps) {
   const theme = useTheme()
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel="Go back"
       style={[
@@ -31,7 +32,7 @@ export function BackButton({ onPress }: BackButtonProps) {
       hitSlop={8}
     >
       <Icon name="chevron.left" size={18} tintColor={theme.text} />
-    </Pressable>
+    </PressableScale>
   )
 }
 

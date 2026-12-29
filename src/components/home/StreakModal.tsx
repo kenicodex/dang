@@ -1,6 +1,6 @@
 import { Icon } from '@/components/ui/Icon'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Image, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { Text } from '@/components/ui/Text'
@@ -8,7 +8,6 @@ import { colors } from '@/theme/colors'
 import { AppModal } from '@/components/ui/AppModal'
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-const RAY_COUNT = 16
 
 interface StreakModalProps {
   visible: boolean
@@ -32,23 +31,12 @@ export function StreakModal({
     >
       <View style={styles.wrap}>
         <View style={styles.panel}>
-          <View style={styles.rayField} pointerEvents="none">
-            {Array.from({ length: RAY_COUNT }, (_, i) => (
-              <View
-                key={i}
-                style={[
-                  styles.ray,
-                  {
-                    // White rays, alternating in strength.
-                    backgroundColor:
-                      i % 2 === 0
-                        ? 'rgba(255,255,255,0.35)'
-                        : 'rgba(255,255,255,0.18)',
-                    transform: [{ rotate: `${(360 / RAY_COUNT) * i}deg` }],
-                  },
-                ]}
-              />
-            ))}
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Image
+              source={require('@/assets/images/streak/streak-bg.png')}
+              style={StyleSheet.absoluteFill}
+              resizeMode="contain"
+            />
           </View>
 
           <SafeAreaView edges={['top', 'bottom']} style={styles.content}>
@@ -61,9 +49,11 @@ export function StreakModal({
             </Pressable>
 
             <View style={styles.body}>
-              <View style={styles.mascotGlow}>
-                <Text style={styles.mascotEmoji}>🔥</Text>
-              </View>
+              <Image
+                source={require('@/assets/images/streak/streak-center.png')}
+                style={styles.mascot}
+                resizeMode="contain"
+              />
 
               <Text style={[styles.count, { color: STREAK_TEXT }]}>
                 {streakCount}
@@ -79,12 +69,11 @@ export function StreakModal({
                       <Text style={styles.dayFlameEmoji}>🔥</Text>
                     </View>
                   ) : (
-                    <Text
-                      key={i}
-                      style={[styles.dayLetter, { color: STREAK_TEXT }]}
-                    >
-                      {label}
-                    </Text>
+                    <View key={i} style={styles.dayPending}>
+                      <Text style={[styles.dayLetter, { color: STREAK_TEXT }]}>
+                        {label}
+                      </Text>
+                    </View>
                   ),
                 )}
               </View>
@@ -126,17 +115,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.light.primary[50],
   },
-  rayField: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ray: {
-    position: 'absolute',
-    width: 6,
-    height: 900,
-    borderRadius: 3,
-  },
   content: {
     flex: 1,
     paddingHorizontal: 20,
@@ -156,17 +134,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  mascotGlow: {
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(255,255,255,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  mascotEmoji: {
-    fontSize: 88,
+  mascot: {
+    width: 200,
+    height: 200,
+    marginBottom: 4,
   },
   count: {
     fontSize: 56,
@@ -195,10 +166,18 @@ const styles = StyleSheet.create({
   dayFlameEmoji: {
     fontSize: 20,
   },
+  dayPending: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dayLetter: {
     fontSize: 16,
     fontWeight: '800',
-    width: 44,
     textAlign: 'center',
   },
   messageCard: {
@@ -230,7 +209,7 @@ const styles = StyleSheet.create({
   },
   messageTitle: {
     fontSize: 20,
-    fontWeight: '500',
+    fontWeight: '800',
     color: colors.light.neutral.white,
   },
   messageSubtitle: {

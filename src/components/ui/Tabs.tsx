@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { Animated } from 'react-native'
 import { useTheme } from '@/hooks/use-theme'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
@@ -33,6 +35,32 @@ export function Tabs<T extends string>({
   style,
 }: TabsProps<T>) {
   const theme = useTheme()
+  // The underline slides from the old tab to the new one, so each tab's position is measured.
+  const [layouts, setLayouts] = useState<
+    Record<string, { x: number; width: number }>
+  >({})
+  const [indicatorX] = useState(() => new Animated.Value(0))
+  const [indicatorWidth] = useState(() => new Animated.Value(0))
+  const activeX = layouts[value]?.x
+  const activeWidth = layouts[value]?.width
+  useEffect(() => {
+    if (activeX === undefined || activeWidth === undefined) return
+    Animated.parallel([
+      Animated.spring(indicatorX, {
+        toValue: activeX,
+        damping: 20,
+        stiffness: 220,
+        useNativeDriver: false,
+      }),
+      Animated.spring(indicatorWidth, {
+        toValue: activeWidth,
+        damping: 20,
+        stiffness: 220,
+        useNativeDriver: false,
+      }),
+    ]).start()
+  }, [activeX, activeWidth, indicatorX, indicatorWidth])
+
   return (
     <View style={[[styles.row, { borderBottomColor: theme.border }], style]}>
       {tabs.map((tab) => {
@@ -42,6 +70,14 @@ export function Tabs<T extends string>({
             key={tab.value}
             style={stretch ? styles.itemStretch : styles.itemInline}
             onPress={() => onChange(tab.value)}
+            onLayout={(e) => {
+              const { x, width } = e.nativeEvent.layout
+              setLayouts((prev) =>
+                prev[tab.value]?.x === x && prev[tab.value]?.width === width
+                  ? prev
+                  : { ...prev, [tab.value]: { x, width } },
+              )
+            }}
           >
             <View style={styles.labelRow}>
               {tab.icon && (
@@ -65,14 +101,20 @@ export function Tabs<T extends string>({
                 </View>
               )}
             </View>
-            {active && (
-              <View
-                style={[styles.indicator, { backgroundColor: indicatorColor }]}
-              />
-            )}
           </Pressable>
         )
       })}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.indicator,
+          {
+            backgroundColor: indicatorColor,
+            left: indicatorX,
+            width: indicatorWidth,
+          },
+        ]}
+      />
     </View>
   )
 }
@@ -103,8 +145,6 @@ const styles = StyleSheet.create({
   labelActive: {},
   indicator: {
     position: 'absolute',
-    left: 0,
-    right: 0,
     bottom: 0,
     height: 2,
     backgroundColor: colors.light.primary[500],

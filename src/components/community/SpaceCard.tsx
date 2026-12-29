@@ -1,13 +1,13 @@
-import { memo } from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
+import { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 
-import { Text } from '@/components/ui/Text'
-import { Avatar } from '@/components/ui/Avatar'
-import { colors } from '@/theme/colors'
 import type { Space } from '@/api/services/spaces.service'
+import { Avatar } from '@/components/ui/Avatar'
+import { Text } from '@/components/ui/Text'
+import { colors } from '@/theme/colors'
 import { CATEGORY_STYLE } from './spaces.data'
 
 function formatMemberCount(count: number) {
@@ -27,6 +27,8 @@ interface SpaceCardProps {
 }
 
 function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
+  // A cover that fails to load falls back to the placeholder instead of a blank tile.
+  const [coverFailed, setCoverFailed] = useState(false)
   const theme = useTheme()
   const style = CATEGORY_STYLE[space.category ?? ''] ?? {
     gradient: [colors.light.primary[300], colors.light.primary[700]] as [
@@ -47,9 +49,10 @@ function SpaceCardBase({ space, newCount, onPress }: SpaceCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`Open space ${space.name}`}
     >
-      {space.coverImageUrl ? (
+      {space.coverImageUrl && !coverFailed ? (
         <Image
           source={{ uri: space.coverImageUrl }}
+          onError={() => setCoverFailed(true)}
           style={[
             styles.thumb,
             { backgroundColor: theme.surfaceAlt },

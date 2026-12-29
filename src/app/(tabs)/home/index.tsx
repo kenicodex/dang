@@ -1,3 +1,4 @@
+import { PageEnter } from '@/components/ui/PageEnter'
 import { useUnreadCount } from '@/api/hooks/notifications.hooks'
 import { useCheckInMutation, useMyStreak } from '@/api/hooks/streaks.hooks'
 import {
@@ -199,113 +200,118 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: theme.bg },
-        { backgroundColor: theme.bg },
-      ]}
-      edges={['top']}
-    >
-      <View style={styles.headerRow}>
-        <Pressable onPress={openDrawer} hitSlop={8}>
-          <Avatar
-            uri={user?.avatarUrl}
-            initials={initialsOf(firstName)}
-            size="sm"
+    <PageEnter>
+      <SafeAreaView
+        style={[
+          styles.safeArea,
+          { backgroundColor: theme.bg },
+          { backgroundColor: theme.bg },
+        ]}
+        edges={['top']}
+      >
+        <View style={styles.headerRow}>
+          <Pressable onPress={openDrawer} hitSlop={8}>
+            <Avatar
+              uri={user?.avatarUrl}
+              initials={initialsOf(firstName)}
+              size="sm"
+            />
+          </Pressable>
+          <View style={styles.greetingBlock}>
+            <Text
+              style={[styles.greetingText, { color: theme.text }]}
+              numberOfLines={1}
+            >
+              {greeting()}, {firstName || 'there'}
+            </Text>
+            <Text style={[styles.dateText, { color: theme.textMuted }]}>
+              {new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </Text>
+          </View>
+          <Pressable
+            style={[
+              styles.streakPill,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => setStreakVisible(true)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Streak"
+          >
+            <Text style={[styles.streakText, { color: theme.text }]}>
+              {streak?.current ?? 0} 🔥
+            </Text>
+          </Pressable>
+          <Pressable
+            style={[
+              styles.bellButton,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => router.push('/home/notifications')}
+            accessibilityRole="button"
+            accessibilityLabel={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : 'Notifications'
+            }
+          >
+            <Icon name="bell" size={18} tintColor={theme.text} />
+            {unreadCount > 0 && (
+              <View style={[styles.bellBadge, { borderColor: theme.bg }]}>
+                <Text style={styles.bellBadgeText}>
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
+
+        <SwipeTabs
+          tabs={TAB_ITEMS}
+          value={tab}
+          onChange={setTab}
+          style={styles.tabsRow}
+        >
+          {(page) => (page === 'hub' ? <DangHub /> : renderFeed(page))}
+        </SwipeTabs>
+
+        <Pressable
+          style={[styles.fab, { bottom: insets.bottom + 96 }]}
+          onPress={() => router.push('/(community)/create-post')}
+        >
+          <Icon
+            name="plus"
+            size={22}
+            tintColor={colors.light.neutral.white}
+            weight="bold"
           />
         </Pressable>
-        <View style={styles.greetingBlock}>
-          <Text
-            style={[styles.greetingText, { color: theme.text }]}
-            numberOfLines={1}
-          >
-            {greeting()}, {firstName || 'there'}
-          </Text>
-          <Text style={[styles.dateText, { color: theme.textMuted }]}>
-            {new Date().toLocaleDateString('en-US', {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </Text>
-        </View>
-        <Pressable
-          style={[
-            styles.streakPill,
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-          onPress={() => setStreakVisible(true)}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Streak"
-        >
-          <Text style={[styles.streakText, { color: theme.text }]}>
-            {streak?.current ?? 0} 🔥
-          </Text>
-        </Pressable>
-        <Pressable
-          style={[
-            styles.bellButton,
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-          onPress={() => router.push('/home/notifications')}
-          accessibilityRole="button"
-          accessibilityLabel={
-            unreadCount > 0
-              ? `Notifications, ${unreadCount} unread`
-              : 'Notifications'
-          }
-        >
-          <Icon name="bell" size={18} tintColor={theme.text} />
-          {unreadCount > 0 && (
-            <View style={[styles.bellBadge, { borderColor: theme.bg }]}>
-              <Text style={styles.bellBadgeText}>
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
 
-      <SwipeTabs
-        tabs={TAB_ITEMS}
-        value={tab}
-        onChange={setTab}
-        style={styles.tabsRow}
-      >
-        {(page) => (page === 'hub' ? <DangHub /> : renderFeed(page))}
-      </SwipeTabs>
-
-      <Pressable
-        style={[styles.fab, { bottom: insets.bottom + 96 }]}
-        onPress={() => router.push('/(community)/create-post')}
-      >
-        <Icon
-          name="plus"
-          size={22}
-          tintColor={colors.light.neutral.white}
-          weight="bold"
+        <StreakModal
+          streakCount={streak?.current}
+          visible={streakVisible}
+          onClose={() => setStreakVisible(false)}
         />
-      </Pressable>
 
-      <StreakModal
-        streakCount={streak?.current}
-        visible={streakVisible}
-        onClose={() => setStreakVisible(false)}
-      />
+        {/* Renders nothing while hidden; see DailyIntentionSheet. */}
+        <DailyIntentionSheet
+          visible={intentionVisible}
+          onDone={saveIntention}
+        />
 
-      {/* Renders nothing while hidden; see DailyIntentionSheet. */}
-      <DailyIntentionSheet visible={intentionVisible} onDone={saveIntention} />
-
-      <ProfileSetupSheet
-        visible={profileSheetVisible}
-        user={user}
-        onClose={() => setProfileDismissed(true)}
-      />
-    </SafeAreaView>
+        <ProfileSetupSheet
+          visible={profileSheetVisible}
+          user={user}
+          onClose={() => setProfileDismissed(true)}
+        />
+      </SafeAreaView>
+    </PageEnter>
   )
 }
 

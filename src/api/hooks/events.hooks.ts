@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { useEventsStore } from '@/store/useEventsStore'
 import { useUIStore } from '@/store/useUIStore'
@@ -27,6 +33,27 @@ export function useEvents(params?: EventListParams) {
   return useQuery({
     queryKey: eventsKeys.list(params),
     queryFn: () => eventsApi.listEvents(params),
+  })
+}
+
+/**
+ * Paginated events list for infinite scroll. The server rejects limit/offset on
+ * GET /events, so pages follow nextCursor. Pages merge into `{ items, hasMore, total }`.
+ */
+export function useInfiniteEvents(params?: EventListParams) {
+  return useInfiniteQuery({
+    queryKey: [...eventsKeys.all, 'infinite', params ?? {}] as const,
+    queryFn: ({ pageParam }) =>
+      eventsApi.listEvents({ ...params, cursor: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.nextCursor : undefined,
+    select: (data) => ({
+      items: data.pages.flatMap((page) => page.items),
+      total: data.pages[0]?.total ?? 0,
+      hasMore: data.pages[data.pages.length - 1]?.hasMore ?? false,
+    }),
+    placeholderData: keepPreviousData,
   })
 }
 

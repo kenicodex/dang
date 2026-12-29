@@ -1,21 +1,21 @@
-import { EmptyState } from '@/components/ui'
-import { Icon } from '@/components/ui/Icon'
-import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
-import { useTheme } from '@/hooks/use-theme'
-import { useRouter } from 'expo-router'
-import { useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-
 import { useSpaces } from '@/api/hooks/spaces.hooks'
 import { SpaceCard } from '@/components/community/SpaceCard'
 import { CATEGORIES } from '@/components/community/spaces.data'
+import { EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
+import { Icon } from '@/components/ui/Icon'
+import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
+
+import { useTheme } from '@/hooks/use-theme'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 type Tab = 'discover' | 'mine'
 
@@ -27,7 +27,14 @@ export default function SpacesScreen() {
   const user = useAuthStore((s) => s.user)
   const openDrawer = useUIStore((s) => s.openDrawer)
 
-  const [tab, setTab] = useState<Tab>('discover')
+  const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>()
+  const [tab, setTab] = useState<Tab>(tabParam === 'mine' ? 'mine' : 'discover')
+  // The tab stays mounted when it is opened again with a new parameter, so follow the parameter.
+  const [seenTabParam, setSeenTabParam] = useState(tabParam)
+  if (tabParam !== seenTabParam) {
+    setSeenTabParam(tabParam)
+    if (tabParam === 'mine') setTab('mine')
+  }
   const [category, setCategory] = useState('All')
 
   const categoryParam = category === 'All' ? undefined : category
@@ -36,6 +43,7 @@ export default function SpacesScreen() {
     tab: 'discover',
     category: categoryParam,
   })
+
   const { data: minePage, isLoading: mineLoading } = useSpaces({
     tab: 'mine',
     category: categoryParam,
@@ -144,7 +152,9 @@ export default function SpacesScreen() {
                 <SpaceCard
                   key={space.id}
                   space={space}
-                  newCount={page === 'mine' ? 99 : undefined}
+                  newCount={
+                    page === 'mine' ? 0 /* use space.unreadCount */ : undefined
+                  }
                   onPress={() =>
                     router.push(`/(community)/channel/${space.id}`)
                   }
@@ -196,16 +206,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tabRow: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     marginTop: 12,
   },
   categoryScroll: {
     flexGrow: 0,
     flexShrink: 0,
     marginTop: 14,
+    marginBottom: 12,
   },
   categoryContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     gap: 8,
     alignItems: 'center',
   },
@@ -231,7 +242,7 @@ const styles = StyleSheet.create({
     color: colors.light.neutral.white,
   },
   list: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 12,
     paddingTop: 16,
     paddingBottom: 32,
     gap: 12,

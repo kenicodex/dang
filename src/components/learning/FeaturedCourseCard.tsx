@@ -2,6 +2,7 @@ import React from 'react'
 import { useTheme } from '@/hooks/use-theme'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
+import { Image } from 'expo-image'
 import { Icon } from '@/components/ui/Icon'
 
 import { Text } from '@/components/ui/Text'
@@ -9,7 +10,7 @@ import { colors } from '@/theme/colors'
 import type { FeaturedCourse } from './learning.data'
 
 interface FeaturedCourseCardProps {
-  course: FeaturedCourse
+  course: FeaturedCourse & { coverUrl?: string | null }
   onPress?: () => void
 }
 
@@ -20,25 +21,35 @@ export function FeaturedCourseCard({
   const theme = useTheme()
   return (
     <Pressable
-      style={[
-        styles.card,
-        { backgroundColor: theme.bg },
-        { backgroundColor: theme.bg },
-      ]}
+      style={[styles.card, { backgroundColor: colors.light.neutral.white }]}
       onPress={onPress}
     >
-      <LinearGradient
-        colors={['#3f3f45', '#0a0a0c']}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        style={styles.cover}
-      >
+      <View style={styles.cover}>
+        {course.coverUrl ? (
+          <Image
+            source={{ uri: course.coverUrl }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+          />
+        ) : (
+          <LinearGradient
+            colors={['#3f3f45', '#0a0a0c']}
+            start={{ x: 0.1, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
+        {course.coverUrl && (
+          <LinearGradient
+            colors={['rgba(0,0,0,0.05)', 'rgba(0,0,0,0.55)']}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
         <View style={styles.badges}>
           <View
             style={[
               styles.featuredBadge,
-              { backgroundColor: theme.bg },
-              { backgroundColor: theme.bg },
+              { backgroundColor: colors.light.neutral.white },
             ]}
           >
             <Icon
@@ -52,13 +63,13 @@ export function FeaturedCourseCard({
             <Text style={styles.categoryBadgeText}>{course.category}</Text>
           </View>
         </View>
-        <View>
+        <View style={styles.titleBlock}>
           <Text style={styles.title} numberOfLines={2}>
             {course.title}
           </Text>
           <Text style={styles.instructor}>{course.instructor}</Text>
         </View>
-      </LinearGradient>
+      </View>
 
       <View style={styles.footer}>
         <Text style={[styles.meta, { color: theme.textMuted }]}>
@@ -88,7 +99,8 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   cover: {
-    height: 190,
+    height: 140,
+    overflow: 'hidden',
     padding: 16,
     justifyContent: 'space-between',
   },
@@ -120,6 +132,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: 'rgba(255,255,255,0.85)',
   },
+  titleBlock: {
+    alignSelf: 'stretch',
+  },
   title: {
     fontSize: 20,
     fontWeight: '500',
@@ -129,6 +144,7 @@ const styles = StyleSheet.create({
   instructor: {
     fontSize: 13,
     color: 'rgba(255,255,255,0.7)',
+    flexShrink: 1,
   },
   footer: {
     flexDirection: 'row',

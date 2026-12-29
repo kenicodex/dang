@@ -46,6 +46,8 @@ export interface ChatMessage {
   dateLabel?: string
   quoted?: string
   isPinned?: boolean
+  /** The sender deleted this message; the bubble stays as a placeholder. */
+  deleted?: boolean
   reactions?: MessageReaction[]
   call?: {
     kind: CallKind

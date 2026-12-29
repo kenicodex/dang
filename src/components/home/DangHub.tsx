@@ -17,7 +17,6 @@ import { Icon } from '@/components/ui/Icon'
 import { PeopleNearbySkeleton } from '@/components/ui/LoadingScreens'
 import { Text } from '@/components/ui/Text'
 import { initialsOf } from '@/lib/initials'
-import { useCommunityStore } from '@/store/useCommunityStore'
 import { useUIStore } from '@/store/useUIStore'
 import { colors } from '@/theme/colors'
 
@@ -40,9 +39,10 @@ const SPACE_COLORS = [
 export function DangHub() {
   const theme = useTheme()
   const { data: spacesPage } = useSpaces()
+  // The spaces you have joined come from the server, not from a local list.
+  const { data: minePage, isPending: mineLoading } = useSpaces({ tab: 'mine' })
   const { data: matchesData, isLoading: matchesLoading } = useRecommendations()
   const { data: coursesPage } = useCourses()
-  const joinedSpaceIds = useCommunityStore((s) => s.joinedSpaceIds)
   const { data: today } = useJourneyToday()
   const checkIn = useCheckInMutation()
   const showToast = useUIStore((s) => s.showToast)
@@ -90,7 +90,19 @@ export function DangHub() {
       )[0],
     [spaces],
   )
-  const mySpaces = spaces.filter((s) => joinedSpaceIds.includes(s.id))
+  // The API lists oldest first, so sort newest first, the same as the spaces tab.
+  const mySpaces = useMemo(
+    () =>
+      (Array.isArray(minePage?.items)
+        ? minePage.items.filter((s) => !!s?.id)
+        : []
+      ).sort(
+        (a, b) =>
+          (new Date(b.createdAt).getTime() || 0) -
+          (new Date(a.createdAt).getTime() || 0),
+      ),
+    [minePage],
+  )
   // Every recommendation with a profile. Location is optional, so it isn't a filter.
   const recommended = matches.filter((m) => !!m?.profile?.id).slice(0, 8)
   const latestCourse = Array.isArray(coursesPage)
@@ -170,6 +182,107 @@ export function DangHub() {
         {mood && <Text style={styles.thanks}>Thanks for checking in.</Text>}
       </View>
 
+      {latestCourse && (
+        <>
+          <SectionHeader title="Courses" />
+          <Pressable
+            style={[
+              styles.courseCard,
+              { backgroundColor: theme.surface },
+              { backgroundColor: theme.surface },
+            ]}
+            onPress={() => router.push(`/(learning)/course/${latestCourse.id}`)}
+          >
+            <View style={styles.courseText}>
+              <Text style={[styles.kickerDark, { color: theme.textSoft }]}>
+                VIDEO · NEW
+              </Text>
+              <Text style={[styles.courseTitle, { color: theme.text }]}>
+                {latestCourse.title}
+              </Text>
+              <View style={styles.durationChip}>
+                <Text
+                  style={[styles.durationText, { color: colors.light.text }]}
+                >
+                  {latestCourse.duration} watch
+                </Text>
+              </View>
+            </View>
+            <View style={styles.courseThumb}>
+              {latestCourse.coverUrl ? (
+                <Image
+                  source={{ uri: latestCourse.coverUrl }}
+                  style={styles.thumbImage}
+                  contentFit="cover"
+                />
+              ) : (
+                <Icon
+                  name="video.fill"
+                  size={22}
+                  tintColor={colors.light.neutral.white}
+                />
+              )}
+            </View>
+          </Pressable>
+        </>
+      )}
+
+      <SectionHeader
+        title="Your spaces"
+        onSeeAll={() =>
+          router.navigate({ pathname: '/community', params: { tab: 'mine' } })
+        }
+      />
+      {mySpaces.length > 0 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+        >
+          {mySpaces.map((space) => (
+            <Pressable
+              key={space.id}
+              style={styles.spaceCard}
+              onPress={() => router.push(`/(community)/channel/${space.id}`)}
+            >
+              {space.coverImageUrl ? (
+                <Image
+                  source={{ uri: space.coverImageUrl }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                />
+              ) : (
+                <View
+                  style={[
+                    StyleSheet.absoluteFill,
+                    styles.spacePlaceholder,
+                    { backgroundColor: theme.bgAlt },
+                  ]}
+                >
+                  <Icon name="photo" size={28} tintColor={theme.textMuted} />
+                </View>
+              )}
+              <LinearGradient
+                colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']}
+                style={StyleSheet.absoluteFill}
+                pointerEvents="none"
+              />
+              <Text style={styles.spaceName} numberOfLines={2}>
+                {space.name}
+              </Text>
+              <Text style={styles.spaceMeta}>
+                {(space.memberCount ?? 0).toLocaleString()} members
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : (
+        <Text style={[styles.spacesEmpty, { color: theme.textMuted }]}>
+          {mineLoading
+            ? 'Loading your spaces…'
+            : 'Join a space to see it here.'}
+        </Text>
+      )}
       {matchesLoading && <PeopleNearbySkeleton page={false} />}
       {!matchesLoading && recommended.length > 0 && (
         <>
@@ -230,84 +343,6 @@ export function DangHub() {
           </ScrollView>
         </>
       )}
-
-      {latestCourse && (
-        <>
-          <SectionHeader title="From Ifedayo" />
-          <Pressable
-            style={[
-              styles.courseCard,
-              { backgroundColor: theme.surface },
-              { backgroundColor: theme.surface },
-            ]}
-            onPress={() => router.push(`/(learning)/course/${latestCourse.id}`)}
-          >
-            <View style={styles.courseText}>
-              <Text style={[styles.kickerDark, { color: theme.textSoft }]}>
-                VIDEO · NEW
-              </Text>
-              <Text style={[styles.courseTitle, { color: theme.text }]}>
-                {latestCourse.title}
-              </Text>
-              <View style={styles.durationChip}>
-                <Text
-                  style={[styles.durationText, { color: colors.light.text }]}
-                >
-                  {latestCourse.duration} watch
-                </Text>
-              </View>
-            </View>
-            <View style={styles.courseThumb}>
-              {latestCourse.coverUrl ? (
-                <Image
-                  source={{ uri: latestCourse.coverUrl }}
-                  style={styles.thumbImage}
-                  contentFit="cover"
-                />
-              ) : (
-                <Icon
-                  name="video.fill"
-                  size={22}
-                  tintColor={colors.light.neutral.white}
-                />
-              )}
-            </View>
-          </Pressable>
-        </>
-      )}
-
-      {mySpaces.length > 0 && (
-        <>
-          <SectionHeader
-            title="Your spaces"
-            onSeeAll={() => router.push('/(community)/channels')}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.row}
-          >
-            {mySpaces.map((space, i) => (
-              <Pressable
-                key={space.id}
-                style={[
-                  styles.spaceCard,
-                  { backgroundColor: SPACE_COLORS[i % SPACE_COLORS.length] },
-                ]}
-                onPress={() => router.push(`/(community)/channel/${space.id}`)}
-              >
-                <Text style={styles.spaceEmoji}>{space.emoji || '👥'}</Text>
-                <Text style={styles.spaceName} numberOfLines={2}>
-                  {space.name}
-                </Text>
-                <Text style={styles.spaceMeta}>
-                  {(space.memberCount ?? 0).toLocaleString()} members
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
-      )}
     </ScrollView>
   )
 }
@@ -333,6 +368,11 @@ function SectionHeader({
 }
 
 const styles = StyleSheet.create({
+  spacesEmpty: {
+    fontSize: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+  },
   content: {
     paddingHorizontal: 20,
     paddingTop: 16,
@@ -514,10 +554,14 @@ const styles = StyleSheet.create({
     height: 130,
     borderRadius: 18,
     padding: 14,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    backgroundColor: colors.light.primary[500],
   },
-  spaceEmoji: {
-    fontSize: 22,
+  spacePlaceholder: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   spaceName: {
     color: colors.light.neutral.white,

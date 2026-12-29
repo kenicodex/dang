@@ -6,7 +6,7 @@ import { Image } from 'expo-image'
 import { router } from 'expo-router'
 import { Icon } from '@/components/ui/Icon'
 import type { SymbolViewProps } from 'expo-symbols'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -62,7 +62,12 @@ export function MyEventsView({
 
   return (
     <View>
-      <View style={styles.subTabsRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.subTabsScroll}
+        contentContainerStyle={styles.subTabsRow}
+      >
         {SUB_TABS.map((t) => {
           const active = subTab === t.value
           return (
@@ -86,7 +91,7 @@ export function MyEventsView({
             </Pressable>
           )
         })}
-      </View>
+      </ScrollView>
 
       {subTab === 'upcoming' &&
         (upcomingQuery.isLoading ? (
@@ -131,8 +136,11 @@ export function MyEventsView({
           <LoadingState variant="card" count={2} />
         ) : pastEvents.length > 0 ? (
           pastEvents.map((pe) => (
-            <View
+            <Pressable
               key={pe.id}
+              onPress={() => router.push(`/(events)/${pe.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`View ${pe.title}`}
               style={[
                 styles.completedCard,
                 { backgroundColor: theme.brandSoft },
@@ -189,7 +197,7 @@ export function MyEventsView({
                   onPress={() => comingSoon('Recordings')}
                 />
               )}
-            </View>
+            </Pressable>
           ))
         ) : (
           <View style={styles.emptyWrap}>
@@ -442,10 +450,14 @@ function EmptyIllustration() {
 }
 
 const styles = StyleSheet.create({
+  subTabsScroll: {
+    flexGrow: 0,
+    marginBottom: 16,
+  },
   subTabsRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 16,
+    paddingRight: 16,
   },
   subTabChip: {
     paddingHorizontal: 14,

@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useMemberDiscount, useMemberDrops } from '@/api/hooks/perks.hooks'
 import { formatNaira } from '@/components/commerce/lifestyle.data'
 import { memberDiscountOf } from '@/components/commerce/perks.mappers'
-import { Avatar } from '@/components/ui/Avatar'
+import { BackButton } from '@/components/ui/BackButton'
 import { Text } from '@/components/ui/Text'
 import { useCountdown } from '@/hooks/use-countdown'
 import { initialsOf } from '@/lib/initials'
@@ -70,13 +70,7 @@ export default function LifestyleScreen() {
       edges={['top']}
     >
       <View style={styles.header}>
-        <Pressable onPress={openDrawer} hitSlop={8}>
-          <Avatar
-            uri={user?.avatarUrl}
-            initials={initialsOf(firstName)}
-            size="md"
-          />
-        </Pressable>
+        <BackButton />
         <Text style={[styles.headerTitle, { color: theme.text }]}>
           Dang Lifestyle
         </Text>

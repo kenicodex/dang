@@ -1,8 +1,9 @@
 import type { Event, EventTicket } from '@/types/events'
 
 /** Event image: the API's imageUrl. */
-export function eventImageUrl(event: Pick<Event, 'imageUrl'>) {
-  return event.imageUrl || undefined
+/** The event's main image, or its first venue photo when no main image is set. */
+export function eventImageUrl(event: Pick<Event, 'imageUrl' | 'venuePhotos'>) {
+  return event.imageUrl || event.venuePhotos?.[0] || undefined
 }
 
 export function eventStart(event: Pick<Event, 'startsAt'>): Date {

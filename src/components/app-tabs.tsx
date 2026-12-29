@@ -6,10 +6,20 @@ import {
   TabTriggerSlotProps,
 } from 'expo-router/ui'
 import { Image, type ImageSource } from 'expo-image'
-import { Pressable, PressableProps, StyleSheet, View } from 'react-native'
+import { usePathname } from 'expo-router'
+import { useEffect, useState } from 'react'
+import {
+  Animated,
+  LayoutChangeEvent,
+  Pressable,
+  PressableProps,
+  StyleSheet,
+  View,
+} from 'react-native'
 import { Text } from '@/components/ui/Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { GlassView } from '@/components/ui/GlassView'
 import { useResolvedScheme, useTheme } from '@/hooks/use-theme'
 import { radii } from '@/theme/radii'
 
@@ -22,6 +32,8 @@ interface TabConfig {
   /** Same icon in the active (brand) colour. */
   activeIcon: ImageSource
 }
+
+const BAR_PADDING = 6
 
 const TABS: TabConfig[] = [
   {
@@ -56,22 +68,29 @@ const TABS: TabConfig[] = [
 
 export default function AppTabs() {
   const insets = useSafeAreaInsets()
+  const [barWidth, setBarWidth] = useState(0)
 
   return (
     <Tabs style={styles.root}>
       <TabSlot />
       <TabList asChild>
         <View
+          onLayout={(e: LayoutChangeEvent) =>
+            setBarWidth(e.nativeEvent.layout.width)
+          }
           style={StyleSheet.flatten([
             styles.bar,
-            {
-              bottom: insets.bottom + 8,
-              // A 5% white tint with a hairline edge.
-              backgroundColor: 'rgba(255,255,255,0.09)',
-              borderColor: 'rgba(255,255,255,0.9)',
-            },
+            { bottom: insets.bottom + 8 },
           ])}
         >
+          {/* The glass sits behind the tabs: liquid glass on iOS, a frosted fallback elsewhere. */}
+          <GlassView
+            radius="full"
+            glassEffectStyle="regular"
+            glow={false}
+            style={StyleSheet.absoluteFill}
+          />
+          <SlidingPill barWidth={barWidth} />
           {TABS.map((tab) => (
             <TabTrigger
               key={tab.name}
@@ -85,6 +104,37 @@ export default function AppTabs() {
         </View>
       </TabList>
     </Tabs>
+  )
+}
+
+/** Soft grey pill that slides under the focused tab instead of jumping. */
+function SlidingPill({ barWidth }: { barWidth: number }) {
+  const pathname = usePathname()
+  const index = Math.max(
+    0,
+    TABS.findIndex(
+      (t) => pathname === t.href || pathname.startsWith(`${t.href}/`),
+    ),
+  )
+  const itemWidth =
+    barWidth > 0 ? (barWidth - BAR_PADDING * 2) / TABS.length : 0
+  const [translateX] = useState(() => new Animated.Value(0))
+
+  useEffect(() => {
+    Animated.spring(translateX, {
+      toValue: index * itemWidth,
+      damping: 20,
+      stiffness: 240,
+      useNativeDriver: true,
+    }).start()
+  }, [index, itemWidth, translateX])
+
+  if (itemWidth === 0) return null
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.pill, { width: itemWidth, transform: [{ translateX }] }]}
+    />
   )
 }
 
@@ -103,12 +153,7 @@ function TabButton({
   return (
     // expo-router's slot ref is typed for the child component, so the props are cast here.
     <Pressable {...(props as PressableProps)} style={styles.item}>
-      <View
-        style={[
-          styles.itemPill,
-          isFocused && { backgroundColor: 'rgba(0,0,0,0.07)' },
-        ]}
-      >
+      <View style={styles.itemPill}>
         <Image
           source={isFocused ? tab.activeIcon : tab.icon}
           style={styles.icon}
@@ -130,11 +175,18 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     flexDirection: 'row',
-    paddingHorizontal: 6,
-    paddingVertical: 6,
+    paddingHorizontal: BAR_PADDING,
+    paddingVertical: BAR_PADDING,
     borderRadius: radii.full,
     overflow: 'hidden',
-    borderWidth: 1.5,
+  },
+  pill: {
+    position: 'absolute',
+    left: BAR_PADDING,
+    top: BAR_PADDING,
+    bottom: BAR_PADDING,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0,0,0,0.07)',
   },
   item: {
     flex: 1,
@@ -148,7 +200,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: 'transparent',
   },
-  itemPillActive: {},
   icon: {
     width: 22,
     height: 22,

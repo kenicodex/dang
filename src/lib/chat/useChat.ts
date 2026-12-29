@@ -235,6 +235,7 @@ export function toChatMessage(
     status: fromMe ? receiptStatus(message, channel, meId) : undefined,
     quoted: message.quoted_message?.text,
     isPinned: message.pinned === true,
+    deleted: message.type === 'deleted',
   }
 }
 

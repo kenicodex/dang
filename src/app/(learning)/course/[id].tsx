@@ -11,13 +11,10 @@ import { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { ApiError } from '@/api/client'
 import {
-  useBuyCourse,
   useCertificates,
   useCourse,
   useCourses,
-  useEnrollInCourse,
   useEnrollments,
   useWatchedLessons,
 } from '@/api/hooks'
@@ -26,7 +23,6 @@ import {
   countCourseLessons,
   CourseCompleteSheet,
   CourseCover,
-  EnrollModal,
   ModuleAccordion,
   SessionListCard,
   toCourseDetail,
@@ -37,7 +33,6 @@ import {
   type SessionStatus,
 } from '@/components/learning'
 import { Avatar } from '@/components/ui/Avatar'
-import { CheckoutWebView } from '@/components/payments/CheckoutWebView'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { FilterChips } from '@/components/ui/FilterChips'
 import { SwipeTabs } from '@/components/ui/SwipeTabs'
@@ -51,8 +46,6 @@ import { shadows } from '@/theme/shadows'
 
 type UnenrolledTab = 'information' | 'content'
 
-// Temporarily off: paid courses cannot be bought from the app until this is re-enabled.
-const PAID_ENROLLMENT_ENABLED = false
 type EnrolledTab = 'content' | 'live' | 'resources' | 'information'
 type SessionFilter = 'all' | SessionStatus
 
@@ -91,8 +84,6 @@ export default function CourseDetailScreen() {
   const enrollmentsQuery = useEnrollments()
   const watchedQuery = useWatchedLessons()
   const certificatesQuery = useCertificates()
-  const enrollInCourse = useEnrollInCourse()
-  const buyCourse = useBuyCourse()
   const enrollment = (enrollmentsQuery.data ?? []).find(
     (e) => e.courseId === id,
   )
@@ -110,8 +101,6 @@ export default function CourseDetailScreen() {
     useState<UnenrolledTab>('information')
   const [enrolledTab, setEnrolledTab] = useState<EnrolledTab>('content')
   const [descriptionExpanded, setDescriptionExpanded] = useState(false)
-  const [enrollModalVisible, setEnrollModalVisible] = useState(false)
-  const [checkoutUrl, setCheckoutUrl] = useState<string | undefined>()
   const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all')
   const [completeSheetVisible, setCompleteSheetVisible] = useState(
     justCompleted === '1',
@@ -494,7 +483,7 @@ export default function CourseDetailScreen() {
           onPress={() =>
             isEnrolled
               ? nextLesson && goToLesson(nextLesson)
-              : setEnrollModalVisible(true)
+              : router.push(`/(learning)/course/${id}/enroll`)
           }
         >
           <Text style={styles.floatingButtonText}>
@@ -502,72 +491,6 @@ export default function CourseDetailScreen() {
           </Text>
         </Pressable>
       </View>
-
-      <EnrollModal
-        visible={enrollModalVisible}
-        course={course}
-        submitting={enrollInCourse.isPending || buyCourse.isPending}
-        onClose={() => setEnrollModalVisible(false)}
-        onEnroll={() => {
-          const paid =
-            course.isFree === false || (course.priceMinorUnits ?? 0) > 0
-          const onError = (e: unknown) =>
-            showToast(
-              e instanceof ApiError ? e.message : "Couldn't complete that.",
-              'error',
-            )
-          if (paid && !PAID_ENROLLMENT_ENABLED) {
-            showToast('Paid courses are not available yet.', 'info')
-            return
-          }
-          if (paid) {
-            buyCourse.mutate(
-              {
-                courseId: course.id,
-                input: {
-                  payWith: 'MONEY',
-                  provider: 'PAYSTACK',
-                  method: 'CARD',
-                },
-              },
-              {
-                onSuccess: (result) => {
-                  setEnrollModalVisible(false)
-                  if (result.checkoutUrl) setCheckoutUrl(result.checkoutUrl)
-                  else
-                    showToast(
-                      'Could not start the payment. Please try again.',
-                      'error',
-                    )
-                },
-                onError,
-              },
-            )
-            return
-          }
-          enrollInCourse.mutate(course.id, {
-            onSuccess: () => {
-              setEnrollModalVisible(false)
-              setEnrolledTab('content')
-            },
-            onError,
-          })
-        }}
-      />
-
-      <CheckoutWebView
-        url={checkoutUrl}
-        onClose={(completed) => {
-          setCheckoutUrl(undefined)
-          if (!completed) return
-          // Enrolment appears once the server has the payment (webhook), so refetch.
-          enrollmentsQuery.refetch()
-          showToast(
-            'Payment received. Your course will unlock shortly.',
-            'success',
-          )
-        }}
-      />
 
       <CourseCompleteSheet
         visible={completeSheetVisible}

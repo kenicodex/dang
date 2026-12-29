@@ -1,3 +1,4 @@
+import { GlassView } from '@/components/ui/GlassView'
 import { Icon } from '@/components/ui/Icon'
 import { openImageViewer } from '@/components/ui/ImageViewer'
 import { comingSoon } from '@/components/ui/comingSoon'
@@ -7,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Linking, Pressable, StyleSheet, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { ApiError } from '@/api/client'
 import { useStartDirectMessage } from '@/api/hooks/chat.hooks'
@@ -42,6 +43,7 @@ type ProfileTab = 'posts' | 'replies' | 'media' | 'reposts'
 export default function ProfileScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
+  const insets = useSafeAreaInsets()
   const { id } = useLocalSearchParams<{ id: string }>()
   const {
     data: member,
@@ -95,6 +97,12 @@ export default function ProfileScreen() {
   const locationText =
     [member?.city, member?.country].filter(Boolean).join(', ') ||
     member?.location
+  const joinedText = (() => {
+    if (!member?.joinedAt) return ''
+    const date = new Date(member.joinedAt)
+    if (Number.isNaN(date.getTime())) return ''
+    return `Joined ${date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
+  })()
   const workText = [member?.jobTitle, member?.industry]
     .filter(Boolean)
     .join(' · ')
@@ -192,7 +200,7 @@ export default function ProfileScreen() {
         { backgroundColor: theme.bg },
         { backgroundColor: theme.bg },
       ]}
-      edges={['top']}
+      edges={[]}
     >
       <SwipeTabs
         tabs={[
@@ -208,42 +216,42 @@ export default function ProfileScreen() {
         header={
           <>
             <View style={styles.coverWrap}>
-              <Image
-                source={{ uri: member.coverImageUrl }}
-                style={styles.cover}
-                contentFit="cover"
-              />
+              {member.coverImageUrl ? (
+                <Image
+                  source={{ uri: member.coverImageUrl }}
+                  style={styles.cover}
+                  contentFit="cover"
+                />
+              ) : (
+                <LinearGradient
+                  colors={[
+                    colors.light.primary[400],
+                    colors.light.primary[700],
+                  ]}
+                  style={styles.cover}
+                />
+              )}
               <LinearGradient
                 colors={['rgba(255,255,255,0)', theme.bg]}
                 style={styles.coverFade}
               />
-              <View style={styles.coverHeader}>
-                <Pressable
-                  style={styles.iconButton}
+              <View style={[styles.coverHeader, { top: insets.top + 8 }]}>
+                <GlassButton
+                  icon="chevron.left"
+                  label="Back"
                   onPress={() => router.back()}
-                  hitSlop={8}
-                >
-                  <Icon name="chevron.left" size={18} tintColor={theme.text} />
-                </Pressable>
+                />
                 <View style={styles.coverHeaderRight}>
-                  <Pressable
-                    style={styles.iconButton}
+                  <GlassButton
+                    icon="magnifyingglass"
+                    label="Search"
                     onPress={() => router.push('/(community)/sisters-search')}
-                  >
-                    <Icon
-                      name="magnifyingglass"
-                      size={16}
-                      tintColor={theme.text}
-                    />
-                  </Pressable>
-                  <Pressable
-                    style={styles.iconButton}
-                    accessibilityRole="button"
-                    accessibilityLabel="More options"
+                  />
+                  <GlassButton
+                    icon="ellipsis"
+                    label="More options"
                     onPress={() => comingSoon('More options')}
-                  >
-                    <Icon name="ellipsis" size={16} tintColor={theme.text} />
-                  </Pressable>
+                  />
                 </View>
               </View>
             </View>
@@ -314,18 +322,14 @@ export default function ProfileScreen() {
                     Posts
                   </Text>
                 </View>
-                {member.businessCount != null && (
-                  <View style={styles.statItem}>
-                    <Text style={[styles.statCount, { color: theme.text }]}>
-                      {member.businessCount}
-                    </Text>
-                    <Text
-                      style={[styles.statLabel, { color: theme.textMuted }]}
-                    >
-                      Businesses
-                    </Text>
-                  </View>
-                )}
+                <View style={styles.statItem}>
+                  <Text style={[styles.statCount, { color: theme.text }]}>
+                    {member.businessCount ?? 0}
+                  </Text>
+                  <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                    Businesses
+                  </Text>
+                </View>
               </View>
 
               {(member.badges?.innerCircle ||
@@ -338,25 +342,26 @@ export default function ProfileScreen() {
                     <View
                       style={[
                         styles.chip,
-                        { backgroundColor: theme.brandSoft },
+                        { backgroundColor: colors.light.primary[500] },
                       ]}
                     >
                       <Text
-                        style={[styles.chipText, { color: theme.brandText }]}
+                        style={[
+                          styles.chipText,
+                          { color: colors.light.neutral.white },
+                        ]}
                       >
                         Inner Circle
                       </Text>
                     </View>
                   )}
                   {member.badges?.foundingMember && (
-                    <View
-                      style={[
-                        styles.chip,
-                        { backgroundColor: theme.brandSoft },
-                      ]}
-                    >
+                    <View style={[styles.chip, { backgroundColor: '#C8A24A' }]}>
                       <Text
-                        style={[styles.chipText, { color: theme.brandText }]}
+                        style={[
+                          styles.chipText,
+                          { color: colors.light.neutral.white },
+                        ]}
                       >
                         Founding Member
                       </Text>
@@ -405,6 +410,18 @@ export default function ProfileScreen() {
               )}
 
               <View style={styles.metaRow}>
+                {!!joinedText && (
+                  <View style={styles.metaItem}>
+                    <Icon
+                      name="calendar"
+                      size={12}
+                      tintColor={theme.textSoft}
+                    />
+                    <Text style={[styles.metaText, { color: theme.textSoft }]}>
+                      {joinedText}
+                    </Text>
+                  </View>
+                )}
                 {!!locationText && (
                   <View style={styles.metaItem}>
                     <Icon name="mappin" size={12} tintColor={theme.textSoft} />
@@ -448,32 +465,27 @@ export default function ProfileScreen() {
               )}
 
               <View style={styles.commonRow}>
-                {!!member.mutualFollowCount && (
-                  <View style={styles.mutualItem}>
-                    {!!member.mutualFriendAvatars?.length && (
-                      <View style={styles.mutualAvatars}>
-                        {member.mutualFriendAvatars
-                          .slice(0, 3)
-                          .map((uri, i) => (
-                            <Avatar
-                              key={uri + i}
-                              uri={uri}
-                              size="xs"
-                              style={[
-                                styles.mutualAvatar,
-                                { borderColor: theme.bg },
-                              ]}
-                            />
-                          ))}
-                      </View>
-                    )}
-                    <Text
-                      style={[styles.commonText, { color: theme.textMuted }]}
-                    >
-                      {member.mutualFollowCount} Mutual friends
-                    </Text>
-                  </View>
-                )}
+                <View style={styles.mutualItem}>
+                  {!!member.mutualFriendAvatars?.length && (
+                    <View style={styles.mutualAvatars}>
+                      {member.mutualFriendAvatars.slice(0, 3).map((uri, i) => (
+                        <Avatar
+                          key={uri + i}
+                          uri={uri}
+                          size="xs"
+                          style={[
+                            styles.mutualAvatar,
+                            { borderColor: theme.bg },
+                          ]}
+                        />
+                      ))}
+                    </View>
+                  )}
+                  <Text style={[styles.commonText, { color: theme.textMuted }]}>
+                    {member.mutualFollowCount ?? 0} Mutual{' '}
+                    {member.mutualFollowCount === 1 ? 'friend' : 'friends'}
+                  </Text>
+                </View>
                 {!!member.groupsInCommonCount && (
                   <Text style={[styles.commonText, { color: theme.textMuted }]}>
                     {member.groupsInCommonCount} groups in common
@@ -642,6 +654,35 @@ export default function ProfileScreen() {
 
 const AVATAR_XL = 96
 
+/** A round glass control for the banner: liquid glass on iOS, a frosted fallback elsewhere. */
+function GlassButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof Icon>['name']
+  label: string
+  onPress: () => void
+}) {
+  return (
+    <GlassView
+      style={styles.glassButton}
+      radius="full"
+      glassEffectStyle="clear"
+      isInteractive
+    >
+      <Pressable
+        style={styles.glassButtonInner}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <Icon name={icon} size={16} tintColor={colors.light.neutral.white} />
+      </Pressable>
+    </GlassView>
+  )
+}
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -684,6 +725,16 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     backgroundColor: 'rgba(255,255,255,0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glassButton: {
+    width: 38,
+    height: 38,
+  },
+  glassButtonInner: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -758,7 +809,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     gap: 10,
     marginBottom: 18,
   },

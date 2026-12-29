@@ -1,4 +1,3 @@
-import { ImageViewerHost } from '@/components/ui/ImageViewer'
 import { logAppearance } from '@/lib/appearanceLog'
 import { NotificationPopup } from '@/components/notifications/NotificationPopup'
 import { useRealtimeSync } from '@/realtime/sync'
@@ -130,9 +129,6 @@ function RootLayout() {
             <ToastHost />
           </ErrorBoundary>
           <ErrorBoundary variant="silent">
-            <ImageViewerHost />
-          </ErrorBoundary>
-          <ErrorBoundary variant="silent">
             <AppSideDrawer />
           </ErrorBoundary>
           <ErrorBoundary variant="silent">
@@ -156,6 +152,7 @@ function RootLayout() {
                 <Stack.Screen name="(founder)" />
                 <Stack.Screen name="(learning)" />
                 <Stack.Screen name="(lifestyle)" />
+                <Stack.Screen name="image-viewer" />
               </Stack>
             </DismissKeyboardView>
           </ErrorBoundary>

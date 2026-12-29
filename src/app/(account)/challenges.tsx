@@ -27,6 +27,7 @@ import {
   toLeaderboardEntry,
   type LeaderboardEntry,
 } from '@/components/leaderboard'
+import { BackButton } from '@/components/ui/BackButton'
 import { Button } from '@/components/ui/Button'
 import {
   useBadges,
@@ -168,28 +169,10 @@ export default function ChallengesScreen() {
       edges={['top']}
     >
       <View style={styles.header}>
-        <View style={styles.hello}>
-          <Pressable
-            onPress={openDrawer}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Open menu"
-          >
-            <Avatar
-              uri={user?.avatarUrl}
-              initials={initialsOf(user?.displayName)}
-              size="md"
-            />
-          </Pressable>
-          <View>
-            <Text style={[styles.helloText, { color: theme.text }]}>
-              Hello {firstName} 👋
-            </Text>
-            <Text style={[styles.dateText, { color: theme.textMuted }]}>
-              {dateLabel}
-            </Text>
-          </View>
-        </View>
+        <BackButton />
+        <Text style={[styles.pageTitle, { color: theme.text }]}>
+          Challenges
+        </Text>
         <View style={[styles.streakPill, { backgroundColor: theme.surface }]}>
           <Text style={[styles.streakText, { color: theme.text }]}>
             {streak.data?.current ?? 0} 🔥
@@ -343,6 +326,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 16,
   },
+  pageTitle: { flex: 1, textAlign: 'center', fontSize: 18, fontWeight: '700' },
   hello: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   helloText: { fontSize: 17, fontWeight: '700' },
   dateText: { fontSize: 13, marginTop: 2 },

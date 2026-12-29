@@ -25,10 +25,16 @@ export function RequestCard({ request, onPress }: RequestCardProps) {
       onPress={onPress}
     >
       <View style={styles.topRow}>
-        <Text style={[styles.id, { color: theme.textSoft }]}>
+        <Text
+          style={[styles.id, { color: theme.textSoft }]}
+          numberOfLines={1}
+          ellipsizeMode="middle"
+        >
           #{request.id}
         </Text>
-        <Badge label={status.label} tone={status.tone} />
+        <View style={styles.badge}>
+          <Badge label={status.label} tone={status.tone} />
+        </View>
       </View>
       <Text style={[styles.subject, { color: theme.text }]} numberOfLines={1}>
         {request.subject}
@@ -59,8 +65,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   id: {
+    flex: 1,
     fontSize: 13,
     fontWeight: '600',
+    marginRight: 8,
+  },
+  badge: {
+    flexShrink: 0,
   },
   subject: {
     fontSize: 16,
