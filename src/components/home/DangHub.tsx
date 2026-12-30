@@ -1,6 +1,7 @@
 import { ApiError } from '@/api/client'
 import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
+import { SwipeNestedScrollView } from '@/components/ui/SwipeTabs'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useMemo, useState } from 'react'
@@ -234,7 +235,7 @@ export function DangHub() {
         }
       />
       {mySpaces.length > 0 ? (
-        <ScrollView
+        <SwipeNestedScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.row}
@@ -275,7 +276,7 @@ export function DangHub() {
               </Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </SwipeNestedScrollView>
       ) : (
         <Text style={[styles.spacesEmpty, { color: theme.textMuted }]}>
           {mineLoading
@@ -290,7 +291,7 @@ export function DangHub() {
             title="Recommended for you"
             onSeeAll={() => router.push('/(community)/sisters')}
           />
-          <ScrollView
+          <SwipeNestedScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.row}
@@ -340,7 +341,7 @@ export function DangHub() {
                 )}
               </Pressable>
             ))}
-          </ScrollView>
+          </SwipeNestedScrollView>
         </>
       )}
     </ScrollView>

@@ -1,7 +1,7 @@
 import { toArray, toPage } from '@/api/normalize'
 import type { ApiClientInterface } from '@/api/client'
 import { apiClient } from '@/api/client'
-import type { Paginated, PaginationParams } from '@/types/common'
+import type { Paginated } from '@/types/common'
 import type { Event, EventTicket } from '@/types/events'
 import type {
   PaymentKind,
@@ -15,7 +15,11 @@ export type EventLocationType = 'VIRTUAL' | 'IN_PERSON' | 'HYBRID'
 export type EventDuration = 'short' | 'half_day' | 'full_day' | 'multi_day'
 export type MyEventsTab = 'upcoming' | 'saved' | 'completed' | 'cancelled'
 
-export interface EventListParams extends PaginationParams {
+export interface EventListParams {
+  /** 1-based page number. */
+  page?: number
+  /** Items per page (API default 20). */
+  pageSize?: number
   category?: string
   when?: EventWhen
   virtual?: boolean
@@ -103,6 +107,8 @@ export interface RsvpResult {
 export interface EventsService {
   listEvents: (params?: EventListParams) => Promise<Paginated<Event>>
   getEvent: (id: string) => Promise<Event | undefined>
+  /** GET /events/mine with no tab filter: every event the viewer is tied to. */
+  listAllMyEvents: () => Promise<Event[]>
   listMyEvents: (tab: MyEventsTab) => Promise<Event[]>
   getCalendar: (month: string) => Promise<EventCalendarDay[]>
   downloadCalendarFile: (id: string) => Promise<string>
@@ -143,8 +149,34 @@ export function createEventsService(
 ): EventsService {
   return {
     listEvents: (params) =>
-      client.get('/events', params as any).then((v) => toPage<Event>(v)),
+      client.get('/events', params as any).then((v) => {
+        const page = toPage<Event>(v)
+        const raw = (v ?? {}) as {
+          hasNext?: unknown
+          hasMore?: unknown
+          page?: unknown
+          totalPages?: unknown
+          total?: unknown
+        }
+        const currentPage =
+          typeof raw.page === 'number' ? raw.page : (params?.page ?? 1)
+        const pageSize = params?.pageSize ?? 20
+        // Prefer the server's flags. Otherwise use the page counters, then a full-page check.
+        const hasMore =
+          typeof raw.hasNext === 'boolean'
+            ? raw.hasNext
+            : typeof raw.hasMore === 'boolean'
+              ? raw.hasMore
+              : typeof raw.totalPages === 'number'
+                ? currentPage < raw.totalPages
+                : page.items.length >= pageSize
+        return { ...page, hasMore }
+      }),
     getEvent: (id) => client.get(`/events/${id}`),
+    listAllMyEvents: () =>
+      client
+        .get('/events/mine')
+        .then((v) => toArray<Record<string, any>>(v).map(unwrapMyEvent)),
     listMyEvents: (tab) =>
       client
         .get('/events/mine', { tab })

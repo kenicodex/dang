@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { nsToDate } from 'stream-chat'
 import type { Channel, LocalMessage, StreamChat } from 'stream-chat'
@@ -297,12 +297,18 @@ function toPendingMessage(
   }
 }
 
-/** The member's chat list, newest first, kept in sync with Stream events. */
+const CHANNEL_PAGE_SIZE = 30
+
+/** The member's chat list, newest first, kept in sync with Stream events. Loads more with offset paging. */
 export function useChatChannels(client: StreamChat | null, userId?: string) {
   const [channels, setChannels] = useState<Channel[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState<Error | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  // How many channels are loaded, so live updates refresh the whole list in one request.
+  const loadedCount = useRef(0)
 
   useEffect(() => {
     if (!client || !userId) return
@@ -316,14 +322,16 @@ export function useChatChannels(client: StreamChat | null, userId?: string) {
             members: { $in: [userId] },
           },
           sort: [{ field: 'last_message_at', direction: -1 }],
-          limit: 30,
+          limit: Math.max(CHANNEL_PAGE_SIZE, loadedCount.current),
           state: true,
           watch: true,
           presence: false,
         })
         .then((list) => {
           if (cancelled) return
+          loadedCount.current = list.length
           setChannels(list)
+          setHasMore(list.length >= CHANNEL_PAGE_SIZE)
           setError(null)
         })
         .catch((e: Error) => {
@@ -353,7 +361,36 @@ export function useChatChannels(client: StreamChat | null, userId?: string) {
     setReloadKey((k) => k + 1)
   }
 
-  return { channels, loading, error, reload }
+  /** Appends the next page of channels (Stream offset paging). */
+  const loadMore = async () => {
+    if (!client || !userId || !hasMore || loadingMore) return
+    setLoadingMore(true)
+    try {
+      const next = await client.queryChannelsAndHydrate({
+        filter_conditions: {
+          type: CHAT_CHANNEL_TYPE,
+          members: { $in: [userId] },
+        },
+        sort: [{ field: 'last_message_at', direction: -1 }],
+        limit: CHANNEL_PAGE_SIZE,
+        offset: loadedCount.current,
+        state: true,
+        watch: true,
+        presence: false,
+      })
+      const known = new Set(channels.map((c) => c.cid))
+      const fresh = next.filter((c) => !known.has(c.cid))
+      loadedCount.current += next.length
+      setChannels((current) => [...current, ...fresh])
+      setHasMore(next.length >= CHANNEL_PAGE_SIZE)
+    } catch (e) {
+      setError(e as Error)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
+
+  return { channels, loading, loadingMore, hasMore, error, reload, loadMore }
 }
 
 /** Display names of other members who are typing right now. */

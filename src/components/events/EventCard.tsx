@@ -24,6 +24,10 @@ interface EventCardProps {
   onPress?: () => void
   onToggleSave?: () => void
   onRSVP?: () => void
+  /** Past event: shows Attended instead of an RSVP button. */
+  past?: boolean
+  /** The viewer attended this past event. */
+  attended?: boolean
 }
 
 function EventCardBase({
@@ -33,6 +37,8 @@ function EventCardBase({
   onPress,
   onToggleSave,
   onRSVP,
+  past,
+  attended,
 }: EventCardProps) {
   const theme = useTheme()
   const s = summarise(event)
@@ -200,7 +206,22 @@ function EventCardBase({
             ) : null}
           </View>
 
-          {s.going || rsvped ? (
+          {past ? (
+            attended ? (
+              <View
+                style={[styles.goingButton, { borderColor: theme.success }]}
+              >
+                <Icon
+                  name="checkmark.circle.fill"
+                  size={14}
+                  tintColor={theme.success}
+                />
+                <Text style={[styles.goingText, { color: theme.success }]}>
+                  Attended
+                </Text>
+              </View>
+            ) : null
+          ) : s.going || rsvped ? (
             <View style={[styles.goingButton, { borderColor: theme.success }]}>
               <Icon
                 name="checkmark.circle.fill"

@@ -173,11 +173,29 @@ export function createUsersService(
         // Accept matches wrapped as { profile } and bare profiles; drop anything unusable.
         toArray<any>(v).flatMap((item): MemberMatch[] => {
           if (item?.profile) return [item as MemberMatch]
-          if (item?.id && item?.displayName)
-            return [
-              { memberId: item.id, profile: item, matchScore: 0, reasons: [] },
-            ]
-          return []
+          // The API sends flat recommendation rows keyed by userId (not id).
+          const id = item?.userId ?? item?.id
+          if (!id || !item?.displayName) return []
+          const location = [item.city, item.country].filter(Boolean).join(', ')
+          return [
+            {
+              memberId: id,
+              profile: {
+                id,
+                displayName: item.displayName,
+                handle: item.handle ?? '',
+                avatarUrl: item.avatarUrl ?? undefined,
+                bio: item.bio ?? undefined,
+                location: location || undefined,
+                occupation: item.industry ?? undefined,
+                interests: Array.isArray(item.interests) ? item.interests : [],
+                membershipTier: item.user?.membershipTier ?? 'FREE',
+                mutualFriendCount: item.mutualFollowCount ?? 0,
+              } as unknown as MemberProfile,
+              matchScore: item.sharedSpaceCount ?? 0,
+              reasons: Array.isArray(item.reasons) ? item.reasons : [],
+            },
+          ]
         }),
       ),
     searchMembers: (query) =>

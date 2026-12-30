@@ -5,11 +5,9 @@ import { useTheme } from '@/hooks/use-theme'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,7 +15,12 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useEvents, useInfiniteEvents, useSaveEvent } from '@/api/hooks'
+import {
+  useEvents,
+  useInfiniteEvents,
+  useMyEvents,
+  useSaveEvent,
+} from '@/api/hooks'
 import {
   EventCard,
   FeaturedEventCard,
@@ -28,6 +31,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
+import { fitsOnScreen, isNearEnd } from '@/lib/infiniteScroll'
 import {
   eventImageUrl,
   eventStartDate,
@@ -41,6 +45,15 @@ import type { Event } from '@/types/events'
 
 type DiscoverTab = 'discover' | 'myEvents'
 
+/** Newest start date first. Events with no valid start date sort last. */
+function byLatest(list: Event[]): Event[] {
+  const time = (e: Event) => {
+    const t = new Date(e.startsAt ?? '').getTime()
+    return Number.isNaN(t) ? -Infinity : t
+  }
+  return [...list].sort((a, b) => time(b) - time(a))
+}
+
 export default function EventsScreen() {
   const theme = useTheme()
   const { refreshControl } = usePullToRefresh()
@@ -50,16 +63,50 @@ export default function EventsScreen() {
   const rsvpedEventIds = useEventsStore((s) => s.rsvpedEventIds)
   const firstName = user?.displayName?.split(' ')[0] ?? ''
   const eventsQuery = useInfiniteEvents()
-  const events = eventsQuery.data?.items ?? []
+  // The viewer's own upcoming events (up to 50): the server's record of who is attending.
+  const myUpcomingQuery = useMyEvents('upcoming')
+  const attendingIds = useMemo(
+    () => new Set((myUpcomingQuery.data ?? []).map((e) => e.id)),
+    [myUpcomingQuery.data],
+  )
+  useEffect(() => {
+    console.log('[events] GET /events', eventsQuery.data)
+  }, [eventsQuery.data])
+  useEffect(() => {
+    console.log('[events] GET /events/mine?tab=upcoming', myUpcomingQuery.data)
+  }, [myUpcomingQuery.data])
+  const events = useMemo(
+    () => byLatest(eventsQuery.data?.items ?? []),
+    [eventsQuery.data?.items],
+  )
   const pastQuery = useEvents({ when: 'past' })
   const pastEvents = pastQuery.data?.items ?? []
+  // Fetches the next page of the Discover list; guarded so it never runs twice at once.
+  const listHeight = useRef(0)
+  const loadNextEvents = () => {
+    if (eventsQuery.hasNextPage && !eventsQuery.isFetchingNextPage) {
+      void eventsQuery.fetchNextPage()
+    }
+  }
+  console.log({ pastEvents })
+  // Events the viewer attended, from the server's completed list.
+  const attendedQuery = useMyEvents('completed')
+  useEffect(() => {
+    console.log('[events] GET /events/mine?tab=completed', attendedQuery.data)
+  }, [attendedQuery.data])
+  const attendedIds = useMemo(
+    () => new Set((attendedQuery.data ?? []).map((e) => e.id)),
+    [attendedQuery.data],
+  )
   const saveMutation = useSaveEvent()
   // Reads the store at press time, so quick repeated taps toggle correctly.
-  // RSVP'd if made on this device, or the server says the viewer is going.
+  // RSVP'd if made on this device, the viewer's upcoming list includes it, or the event says so.
   const isRsvped = (event: Event) =>
     rsvpedEventIds.includes(event.id) ||
+    attendingIds.has(event.id) ||
     event.rsvpStatus === 'yes' ||
     viewerIsGoing(event)
+
   const toggleSaveEvent = (id: string) => {
     const saved = useEventsStore.getState().savedEventIds.includes(id)
     saveMutation.mutate({ id, saved: !saved })
@@ -135,20 +182,14 @@ export default function EventsScreen() {
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
             scrollEventThrottle={200}
-            onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
-              const { contentOffset, layoutMeasurement, contentSize } =
-                e.nativeEvent
-              // Load the next page once the user is within ~400px of the bottom.
-              const nearEnd =
-                contentOffset.y + layoutMeasurement.height >=
-                contentSize.height - 400
-              if (
-                nearEnd &&
-                eventsQuery.hasNextPage &&
-                !eventsQuery.isFetchingNextPage
-              ) {
-                void eventsQuery.fetchNextPage()
-              }
+            onLayout={(e) => {
+              listHeight.current = e.nativeEvent.layout.height
+            }}
+            onContentSizeChange={(_, height) => {
+              if (fitsOnScreen(height, listHeight.current)) loadNextEvents()
+            }}
+            onScroll={(e) => {
+              if (isNearEnd(e)) loadNextEvents()
             }}
           >
             {page === 'discover' ? (
@@ -292,10 +333,10 @@ export default function EventsScreen() {
                         key={event.id}
                         event={event}
                         saved={savedEventIds.includes(event.id)}
-                        rsvped={isRsvped(event)}
+                        past
+                        attended={attendedIds.has(event.id)}
                         onPress={() => router.push(`/(events)/${event.id}`)}
                         onToggleSave={() => toggleSaveEvent(event.id)}
-                        onRSVP={() => router.push(`/(events)/${event.id}/rsvp`)}
                       />
                     ))
                 ) : (

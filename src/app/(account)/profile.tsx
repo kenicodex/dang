@@ -23,7 +23,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { GlassView } from '@/components/ui/GlassView'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { SwipeNestedScrollView, SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { initialsOf } from '@/lib/initials'
@@ -376,7 +376,7 @@ export default function ProfileScreen() {
           <>
             <View style={styles.tabContent}>
               {page === 'posts' && (
-                <ScrollView
+                <SwipeNestedScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.filterRow}
@@ -408,7 +408,7 @@ export default function ProfileScreen() {
                       </Pressable>
                     )
                   })}
-                </ScrollView>
+                </SwipeNestedScrollView>
               )}
               {page === 'posts' &&
                 (postsLoading ? (

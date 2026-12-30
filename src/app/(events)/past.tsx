@@ -1,9 +1,15 @@
+import { useEffect } from 'react'
 import { router } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { useInfiniteEvents, useSaveEvent } from '@/api/hooks'
+import {
+  useAllMyEvents,
+  useInfiniteEvents,
+  useMyEvents,
+  useSaveEvent,
+} from '@/api/hooks'
 import { EventCard } from '@/components/events'
 import { LoadingState } from '@/components/ui/ContentState'
 import { Icon } from '@/components/ui/Icon'
@@ -19,6 +25,48 @@ export default function PastEventsScreen() {
   const toggleSave = useEventsStore((s) => s.toggleSave)
   const saveMutation = useSaveEvent()
   const events = pastQuery.data?.items ?? []
+  // Events the viewer attended, from the server's completed list.
+  const attendedQuery = useMyEvents('completed')
+  const attendedIds = new Set((attendedQuery.data ?? []).map((e) => e.id))
+  // Every event tied to the viewer, with no tab filter.
+  const allMineQuery = useAllMyEvents()
+  useEffect(() => {
+    console.log('[events] GET /events/mine (no filter)', allMineQuery.data)
+  }, [allMineQuery.data])
+  useEffect(() => {
+    if (!pastQuery.data || !allMineQuery.data) return
+    const past = pastQuery.data.items.map((e) => e.id)
+    const mine = allMineQuery.data.map((e) => e.id)
+    const mineSet = new Set(mine)
+    const pastSet = new Set(past)
+    console.log('[events] compare past vs /events/mine (no filter)', {
+      pastCount: past.length,
+      mineCount: mine.length,
+      inBoth: past.filter((id) => mineSet.has(id)),
+      onlyInPast: past.filter((id) => !mineSet.has(id)),
+      onlyInMine: mine.filter((id) => !pastSet.has(id)),
+    })
+  }, [pastQuery.data, allMineQuery.data])
+  useEffect(() => {
+    if (!pastQuery.data || !attendedQuery.data) return
+    const past = pastQuery.data.items.map((e) => e.id)
+    const completed = attendedQuery.data.map((e) => e.id)
+    const pastSet = new Set(past)
+    const completedSet = new Set(completed)
+    console.log('[events] compare past vs completed', {
+      pastCount: past.length,
+      completedCount: completed.length,
+      inBoth: past.filter((id) => completedSet.has(id)),
+      onlyInPast: past.filter((id) => !completedSet.has(id)),
+      onlyInCompleted: completed.filter((id) => !pastSet.has(id)),
+    })
+  }, [pastQuery.data, attendedQuery.data])
+  useEffect(() => {
+    console.log('[events] GET /events?when=past', pastQuery.data)
+  }, [pastQuery.data])
+  useEffect(() => {
+    console.log('[events] GET /events/mine?tab=completed', attendedQuery.data)
+  }, [attendedQuery.data])
 
   return (
     <SafeAreaView
@@ -62,6 +110,8 @@ export default function PastEventsScreen() {
             <EventCard
               event={event}
               saved={savedEventIds.includes(event.id)}
+              past
+              attended={attendedIds.has(event.id)}
               onPress={() => router.push(`/(events)/${event.id}`)}
               onToggleSave={() =>
                 saveMutation.mutate(

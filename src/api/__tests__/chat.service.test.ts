@@ -123,7 +123,9 @@ describe('chat service', () => {
     })
 
     const calls = recordingClient({ items: [{ id: 'x' }], nextCursor: 'n' })
-    const page = await createChatService(calls.client).listCalls({ limit: 10 })
+    const page = await createChatService(calls.client).listCalls({
+      limit: 10,
+    })
     expect(page.items).toEqual([{ id: 'x' }])
     expect(page.nextCursor).toBe('n')
     expect(calls.calls[0]).toMatchObject({

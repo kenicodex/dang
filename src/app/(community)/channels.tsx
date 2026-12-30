@@ -1,11 +1,13 @@
-import { useSpaces } from '@/api/hooks/spaces.hooks'
+import { useInfiniteSpaces } from '@/api/hooks/spaces.hooks'
+import { fitsOnScreen, isNearEnd } from '@/lib/infiniteScroll'
 import { SpaceCard } from '@/components/community/SpaceCard'
+import { SpaceGridCard } from '@/components/community/SpaceGridCard'
 import { CATEGORIES } from '@/components/community/spaces.data'
 import { EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { SpacesListSkeleton } from '@/components/ui/LoadingScreens'
-import { SwipeTabs } from '@/components/ui/SwipeTabs'
+import { SwipeNestedScrollView, SwipeTabs } from '@/components/ui/SwipeTabs'
 import { Text } from '@/components/ui/Text'
 
 import { useTheme } from '@/hooks/use-theme'
@@ -13,7 +15,7 @@ import { usePullToRefresh } from '@/hooks/usePullToRefresh'
 import { useAuthStore, useUIStore } from '@/store'
 import { colors } from '@/theme/colors'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -29,6 +31,7 @@ export default function SpacesScreen() {
 
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>()
   const [tab, setTab] = useState<Tab>(tabParam === 'mine' ? 'mine' : 'discover')
+  const [layout, setLayout] = useState<'list' | 'grid'>('list')
   // The tab stays mounted when it is opened again with a new parameter, so follow the parameter.
   const [seenTabParam, setSeenTabParam] = useState(tabParam)
   if (tabParam !== seenTabParam) {
@@ -39,15 +42,25 @@ export default function SpacesScreen() {
 
   const categoryParam = category === 'All' ? undefined : category
   // Each tab asks the server for its own list: discover, or the signed-in user's spaces.
-  const { data: discoverPage, isLoading: discoverLoading } = useSpaces({
+  const discoverQuery = useInfiniteSpaces({
     tab: 'discover',
     category: categoryParam,
   })
-
-  const { data: minePage, isLoading: mineLoading } = useSpaces({
+  const mineQuery = useInfiniteSpaces({
     tab: 'mine',
     category: categoryParam,
   })
+  const discoverPage = discoverQuery.data
+  const minePage = mineQuery.data
+  const discoverLoading = discoverQuery.isPending
+  const mineLoading = mineQuery.isPending
+  // Loads the next page of a tab once its list nears the end (or is too short to scroll).
+  const listHeight = useRef(0)
+  const loadMoreFor = (page: Tab) => {
+    const query = page === 'mine' ? mineQuery : discoverQuery
+    if (query.hasNextPage && !query.isFetchingNextPage)
+      void query.fetchNextPage()
+  }
   // The API lists oldest first, so sort newest first here. Each page shows only its own list,
   // so swiping never shows the other tab's spaces.
   const isLoading = tab === 'mine' ? mineLoading : discoverLoading
@@ -79,16 +92,28 @@ export default function SpacesScreen() {
         <Text variant="h3" style={styles.title}>
           Spaces
         </Text>
-        <Pressable
-          style={[
-            styles.searchButton,
-            { backgroundColor: theme.surface },
-            { backgroundColor: theme.surface },
-          ]}
-          onPress={() => router.push('/(community)/search')}
-        >
-          <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            style={[styles.searchButton, { backgroundColor: theme.surface }]}
+            onPress={() => setLayout((l) => (l === 'list' ? 'grid' : 'list'))}
+            accessibilityRole="button"
+            accessibilityLabel={
+              layout === 'list' ? 'Show as grid' : 'Show as list'
+            }
+          >
+            <Icon
+              name={layout === 'list' ? 'square.grid.2x2' : 'list.bullet'}
+              size={16}
+              tintColor={theme.text}
+            />
+          </Pressable>
+          <Pressable
+            style={[styles.searchButton, { backgroundColor: theme.surface }]}
+            onPress={() => router.push('/(community)/search')}
+          >
+            <Icon name="magnifyingglass" size={16} tintColor={theme.text} />
+          </Pressable>
+        </View>
       </View>
 
       <SwipeTabs
@@ -104,7 +129,7 @@ export default function SpacesScreen() {
         {(page) => (
           <>
             {page === 'discover' && (
-              <ScrollView
+              <SwipeNestedScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 style={styles.categoryScroll}
@@ -135,12 +160,22 @@ export default function SpacesScreen() {
                     </Pressable>
                   )
                 })}
-              </ScrollView>
+              </SwipeNestedScrollView>
             )}
 
             <ScrollView
               refreshControl={refreshControl}
               style={styles.listScroll}
+              scrollEventThrottle={200}
+              onLayout={(e) => {
+                listHeight.current = e.nativeEvent.layout.height
+              }}
+              onContentSizeChange={(_, height) => {
+                if (fitsOnScreen(height, listHeight.current)) loadMoreFor(page)
+              }}
+              onScroll={(e) => {
+                if (isNearEnd(e)) loadMoreFor(page)
+              }}
               contentContainerStyle={[
                 styles.list,
                 // Clears the floating app tab bar (about 70pt above its inset) so the last card scrolls clear of it.
@@ -148,18 +183,34 @@ export default function SpacesScreen() {
               ]}
               showsVerticalScrollIndicator={false}
             >
-              {visibleFor(page).map((space) => (
-                <SpaceCard
-                  key={space.id}
-                  space={space}
-                  newCount={
-                    page === 'mine' ? 0 /* use space.unreadCount */ : undefined
-                  }
-                  onPress={() =>
-                    router.push(`/(community)/channel/${space.id}`)
-                  }
-                />
-              ))}
+              {layout === 'grid' ? (
+                <View style={styles.grid}>
+                  {visibleFor(page).map((space) => (
+                    <SpaceGridCard
+                      key={space.id}
+                      space={space}
+                      onPress={() =>
+                        router.push(`/(community)/channel/${space.id}`)
+                      }
+                    />
+                  ))}
+                </View>
+              ) : (
+                visibleFor(page).map((space) => (
+                  <SpaceCard
+                    key={space.id}
+                    space={space}
+                    newCount={
+                      page === 'mine'
+                        ? 0 /* use space.unreadCount */
+                        : undefined
+                    }
+                    onPress={() =>
+                      router.push(`/(community)/channel/${space.id}`)
+                    }
+                  />
+                ))
+              )}
               {isLoading && <SpacesListSkeleton />}
               {!isLoading && visibleFor(page).length === 0 && (
                 <EmptyState
@@ -240,6 +291,17 @@ const styles = StyleSheet.create({
   },
   categoryLabelSelected: {
     color: colors.light.neutral.white,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 12,
   },
   list: {
     paddingHorizontal: 12,

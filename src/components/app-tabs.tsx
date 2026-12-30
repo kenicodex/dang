@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import {
   Animated,
   LayoutChangeEvent,
+  Platform,
   Pressable,
   PressableProps,
   StyleSheet,
@@ -68,6 +69,12 @@ const TABS: TabConfig[] = [
 
 export default function AppTabs() {
   const insets = useSafeAreaInsets()
+  const scheme = useResolvedScheme()
+  // The Android/fallback glass is dark by default; in light mode use a light frost instead.
+  const barTint =
+    scheme === 'light' && Platform.OS !== 'ios'
+      ? 'rgba(255,255,255,0.78)'
+      : undefined
   const [barWidth, setBarWidth] = useState(0)
 
   return (
@@ -88,6 +95,7 @@ export default function AppTabs() {
             radius="full"
             glassEffectStyle="regular"
             glow={false}
+            tintColor={barTint}
             style={StyleSheet.absoluteFill}
           />
           <SlidingPill barWidth={barWidth} />

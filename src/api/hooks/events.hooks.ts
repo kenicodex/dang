@@ -36,18 +36,24 @@ export function useEvents(params?: EventListParams) {
   })
 }
 
+const EVENTS_PAGE_SIZE = 20
+
 /**
- * Paginated events list for infinite scroll. The server rejects limit/offset on
- * GET /events, so pages follow nextCursor. Pages merge into `{ items, hasMore, total }`.
+ * Paginated events list for infinite scroll. GET /events takes page (1-based)
+ * and pageSize. Pages merge into `{ items, hasMore, total }`.
  */
 export function useInfiniteEvents(params?: EventListParams) {
   return useInfiniteQuery({
     queryKey: [...eventsKeys.all, 'infinite', params ?? {}] as const,
     queryFn: ({ pageParam }) =>
-      eventsApi.listEvents({ ...params, cursor: pageParam }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) =>
-      lastPage.hasMore ? lastPage.nextCursor : undefined,
+      eventsApi.listEvents({
+        ...params,
+        page: pageParam,
+        pageSize: EVENTS_PAGE_SIZE,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, _all, lastPageParam) =>
+      lastPage.hasMore ? lastPageParam + 1 : undefined,
     select: (data) => ({
       items: data.pages.flatMap((page) => page.items),
       total: data.pages[0]?.total ?? 0,
@@ -62,6 +68,14 @@ export function useEvent(id: string) {
     queryKey: eventsKeys.detail(id),
     queryFn: () => eventsApi.getEvent(id),
     enabled: id.length > 0,
+  })
+}
+
+/** Every event the viewer is tied to, with no tab filter. */
+export function useAllMyEvents() {
+  return useQuery({
+    queryKey: [...eventsKeys.all, 'mine', 'all'] as const,
+    queryFn: () => eventsApi.listAllMyEvents(),
   })
 }
 

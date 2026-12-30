@@ -6,7 +6,7 @@ import { useTheme } from '@/hooks/use-theme'
 import { FlashList } from '@shopify/flash-list'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ChatEmptyState, ThreadRow } from '@/components/chat'
@@ -32,7 +32,8 @@ export default function MessagesScreen() {
   const [tab, setTab] = useState<MessagesTab>('personal')
 
   const { client, userId } = useChatClient()
-  const { channels, loading, error, reload } = useChatChannels(client, userId)
+  const { channels, loading, loadingMore, hasMore, error, reload, loadMore } =
+    useChatChannels(client, userId)
   const threads = channels.map((channel) => toThreadSummary(channel, userId))
   const personalThreads = threads.filter((t) => t.kind === 'personal')
   const groupThreads = threads.filter((t) => t.kind === 'group')
@@ -110,6 +111,15 @@ export default function MessagesScreen() {
           {(page) => (
             <FlashList
               data={page === 'personal' ? personalThreads : groupThreads}
+              onEndReached={() => {
+                if (hasMore) void loadMore()
+              }}
+              onEndReachedThreshold={0.5}
+              ListFooterComponent={
+                loadingMore ? (
+                  <ActivityIndicator style={{ marginVertical: 16 }} />
+                ) : null
+              }
               keyExtractor={(thread) => thread.id}
               renderItem={({ item: thread }) => (
                 <ThreadRow

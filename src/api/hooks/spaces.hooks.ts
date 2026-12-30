@@ -1,4 +1,5 @@
 import {
+  useInfiniteQuery,
   keepPreviousData,
   useMutation,
   useQuery,
@@ -56,6 +57,25 @@ function patchSpaceMemberCount(
         }
       : prev,
   )
+}
+
+/** Spaces documents only `limit` (no cursor or offset), so each next page asks for more items. */
+const SPACES_PAGE_SIZE = 20
+
+export function useInfiniteSpaces(params?: Omit<SpaceListParams, 'limit'>) {
+  return useInfiniteQuery({
+    queryKey: [...spacesKeys.all, 'infinite', params ?? {}] as const,
+    queryFn: ({ pageParam }) =>
+      spacesApi.listSpaces({ ...params, limit: pageParam }),
+    initialPageParam: SPACES_PAGE_SIZE,
+    getNextPageParam: (lastPage, _all, lastLimit) =>
+      lastPage.items.length >= lastLimit
+        ? lastLimit + SPACES_PAGE_SIZE
+        : undefined,
+    // Each response already holds every item up to its limit, so show the latest one.
+    select: (data) => data.pages[data.pages.length - 1],
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useSpaces(params?: SpaceListParams) {

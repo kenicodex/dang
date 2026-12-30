@@ -1,4 +1,14 @@
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  ComponentRef,
+  ReactNode,
+  RefObject,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import {
   NativeScrollEvent,
   ScrollViewProps,
@@ -9,6 +19,7 @@ import {
   ViewStyle,
   useWindowDimensions,
 } from 'react-native'
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler'
 
 import { useTheme } from '@/hooks/use-theme'
 import { Tabs, type TabItem } from './Tabs'
@@ -17,6 +28,8 @@ interface SwipeTabsProps<T extends string> {
   tabs: TabItem<T>[]
   value: T
   onChange: (value: T) => void
+  /** Set false to switch pages only by tapping the tab row. */
+  swipeable?: boolean
   /** Style for the tab row. */
   style?: StyleProp<ViewStyle>
   /** Passed to the tab row. @default true */
@@ -44,6 +57,13 @@ interface SwipeTabsProps<T extends string> {
 /** Space between neighbouring pages while swiping. */
 const PAGE_GUTTER = 16
 
+type NestedScrollRef = RefObject<unknown>
+
+/** Lets nested horizontal lists register with the nearest SwipeTabs pager. */
+const SwipeNestedContext = createContext<(ref: NestedScrollRef) => () => void>(
+  () => () => {},
+)
+
 /** Tabs you can also swipe between. Tapping a tab slides to its page; swiping updates the tab. */
 export function SwipeTabs<T extends string>({
   tabs,
@@ -56,12 +76,20 @@ export function SwipeTabs<T extends string>({
   header,
   scrollProps,
   tabsWrapper,
+  swipeable = true,
 }: SwipeTabsProps<T>) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions()
   // In header mode the pager sits inside the page's padding, so measure the room it really gets.
   const [pagerWidth, setPagerWidth] = useState(0)
   const width = header && pagerWidth > 0 ? pagerWidth : windowWidth
   const pagerRef = useRef<ScrollView>(null)
+  // Nested horizontal lists the pager must wait for. A list that is being
+  // scrolled keeps the touch, and the pager only takes swipes it does not claim.
+  const [nestedRefs, setNestedRefs] = useState<NestedScrollRef[]>([])
+  const registerNested = useCallback((ref: NestedScrollRef) => {
+    setNestedRefs((prev) => (prev.includes(ref) ? prev : [...prev, ref]))
+    return () => setNestedRefs((prev) => prev.filter((r) => r !== ref))
+  }, [])
   const theme = useTheme()
   const [pageHeights, setPageHeights] = useState<Record<string, number>>({})
   const order = tabs.map((t) => t.value)
@@ -129,55 +157,63 @@ export function SwipeTabs<T extends string>({
     // At least one screen tall, so the page can always scroll even when a tab's content is short.
     const currentHeight = Math.max(pageHeights[order[index]] ?? 0, windowHeight)
     return (
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        stickyHeaderIndices={[1]}
-        {...scrollProps}
-      >
-        {header}
-        <View style={{ backgroundColor: theme.bg }}>
-          {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
-        </View>
-        <View
-          style={{ width: '100%' }}
-          onLayout={(e) => {
-            const w = e.nativeEvent.layout.width
-            setPagerWidth((prev) => (prev === w ? prev : w))
-          }}
+      <SwipeNestedContext.Provider value={registerNested}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          stickyHeaderIndices={[1]}
+          {...scrollProps}
         >
-          <ScrollView
-            ref={pagerRef}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            onMomentumScrollEnd={settle}
-            contentOffset={{ x: index * width, y: 0 }}
-            style={{ height: currentHeight }}
-            contentContainerStyle={{ alignItems: 'flex-start' }}
+          {header}
+          <View style={{ backgroundColor: theme.bg }}>
+            {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
+          </View>
+          <View
+            style={{ width: '100%' }}
+            onLayout={(e) => {
+              const w = e.nativeEvent.layout.width
+              setPagerWidth((prev) => (prev === w ? prev : w))
+            }}
           >
-            {pages}
-          </ScrollView>
-        </View>
-      </ScrollView>
+            <GestureScrollView
+              ref={pagerRef}
+              horizontal
+              pagingEnabled
+              enabled={swipeable}
+              waitFor={nestedRefs}
+              showsHorizontalScrollIndicator={false}
+              onMomentumScrollEnd={settle}
+              contentOffset={{ x: index * width, y: 0 }}
+              style={{ height: currentHeight }}
+              contentContainerStyle={{ alignItems: 'flex-start' }}
+            >
+              {pages}
+            </GestureScrollView>
+          </View>
+        </ScrollView>
+      </SwipeNestedContext.Provider>
     )
   }
 
   return (
     <>
       {tabsWrapper ? tabsWrapper(tabsEl) : tabsEl}
-      <ScrollView
-        ref={pagerRef}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={settle}
-        contentOffset={{ x: index * width, y: 0 }}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1 }}
-      >
-        {pages}
-      </ScrollView>
+      <SwipeNestedContext.Provider value={registerNested}>
+        <GestureScrollView
+          ref={pagerRef}
+          horizontal
+          pagingEnabled
+          enabled={swipeable}
+          waitFor={nestedRefs}
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={settle}
+          contentOffset={{ x: index * width, y: 0 }}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ flexGrow: 1 }}
+        >
+          {pages}
+        </GestureScrollView>
+      </SwipeNestedContext.Provider>
     </>
   )
 }
@@ -196,4 +232,15 @@ function PageScroll({
       {children}
     </ScrollView>
   )
+}
+
+/**
+ * A horizontal list inside a SwipeTabs page (chips, card rows). Dragging it scrolls
+ * the list and does not change the page. Use it in place of a horizontal ScrollView.
+ */
+export function SwipeNestedScrollView(props: ScrollViewProps) {
+  const ref = useRef<ComponentRef<typeof GestureScrollView>>(null)
+  const register = useContext(SwipeNestedContext)
+  useEffect(() => register(ref), [register])
+  return <GestureScrollView ref={ref} {...(props as object)} />
 }
