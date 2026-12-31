@@ -1,3 +1,4 @@
+import { unregisterPush } from '@/lib/push/pushService'
 import { disconnectChat } from '@/lib/chat/chatClient'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -32,6 +33,8 @@ async function completeSession(response: AuthTokenResponse) {
 }
 
 async function performLogout(allSessions?: boolean) {
+  // Stop this device getting pushes for the signed-out account.
+  await unregisterPush().catch(() => undefined)
   const refreshToken = await authStorage.getRefreshToken()
   if (refreshToken) {
     try {

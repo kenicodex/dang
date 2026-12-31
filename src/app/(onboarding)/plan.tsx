@@ -230,8 +230,13 @@ export default function PlanStepScreen() {
         params: { firstName, plan: plan.label },
       })
     } catch (err) {
-      const message =
-        err instanceof ApiError
+      // The API rejects an email that already has an account.
+      const emailTaken =
+        err instanceof ApiError &&
+        (err.status === 409 || /already exist/i.test(err.message))
+      const message = emailTaken
+        ? 'This email already has an account. Sign in instead, or use another email.'
+        : err instanceof ApiError
           ? err.message
           : 'Could not create your account. Please try again.'
       showToast(message, 'error')
@@ -276,7 +281,7 @@ export default function PlanStepScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, styles.containerFill]}
         showsVerticalScrollIndicator={false}
       >
         <Text variant="h2" style={styles.title}>
@@ -323,8 +328,8 @@ export default function PlanStepScreen() {
                         styles.tabLabelSelected,
                         { color: theme.text },
                       ],
+                      { textAlign: 'center' },
                     ]}
-                    numberOfLines={1}
                   >
                     {option.label}
                   </Text>
@@ -424,24 +429,27 @@ export default function PlanStepScreen() {
           </Pressable>
         </View>
 
-        <Button
-          title={`Continue with ${plan.label}`}
-          onPress={() => handleContinue(true)}
-          loading={isPending}
-          disabled={isPending}
-          style={styles.cta}
-        />
-        <Button
-          title="Continue with limited free trial"
-          variant="outline"
-          onPress={() => handleContinue(false)}
-          loading={isPending}
-          disabled={isPending}
-          style={styles.trial}
-        />
-        <Text style={[styles.cancelNote, { color: theme.textSoft }]}>
-          Cancel anytime. Plans auto-renew until cancelled.
-        </Text>
+        {/* Pushed to the bottom so the actions sit under the plan, not in a gap. */}
+        <View style={styles.actions}>
+          <Button
+            title={`Continue with ${plan.label}`}
+            onPress={() => handleContinue(true)}
+            loading={isPending}
+            disabled={isPending}
+            style={styles.cta}
+          />
+          <Button
+            title="Continue with limited free trial"
+            variant="outline"
+            onPress={() => handleContinue(false)}
+            loading={isPending}
+            disabled={isPending}
+            style={styles.trial}
+          />
+          <Text style={[styles.cancelNote, { color: theme.textSoft }]}>
+            Cancel anytime. Plans auto-renew until cancelled.
+          </Text>
+        </View>
       </ScrollView>
     </FlowScreen>
   )
@@ -474,6 +482,12 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 24,
     paddingBottom: 24,
+  },
+  containerFill: {
+    flexGrow: 1,
+  },
+  actions: {
+    marginTop: 'auto',
   },
   title: {
     textAlign: 'center',

@@ -85,8 +85,10 @@ export default function SpacesScreen() {
       <View style={styles.header}>
         <Pressable onPress={openDrawer} hitSlop={8}>
           <Avatar
+            uri={user?.avatarUrl}
             initials={(user?.displayName ?? 'Me').slice(0, 2).toUpperCase()}
-            size="sm"
+            size="md"
+            ring
           />
         </Pressable>
         <Text variant="h3" style={styles.title}>

@@ -18,6 +18,7 @@ describe('countries', () => {
 
   it('returns states only for countries with state data', () => {
     expect(statesFor('NG')).toContain('Lagos')
-    expect(statesFor('GH')).toEqual([])
+    expect(statesFor('GH')).toContain('Ashanti')
+    expect(statesFor('FR')).toEqual([])
   })
 })

@@ -203,6 +203,7 @@ export default function ActiveCallScreen() {
         {videoOn && localVideo && DailyMediaView ? (
           <View style={styles.pipWrap}>
             <View style={styles.pipRing}>
+              {/* Android draws the native video view square, so the round clip is on the view itself. */}
               <DailyMediaView
                 style={styles.pipImage}
                 videoTrack={localVideo}
@@ -211,6 +212,7 @@ export default function ActiveCallScreen() {
                 objectFit="cover"
                 zOrder={1}
               />
+              <View pointerEvents="none" style={styles.pipBorder} />
             </View>
           </View>
         ) : !(remoteVideo && DailyMediaView) ? (
@@ -371,13 +373,19 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    borderWidth: 3,
-    borderColor: colors.light.primary[500],
     overflow: 'hidden',
   },
   pipImage: {
     width: '100%',
     height: '100%',
+    borderRadius: 55,
+    overflow: 'hidden',
+  },
+  pipBorder: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 55,
+    borderWidth: 3,
+    borderColor: colors.light.primary[500],
   },
   infoBlock: {
     alignItems: 'center',

@@ -94,7 +94,7 @@ export default function LocationStepScreen() {
                 styles.stateLabel,
               ]}
             >
-              {country?.name === 'Nigeria' ? 'State' : 'Region'}
+              {country?.name === 'Nigeria' ? 'State' : 'State / province'}
             </Text>
             <Pressable
               style={[

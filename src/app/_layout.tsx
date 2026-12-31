@@ -1,6 +1,9 @@
 import { logAppearance } from '@/lib/appearanceLog'
 import { NotificationPopup } from '@/components/notifications/NotificationPopup'
 import { useRealtimeSync } from '@/realtime/sync'
+// Registers the background push handlers before the app runs (see docs/push-setup.md).
+import '@/lib/push/backgroundHandler'
+import { usePushNotifications } from '@/lib/push/usePushNotifications'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -40,6 +43,7 @@ const APP_FONTS = {
 // Runs inside the query provider so realtime events can refresh cached data.
 function RealtimeSync() {
   useRealtimeSync()
+  usePushNotifications()
   return null
 }
 
@@ -155,6 +159,20 @@ function RootLayout() {
                   <Stack.Screen name="(learning)" />
                   <Stack.Screen name="(lifestyle)" />
                   <Stack.Screen name="image-viewer" />
+                  <Stack.Screen
+                    name="incoming-call"
+                    options={{
+                      presentation: 'fullScreenModal',
+                      animation: 'fade',
+                    }}
+                  />
+                  <Stack.Screen
+                    name="incoming-live"
+                    options={{
+                      presentation: 'fullScreenModal',
+                      animation: 'fade',
+                    }}
+                  />
                 </Stack>
               </DismissKeyboardView>
             </ErrorBoundary>

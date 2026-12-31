@@ -1,6 +1,6 @@
 import { useTheme } from '@/hooks/use-theme'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import {
   KeyboardAvoidingView,
   Platform,
@@ -41,6 +41,21 @@ export default function SignUpFormScreen() {
     [password],
   )
   const passwordOk = rules.every((r) => r.met)
+  // Scrolls a password field above the keyboard once the keyboard has opened.
+  const scrollRef = useRef<ScrollView>(null)
+  const passwordY = useRef(0)
+  const confirmY = useRef(0)
+  const scrollTo = (y: number) =>
+    setTimeout(
+      () =>
+        scrollRef.current?.scrollTo({
+          y: Math.max(0, y - 120),
+          animated: true,
+        }),
+      300,
+    )
+  const scrollToPassword = () => scrollTo(passwordY.current)
+  const scrollToConfirm = () => scrollTo(confirmY.current)
   const namesOk = !!firstName.trim() && !!lastName.trim()
   const emailOk = validateEmail(email.trim())
   const matches = password === confirmPassword
@@ -86,6 +101,7 @@ export default function SignUpFormScreen() {
         keyboardVerticalOffset={24}
       >
         <ScrollView
+          ref={scrollRef}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
@@ -134,32 +150,48 @@ export default function SignUpFormScreen() {
             autoCorrect={false}
           />
 
-          <Input
-            containerStyle={styles.field}
-            label="Password"
-            required
-            value={password}
-            onChangeText={setPassword}
-            placeholder="••••••••"
-            showPasswordToggle
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
+          <View
+            onLayout={(e) => {
+              passwordY.current = e.nativeEvent.layout.y
+            }}
+          >
+            <Input
+              containerStyle={styles.field}
+              label="Password"
+              required
+              value={password}
+              onChangeText={setPassword}
+              placeholder="••••••••"
+              showPasswordToggle
+              autoCapitalize="none"
+              autoCorrect={false}
+              onFocus={() => scrollToPassword()}
+            />
+          </View>
 
-          <Input
-            containerStyle={styles.field}
-            label="Confirm Password"
-            required
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-            placeholder="••••••••"
-            showPasswordToggle
-            autoCapitalize="none"
-            autoCorrect={false}
-            error={
-              confirmPassword && !matches ? 'Passwords do not match' : undefined
-            }
-          />
+          <View
+            onLayout={(e) => {
+              confirmY.current = e.nativeEvent.layout.y
+            }}
+          >
+            <Input
+              containerStyle={styles.field}
+              label="Confirm Password"
+              required
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="••••••••"
+              showPasswordToggle
+              autoCapitalize="none"
+              autoCorrect={false}
+              onFocus={() => scrollToConfirm()}
+              error={
+                confirmPassword && !matches
+                  ? 'Passwords do not match'
+                  : undefined
+              }
+            />
+          </View>
 
           <View style={styles.rules}>
             {rules.map((rule) => (
@@ -182,7 +214,8 @@ export default function SignUpFormScreen() {
               </View>
             ))}
             <Text style={[styles.recommended, { color: theme.textMuted }]}>
-              Recommended: three words with a number, like Sister-Rise-2026
+              Recommended: two unrelated words and a number, like Lemon Harbor
+              84
             </Text>
           </View>
         </ScrollView>

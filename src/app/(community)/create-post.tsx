@@ -703,13 +703,17 @@ function Toggle({
   const theme = useTheme()
   return (
     <Pressable
-      style={[styles.toggleTrack, value && styles.toggleTrackActive]}
+      style={[
+        styles.toggleTrack,
+        { backgroundColor: theme.textSoft },
+        value && styles.toggleTrackActive,
+      ]}
       onPress={() => onChange(!value)}
       hitSlop={6}
     >
       <View
         style={[
-          [styles.toggleThumb, { backgroundColor: theme.surface }],
+          [styles.toggleThumb, { backgroundColor: '#FFFFFF' }],
           value && styles.toggleThumbActive,
         ]}
       />
@@ -921,6 +925,11 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
   },
   toggleThumbActive: {
     transform: [{ translateX: 20 }],

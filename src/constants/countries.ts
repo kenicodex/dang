@@ -226,12 +226,130 @@ export const COUNTRIES: Country[] = RAW.split('\n')
 export const DEFAULT_COUNTRY =
   COUNTRIES.find((c) => c.iso === 'NG') ?? COUNTRIES[0]
 
+const US_STATES = [
+  'Alabama',
+  'Alaska',
+  'Arizona',
+  'Arkansas',
+  'California',
+  'Colorado',
+  'Connecticut',
+  'Delaware',
+  'Florida',
+  'Georgia',
+  'Hawaii',
+  'Idaho',
+  'Illinois',
+  'Indiana',
+  'Iowa',
+  'Kansas',
+  'Kentucky',
+  'Louisiana',
+  'Maine',
+  'Maryland',
+  'Massachusetts',
+  'Michigan',
+  'Minnesota',
+  'Mississippi',
+  'Missouri',
+  'Montana',
+  'Nebraska',
+  'Nevada',
+  'New Hampshire',
+  'New Jersey',
+  'New Mexico',
+  'New York',
+  'North Carolina',
+  'North Dakota',
+  'Ohio',
+  'Oklahoma',
+  'Oregon',
+  'Pennsylvania',
+  'Rhode Island',
+  'South Carolina',
+  'South Dakota',
+  'Tennessee',
+  'Texas',
+  'Utah',
+  'Vermont',
+  'Virginia',
+  'Washington',
+  'West Virginia',
+  'Wisconsin',
+  'Wyoming',
+]
+
+const CANADA_PROVINCES = [
+  'Alberta',
+  'British Columbia',
+  'Manitoba',
+  'New Brunswick',
+  'Newfoundland and Labrador',
+  'Northwest Territories',
+  'Nova Scotia',
+  'Nunavut',
+  'Ontario',
+  'Prince Edward Island',
+  'Quebec',
+  'Saskatchewan',
+  'Yukon',
+]
+
+const UK_NATIONS = ['England', 'Northern Ireland', 'Scotland', 'Wales']
+
+const AUSTRALIA_STATES = [
+  'Australian Capital Territory',
+  'New South Wales',
+  'Northern Territory',
+  'Queensland',
+  'South Australia',
+  'Tasmania',
+  'Victoria',
+  'Western Australia',
+]
+
+const GHANA_REGIONS = [
+  'Ahafo',
+  'Ashanti',
+  'Bono',
+  'Bono East',
+  'Central',
+  'Eastern',
+  'Greater Accra',
+  'North East',
+  'Northern',
+  'Oti',
+  'Savannah',
+  'Upper East',
+  'Upper West',
+  'Volta',
+  'Western',
+  'Western North',
+]
+
+const SOUTH_AFRICA_PROVINCES = [
+  'Eastern Cape',
+  'Free State',
+  'Gauteng',
+  'KwaZulu-Natal',
+  'Limpopo',
+  'Mpumalanga',
+  'North West',
+  'Northern Cape',
+  'Western Cape',
+]
+
 /**
- * States or regions per country. Only Nigeria has data so far. A country with no entry
- * skips the state step.
+ * States, provinces or regions per country. A country with no entry skips the state step.
  */
 export const STATES_BY_COUNTRY: Record<string, readonly string[]> = {
   NG: NIGERIA_STATES,
+  US: US_STATES,
+  CA: CANADA_PROVINCES,
+  GB: UK_NATIONS,
+  AU: AUSTRALIA_STATES,
+  GH: GHANA_REGIONS,
+  ZA: SOUTH_AFRICA_PROVINCES,
 }
 
 export function statesFor(countryIso: string): readonly string[] {

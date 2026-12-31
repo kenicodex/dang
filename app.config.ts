@@ -1,4 +1,14 @@
+// Node's fs, loaded without its type package (this file is config, not app code).
+const fs: { existsSync(path: string): boolean } = require('fs')
 import type { ExpoConfig } from 'expo/config'
+
+// Firebase key files are added locally (see docs/push-setup.md). Until they exist, the
+// Firebase native setup is skipped so the build still works without them.
+const GOOGLE_SERVICES_JSON = './google-services.json'
+const GOOGLE_SERVICE_INFO_PLIST = './GoogleService-Info.plist'
+const hasFirebaseKeys =
+  fs.existsSync(GOOGLE_SERVICES_JSON) &&
+  fs.existsSync(GOOGLE_SERVICE_INFO_PLIST)
 
 type Variant = 'development' | 'preview' | 'production'
 
@@ -41,14 +51,17 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
-    buildNumber: '33',
+    buildNumber: '34',
+    ...(hasFirebaseKeys
+      ? { googleServicesFile: GOOGLE_SERVICE_INFO_PLIST }
+      : {}),
     usesAppleSignIn: true,
     infoPlist: {
       // Only standard HTTPS/TLS and OS keychain storage are used, so the app is exempt from export-compliance review.
       ITSAppUsesNonExemptEncryption: false,
       // Keeps the live room's microphone running when the app is in the background.
       // Without it iOS suspends the call and the mic cuts out.
-      UIBackgroundModes: ['audio'],
+      UIBackgroundModes: ['audio', 'remote-notification'],
       // iOS requires the UIScene lifecycle. Without this manifest the app hits
       // UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption and RCTFatal on launch.
       UIApplicationSceneManifest: {
@@ -73,7 +86,9 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: variant.androidPackage,
-    versionCode: 31,
+    versionCode: 34,
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
+    ...(hasFirebaseKeys ? { googleServicesFile: GOOGLE_SERVICES_JSON } : {}),
   },
   web: {
     output: 'static',
@@ -81,6 +96,11 @@ const config: ExpoConfig = {
   },
   plugins: [
     'expo-router',
+    // Push notifications (FCM). The native setup needs the key files above.
+    '@react-native-firebase/app',
+    '@react-native-firebase/messaging',
+    // Copies the call ringtones into Android's raw resources for notification channels.
+    './plugins/with-ringtones.js',
     [
       'expo-audio',
       {
