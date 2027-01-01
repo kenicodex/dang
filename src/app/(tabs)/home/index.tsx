@@ -6,6 +6,7 @@ import {
   INTENTIONS,
 } from '@/components/home/DailyIntentionSheet'
 import { DangHub } from '@/components/home/DangHub'
+import { PushTokenDebug } from '@/components/home/PushTokenDebug'
 import {
   ProfileSetupSheet,
   profileSetupItems,
@@ -209,6 +210,7 @@ export default function HomeScreen() {
         ]}
         edges={['top']}
       >
+        <PushTokenDebug />
         <View style={styles.headerRow}>
           <Pressable onPress={openDrawer} hitSlop={8}>
             <Avatar

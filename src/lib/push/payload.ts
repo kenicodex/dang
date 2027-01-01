@@ -1,3 +1,6 @@
+import type { NotificationItem } from '@/types/notifications'
+import { routeForNotification } from '@/lib/notificationRoute'
+
 /**
  * The data keys the server sends with a push. Send these as FCM *data* fields (strings).
  *
@@ -17,7 +20,8 @@
  *   hostName    shown on the ring screen
  *
  * Any type:
- *   route       optional in-app route; used when no other rule applies
+ *   deepLink    API path such as "/events/<id>"; mapped to an app screen by the app
+ *   route       optional app route (starts with "/"), used when deepLink does not map
  *   title, body optional text for a visible notification
  */
 export type PushData = Record<string, string>
@@ -101,6 +105,13 @@ export function routeForPush(data: PushData): string | null {
   }
   if (data.type === 'call.missed' && data.channelId) {
     return `/(chat)/thread/${encodeURIComponent(data.channelId)}`
+  }
+  // Bell notifications carry a deepLink; the app maps it to its own screens.
+  if (data.deepLink) {
+    const fromDeepLink = routeForNotification({
+      ...data,
+    } as unknown as NotificationItem)
+    if (fromDeepLink) return fromDeepLink
   }
   return data.route?.startsWith('/') ? data.route : null
 }

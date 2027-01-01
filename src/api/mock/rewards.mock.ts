@@ -12,10 +12,10 @@ import type {
 export const useMockData = false
 
 /** Challenges page: true shows the dummy challenge, today's tasks and badges. */
-export const useMockChallenges = true
+export const useMockChallenges = false
 
 /** Leaderboard only: true shows the dummy standings, false calls /rewards/leaderboard. */
-export const useMockLeaderboard = true
+export const useMockLeaderboard = false
 
 const inDays = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString()

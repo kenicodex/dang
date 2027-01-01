@@ -1,5 +1,7 @@
 import type { Href } from 'expo-router'
-import type { RemoteMessage } from '@react-native-firebase/messaging'
+import type { FirebaseMessagingTypes } from '@react-native-firebase/messaging'
+
+type RemoteMessage = FirebaseMessagingTypes.RemoteMessage
 
 import { pushApi } from '@/api/services/push.service'
 import { reportError } from '@/lib/errorReporting'
@@ -13,6 +15,7 @@ import {
 import { routeForPush, type PushData } from './payload'
 
 let currentToken: string | null = null
+let voipTokenForRegistration: string | undefined
 /** A route from a notification tapped while the app was closed or in the background. */
 let pendingRoute: string | null = null
 
@@ -31,19 +34,40 @@ export async function registerForPush(): Promise<void> {
   const fm = loadMessaging()
   const app = fm && messagingInstance(fm)
   if (!fm || !app) return
+  // Firebase's requestPermission does not prompt on Android, so Notifee asks for the
+  // Android 13+ notification permission (POST_NOTIFICATIONS) first.
+  const notifee = loadNotifee()
+  if (notifee) {
+    await notifee.default.requestPermission().catch(() => undefined)
+  }
   const status = await fm.requestPermission(app)
   const allowed =
     status === fm.AuthorizationStatus.AUTHORIZED ||
     status === fm.AuthorizationStatus.PROVISIONAL
-  if (!allowed) return
+  if (!allowed) {
+    if (__DEV__) console.log('[push] permission not granted, status', status)
+    return
+  }
   await ensureChannels()
   const token = await fm.getToken(app)
   await saveToken(token)
 }
 
+/** Sets the iOS PushKit token to send with the next registration. */
+export function setVoipToken(token: string | undefined) {
+  voipTokenForRegistration = token
+}
+
+/** The FCM token this device last registered, or null before registration. */
+export function getCurrentPushToken(): string | null {
+  return currentToken
+}
+
 async function saveToken(token: string) {
+  // Debug: shows the FCM token so it can be matched to the server registration.
+  if (__DEV__) console.log('[push] FCM token', token)
   currentToken = token
-  await pushApi.registerToken(token, pushPlatform())
+  await pushApi.registerToken(token, pushPlatform(), voipTokenForRegistration)
 }
 
 /** Shows a push as a local notification, using the channel that matches its type. */

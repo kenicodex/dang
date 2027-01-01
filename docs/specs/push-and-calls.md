@@ -14,12 +14,13 @@ public API contract and need an update to `swagger-docs.json`.
 | `call.incoming` ring (sections 4, 5.2) | Done: full-screen ring with ringtone, opens the call in join mode | Pending: send the push | Exists: call start endpoint |
 | `call.missed` (section 5.2) | Done: tap opens the chat thread | Pending: send the push | n/a |
 | `call.cancelled` (section 5.2) | **Pending:** not handled, so the ring continues until its 45-second timeout | Pending | n/a |
+| iPhone VoIP push and CallKit (section 5.3) | Done: PushKit token sent with the FCM token; VoIP pushes reported to CallKit at once; answering opens the call in join mode. **Pending:** decline is not reported to the server; `call.cancelled` does not end the CallKit call | Pending: store `voipToken`, send VoIP pushes to APNs | **[swagger change]**: add optional `voipToken` to the push-token body |
 | Call kind in the start body (section 5.1) | **Pending:** the app does not send `kind` yet | Pending | **[swagger change]** |
 | `message` push (section 4) | Done: notification on the messages channel. Opens `route` from the data | Pending | n/a |
-| `live.incoming` ring (section 10) | Done: ring screen, joins the room | Pending | Exists: start endpoints (event start not found, see open question 4) |
+| `live.incoming` ring (section 10) | Done: ring screen, joins the room | Pending: send the push. Events start on Daily's meeting-started webhook | Exists: space and learning start endpoints; event rooms use the Daily webhook |
 | `live.reminder` and `live.ended` (section 10) | Done: tap opens the room | Pending | Exists: remind and end endpoints |
 | Preferences `calls` and `messages` (section 6) | **Pending:** no switch in the app yet | Pending | **[swagger change]** |
-| Deep link mapping (section 7) | **Undecided** | Undecided | n/a |
+| Deep link mapping (section 7) | Done: `deepLink` is mapped through `routeForNotification`, `route` as fallback | Send `deepLink` as the API path | n/a |
 
 ## 1. Background
 
@@ -31,8 +32,9 @@ chat calls. It already handles the client side:
 - Shows an incoming-call screen with a looping ringtone when it receives a
   `call.incoming` push, and opens the call with `mode=join`.
 
-The server has to send the pushes. Without them, calls only ring while the app is open
-(via the realtime socket) and never when it is closed.
+The server has to send the pushes. Without them, calls never ring while the app is closed.
+Calls don't ring while the app is open either, because the backend sends no real-time call
+event yet (see section 4.1).
 
 ## 2. Token management
 
@@ -60,8 +62,8 @@ The server has to send the pushes. Without them, calls only ring while the app i
 | Platform | Setting |
 | --- | --- |
 | Android | `android.priority = "high"`. `android.ttl` = 60 seconds for `call.*`, 24 hours for others. |
-| iOS | `apns.headers["apns-priority"] = "10"`, `apns.payload.aps["content-available"] = 1` for `call.*`. |
-| iOS | `apns.headers["apns-push-type"] = "background"` for data-only messages. |
+| iOS | Background (data-only) pushes use `apns-push-type: background` with `apns-priority: 5`. Apple holds back background pushes sent at priority 10, and does not deliver them to an app the user has swiped closed. |
+| iOS | Call pushes while the app is closed do not ring reliably through FCM. See section 5.3 (VoIP push). |
 
 ## 4. Push types
 
@@ -90,7 +92,7 @@ Field values:
   "token": "<device token>",
   "android": { "priority": "high", "ttl": "60s" },
   "apns": {
-    "headers": { "apns-priority": "10", "apns-push-type": "background" },
+    "headers": { "apns-priority": "5", "apns-push-type": "background" },
     "payload": { "aps": { "content-available": 1 } }
   },
   "data": {
@@ -102,6 +104,38 @@ Field values:
   }
 }
 ```
+
+### 4.1 What triggers each push
+
+Each push is sent when the event below happens on the server. The app also receives some of
+these events in real time while it is open (see the last table).
+
+| Push | Trigger | Where it starts | Status |
+| --- | --- | --- | --- |
+| `message` | A member sends a chat message | The app sends messages straight to Stream Chat (`channel.sendMessage`, `src/lib/chat/useChat.ts`), not through this backend. The backend learns about the message only from a Stream webhook (`message.new`). | Pending: set up the webhook in the Stream dashboard, then send the push |
+| `call.incoming` | A call starts in a chat | `POST /chat/{channelId}/call` | Pending: send the push |
+| `call.missed` | A call ends with nobody joined | `DELETE /chat/{channelId}/call`, or the 60-second timeout in section 5.4 | Pending: send the push and run the timeout job |
+| `call.cancelled` | The caller ends the call before anyone joins | `DELETE /chat/{channelId}/call` before anyone joins | Pending: send the push |
+| VoIP push (iPhone) | Same as `call.incoming` | Same endpoint, sent to APNs instead of FCM (section 5.3) | Pending: store `voipToken`, send to APNs |
+| `live.incoming` (space) | A space live room starts | `POST /spaces/{id}/live-rooms`, or `POST /admin/spaces/{spaceId}/live-rooms/{id}/publish` | Pending: send the push |
+| `live.incoming` (learning) | A learning session starts | `POST /admin/learning/live-sessions/{sessionId}/start`, or `PATCH /learning/lessons/{id}/live/start` | Pending: send the push |
+| `live.incoming` (event) | The event room's meeting starts | Daily's "meeting started" webhook for the room (section 10) | Pending: handle the webhook and send the push |
+| `live.reminder` | A host sends a reminder | `POST /admin/spaces/{spaceId}/live-rooms/{id}/remind` | Pending: send the push |
+| `live.ended` | A room ends and the host chose to notify | The room's end endpoint | Pending: send the push |
+
+**Real-time events the app already receives (not push)**
+
+| Channel | Events | Source |
+| --- | --- | --- |
+| Stream Chat websocket | `message.new`, `message.updated`, `message.deleted`, `message.read`, `message.delivered`, and notification events | Stream, which the app reads directly |
+| Socket.IO (`BASE_URL`, `src/realtime/socket.ts`) | `notifications.changed`, `payment.updated`, `account.updated`, `space.pending.changed`, `space.posts.new`, `liveRoom.speaking`, `liveRoom.state`, `liveRoom.speakers.changed`, `liveRoom.hands.changed` | This backend |
+| Daily call events | Participant joins, leaves and updates; app messages | Daily, inside a live call |
+
+**Not sent in real time:** the call events (`call.incoming`, `call.missed`, `call.cancelled`).
+The app has no socket listener for them, so a call rings only from its push. Adding these
+events to the socket would let the app ring while it is open.
+
+Pusher is not used.
 
 ## 5. Call lifecycle and the API
 
@@ -135,7 +169,54 @@ through the screen route, so the client change to send `kind` in the body is als
 - If a call is already active, starting one again returns the active call and does not
   send a second push.
 
-### 5.3 Ringing timeout
+### 5.3 iPhone: calls when the app is closed (VoIP push and CallKit)
+
+Apple does not deliver background pushes to an app the user has swiped closed, and background
+pushes are throttled. So on iPhone a call push sent through FCM does not reliably ring while the
+app is closed. For calls to ring with the app closed, the iPhone uses Apple's VoIP push
+(PushKit) and CallKit. The app side is built (`modules/voip-push`, `src/lib/calls/voipPush.ts`).
+The server side is pending.
+
+**How the app works**
+
+1. At launch, the app registers with PushKit and gets a **VoIP token**. This is separate from the
+   FCM token.
+2. The app sends the VoIP token with the FCM token: `POST /users/me/push-tokens` with
+   `{ "token": "<fcm token>", "platform": "IOS", "voipToken": "<voip token>" }`. `voipToken` is
+   optional.
+3. When a VoIP push arrives, the app reports the call to CallKit right away, which shows the
+   system call screen and ringtone. Apple requires this for every VoIP push.
+4. If the user answers, the app opens the call in join mode:
+   `/(chat)/call/<callId>?kind=<kind>&mode=join`.
+
+**What the server sends**
+
+- **Transport:** APNs directly, not through Firebase.
+- **Headers:**
+  - `apns-push-type: voip`
+  - `apns-topic: <bundle id>.voip`. Production is `com.danglifestyle.app.voip`. Dev is
+    `com.danglifestyle.dev.voip`. Preview is `com.danglifestyle.preview.voip`.
+  - `apns-priority: 10`
+- **Payload:** the keys go at the **top level** of the payload, not under `data`:
+  - `callId`: **must be a UUID string.** CallKit identifies the call by this UUID. If the
+    value is not a UUID, the app generates a different one and answering opens the call with
+    the wrong id.
+  - `channelId`
+  - `callKind`: `"audio"` or `"video"`
+  - `callerName`: at most 60 characters
+
+**Rules**
+
+- Send one VoIP push per incoming call, to the same recipients as `call.incoming`.
+- A member with no `voipToken` gets the FCM `call.incoming` push as described in sections 3 and
+  4, with no ringtone and no ring screen while the app is closed.
+- If APNs returns `410 Unregistered` for a `voipToken`, remove that token.
+- When the caller cancels, the server sends `call.cancelled` so the app can end the CallKit call.
+  The app does not act on `call.cancelled` yet (see the status table).
+- A decline in CallKit is not reported to the server yet. Until it is, a declined call still
+  rings on other devices until the timeout in section 5.4.
+
+### 5.4 Ringing timeout
 
 The app stops ringing after 45 seconds on its own. The server should end calls that
 nobody has joined after 60 seconds and send `call.missed`. The two timeouts stay close, so
@@ -165,10 +246,10 @@ The app reads `route` from push data. Bell notifications store a `deepLink` such
 - the server sends `deepLink` as-is and the app maps it with the same rules as
   `routeForNotification` in `src/lib/notificationRoute.ts`.
 
-Pick one. The first option keeps the app simple. Document the choice in this spec.
-
-**Status:** undecided. The app currently reads only `route`, so bell notifications that
-carry only a `deepLink` do not open a screen when tapped.
+**Decision:** the server sends `deepLink` as the API path (for example `/events/<id>`), and
+the app maps it to a screen with `routeForNotification` in `src/lib/notificationRoute.ts`.
+The server does not need to know the app's screen paths. A push's `route` is still used when
+`deepLink` does not map.
 
 ## 8. Security and abuse
 
@@ -193,6 +274,10 @@ carry only a `deepLink` do not open a screen when tapped.
 9. A `live.incoming` push for a space, event or learning session rings the member, and
    Join opens the matching room (section 10).
 10. A `live.reminder` push opens the room when tapped.
+11. A member whose device has a `voipToken` receives one VoIP push per incoming call, with
+    `callId` as a UUID. The iPhone shows the CallKit call screen with the app closed.
+12. Answering that CallKit call opens the call screen in join mode with the same `callId`.
+13. A VoIP push to a device whose `voipToken` APNs rejects with `410` removes that token.
 
 ## 10. Live rooms: spaces, events and learning
 
@@ -226,8 +311,11 @@ Where each kind comes from:
 - **Learning session:** `POST /admin/learning/live-sessions/{sessionId}/start` or
   `PATCH /learning/lessons/{id}/live/start`. Send `live.incoming` to enrolled learners. Set
   `liveId` to the lesson id, because the app opens the session by lesson id.
-- **Event livestream:** the swagger has no "start livestream" operation for events. Confirm
-  which endpoint starts it before this is wired (see open question 4).
+- **Event room:** an event room opens at its scheduled time, when members call
+  `POST /events/:id/join-token`. Send `live.incoming` when the room actually starts, which is
+  when Daily's "meeting started" webhook arrives for that room. Don't send it from the
+  join-token call itself. Send it once per room start. Set `liveId` to the event id and
+  `title` to the event name.
 
 Rules:
 
@@ -255,7 +343,12 @@ Example:
 
 ## 11. Open questions
 
+- On iPhone, should a member with a `voipToken` get only the VoIP push, or both the VoIP push
+  and the FCM `call.incoming`? Sending both rings twice unless the app ignores the second one.
+  The app does not check for duplicates yet. Recommended: VoIP only, with FCM as the fallback
+  when there is no `voipToken`.
+- How should a decline reach the server, so the call stops ringing on the other devices? A new
+  endpoint, or `DELETE /chat/{channelId}/call` with a reason?
 - Should `call.incoming` also reach members who are already in a different call?
 - Should group chats ring every member, or only the people who were @mentioned?
 - Who owns the Firebase service account and the APNs key, and where are they stored?
-- Which endpoint starts an event livestream, so the server can send `live.incoming` for it?

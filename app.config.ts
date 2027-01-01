@@ -6,9 +6,9 @@ import type { ExpoConfig } from 'expo/config'
 // Firebase native setup is skipped so the build still works without them.
 const GOOGLE_SERVICES_JSON = './google-services.json'
 const GOOGLE_SERVICE_INFO_PLIST = './GoogleService-Info.plist'
-const hasFirebaseKeys =
-  fs.existsSync(GOOGLE_SERVICES_JSON) &&
-  fs.existsSync(GOOGLE_SERVICE_INFO_PLIST)
+// Each platform checks its own file, so an iOS build still gets its plist without the Android JSON.
+const hasAndroidFirebaseKey = fs.existsSync(GOOGLE_SERVICES_JSON)
+const hasIosFirebaseKey = fs.existsSync(GOOGLE_SERVICE_INFO_PLIST)
 
 type Variant = 'development' | 'preview' | 'production'
 
@@ -51,8 +51,13 @@ const config: ExpoConfig = {
   ios: {
     icon: './assets/images/icon.png',
     bundleIdentifier: variant.iosBundleId,
+    // Push needs the APNs entitlement. Development builds use the sandbox, others production.
+    entitlements: {
+      'aps-environment':
+        VARIANT === 'development' ? 'development' : 'production',
+    },
     buildNumber: '34',
-    ...(hasFirebaseKeys
+    ...(hasIosFirebaseKey
       ? { googleServicesFile: GOOGLE_SERVICE_INFO_PLIST }
       : {}),
     usesAppleSignIn: true,
@@ -61,20 +66,7 @@ const config: ExpoConfig = {
       ITSAppUsesNonExemptEncryption: false,
       // Keeps the live room's microphone running when the app is in the background.
       // Without it iOS suspends the call and the mic cuts out.
-      UIBackgroundModes: ['audio', 'remote-notification'],
-      // iOS requires the UIScene lifecycle. Without this manifest the app hits
-      // UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption and RCTFatal on launch.
-      UIApplicationSceneManifest: {
-        UIApplicationSupportsMultipleScenes: false,
-        UISceneConfigurations: {
-          UIWindowSceneSessionRoleApplication: [
-            {
-              UISceneConfigurationName: 'Default Configuration',
-              UISceneDelegateClassName: '$(PRODUCT_MODULE_NAME).SceneDelegate',
-            },
-          ],
-        },
-      },
+      UIBackgroundModes: ['audio', 'remote-notification', 'voip'],
     },
   },
   android: {
@@ -88,7 +80,9 @@ const config: ExpoConfig = {
     package: variant.androidPackage,
     versionCode: 34,
     permissions: ['android.permission.POST_NOTIFICATIONS'],
-    ...(hasFirebaseKeys ? { googleServicesFile: GOOGLE_SERVICES_JSON } : {}),
+    ...(hasAndroidFirebaseKey
+      ? { googleServicesFile: GOOGLE_SERVICES_JSON }
+      : {}),
   },
   web: {
     output: 'static',
@@ -99,6 +93,13 @@ const config: ExpoConfig = {
     // Push notifications (FCM). The native setup needs the key files above.
     '@react-native-firebase/app',
     '@react-native-firebase/messaging',
+    // react-native-firebase needs dynamic frameworks on iOS, or pod install fails.
+    // enableSceneSupport adopts the UIKit scene lifecycle with Expo's scene delegate. It
+    // requires no UIApplicationSceneManifest in infoPlist (the plugin generates it).
+    [
+      'expo-build-properties',
+      { ios: { useFrameworks: 'dynamic', enableSceneSupport: true } },
+    ],
     // Copies the call ringtones into Android's raw resources for notification channels.
     './plugins/with-ringtones.js',
     [
